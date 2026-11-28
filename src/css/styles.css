@@ -24424,7 +24424,8 @@ video {
   padding-right: 5px;
 }
 .downloader-view .paste-button,
-.downloader-view .clear-button {
+.downloader-view .clear-button,
+.downloader-view .url-input-service-row__batch {
   width: 30px;
   min-width: 30px;
   min-height: 30px;
@@ -24435,13 +24436,21 @@ video {
   color: rgba(214, 225, 241, 0.66);
 }
 .downloader-view .paste-button:hover,
-.downloader-view .clear-button:hover {
+.downloader-view .clear-button:hover,
+.downloader-view .url-input-service-row__batch:hover {
   border-color: transparent;
   background: rgba(255, 255, 255, 0.055);
   color: rgba(238, 244, 251, 0.94);
 }
+.downloader-view .paste-button:focus-visible,
+.downloader-view .clear-button:focus-visible,
+.downloader-view .url-input-service-row__batch:focus-visible {
+  outline: 2px solid rgba(var(--color-accent-rgb), 0.5);
+  outline-offset: 1px;
+}
 .downloader-view .paste-button i,
-.downloader-view .clear-button i {
+.downloader-view .clear-button i,
+.downloader-view .url-input-service-row__batch i {
   font-size: 0.78rem;
 }
 .downloader-view .paste-button span,
@@ -24455,11 +24464,11 @@ video {
 }
 .downloader-view .url-input-secondary {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
+  gap: 10px;
   min-width: 0;
-  padding: 6px 4px 2px;
+  padding: 4px 4px 0;
   border-top: 1px solid rgba(150, 185, 228, 0.08);
   transition: gap 180ms ease, min-height 180ms ease, padding 180ms ease;
 }
@@ -24467,6 +24476,7 @@ video {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 0;
 }
@@ -24483,26 +24493,51 @@ video {
 }
 .downloader-view .download-destination {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
-  min-height: 38px;
-  padding: 0;
-  border: 0;
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
-  cursor: default;
+  box-shadow: none;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
-.downloader-view .download-destination__meta {
+.downloader-view .download-destination:hover, .downloader-view .download-destination:focus-visible {
+  border-color: transparent;
+  background: rgba(var(--color-accent-rgb), 0.07);
+}
+.downloader-view .download-destination:focus-visible {
+  outline: 2px solid rgba(var(--color-accent-rgb), 0.62);
+  outline-offset: 2px;
+}
+.downloader-view .download-destination-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: min(52%, 520px);
   min-width: 0;
-}
-.downloader-view .download-destination__label {
-  display: block;
-  font-size: 0.55rem;
+  padding: 2px;
+  border: 1px solid rgba(150, 185, 228, 0.1);
+  border-radius: 10px;
+  background: rgba(4, 10, 20, 0.28);
 }
 .downloader-view .download-destination__path {
+  min-width: 0;
   max-width: 100%;
+  color: rgba(225, 236, 252, 0.82);
   font-size: 0.7rem;
+  font-weight: 600;
+  transition: color 150ms ease;
+}
+.downloader-view .download-destination:hover .download-destination__path {
+  color: #f4f8ff;
 }
 .downloader-view .download-destination__open,
 .downloader-view .download-destination__change,
@@ -24517,33 +24552,24 @@ video {
   padding-inline: 8px;
 }
 .downloader-view .download-destination__change {
-  gap: 5px;
-  width: 34px;
-  min-width: 34px;
+  flex: 0 0 auto;
+  width: 28px;
+  min-width: 28px;
   justify-content: center;
   padding: 0;
+  font-size: 0.66rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(225, 236, 252, 0.72);
+  box-shadow: none;
+  cursor: pointer;
 }
 .downloader-view .download-destination__change:hover:not(:disabled) {
   border-color: transparent;
-  background: rgba(255, 255, 255, 0.055);
-  color: var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.09);
+  color: #f4f8ff;
   box-shadow: none;
-}
-.downloader-view .url-input-service-row__batch {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  min-width: 34px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: rgba(214, 225, 241, 0.68);
-  white-space: nowrap;
-}
-.downloader-view .url-input-service-row__batch:hover, .downloader-view .url-input-service-row__batch:focus-visible {
-  background: rgba(255, 255, 255, 0.055);
-  color: var(--color-accent);
 }
 .downloader-view .url-drop-zone {
   display: none;
@@ -24561,20 +24587,8 @@ video {
 .downloader-view .url-input-wrapper--downloader.has-preview .url-input-main {
   min-height: 40px;
 }
-.downloader-view .url-input-wrapper--downloader.has-preview .url-input-secondary {
-  justify-content: flex-end;
-  min-height: 30px;
-  border-top-color: transparent;
-  padding-top: 2px;
-}
 .downloader-view .url-input-wrapper--downloader.has-preview .url-input-service-row {
   display: none;
-}
-.downloader-view .url-input-wrapper--downloader.has-preview .download-destination {
-  flex: 1 1 auto;
-}
-.downloader-view .url-input-wrapper--downloader.has-preview .url-input-secondary {
-  justify-content: space-between;
 }
 .downloader-view .url-input-wrapper--downloader.has-preview .download-destination__path {
   max-width: 100%;
@@ -24591,25 +24605,6 @@ video {
   border: 1px solid transparent;
   background: rgba(5, 11, 23, 0.46);
   transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.download-destination__meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.download-destination__label {
-  overflow: hidden;
-  color: rgba(202, 216, 235, 0.68);
-  font-size: 0.5rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  line-height: 1.1;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .download-destination__path {
@@ -24879,7 +24874,7 @@ video {
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-  margin: 0;
+  margin: 0 0 0 auto;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -25345,23 +25340,6 @@ video {
 .queue-action-button--danger {
   position: relative;
   color: #ff9c9c;
-}
-
-.url-input-service-row__batch {
-  flex: 0 0 auto;
-  border: 0;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.008em;
-  color: var(--color-highlight);
-  padding: 7px 9px 7px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(150, 185, 228, 0.13);
-  background: rgba(255, 255, 255, 0.025);
-  cursor: pointer;
-}
-.url-input-service-row__batch:hover, .url-input-service-row__batch:focus-visible {
-  color: var(--color-accent);
 }
 
 .batch-review-modal {
@@ -27202,6 +27180,9 @@ video {
   .downloader-view .url-input-wrapper--downloader .download-destination {
     flex: 1 1 280px;
     justify-content: space-between;
+  }
+  .downloader-view .url-input-wrapper--downloader .download-destination-row {
+    max-width: 100%;
   }
   .downloader-view .url-input-wrapper--downloader .url-input-secondary > .downloads-toolbar {
     margin-left: auto;
@@ -37441,9 +37422,6 @@ body.format-window {
     gap: 6px;
     padding: 4px 6px;
   }
-  .downloader-view .download-destination__meta {
-    min-width: 0;
-  }
   .downloader-view .download-destination__path {
     max-width: min(32vw, 240px);
     overflow: hidden;
@@ -37452,7 +37430,7 @@ body.format-window {
   }
   .downloader-view .download-destination__change,
   .downloader-view .url-input-service-row__batch {
-    min-height: 34px;
+    min-height: 30px;
   }
   .downloader-view .url-input-wrapper--downloader .url-drop-zone {
     min-height: 70px;

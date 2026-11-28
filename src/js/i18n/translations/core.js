@@ -34,7 +34,7 @@ export const coreTranslations = {
     "input.url.label": "URL",
     "input.url.actions": "Действия поля URL",
     "input.url.openSource": "Открыть источник",
-    "input.url.helper": "Вставьте ссылку или перетащите её сюда",
+    "input.url.helper": "Вставьте ссылку или список — список откроется для проверки",
     "input.url.helper.ytDlpMissing":
       "Установите yt-dlp, чтобы вставлять ссылки и запускать загрузки.",
     "input.url.helper.loading": "Получаем превью и проверяем ссылку…",
@@ -243,7 +243,7 @@ export const coreTranslations = {
     "input.url.label": "URL",
     "input.url.actions": "URL field actions",
     "input.url.openSource": "Open source",
-    "input.url.helper": "Paste a link or drop it here",
+    "input.url.helper": "Paste one link or a list to review",
     "input.url.helper.ytDlpMissing":
       "Install yt-dlp to paste links and start downloads.",
     "input.url.helper.loading": "Fetching preview and validating the link...",

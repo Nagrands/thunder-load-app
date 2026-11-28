@@ -69,6 +69,10 @@
     justify-content: space-between;
   }
 
+  .downloader-view .url-input-wrapper--downloader .download-destination-row {
+    max-width: 100%;
+  }
+
   .downloader-view .url-input-wrapper--downloader .url-input-secondary > .downloads-toolbar {
     margin-left: auto;
   }

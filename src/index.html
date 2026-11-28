@@ -149,10 +149,13 @@
             <span id="url-preview-spinner" class="url-preview-spinner hidden" aria-hidden="true" title="Загрузка превью" data-i18n-title="input.url.preview.loading"><i class="fa-solid fa-spinner fa-spin"></i></span>
           </div>
           <div class="button-grid" aria-label="Действия поля URL" data-i18n-aria="input.url.actions">
-            <button id="paste-url" type="button" class="paste-button hidden" aria-label="Вставить из буфера" data-i18n-aria="input.paste" title="Вставить из буфера" data-i18n-title="input.paste">
+            <button id="open-batch-review" type="button" class="url-input-service-row__batch" aria-label="Несколько URL…" data-i18n-aria="batchReview.open" data-bs-toggle="tooltip" data-bs-placement="top" title="Несколько URL…" data-i18n-title="batchReview.open">
+              <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+            </button>
+            <button id="paste-url" type="button" class="paste-button hidden" aria-label="Вставить из буфера" data-i18n-aria="input.paste" data-bs-toggle="tooltip" data-bs-placement="top" title="Вставить из буфера" data-i18n-title="input.paste">
               <i class="fas fa-paste" aria-hidden="true"></i><span data-i18n="input.paste">Вставить</span>
             </button>
-            <button id="clear-url" type="button" class="clear-button hidden" aria-label="Очистить поле URL" data-i18n-aria="input.clear" title="Очистить" data-i18n-title="input.clear">
+            <button id="clear-url" type="button" class="clear-button hidden" aria-label="Очистить поле URL" data-i18n-aria="input.clear" data-bs-toggle="tooltip" data-bs-placement="top" title="Очистить" data-i18n-title="input.clear">
               <i class="fa-solid fa-xmark" aria-hidden="true"></i><span data-i18n="input.url.action.clear">Очистить</span>
             </button>
           </div>
@@ -168,20 +171,16 @@
               aria-atomic="true"
             >
               <span class="url-input-statusline__dot" aria-hidden="true"></span>
-              <span id="url-helper-text" class="url-helper-text" data-i18n="input.url.helper">Вставьте ссылку или перетащите её сюда</span>
+              <span id="url-helper-text" class="url-helper-text" data-i18n="input.url.helper">Вставьте ссылку или список — список откроется для проверки</span>
             </div>
           </div>
 
-          <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
-            <button id="select-folder" type="button" class="download-destination__change" aria-label="Изменить папку загрузки" data-i18n-aria="downloader.destination.change" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить папку загрузки" data-i18n-title="downloader.destination.change">
-              <i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="downloader.destination.change">Изменить папку</span>
-            </button>
-            <span class="download-destination__meta">
-              <span class="download-destination__label" data-i18n="downloader.destination.label">Сохранить в</span>
+          <div class="download-destination-row">
+            <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
               <strong id="download-destination-path" class="download-destination__path" data-i18n="downloader.destination.loading">Загрузка пути…</strong>
-            </span>
-            <button id="open-batch-review" type="button" class="url-input-service-row__batch" aria-label="Несколько URL…" data-i18n-aria="batchReview.open" data-bs-toggle="tooltip" data-bs-placement="top" title="Несколько URL…" data-i18n-title="batchReview.open">
-              <i class="fa-solid fa-list-check" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="batchReview.open">Несколько URL…</span>
+            </div>
+            <button id="select-folder" type="button" class="download-destination__change" aria-label="Изменить папку загрузки" data-i18n-aria="downloader.destination.change" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить папку загрузки" data-i18n-title="downloader.destination.change">
+              <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
             </button>
           </div>
         </div>

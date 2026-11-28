@@ -460,10 +460,6 @@ body.format-window {
     padding: 4px 6px;
   }
 
-  .downloader-view .download-destination__meta {
-    min-width: 0;
-  }
-
   .downloader-view .download-destination__path {
     max-width: min(32vw, 240px);
     overflow: hidden;
@@ -473,7 +469,7 @@ body.format-window {
 
   .downloader-view .download-destination__change,
   .downloader-view .url-input-service-row__batch {
-    min-height: 34px;
+    min-height: 30px;
   }
 
   .downloader-view .url-input-wrapper--downloader .url-drop-zone {
