@@ -256,7 +256,10 @@ function createWindow(
   const macIcns = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICNS");
   const appPng = resolveIconPathFrom(baseAssetsPath, "APP_ICON_PNG");
   const appIco = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICO");
-  const packagedAppIco = path.join(path.dirname(baseAssetsPath), "app-icon.ico");
+  const packagedAppIco = path.join(
+    path.dirname(baseAssetsPath),
+    "app-icon.ico",
+  );
 
   // Load the Windows icon from extraResources so Electron can apply it to the
   // native window and taskbar even when Windows ignores the executable icon.

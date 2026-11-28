@@ -162,8 +162,7 @@ describe("tray runtime behavior", () => {
         minWidth: 800,
         minHeight: 500,
         icon: expect.objectContaining({ isEmpty: expect.any(Function) }),
-        webPreferences: expect.objectContaining({
-        }),
+        webPreferences: expect.objectContaining({}),
       }),
     );
 
@@ -198,7 +197,7 @@ describe("tray runtime behavior", () => {
     expect(tray.setContextMenu).not.toHaveBeenCalled();
   });
 
-  test("keeps the executable icon on the packaged Windows main window", () => {
+  test("sets the packaged Windows app icon on the main window", () => {
     setPlatform("win32");
     const app = new EventEmitter();
     app.getName = () => "Thunder";
@@ -223,11 +222,18 @@ describe("tray runtime behavior", () => {
 
     expect(require("electron").BrowserWindow).toHaveBeenNthCalledWith(
       1,
-      expect.not.objectContaining({ icon: expect.anything() }),
+      expect.objectContaining({
+        icon: expect.objectContaining({ isEmpty: expect.any(Function) }),
+      }),
     );
     expect(
       require("electron").BrowserWindow.mock.results[0].value.setIcon,
-    ).not.toHaveBeenCalled();
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ isEmpty: expect.any(Function) }),
+    );
+    expect(nativeImage.createFromPath).toHaveBeenCalledWith(
+      expect.stringMatching(/[\\/]resources[\\/]app-icon\.ico$/),
+    );
   });
 
   test("creates a template tray image on macOS", () => {
