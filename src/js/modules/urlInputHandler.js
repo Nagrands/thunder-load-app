@@ -1242,7 +1242,8 @@ function initUrlInputHandler() {
     urlInput.focus();
   });
 
-  openBatchButton?.addEventListener("click", () => {
+  openBatchButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
     void openBatchFromText(urlInput.value, "button");
   });
 

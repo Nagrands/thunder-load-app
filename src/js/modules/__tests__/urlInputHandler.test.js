@@ -328,6 +328,21 @@ describe("urlInputHandler", () => {
     expect(input.value).toBe("");
   });
 
+  test("opening batch review does not trigger the parent destination action", async () => {
+    const batchButton = document.getElementById("open-batch-review");
+    const parentClick = jest.fn();
+    batchButton.parentElement.addEventListener("click", parentClick);
+
+    batchButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await flushPromises();
+
+    expect(openBatchReviewMock).toHaveBeenCalledWith({
+      text: "",
+      source: "button",
+    });
+    expect(parentClick).not.toHaveBeenCalled();
+  });
+
   test("shows inline error on blur for invalid URL", () => {
     const { input, error, wrapper } = getState();
     input.value = "http://";
@@ -687,7 +702,11 @@ describe("urlInputHandler", () => {
 
     expect(getVideoInfoMock).not.toHaveBeenCalled();
     expect(previewCard.style.display).toBe("none");
-    expect(document.querySelector(".downloader-view").classList.contains("has-preview")).toBe(false);
+    expect(
+      document
+        .querySelector(".downloader-view")
+        .classList.contains("has-preview"),
+    ).toBe(false);
   });
 
   test("shows preview spinner while waiting and fetching preview", async () => {
@@ -698,7 +717,9 @@ describe("urlInputHandler", () => {
     expect(wrapper.classList.contains("is-preview-loading")).toBe(true);
     expect(container.classList.contains("is-preview-loading")).toBe(true);
     expect(spinner.classList.contains("hidden")).toBe(false);
-    expect(helperText.textContent).toContain("Получаем превью и проверяем ссылку");
+    expect(helperText.textContent).toContain(
+      "Получаем превью и проверяем ссылку",
+    );
 
     jest.advanceTimersByTime(600);
     await flushPromises();
@@ -800,7 +821,9 @@ describe("urlInputHandler", () => {
     expect(pasteBtn.classList.contains("hidden")).toBe(true);
     expect(wrapper.classList.contains("has-value")).toBe(true);
     expect(container.classList.contains("has-value")).toBe(true);
-    expect(helperText.textContent).toContain("Получаем превью и проверяем ссылку");
+    expect(helperText.textContent).toContain(
+      "Получаем превью и проверяем ссылку",
+    );
 
     clearBtn.click();
     expect(input.value).toBe("");
@@ -1210,7 +1233,11 @@ describe("urlInputHandler", () => {
 
     previewCard.querySelector(".preview-close").click();
 
-    expect(document.querySelector(".downloader-view").classList.contains("has-preview")).toBe(false);
+    expect(
+      document
+        .querySelector(".downloader-view")
+        .classList.contains("has-preview"),
+    ).toBe(false);
     expect(clearDownloaderBackgroundPreviewMock).toHaveBeenCalled();
     expect(hideDownloaderLivePreviewMock).toHaveBeenCalled();
   });
