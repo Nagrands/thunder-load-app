@@ -238,7 +238,7 @@ describe("tray runtime behavior", () => {
     expect(
       require("electron").BrowserWindow.mock.results[0].value.setAppDetails,
     ).toHaveBeenCalledWith({
-      appId: "Thunderload",
+      appId: require("../appIdentity.js").APP_USER_MODEL_ID,
       appIconPath: expect.stringMatching(/[\\/]resources[\\/]app-icon\.ico$/),
     });
   });

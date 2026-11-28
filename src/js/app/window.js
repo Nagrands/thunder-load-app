@@ -13,6 +13,7 @@ const {
 } = require("electron");
 const windowStateKeeper = require("electron-window-state");
 const log = require("electron-log");
+const { APP_USER_MODEL_ID } = require("./appIdentity.js");
 const { resolveIconPathFrom } = require("./iconPaths");
 const { showTrayNotification } = require("./notifications.js");
 const { trayIconController } = require("./trayIconController.js");
@@ -313,7 +314,7 @@ function createWindow(
     typeof mainWindow.setAppDetails === "function"
   ) {
     mainWindow.setAppDetails({
-      appId: "Thunderload",
+      appId: APP_USER_MODEL_ID,
       appIconPath: packagedAppIco,
     });
   }

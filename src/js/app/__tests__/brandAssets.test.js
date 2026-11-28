@@ -117,6 +117,15 @@ describe("Thunder brand asset contract", () => {
     );
   });
 
+  test("Windows runtime identity matches the packaged NSIS application ID", () => {
+    const packageJson = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "package.json"), "utf8"),
+    );
+    const { APP_USER_MODEL_ID } = require("../appIdentity.js");
+
+    expect(APP_USER_MODEL_ID).toBe(packageJson.build.appId);
+  });
+
   test("runtime icon paths resolve from Electron app.getAppPath", () => {
     expect(
       resolveIconPathFromApp(

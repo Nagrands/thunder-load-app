@@ -27,6 +27,7 @@ const log = require("electron-log");
 
 const { app, BrowserWindow } = require("electron");
 const { configureLegacyUserDataPath } = require("./app/userDataPath.js");
+const { APP_USER_MODEL_ID } = require("./app/appIdentity.js");
 const { configureDiagnosticsLogger } = require("./app/diagnosticsLogger.js");
 const { processSupervisor } = require("./app/processSupervisor.js");
 const { ShutdownCoordinator } = require("./app/shutdownCoordinator.js");
@@ -52,22 +53,16 @@ const {
 } = require("./app/notifications.js");
 const ClipboardMonitor = require("./app/clipboardMonitor.js");
 const { isValidUrl, isSupportedUrl } = require("./app/utils.js");
-const {
-  disposeAutoUpdater,
-  scheduleAutoUpdateCheck,
-  setupAutoUpdater,
-} = startupMetrics.measure(
-  "require autoUpdater.js",
-  () => require("./app/autoUpdater.js"),
-);
+const { disposeAutoUpdater, scheduleAutoUpdateCheck, setupAutoUpdater } =
+  startupMetrics.measure("require autoUpdater.js", () =>
+    require("./app/autoUpdater.js"),
+  );
 const {
   disposeGlobalShortcuts,
   setupGlobalShortcuts,
 } = require("./app/shortcuts.js");
 const { createWebControlServer } = require("./app/webControlServer.js");
-const {
-  createDownloadPreferences,
-} = require("./app/download/preferences.js");
+const { createDownloadPreferences } = require("./app/download/preferences.js");
 const { createDownloadRuntime } = require("./app/download/runtime.js");
 
 // Initialize store and logging
@@ -84,8 +79,8 @@ const formatWindowController = createFormatWindowController({
 processSupervisor.setLogger(diagnosticsLogger);
 const shutdownCoordinator = new ShutdownCoordinator({ logger: mainLogger });
 
-// Keep the legacy Windows taskbar and notification identity used through 1.5.4.
-app.setAppUserModelId("Thunderload");
+// Match the NSIS shortcut identity so Windows resolves the taskbar app icon.
+app.setAppUserModelId(APP_USER_MODEL_ID);
 
 // Define essential paths
 const historyFilePath = path.join(
@@ -370,8 +365,7 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     dependencies.mainWindow = mainWindow;
-    dependencies.openFormatWindow = () =>
-      formatWindowController.open();
+    dependencies.openFormatWindow = () => formatWindowController.open();
     webControlServer = createWebControlServer({
       appPath: app.getAppPath(),
       store,
