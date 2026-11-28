@@ -256,19 +256,19 @@ function createWindow(
   const macIcns = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICNS");
   const appPng = resolveIconPathFrom(baseAssetsPath, "APP_ICON_PNG");
   const appIco = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICO");
+  const packagedAppIco = path.join(path.dirname(baseAssetsPath), "app-icon.ico");
 
-  // Packaged Windows windows must keep the executable's icon. Setting a
-  // BrowserWindow icon overrides the resource Windows uses for the taskbar.
-  const usePackagedWindowsExecutableIcon =
-    process.platform === "win32" && app.isPackaged;
-  const bwIconCandidates = usePackagedWindowsExecutableIcon
-    ? []
-    : process.platform === "darwin"
+  // Load the Windows icon from extraResources so Electron can apply it to the
+  // native window and taskbar even when Windows ignores the executable icon.
+  const bwIconCandidates =
+    process.platform === "darwin"
       ? app.isPackaged
         ? [macIcns, appPng]
         : [appPng]
       : process.platform === "win32"
-        ? [appIco, appPng]
+        ? app.isPackaged
+          ? [packagedAppIco, appIco, appPng]
+          : [appIco, appPng]
         : [appPng];
 
   const iconImage = bwIconCandidates.length
@@ -276,11 +276,7 @@ function createWindow(
     : null;
   windowLogger.debug?.("window-icon-source", {
     candidates: bwIconCandidates,
-    source: usePackagedWindowsExecutableIcon
-      ? "executable"
-      : iconImage
-        ? "window"
-        : "platform-default",
+    source: iconImage ? "window" : "platform-default",
   });
 
   const mainWindow = new BrowserWindow({
