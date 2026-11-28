@@ -26,6 +26,21 @@ test("language switch preserves the section", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Thunder documentation");
 });
 
+test("theme follows the system and remembers a manual choice across pages", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("ru/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const themeToggle = page.locator("[data-theme-toggle]");
+  await themeToggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(themeToggle).toHaveAttribute("aria-pressed", "false");
+
+  await page.goto("ru/docs/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByRole("button", { name: "Включить тёмную тему" })).toHaveAttribute("aria-pressed", "false");
+});
+
 test("download page exposes official assets", async ({ page }) => {
   await page.goto("en/download/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Download Thunder");
@@ -34,8 +49,14 @@ test("download page exposes official assets", async ({ page }) => {
 
 test("home has no serious accessibility violations", async ({ page }) => {
   await page.goto("en/");
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+  const themeToggle = page.locator("[data-theme-toggle]");
+  for (const theme of ["light", "dark"]) {
+    if (await page.locator("html").getAttribute("data-theme") !== theme) {
+      await themeToggle.click();
+    }
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+  }
 });
 
 test("serves robots.txt and the web manifest from the deploy base", async ({ request }) => {

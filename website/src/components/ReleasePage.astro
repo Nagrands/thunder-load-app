@@ -90,7 +90,7 @@ const breadcrumb = {
     margin-top: 16px;
     align-items: center;
     gap: 7px;
-    color: #7be7ff;
+    color: var(--accent-bright);
     font-weight: 700;
   }
 
@@ -122,7 +122,7 @@ const breadcrumb = {
   .release-notes :global(th),
   .release-notes :global(td) {
     padding: 14px 16px;
-    border-bottom: 1px solid rgb(133 201 255 / 0.13);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 13%, transparent);
     text-align: left;
     vertical-align: top;
   }
@@ -133,8 +133,8 @@ const breadcrumb = {
   }
 
   .release-notes :global(th) {
-    color: #e9f6ff;
-    background: rgb(21 29 41 / 0.72);
+    color: var(--text-strong);
+    background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
   }
 
   .empty-notes {
@@ -158,14 +158,14 @@ const breadcrumb = {
 
   .release-assets span,
   .release-assets small {
-    color: #7a94b1;
+    color: var(--text-muted);
     font-size: 0.76rem;
     text-transform: capitalize;
   }
 
   .release-assets code {
     margin: 8px 0;
-    color: #9eb8d6;
+    color: var(--text-primary);
     word-break: break-all;
     font-size: 0.67rem;
   }

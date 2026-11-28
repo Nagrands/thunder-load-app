@@ -108,8 +108,8 @@ const jsonLd = {
     height: 46px;
     place-items: center;
     border-radius: 14px;
-    color: #7be7ff;
-    background: rgb(45 156 255 / 0.1);
+    color: var(--accent-bright);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
 
   .asset-info h3,
@@ -126,13 +126,13 @@ const jsonLd = {
     display: flex;
     margin-top: 7px;
     gap: 14px;
-    color: #738daa;
+    color: var(--text-muted);
     font-size: 0.74rem;
   }
 
   .asset-info details {
     margin-top: 8px;
-    color: #7fa0c3;
+    color: var(--text-muted);
     font-size: 0.75rem;
   }
 
@@ -165,7 +165,7 @@ const jsonLd = {
   }
 
   .older-list time {
-    color: #7891ad;
+    color: var(--text-muted);
     font-size: 0.78rem;
   }
 

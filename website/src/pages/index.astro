@@ -10,7 +10,7 @@ const enUrl = withBase("en/");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#050914" />
+    <meta name="theme-color" content="#f5f2eb" />
     <meta name="description" content="Thunder — загрузчик и набор инструментов для медиа для Windows и macOS." />
     <link rel="canonical" href={new URL(ruUrl, Astro.site)} />
     <link rel="alternate" hreflang="ru-RU" href={new URL(ruUrl, Astro.site)} />
@@ -18,6 +18,16 @@ const enUrl = withBase("en/");
     <link rel="alternate" hreflang="x-default" href={new URL(ruUrl, Astro.site)} />
     <link rel="icon" href={withBase("favicon.svg")} />
     <title>Thunder</title>
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem("thunder-site-theme");
+        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    </script>
     <script is:inline define:vars={{ ruUrl, enUrl }}>
       const language = (navigator.language || "ru").toLowerCase();
       window.location.replace(language.startsWith("en") ? enUrl : ruUrl);
@@ -37,27 +47,47 @@ const enUrl = withBase("en/");
 </html>
 
 <style>
+  :global(:root), :global(:root[data-theme="light"]) {
+    color-scheme: light;
+    --page: #f5f2eb;
+    --surface: #fffdf8;
+    --surface-raised: #ebe7dd;
+    --text-strong: #272433;
+    --text-primary: #484453;
+    --border: #d8d2e2;
+    --accent: #6947df;
+  }
+  :global(:root[data-theme="dark"]) {
+    color-scheme: dark;
+    --page: #17151f;
+    --surface: #211e2b;
+    --surface-raised: #302b3d;
+    --text-strong: #f6f1ff;
+    --text-primary: #d0cadc;
+    --border: #494257;
+    --accent: #b4a0ff;
+  }
   :global(*) { box-sizing: border-box; }
   :global(body) {
     display: grid;
     min-height: 100svh;
     margin: 0;
     place-items: center;
-    color: #f4f8ff;
-    background: radial-gradient(circle at 50% 35%, #0b4dff33, transparent 35rem), #050914;
+    color: var(--text-strong);
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 35rem), var(--page);
     font-family: Inter, system-ui, sans-serif;
   }
   main { text-align: center; }
-  img { filter: drop-shadow(0 0 24px #16d8ff66); }
+  img { filter: drop-shadow(0 0 24px color-mix(in srgb, var(--accent) 40%, transparent)); }
   h1 { margin: 16px 0 0; font-size: 3rem; }
-  p { color: #9db5d0; }
+  p { color: var(--text-primary); }
   nav { display: flex; justify-content: center; gap: 10px; }
   a {
     padding: 11px 18px;
-    border: 1px solid #85c9ff33;
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
     border-radius: 12px;
-    color: #eaf8ff;
-    background: #151d29bb;
+    color: var(--text-strong);
+    background: color-mix(in srgb, var(--surface-raised) 74%, transparent);
     text-decoration: none;
   }
 </style>

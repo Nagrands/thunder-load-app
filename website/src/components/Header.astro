@@ -1,5 +1,5 @@
 ---
-import { GitFork, Menu } from "@lucide/astro";
+import { GitFork, Menu, Moon, Sun } from "@lucide/astro";
 import type { Locale } from "@/config/site";
 import { SITE } from "@/config/site";
 import { alternateLocale, useTranslations } from "@/i18n";
@@ -33,6 +33,19 @@ const nav = [
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
     <div class="header-actions">
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        data-label-light={locale === "ru" ? "Включить светлую тему" : "Switch to light theme"}
+        data-label-dark={locale === "ru" ? "Включить тёмную тему" : "Switch to dark theme"}
+        aria-label={locale === "ru" ? "Включить тёмную тему" : "Switch to dark theme"}
+        aria-pressed="false"
+      >
+        <Sun size={17} class="theme-icon-light" aria-hidden="true" />
+        <Moon size={17} class="theme-icon-dark" aria-hidden="true" />
+        <span>{locale === "ru" ? "Тема" : "Theme"}</span>
+      </button>
       <a class="language-link" href={otherPath} hreflang={other} aria-label={other === "ru" ? "RU — Русская версия" : "EN — English version"}>
         {other.toUpperCase()}
       </a>
@@ -55,8 +68,8 @@ const nav = [
     top: 0;
     z-index: 50;
     height: var(--header-height);
-    border-bottom: 1px solid rgb(133 201 255 / 0.1);
-    background: rgb(5 9 20 / 0.72);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 10%, transparent);
+    background: color-mix(in srgb, var(--page) 88%, transparent);
     backdrop-filter: blur(20px) saturate(140%);
   }
 
@@ -80,7 +93,7 @@ const nav = [
   }
 
   .brand img {
-    filter: drop-shadow(0 0 12px rgb(22 216 255 / 0.34));
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 34%, transparent));
   }
 
   .desktop-nav {
@@ -90,14 +103,14 @@ const nav = [
   }
 
   .desktop-nav a {
-    color: #9eb5d0;
+    color: var(--text-primary);
     font-size: 0.9rem;
     font-weight: 650;
     transition: color 160ms ease;
   }
 
   .desktop-nav a:hover {
-    color: white;
+    color: var(--text-strong);
   }
 
   .header-actions {
@@ -106,6 +119,32 @@ const nav = [
     gap: 8px;
   }
 
+  .theme-toggle {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-primary);
+    background: var(--surface);
+    font-size: 0.78rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: border-color 160ms ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--text-strong);
+    background: var(--accent-wash);
+  }
+
+  .theme-icon-light { display: none; }
+  :global([data-theme="dark"]) .theme-icon-light { display: block; }
+  :global([data-theme="dark"]) .theme-icon-dark { display: none; }
+
   .language-link,
   .github-link,
   .mobile-menu summary {
@@ -113,10 +152,10 @@ const nav = [
     width: 40px;
     height: 40px;
     place-items: center;
-    border: 1px solid rgb(133 201 255 / 0.14);
+    border: 1px solid color-mix(in srgb, var(--border) 14%, transparent);
     border-radius: 11px;
-    color: #cfe1fa;
-    background: rgb(21 29 41 / 0.5);
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--surface-raised) 50%, transparent);
     font-size: 0.74rem;
     font-weight: 800;
     cursor: pointer;
@@ -142,20 +181,20 @@ const nav = [
     display: grid;
     width: min(280px, calc(100vw - 28px));
     padding: 12px;
-    border: 1px solid rgb(133 201 255 / 0.16);
+    border: 1px solid color-mix(in srgb, var(--border) 16%, transparent);
     border-radius: 16px;
-    background: #0d1523;
-    box-shadow: 0 22px 64px rgb(0 0 0 / 0.44);
+    background: var(--surface);
+    box-shadow: 0 22px 64px color-mix(in srgb, var(--shadow) 44%, transparent);
   }
 
   .mobile-menu nav a {
     padding: 12px;
     border-radius: 10px;
-    color: #cfe1fa;
+    color: var(--text-primary);
   }
 
   .mobile-menu nav a:hover {
-    background: rgb(74 168 255 / 0.1);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
 
   @media (max-width: 850px) {
@@ -166,5 +205,15 @@ const nav = [
     .mobile-menu {
       display: block;
     }
+  }
+
+  @media (max-width: 460px) {
+    .header-inner { gap: 10px; }
+    .header-actions { gap: 5px; }
+    .theme-toggle span { display: none; }
+    .theme-toggle { width: 36px; min-height: 36px; justify-content: center; padding: 0; }
+    .language-link, .github-link, .mobile-menu summary { width: 36px; height: 36px; }
+    .brand { gap: 7px; font-size: 0.85rem; }
+    .brand img { width: 30px; height: 30px; }
   }
 </style>

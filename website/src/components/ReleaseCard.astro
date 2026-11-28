@@ -47,7 +47,7 @@ const assets = downloadableAssets(release);
 
   .release-card time,
   .release-actions span {
-    color: #819ab6;
+    color: var(--text-muted);
     font-size: 0.82rem;
   }
 
@@ -66,14 +66,14 @@ const assets = downloadableAssets(release);
   }
 
   .release-actions a {
-    color: #7be7ff;
+    color: var(--accent-bright);
     font-size: 0.86rem;
     font-weight: 750;
   }
 
   .featured {
-    border-color: rgb(22 216 255 / 0.3);
-    box-shadow: 0 20px 60px rgb(10 139 255 / 0.13);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: 0 20px 60px color-mix(in srgb, var(--accent) 13%, transparent);
   }
 
   @media (max-width: 480px) {

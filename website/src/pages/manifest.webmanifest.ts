@@ -8,8 +8,8 @@ export function GET() {
     start_url: withBase("ru/"),
     scope: withBase(""),
     display: "standalone",
-    background_color: "#050914",
-    theme_color: "#050914",
+    background_color: "#f5f2eb",
+    theme_color: "#6947df",
     icons: [
       {
         src: withBase("icons/app-icon-256.png"),

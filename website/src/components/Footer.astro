@@ -45,8 +45,8 @@ const t = useTranslations(locale);
   .site-footer {
     margin-top: 60px;
     padding: 72px 0 24px;
-    border-top: 1px solid rgb(133 201 255 / 0.1);
-    background: rgb(4 8 19 / 0.6);
+    border-top: 1px solid color-mix(in srgb, var(--border) 10%, transparent);
+    background: color-mix(in srgb, var(--page) 86%, transparent);
   }
 
   .footer-grid {
@@ -63,7 +63,7 @@ const t = useTranslations(locale);
 
   .footer-grid h2 {
     margin-bottom: 8px;
-    color: #7892ae;
+    color: var(--text-muted);
     font-size: 0.72rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -73,12 +73,12 @@ const t = useTranslations(locale);
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #b6c9df;
+    color: var(--text-primary);
     font-size: 0.9rem;
   }
 
   .footer-grid a:hover {
-    color: white;
+    color: var(--text-strong);
   }
 
   .brand-row {
@@ -98,8 +98,8 @@ const t = useTranslations(locale);
     margin-top: 52px;
     padding-top: 22px;
     justify-content: space-between;
-    border-top: 1px solid rgb(133 201 255 / 0.08);
-    color: #6f88a5;
+    border-top: 1px solid color-mix(in srgb, var(--border) 8%, transparent);
+    color: var(--text-muted);
     font-size: 0.78rem;
   }
 

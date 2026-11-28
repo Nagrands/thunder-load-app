@@ -51,14 +51,14 @@ const { locale, title, description, eyebrow, updatedAt, type = "article", jsonLd
   }
 
   aside a {
-    color: #7895b5;
+    color: var(--text-muted);
     font-size: 0.85rem;
     font-weight: 700;
   }
 
   article header {
     padding-bottom: 32px;
-    border-bottom: 1px solid rgb(133 201 255 / 0.12);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 12%, transparent);
   }
 
   article h1 {
@@ -73,7 +73,7 @@ const { locale, title, description, eyebrow, updatedAt, type = "article", jsonLd
   article time {
     display: inline-block;
     margin-top: 15px;
-    color: #6e89a8;
+    color: var(--text-muted);
     font-size: 0.78rem;
   }
 

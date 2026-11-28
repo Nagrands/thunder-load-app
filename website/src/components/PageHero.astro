@@ -18,7 +18,29 @@ const { eyebrow, title, description } = Astro.props;
 
 <style>
   .page-hero {
-    padding: 96px 0 58px;
+    position: relative;
+    padding: clamp(68px, 9vw, 112px) 0 62px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(105deg, var(--accent-wash), color-mix(in srgb, var(--page) 60%, transparent) 58%, var(--page));
+  }
+
+  .page-hero::after {
+    position: absolute;
+    top: -10rem;
+    right: -8rem;
+    width: 30rem;
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+    box-shadow: 0 0 0 35px color-mix(in srgb, var(--lime) 5%, transparent);
+  }
+
+  .page-hero .container {
+    position: relative;
+    z-index: 1;
   }
 
   .page-hero h1 {

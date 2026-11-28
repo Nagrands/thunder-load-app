@@ -308,7 +308,23 @@ const faqJsonLd = {
     min-height: calc(100svh - var(--header-height));
     display: grid;
     align-items: center;
-    padding: 80px 0 100px;
+    padding: 84px 0 112px;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 83% 42%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 34rem);
+  }
+
+  .hero::before {
+    position: absolute;
+    top: 7%;
+    right: -18rem;
+    width: 44rem;
+    aspect-ratio: 1;
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+    box-shadow: 0 0 0 42px color-mix(in srgb, var(--lime) 5%, transparent), 0 0 0 92px color-mix(in srgb, var(--accent) 4%, transparent);
   }
 
   .hero::after {
@@ -317,10 +333,12 @@ const faqJsonLd = {
     height: 220px;
     content: "";
     pointer-events: none;
-    background: linear-gradient(transparent, #050914);
+    background: linear-gradient(transparent, var(--page));
   }
 
   .hero-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 0.92fr 1.08fr;
     align-items: center;
@@ -338,10 +356,10 @@ const faqJsonLd = {
     padding: 7px 12px;
     align-items: center;
     gap: 8px;
-    border: 1px solid rgb(22 216 255 / 0.22);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
     border-radius: 999px;
-    color: #bff7ff;
-    background: rgb(10 139 255 / 0.08);
+    color: var(--accent-bright);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -351,9 +369,9 @@ const faqJsonLd = {
   }
 
   .display-title {
-    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", sans-serif;
-    font-weight: 760;
-    letter-spacing: -0.055em;
+    font-family: "Inter Variable", Inter, system-ui, sans-serif;
+    font-weight: 820;
+    letter-spacing: -0.065em;
   }
 
   .hero-copy > p {
@@ -373,12 +391,12 @@ const faqJsonLd = {
     min-height: 54px;
     padding-inline: 16px;
     border-radius: 16px;
-    box-shadow: inset 0 1px rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 1px color-mix(in srgb, var(--text-strong) 5%, transparent);
   }
 
   .hero-action.button-ghost {
-    border-color: rgb(133 201 255 / 0.14);
-    background: rgb(10 20 36 / 0.38);
+    border-color: color-mix(in srgb, var(--border) 14%, transparent);
+    background: color-mix(in srgb, var(--surface) 38%, transparent);
   }
 
   .hero-trust {
@@ -386,7 +404,7 @@ const faqJsonLd = {
     margin-top: 26px;
     flex-wrap: wrap;
     gap: 12px 22px;
-    color: #7893b0;
+    color: var(--text-muted);
     font-size: 0.78rem;
     font-weight: 650;
   }
@@ -412,11 +430,11 @@ const faqJsonLd = {
     transform-style: preserve-3d;
     transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
     will-change: transform;
-    box-shadow: 0 36px 120px rgb(0 0 0 / 0.48), 0 0 80px rgb(10 139 255 / 0.12);
+    box-shadow: 0 36px 120px color-mix(in srgb, var(--shadow) 48%, transparent), 0 0 80px color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
   .hero-visual:hover .app-frame {
-    box-shadow: 0 42px 140px rgb(0 0 0 / 0.52), 0 0 100px rgb(10 139 255 / 0.2);
+    box-shadow: 0 42px 140px color-mix(in srgb, var(--shadow) 52%, transparent), 0 0 100px color-mix(in srgb, var(--accent) 20%, transparent);
   }
 
   .app-frame img {
@@ -436,12 +454,12 @@ const faqJsonLd = {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #31425a;
+    background: var(--border);
   }
 
   .window-bar small {
     margin-inline: auto;
-    color: #53708f;
+    color: var(--text-muted);
     font-family: Orbitron, sans-serif;
     font-size: 0.53rem;
     letter-spacing: 0.14em;
@@ -450,7 +468,7 @@ const faqJsonLd = {
   .hero-orbit {
     position: absolute;
     z-index: -1;
-    border: 1px solid rgb(22 216 255 / 0.13);
+    border: 1px solid color-mix(in srgb, var(--accent) 13%, transparent);
     border-radius: 50%;
   }
 
@@ -465,13 +483,13 @@ const faqJsonLd = {
 
   .highlights-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
   }
 
   .feature-card {
-    min-height: 300px;
-    padding: 26px;
+    min-height: 250px;
+    padding: 30px;
   }
 
   .feature-card-top {
@@ -486,7 +504,7 @@ const faqJsonLd = {
 
   .feature-card-top > span,
   .product-copy > span {
-    color: rgb(133 201 255 / 0.4);
+    color: color-mix(in srgb, var(--border) 40%, transparent);
     font-family: Orbitron, sans-serif;
     font-size: 0.66rem;
     letter-spacing: 0.14em;
@@ -501,7 +519,7 @@ const faqJsonLd = {
   }
 
   .interface-section {
-    background: linear-gradient(180deg, transparent, rgb(10 139 255 / 0.025), transparent);
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 2.5%, transparent), transparent);
   }
 
   .product-grid {
@@ -518,8 +536,8 @@ const faqJsonLd = {
     padding: 26px;
     align-items: center;
     gap: 20px;
-    border-radius: 20px;
-    color: #7be7ff;
+    border-radius: 24px;
+    color: var(--accent-bright);
     overflow: hidden;
     transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
   }
@@ -533,19 +551,19 @@ const faqJsonLd = {
     border-radius: 50%;
     content: "";
     pointer-events: none;
-    background: rgb(22 216 255 / 0.11);
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
     filter: blur(34px);
   }
 
   .product-card:nth-child(4n + 2)::after,
   .product-card:nth-child(4n + 3)::after {
-    background: rgb(45 156 255 / 0.14);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
   }
 
   .product-card:hover {
-    border-color: rgb(22 216 255 / 0.38);
+    border-color: color-mix(in srgb, var(--accent) 38%, transparent);
     transform: translateY(-5px);
-    box-shadow: 0 28px 80px rgb(0 0 0 / 0.34), 0 0 42px rgb(10 139 255 / 0.08);
+    box-shadow: 0 28px 80px color-mix(in srgb, var(--shadow) 34%, transparent), 0 0 42px color-mix(in srgb, var(--accent) 8%, transparent);
   }
 
   .product-icon {
@@ -553,10 +571,10 @@ const faqJsonLd = {
     width: 54px;
     height: 54px;
     place-items: center;
-    border: 1px solid rgb(22 216 255 / 0.24);
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
     border-radius: 17px;
-    background: linear-gradient(145deg, rgb(22 216 255 / 0.14), rgb(45 156 255 / 0.06));
-    box-shadow: inset 0 1px rgb(255 255 255 / 0.06), 0 12px 34px rgb(10 139 255 / 0.12);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+    box-shadow: inset 0 1px color-mix(in srgb, var(--text-strong) 6%, transparent), 0 12px 34px color-mix(in srgb, var(--accent) 12%, transparent);
   }
 
   .product-copy {
@@ -599,17 +617,17 @@ const faqJsonLd = {
     padding: 16px;
     align-items: center;
     gap: 12px;
-    border: 1px solid rgb(133 201 255 / 0.13);
+    border: 1px solid color-mix(in srgb, var(--border) 13%, transparent);
     border-radius: 15px;
-    background: rgb(21 29 41 / 0.44);
+    background: color-mix(in srgb, var(--surface-raised) 44%, transparent);
     color: var(--text-primary);
     text-decoration: none;
     transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
   }
 
   .service:hover {
-    border-color: rgb(22 216 255 / 0.38);
-    background: rgb(24 39 56 / 0.72);
+    border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+    background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
     transform: translateY(-2px);
   }
 
@@ -624,8 +642,8 @@ const faqJsonLd = {
     height: 34px;
     place-items: center;
     border-radius: 10px;
-    color: #dffaff;
-    background: rgb(45 156 255 / 0.15);
+    color: var(--accent-bright);
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
   }
 
   .service span :global(svg) {
@@ -659,7 +677,7 @@ const faqJsonLd = {
   .platform-card small {
     display: block;
     margin-top: 7px;
-    color: #7c97b5;
+    color: var(--text-muted);
   }
 
   .status {
@@ -670,8 +688,8 @@ const faqJsonLd = {
   }
 
   .status.supported {
-    color: #7dff9f;
-    background: rgb(62 227 107 / 0.08);
+    color: var(--positive);
+    background: color-mix(in srgb, var(--positive) 8%, transparent);
   }
 
   .release-grid {
@@ -685,7 +703,7 @@ const faqJsonLd = {
     margin-top: 24px;
     align-items: center;
     gap: 8px;
-    color: #7be7ff;
+    color: var(--accent-bright);
     font-weight: 750;
   }
 
@@ -701,9 +719,9 @@ const faqJsonLd = {
   }
 
   .faq-list details {
-    border: 1px solid rgb(133 201 255 / 0.13);
+    border: 1px solid color-mix(in srgb, var(--border) 13%, transparent);
     border-radius: 16px;
-    background: rgb(15 23 36 / 0.62);
+    background: color-mix(in srgb, var(--surface-raised) 62%, transparent);
   }
 
   .faq-list summary {
@@ -712,7 +730,7 @@ const faqJsonLd = {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    color: #eff8ff;
+    color: var(--text-strong);
     font-weight: 700;
     cursor: pointer;
     list-style: none;
@@ -723,7 +741,7 @@ const faqJsonLd = {
   }
 
   .faq-list summary span {
-    color: #64d9ff;
+    color: var(--lime);
     font-size: 1.25rem;
     transition: transform 180ms ease;
   }
@@ -751,7 +769,6 @@ const faqJsonLd = {
       --hero-rotate-y: 0deg;
     }
 
-    .highlights-grid,
     .product-grid {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -780,10 +797,12 @@ const faqJsonLd = {
       grid-template-columns: 1fr;
     }
 
-    .highlights-grid,
     .product-grid,
     .service-grid {
       grid-template-columns: 1fr;
     }
+
+    .highlights-grid { grid-template-columns: 1fr; }
+    .feature-card { min-height: auto; }
   }
 </style>

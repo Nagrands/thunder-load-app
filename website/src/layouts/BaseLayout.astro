@@ -40,8 +40,58 @@ const fullTitle = title === "Thunder" ? title : `${title} — Thunder`;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="theme-color" content="#050914" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f5f2eb" />
+    <script is:inline>
+      (() => {
+        const THEME_KEY = "thunder-site-theme";
+        const root = document.documentElement;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+        const readTheme = () => {
+          try {
+            const saved = window.localStorage.getItem(THEME_KEY);
+            if (saved === "light" || saved === "dark") return saved;
+          } catch {}
+          return systemTheme.matches ? "dark" : "light";
+        };
+
+        const applyTheme = (theme) => {
+          root.dataset.theme = theme;
+          themeColor?.setAttribute("content", theme === "dark" ? "#17151f" : "#f5f2eb");
+          document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(theme === "dark"));
+            button.setAttribute(
+              "aria-label",
+              theme === "dark" ? button.dataset.labelLight : button.dataset.labelDark
+            );
+          });
+        };
+
+        applyTheme(readTheme());
+        document.addEventListener("astro:before-swap", (event) => {
+          event.newDocument.documentElement.dataset.theme = root.dataset.theme || readTheme();
+        });
+        document.addEventListener("astro:page-load", () => {
+          applyTheme(readTheme());
+          document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const theme = root.dataset.theme === "dark" ? "light" : "dark";
+              try {
+                window.localStorage.setItem(THEME_KEY, theme);
+              } catch {}
+              applyTheme(theme);
+            });
+          });
+        });
+        systemTheme.addEventListener("change", () => {
+          try {
+            if (window.localStorage.getItem(THEME_KEY)) return;
+          } catch {}
+          applyTheme(readTheme());
+        });
+      })();
+    </script>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex,follow" />}

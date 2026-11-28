@@ -3,17 +3,17 @@
   <desc id="desc">A bright T-shaped download arrow on a deep blue tile.</desc>
   <defs>
     <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#14243A"/>
-      <stop offset="1" stop-color="#040813"/>
+      <stop offset="0" stop-color="#302B3D"/>
+      <stop offset="1" stop-color="#17151F"/>
     </linearGradient>
     <radialGradient id="aura" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#00A8FF" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#00A8FF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#8A6EFF" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#8A6EFF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F8FBFF"/>
-      <stop offset=".42" stop-color="#BFF7FF"/>
-      <stop offset="1" stop-color="#2D9CFF"/>
+      <stop offset="0" stop-color="#F6F1FF"/>
+      <stop offset=".42" stop-color="#B4A0FF"/>
+      <stop offset="1" stop-color="#6947DF"/>
     </linearGradient>
     <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="28"/>
@@ -21,8 +21,8 @@
   </defs>
   <rect x="72" y="72" width="880" height="880" rx="240" fill="url(#tile)"/>
   <rect x="72" y="72" width="880" height="880" rx="240" fill="url(#aura)"/>
-  <path d="M264 224h496l-60 128H574v210h134L512 808 316 562h134V352H324z" fill="#00A8FF" opacity=".42" filter="url(#glow)"/>
+  <path d="M264 224h496l-60 128H574v210h134L512 808 316 562h134V352H324z" fill="#8A6EFF" opacity=".42" filter="url(#glow)"/>
   <path d="M264 224h496l-60 128H574v210h134L512 808 316 562h134V352H324z" fill="url(#mark)"/>
-  <path d="m456 448 118-70v32l-118 70z" fill="#071222"/>
-  <rect x="73.5" y="73.5" width="877" height="877" rx="238.5" fill="none" stroke="#89CFFF" stroke-opacity=".16" stroke-width="3"/>
+  <path d="m456 448 118-70v32l-118 70z" fill="#241744"/>
+  <rect x="73.5" y="73.5" width="877" height="877" rx="238.5" fill="none" stroke="#B4A0FF" stroke-opacity=".16" stroke-width="3"/>
 </svg>
