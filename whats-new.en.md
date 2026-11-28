@@ -11,4 +11,4 @@
 | Web control panel     | The interface now has sidebar navigation and an updated queue view.                                     |
 | Subtitle selection    | Choosing subtitles disables the video and audio selectors to make it clear that only subtitles will be downloaded. Turning subtitles off restores video and audio selection. |
 | Built-in player       | Removed so the app can focus on downloads and media tools.                                                |
-| Windows icon          | Fixed the Thunder app icon shown in the Windows taskbar.                                                   |
+| Windows icon          | The Thunder icon is assigned to the window and its taskbar button.                                       |

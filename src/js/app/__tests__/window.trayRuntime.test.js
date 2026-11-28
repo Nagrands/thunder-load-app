@@ -26,6 +26,7 @@ jest.mock("electron", () => {
       this.getMinimumSize = jest.fn(() => [800, 500]);
       this.setSize = jest.fn();
       this.setIcon = jest.fn();
+      this.setAppDetails = jest.fn();
       this.loadFile = jest.fn(() => Promise.resolve());
       this.setMenuBarVisibility = jest.fn();
       this.once = jest.fn((event, cb) => {
@@ -234,6 +235,12 @@ describe("tray runtime behavior", () => {
     expect(nativeImage.createFromPath).toHaveBeenCalledWith(
       expect.stringMatching(/[\\/]resources[\\/]app-icon\.ico$/),
     );
+    expect(
+      require("electron").BrowserWindow.mock.results[0].value.setAppDetails,
+    ).toHaveBeenCalledWith({
+      appId: "Thunderload",
+      appIconPath: expect.stringMatching(/[\\/]resources[\\/]app-icon\.ico$/),
+    });
   });
 
   test("creates a template tray image on macOS", () => {

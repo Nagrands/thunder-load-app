@@ -307,6 +307,16 @@ function createWindow(
   if (iconImage && typeof mainWindow.setIcon === "function") {
     mainWindow.setIcon(iconImage);
   }
+  if (
+    process.platform === "win32" &&
+    app.isPackaged &&
+    typeof mainWindow.setAppDetails === "function"
+  ) {
+    mainWindow.setAppDetails({
+      appId: "Thunderload",
+      appIconPath: packagedAppIco,
+    });
+  }
 
   mainWindow.once("ready-to-show", () => {
     mainWindow.show(); // обязательно вызываем show()
