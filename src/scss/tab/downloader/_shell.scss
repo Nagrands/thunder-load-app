@@ -151,30 +151,61 @@
 
   .download-destination {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 7px;
+    gap: 9px;
     min-width: 0;
-    flex: 1 1 auto;
-    min-height: 30px;
-    padding: 0 5px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
+    flex: 1 1 360px;
+    max-width: min(58%, 720px);
+    min-height: 46px;
+    padding: 4px 8px;
+    border: 1px solid rgba(150, 185, 228, 0.13);
+    border-radius: 12px;
+    background: rgba(4, 10, 20, 0.24);
     box-shadow: none;
     cursor: pointer;
     transition: border-color 150ms ease, background-color 150ms ease;
 
     &:hover,
     &:focus-visible {
-      border-color: transparent;
-      background: rgba(var(--color-accent-rgb), 0.07);
+      border-color: rgba(var(--color-accent-rgb), 0.32);
+      background: rgba(var(--color-accent-rgb), 0.055);
     }
 
     &:focus-visible {
       outline: 2px solid rgba(var(--color-accent-rgb), 0.62);
       outline-offset: 2px;
     }
+  }
+
+  .download-destination__change {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 1px solid rgba(var(--color-accent-rgb), 0.16);
+    border-radius: 9px;
+    background: rgba(var(--color-accent-rgb), 0.08);
+    color: rgba(225, 236, 252, 0.86);
+  }
+
+  .download-destination__meta {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .download-destination__label {
+    color: rgba(180, 198, 220, 0.62);
+    font-size: 0.59rem;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    line-height: 1.1;
+    text-transform: uppercase;
   }
 
   .download-destination-row {
@@ -195,8 +226,9 @@
     min-width: 0;
     max-width: 100%;
     color: rgba(225, 236, 252, 0.82);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-weight: 600;
+    line-height: 1.2;
     transition: color 150ms ease;
   }
 
@@ -207,8 +239,8 @@
   .download-destination__open,
   .download-destination__change,
   .url-input-service-row__batch {
-    min-height: 30px;
-    border-radius: 8px;
+    min-height: 32px;
+    border-radius: 9px;
     font-size: 0.68rem;
   }
 
@@ -220,14 +252,14 @@
 
   .download-destination__change {
     flex: 0 0 auto;
-    width: 28px;
-    min-width: 28px;
+    width: 32px;
+    min-width: 32px;
     justify-content: center;
     padding: 0;
     font-size: 0.66rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    background: transparent;
+    border: 1px solid rgba(var(--color-accent-rgb), 0.16);
+    border-radius: 9px;
+    background: rgba(var(--color-accent-rgb), 0.08);
     color: rgba(225, 236, 252, 0.72);
     box-shadow: none;
     cursor: pointer;
@@ -238,6 +270,15 @@
       color: #f4f8ff;
       box-shadow: none;
     }
+  }
+
+  .download-destination .url-input-service-row__batch {
+    width: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 1px solid rgba(150, 185, 228, 0.12);
+    background: rgba(255, 255, 255, 0.035);
   }
 
   .url-drop-zone {
@@ -615,25 +656,25 @@
   gap: 4px;
   max-width: 100%;
   margin: 0;
-  padding: 3px;
-  border: 1px solid rgba(150, 185, 228, 0.1);
-  border-radius: 10px;
-  background: rgba(4, 10, 20, 0.28);
+  padding: 4px;
+  border: 1px solid rgba(150, 185, 228, 0.13);
+  border-radius: 12px;
+  background: rgba(4, 10, 20, 0.38);
 }
 
 .downloader-view .url-input-wrapper--downloader .downloads-toolbar .queue-action-button {
   width: auto;
   min-width: 0;
-  min-height: 30px;
+  min-height: 36px;
   flex: 0 1 auto;
   gap: 7px;
-  padding: 0 9px;
+  padding: 0 11px;
   border: 1px solid transparent;
   border-radius: 8px;
   color: rgba(225, 236, 252, 0.82);
   background: transparent;
   box-shadow: none;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   transform: none;
 }
 

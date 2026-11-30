@@ -66,6 +66,7 @@
 
   .downloader-view .url-input-wrapper--downloader .download-destination {
     flex: 1 1 280px;
+    max-width: 100%;
     justify-content: space-between;
   }
 
