@@ -148,6 +148,7 @@ function normalizeHistoryEntry(input = {}) {
     error: normalizeError(entry, status),
     quality: String(entry.quality || ""),
     downloadKind: String(entry.downloadKind || ""),
+    retryOfHistoryId: String(entry.retryOfHistoryId || ""),
     thumbnail: String(entry.thumbnail || ""),
     thumbnailCacheFile: String(entry.thumbnailCacheFile || ""),
   };

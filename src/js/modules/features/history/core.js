@@ -1661,6 +1661,12 @@ const isAudioEntry = (entry) => {
   return /audio/i.test(quality) || /audio only/i.test(quality);
 };
 
+const isSubtitleEntry = (entry) =>
+  String(entry?.downloadKind || "").toLowerCase() === "subtitle" ||
+  /^subtitle\s*:/i.test(
+    String(entry?.quality || entry?.resolution || entry?.format || ""),
+  );
+
 const getHistoryRetryStateKey = (entry) =>
   entry?.retryable === false
     ? "history.failed.retryState.needsAction"
@@ -2156,6 +2162,19 @@ function isFailedHistoryEntry(entry) {
   return entry?.downloadStatus === "failed" || entry?.error === true;
 }
 
+function getSuccessfulRetryForHistoryEntry(entry) {
+  const entryId = String(entry?.id || "");
+  if (!entryId || !isFailedHistoryEntry(entry)) return null;
+  const historyEntries = getHistoryData();
+  return (
+    (Array.isArray(historyEntries) ? historyEntries : []).find(
+      (candidate) =>
+        String(candidate?.retryOfHistoryId || "") === entryId &&
+        !isFailedHistoryEntry(candidate),
+    ) || null
+  );
+}
+
 function createLogEntry(entry, groupKey = "unknown") {
   const el = document.createElement("div");
   el.className = "log-entry history-row";
@@ -2179,6 +2198,7 @@ function createLogEntry(entry, groupKey = "unknown") {
   const hasPreview = Boolean(entry?.thumbnail);
   const thumbSrc = hasPreview ? entry.thumbnail : HISTORY_IMAGE_PLACEHOLDER;
   const isAudio = isAudioEntry(entry);
+  const isSubtitle = isSubtitleEntry(entry);
 
   const checkboxId = `history-select-${entry.id || ""}`;
 
@@ -2260,9 +2280,34 @@ function createLogEntry(entry, groupKey = "unknown") {
     badges.appendChild(hostBadge);
   }
   const mediaBadgeParts = [];
-  if (entry.resolution) mediaBadgeParts.push(entry.resolution);
-  if (entry.fps) mediaBadgeParts.push(`${entry.fps}fps`);
-  if (mediaBadgeParts.length > 0) {
+  if (isSubtitle) {
+    const rawQuality = String(entry.quality || entry.resolution || "");
+    const subtitleLanguage = rawQuality.match(/^subtitle\s*:\s*(.+)$/i)?.[1]?.trim() || "";
+    const subtitleBadge = document.createElement("span");
+    subtitleBadge.className = "history-badge history-badge--subtitle";
+    subtitleBadge.title = subtitleLanguage
+      ? `${t("history.badge.subtitles")} · ${subtitleLanguage}`
+      : t("history.badge.subtitles");
+    subtitleBadge.setAttribute("aria-label", subtitleBadge.title);
+    const subtitleIcon = document.createElement("i");
+    subtitleIcon.setAttribute("data-lucide", "captions");
+    subtitleIcon.setAttribute("aria-hidden", "true");
+    subtitleBadge.appendChild(subtitleIcon);
+    const subtitleLabel = document.createElement("span");
+    subtitleLabel.textContent = t("history.badge.subtitles");
+    subtitleBadge.appendChild(subtitleLabel);
+    if (subtitleLanguage) {
+      const languageBadge = document.createElement("span");
+      languageBadge.className = "history-badge__language";
+      languageBadge.textContent = subtitleLanguage.toLocaleUpperCase();
+      subtitleBadge.appendChild(languageBadge);
+    }
+    badges.appendChild(subtitleBadge);
+  } else {
+    if (entry.resolution) mediaBadgeParts.push(entry.resolution);
+    if (entry.fps) mediaBadgeParts.push(`${entry.fps}fps`);
+  }
+  if (!isSubtitle && mediaBadgeParts.length > 0) {
     const mediaBadge = document.createElement("span");
     mediaBadge.className =
       "history-badge history-badge--quality history-badge--media";
@@ -2271,7 +2316,7 @@ function createLogEntry(entry, groupKey = "unknown") {
     }
     mediaBadge.textContent = mediaBadgeParts.join(" ");
     badges.appendChild(mediaBadge);
-  } else if (entry.quality) {
+  } else if (!isSubtitle && entry.quality) {
     const qualityBadge = document.createElement("span");
     qualityBadge.className = "history-badge history-badge--quality";
     qualityBadge.textContent = entry.quality;
@@ -2298,6 +2343,31 @@ function createLogEntry(entry, groupKey = "unknown") {
     failedBadge.textContent = t("history.failed.badge");
     statusCluster.appendChild(failedBadge);
     el.classList.add("history-row--error");
+
+    const successfulRetry = getSuccessfulRetryForHistoryEntry(entry);
+    if (successfulRetry?.filePath) {
+      const retrySucceededButton = document.createElement("button");
+      retrySucceededButton.type = "button";
+      retrySucceededButton.className =
+        "history-badge history-badge--retry-success";
+      retrySucceededButton.title = t("history.failed.retrySucceededHint");
+      retrySucceededButton.setAttribute(
+        "aria-label",
+        t("history.failed.retrySucceededHint"),
+      );
+      const retrySucceededLabel = document.createElement("span");
+      retrySucceededLabel.textContent = t("history.failed.retrySucceeded");
+      const retrySucceededIcon = document.createElement("i");
+      retrySucceededIcon.setAttribute("data-lucide", "external-link");
+      retrySucceededIcon.setAttribute("aria-hidden", "true");
+      retrySucceededButton.append(retrySucceededLabel, retrySucceededIcon);
+      retrySucceededButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void openHistoryCardFile(successfulRetry);
+      });
+      statusCluster.appendChild(retrySucceededButton);
+    }
   }
 
   titleRow.append(name);

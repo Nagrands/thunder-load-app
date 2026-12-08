@@ -129,6 +129,69 @@ describe("download runtime", () => {
     await request;
   });
 
+  test("refreshes metadata and verifies the selected subtitle source before downloading", async () => {
+    const { engine, runtime } = createFixture();
+    const quality = {
+      type: "subtitle-only",
+      downloadKind: "subtitle",
+      subtitleLang: "pt-BR",
+      subtitleSource: "manual",
+    };
+    engine.getVideoInfo.mockResolvedValueOnce({
+      title: "Fixture",
+      formats: [],
+      subtitles: {},
+      automatic_captions: { "pt-BR": [] },
+    });
+
+    const result = await runtime.start({
+      event: {},
+      url: "https://example.com/video",
+      quality,
+    });
+
+    expect(engine.getVideoInfo).toHaveBeenCalledWith(
+      "https://example.com/video",
+      expect.any(Object),
+      { forceRefresh: true },
+    );
+    expect(result).toMatchObject({
+      success: false,
+      errorCode: "SUBTITLE_TRACK_UNAVAILABLE",
+      retryable: false,
+      subtitleFallbackQuality: { ...quality, subtitleSource: "automatic" },
+    });
+    expect(engine.downloadMedia).not.toHaveBeenCalled();
+  });
+
+  test("does not offer a fallback when the other subtitle source lacks that language", async () => {
+    const { engine, runtime } = createFixture();
+    engine.getVideoInfo.mockResolvedValueOnce({
+      title: "Fixture",
+      formats: [],
+      subtitles: {},
+      automatic_captions: { en: [] },
+    });
+
+    const result = await runtime.start({
+      event: {},
+      url: "https://example.com/video",
+      quality: {
+        type: "subtitle-only",
+        downloadKind: "subtitle",
+        subtitleLang: "ru",
+        subtitleSource: "manual",
+      },
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      errorCode: "SUBTITLE_TRACK_UNAVAILABLE",
+      subtitleFallbackQuality: null,
+    });
+    expect(engine.downloadMedia).not.toHaveBeenCalled();
+  });
+
   test("dispose cancels all owned tokens and is idempotent", async () => {
     const { engine, runtime } = createFixture();
     const media = deferred();

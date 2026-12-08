@@ -173,6 +173,16 @@ describe("HistoryRepository", () => {
     );
   });
 
+  test("preserves links from failed attempts to successful retry entries", () => {
+    expect(
+      normalizeHistoryEntry({
+        id: "retry-success",
+        sourceUrl: "https://example.com/video",
+        retryOfHistoryId: "failed-entry",
+      }),
+    ).toMatchObject({ retryOfHistoryId: "failed-entry" });
+  });
+
   test("limits parallel file inspections", async () => {
     const { __test } = require("../historyIpcHandlers");
     let active = 0;

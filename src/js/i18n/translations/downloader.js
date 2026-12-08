@@ -257,6 +257,18 @@ export const downloaderTranslations = {
     "download.inProgress": "Загрузка в процессе — {summary}.",
     "download.pool.full": "Лимит одновременных загрузок достигнут.",
     "download.error.retry": "Не удалось загрузить. Повторите попытку.",
+    "download.error.subtitleTrackUnavailable":
+      "Выбранная дорожка больше недоступна. Обновите список субтитров и выберите другую дорожку.",
+    "download.error.subtitleNotSaved":
+      "Источник не создал файл субтитров. Обновите список дорожек и попробуйте другой вариант.",
+    "download.error.subtitleConversionFailed":
+      "Субтитры скачаны, но не удалось преобразовать их в SRT. Попробуйте другую дорожку.",
+    "download.subtitleFallback.title": "Другие субтитры доступны",
+    "download.subtitleFallback.subtitle": "Выбранная дорожка больше недоступна",
+    "download.subtitleFallback.message":
+      "Для языка {lang} доступен другой вариант: {source}. Скачать его?",
+    "download.subtitleFallback.confirm": "Скачать вариант",
+    "download.subtitleFallback.cancel": "Оставить как есть",
     "download.error.networkTimeout":
       "Не удалось получить данные от источника. Проверьте подключение и повторите попытку.",
     "download.error.unsupportedUrl": "Этот URL не поддерживается.",
@@ -387,6 +399,9 @@ export const downloaderTranslations = {
     "queue.reason.permissionDenied": "Нет доступа",
     "queue.reason.youtubeRateLimit": "Лимит YouTube",
     "queue.reason.unknown": "Нужна проверка",
+    "queue.reason.subtitleTrackUnavailable": "Дорожка субтитров недоступна",
+    "queue.reason.subtitleNotSaved": "Файл субтитров не создан",
+    "queue.reason.subtitleConversionFailed": "Ошибка преобразования субтитров",
     "queue.reason.historySaveFailed": "Не записано в Историю",
     "queue.migration.historyFailed":
       "Не удалось перенести завершённые задачи в Историю. Файлы оставлены в очереди для восстановления.",
@@ -665,6 +680,18 @@ export const downloaderTranslations = {
     "download.inProgress": "Download in progress — {summary}.",
     "download.pool.full": "Parallel download limit reached.",
     "download.error.retry": "Download failed. Please try again.",
+    "download.error.subtitleTrackUnavailable":
+      "The selected subtitle track is no longer available. Refresh the subtitle list and choose another track.",
+    "download.error.subtitleNotSaved":
+      "The source did not create a subtitle file. Refresh the track list and try another option.",
+    "download.error.subtitleConversionFailed":
+      "The subtitles downloaded, but could not be converted to SRT. Try another track.",
+    "download.subtitleFallback.title": "Another subtitle track is available",
+    "download.subtitleFallback.subtitle": "The selected track is no longer available",
+    "download.subtitleFallback.message":
+      "Another {source} track is available for {lang}. Download it instead?",
+    "download.subtitleFallback.confirm": "Download this track",
+    "download.subtitleFallback.cancel": "Keep selection",
     "download.error.networkTimeout":
       "Could not fetch data from the source. Check your connection and try again.",
     "download.error.unsupportedUrl": "This URL is not supported.",
@@ -796,6 +823,9 @@ export const downloaderTranslations = {
     "queue.reason.permissionDenied": "Permission denied",
     "queue.reason.youtubeRateLimit": "YouTube rate limit",
     "queue.reason.unknown": "Needs review",
+    "queue.reason.subtitleTrackUnavailable": "Subtitle track unavailable",
+    "queue.reason.subtitleNotSaved": "Subtitle file not created",
+    "queue.reason.subtitleConversionFailed": "Subtitle conversion failed",
     "queue.reason.historySaveFailed": "Not saved to History",
     "queue.migration.historyFailed":
       "Completed jobs could not be moved to History. Their files remain recoverable in the queue.",

@@ -858,6 +858,7 @@ function resolveDownloadKind(payloadOrEntry) {
   if (/(audio|mp3|m4a|aac|opus|ogg|flac|wav)/i.test(value)) {
     return "audio";
   }
+  if (/(subtitle|caption|субтитр)/i.test(value)) return "subtitle";
   return "video";
 }
 
@@ -892,6 +893,15 @@ function getQueueSignature(url, quality) {
 function buildDownloadedUrlMap(entries = []) {
   const map = new Map();
   for (const entry of entries) {
+    if (
+      entry?.downloadStatus === "failed" ||
+      entry?.status === "failed" ||
+      entry?.status === "error" ||
+      entry?.error === true ||
+      (entry?.error && typeof entry.error === "object")
+    ) {
+      continue;
+    }
     const raw = entry?.sourceUrl || entry?.url || "";
     if (!raw) continue;
     const normalized = normalizeUrl(raw);
@@ -900,6 +910,41 @@ function buildDownloadedUrlMap(entries = []) {
     map.get(normalized).add(resolveDownloadKind(entry));
   }
   return map;
+}
+
+function getUnresolvedFailedHistoryEntryId(url, downloadKind) {
+  const normalizedUrl = normalizeUrl(url);
+  if (!normalizedUrl) return "";
+  const historyEntries = getHistoryData();
+  const entries = Array.isArray(historyEntries) ? historyEntries : [];
+  const resolvedFailureIds = new Set(
+    entries
+      .filter((entry) => entry?.retryOfHistoryId)
+      .map((entry) => String(entry.retryOfHistoryId)),
+  );
+  const timestampOf = (entry) => {
+    const value = entry?.timestamp || entry?.createdAt || entry?.dateTime || "";
+    const timestamp = new Date(value).getTime();
+    return Number.isFinite(timestamp) ? timestamp : 0;
+  };
+  return entries
+    .filter((entry) => {
+      const failed =
+        entry?.downloadStatus === "failed" ||
+        entry?.status === "failed" ||
+        entry?.status === "error" ||
+        entry?.error === true ||
+        (entry?.error && typeof entry.error === "object");
+      const entryId = String(entry?.id || "");
+      return (
+        failed &&
+        entryId &&
+        !resolvedFailureIds.has(entryId) &&
+        normalizeUrl(entry?.sourceUrl || entry?.url || "") === normalizedUrl &&
+        resolveDownloadKind(entry) === downloadKind
+      );
+    })
+    .sort((left, right) => timestampOf(right) - timestampOf(left))[0]?.id || "";
 }
 
 async function filterHistoryEntriesWithExistingFiles(entries = []) {
@@ -1541,6 +1586,10 @@ function buildHistoryEntryFromQueueJob(task) {
     filePath: task?.filePath || "",
     quality: getQueueQualityLabel(task?.quality),
     downloadKind: resolveDownloadKind(task),
+    retryOfHistoryId: getUnresolvedFailedHistoryEntryId(
+      task?.url,
+      resolveDownloadKind(task),
+    ),
     sourceUrl: task?.url || "",
     dateTime: new Date(timestamp).toLocaleString("ru-RU", { hour12: false }),
     downloadStatus: "done",
@@ -1635,6 +1684,25 @@ const downloadVideo = async (url, quality, options = {}) => {
     }
 
     if (response?.success === false || response?.errorCode) {
+      if (response?.subtitleFallbackQuality) {
+        const fallbackSource =
+          response.subtitleFallbackQuality.subtitleSource === "automatic"
+            ? t("quality.subtitle.sourceAutomatic")
+            : t("quality.subtitle.sourceManual");
+        const useFallback = await showConfirmationDialog({
+          title: t("download.subtitleFallback.title"),
+          subtitle: t("download.subtitleFallback.subtitle"),
+          message: t("download.subtitleFallback.message", {
+            lang: response.subtitleFallbackQuality.subtitleLang,
+            source: fallbackSource,
+          }),
+          confirmText: t("download.subtitleFallback.confirm"),
+          cancelText: t("download.subtitleFallback.cancel"),
+        });
+        if (useFallback) {
+          return downloadVideo(url, response.subtitleFallbackQuality, options);
+        }
+      }
       const errorDetails = getDownloadErrorDetails(
         response?.errorCode
           ? {
@@ -1715,6 +1783,10 @@ const downloadVideo = async (url, quality, options = {}) => {
         filePath,
         quality: actualQuality,
         downloadKind: requestedDownloadKind,
+        retryOfHistoryId: getUnresolvedFailedHistoryEntryId(
+          sourceUrl || url,
+          requestedDownloadKind,
+        ),
         dateTime: currentDateTime,
         thumbnail,
         thumbnailCacheFile,
@@ -1864,9 +1936,8 @@ const initiateDownload = async (url, quality, options = {}) => {
             resolvedTitle || makeQueueTitle(url) || makeQueueUrlLabel(url),
           filePath: "",
           quality:
-            typeof quality === "string"
-              ? quality
-              : quality?.label || t("quality.custom"),
+            getQueueQualityLabel(quality),
+          downloadKind: resolveDownloadKind(quality),
           sourceUrl: url,
           dateTime: new Date().toLocaleString("ru-RU", { hour12: false }),
           downloadStatus: "failed",
@@ -2730,6 +2801,8 @@ export {
   persistQueue,
   getWebControlSnapshot,
   handleWebControlDownloaderAction,
+  buildDownloadedUrlMap as _buildDownloadedUrlMap,
+  getUnresolvedFailedHistoryEntryId as _getUnresolvedFailedHistoryEntryId,
   resolveDownloadKind as _resolveDownloadKind,
   getQueueSignature as _getQueueSignature,
 };

@@ -92,6 +92,9 @@ export async function normalizeEntry(entry, fileMetadata = null) {
     durationSec: toOptionalNumber(entry.durationSec),
     sizeBytes,
     downloadKind: entry.downloadKind || "",
+    retryOfHistoryId: entry.retryOfHistoryId
+      ? String(entry.retryOfHistoryId)
+      : "",
     downloadStatus: isFailed ? "failed" : "done",
     error: isFailed,
     errorCode: structuredError?.code || entry.errorCode || "",

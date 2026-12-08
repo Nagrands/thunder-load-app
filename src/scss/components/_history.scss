@@ -2836,6 +2836,58 @@
   background: rgba(6, 10, 18, 0.44);
 }
 
+.history-badge--subtitle {
+  gap: 6px;
+  padding-inline: 8px;
+  border-color: rgba(167, 139, 250, 0.34);
+  border-radius: 999px;
+  background: linear-gradient(
+    120deg,
+    rgba(139, 92, 246, 0.2),
+    rgba(99, 102, 241, 0.12)
+  );
+  color: #ddd6fe;
+
+  i[data-lucide],
+  svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+  }
+}
+
+.history-badge__language {
+  margin-left: 1px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.34);
+  color: #f5f3ff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.history-badge--retry-success {
+  gap: 5px;
+  padding-inline: 8px;
+  border-color: rgba(74, 222, 128, 0.34);
+  background: rgba(34, 197, 94, 0.12);
+  color: #bbf7d0;
+  cursor: pointer;
+
+  i[data-lucide],
+  svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+  }
+
+  &:hover {
+    border-color: rgba(74, 222, 128, 0.6);
+    background: rgba(34, 197, 94, 0.2);
+  }
+}
+
 .history-row__details-value {
   min-width: 0;
   color: #e7edf7;

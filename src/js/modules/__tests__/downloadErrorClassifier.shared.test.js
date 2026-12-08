@@ -27,6 +27,46 @@ describe("downloadErrorClassifier shared helper", () => {
     });
   });
 
+  test.each([
+    [
+      "ERR_SUBTITLE_TRACK_UNAVAILABLE: no track",
+      "SUBTITLE_TRACK_UNAVAILABLE",
+      "download.error.subtitleTrackUnavailable",
+      "queue.reason.subtitleTrackUnavailable",
+      "history.failed.reason.subtitleTrackUnavailable",
+    ],
+    [
+      "ERR_SUBTITLE_NOT_SAVED: no output file",
+      "SUBTITLE_NOT_SAVED",
+      "download.error.subtitleNotSaved",
+      "queue.reason.subtitleNotSaved",
+      "history.failed.reason.subtitleNotSaved",
+    ],
+    [
+      "ERR_SUBTITLE_CONVERSION_FAILED: ffmpeg error",
+      "SUBTITLE_CONVERSION_FAILED",
+      "download.error.subtitleConversionFailed",
+      "queue.reason.subtitleConversionFailed",
+      "history.failed.reason.subtitleConversionFailed",
+    ],
+  ])(
+    "classifies subtitle failure stages: %s",
+    async (message, code, toastKey, queueReasonKey, historyReasonKey) => {
+      await import("../../shared/downloadErrorClassifier.shared.js");
+      const { classifyDownloadError, getDownloadErrorMetaByCode } =
+        globalThis.__thunderDownloadErrorClassifier;
+      expect(classifyDownloadError(new Error(message))).toMatchObject({
+        code,
+        retryable: false,
+        toastKey,
+      });
+      expect(getDownloadErrorMetaByCode(code)).toMatchObject({
+        queueReasonKey,
+        historyReasonKey,
+      });
+    },
+  );
+
   test("classifies network timeout with neutral default message", async () => {
     await import("../../shared/downloadErrorClassifier.shared.js");
     const { classifyDownloadError, getDownloadErrorMetaByCode } =

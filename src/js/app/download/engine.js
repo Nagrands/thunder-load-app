@@ -1537,7 +1537,7 @@ function isYoutubeRateLimitError(stderrOutput = "") {
 }
 
 function isYtDlpTransientNetworkError(stderrOutput = "") {
-  return /Read timed out|timed out|Unable to download API page|TransportError|Connection reset by peer|Temporary failure in name resolution|Network is unreachable|TLS handshake timeout|Connection timed out/i.test(
+  return /Read timed out|timed out|Unable to download API page|TransportError|Connection reset by peer|Temporary failure in name resolution|Network is unreachable|TLS handshake timeout|Connection timed out|HTTP Error 5\d\d(?::|\b)/i.test(
     String(stderrOutput || ""),
   );
 }
@@ -1735,6 +1735,8 @@ function makeYtDlpExitError(code, stderrOutput = "") {
   const lastLine = reason.split("\n").filter(Boolean).slice(-1)[0] || "";
   const suffix = lastLine ? `: ${lastLine}` : "";
   const error = new Error(`yt-dlp exited with code ${code}${suffix}`);
+  error.exitCode = code;
+  error.diagnosticOutput = getDiagnosticTail(reason, 4000);
   const classified = classifyYtDlpErrorMessage(reason || lastLine);
   if (classified) {
     error.message = `${classified.code}: ${classified.detail}`;
@@ -1742,9 +1744,23 @@ function makeYtDlpExitError(code, stderrOutput = "") {
   return error;
 }
 
-function shouldRetryYtDlpDownload(url, error, attempt) {
+function getDiagnosticTail(value, maxLength = 1000) {
+  const lines = String(value || "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const tail = lines.slice(-8).join("\n");
+  return tail.length > maxLength ? tail.slice(-maxLength) : tail;
+}
+
+function shouldRetryYtDlpDownload(
+  url,
+  error,
+  attempt,
+  { retryTransientNetwork = false } = {},
+) {
   return (
-    isYouTubeUrl(url) &&
+    (isYouTubeUrl(url) || retryTransientNetwork) &&
     !isCancelError(error) &&
     String(error?.message || "").startsWith("ERR_YTDLP_NETWORK_TIMEOUT:") &&
     attempt < YTDLP_DOWNLOAD_RETRY_MAX_ATTEMPTS
@@ -1968,6 +1984,14 @@ function getVideoInfo(url, token = null, { forceRefresh = false } = {}) {
   }
   if (forceRefresh) {
     videoInfoCache.delete(key);
+    const inFlight = videoInfoInFlight.get(key);
+    if (inFlight) {
+      // Do not mistake an already-running (possibly stale) metadata request
+      // for the requested refresh. Let it settle, then make a new request.
+      return inFlight
+        .catch(() => null)
+        .then(() => getVideoInfo(url, token, { forceRefresh: true }));
+    }
   } else if (videoInfoCache.has(key)) {
     const cached = videoInfoCache.get(key);
     if (Date.now() - cached.timestamp < getVideoInfoCacheTtl(cached.data)) {
@@ -2054,9 +2078,11 @@ function spawnDownloadProcess(
     processKey = "videoDownload",
     token = null,
     retryable = true,
+    retryTransientNetwork = false,
+    diagnosticContext = null,
   } = options;
   const processStore = getProcessStore(token);
-  const runOnce = () =>
+  const runOnce = (attempt) =>
     new Promise((resolve, reject) => {
       const ffmpegDir = resolveRuntimeFfmpegDir();
       resolveUsableYtDlpBinary(token)
@@ -2124,9 +2150,29 @@ function spawnDownloadProcess(
               );
             }
             if (code !== 0) {
-              return reject(makeYtDlpExitError(code, stderrOutput));
+              const subtitleTrackUnavailable =
+                diagnosticContext?.mode === "subtitle-only" &&
+                /no subtitles|subtitle.{0,30}(?:not available|unavailable)|requested format.{0,30}not available/i.test(
+                  stderrOutput,
+                );
+              const error = subtitleTrackUnavailable
+                ? new Error(
+                    `ERR_SUBTITLE_TRACK_UNAVAILABLE: ${getDiagnosticTail(stderrOutput)}`,
+                  )
+                : makeYtDlpExitError(code, stderrOutput);
+              error.exitCode = code;
+              error.diagnosticOutput = getDiagnosticTail(stderrOutput, 4000);
+              if (diagnosticContext) {
+                log.error("[download] yt-dlp operation failed", {
+                  ...diagnosticContext,
+                  attempt,
+                  exitCode: code,
+                  stderr: error.diagnosticOutput,
+                });
+              }
+              return reject(error);
             }
-            resolve();
+            resolve({ code, stderr: getDiagnosticTail(stderrOutput, 4000) });
           });
           proc.on("error", (err) => {
             processStore[processKey] = null;
@@ -2145,17 +2191,26 @@ function spawnDownloadProcess(
       attempt += 1
     ) {
       try {
-        await runOnce();
+        await runOnce(attempt);
         return;
       } catch (error) {
         lastError = error;
-        if (!retryable || !shouldRetryYtDlpDownload(url, error, attempt)) {
+        if (
+          !retryable ||
+          !shouldRetryYtDlpDownload(url, error, attempt, {
+            retryTransientNetwork,
+          })
+        ) {
           throw error;
         }
         const delay = YTDLP_DOWNLOAD_RETRY_DELAY_MS * attempt;
-        log.warn(
-          `[download] transient yt-dlp download error for ${url}; retry ${attempt}/${YTDLP_DOWNLOAD_RETRY_MAX_ATTEMPTS} in ${delay}ms.`,
-        );
+        log.warn("[download] Retrying transient yt-dlp error", {
+          ...diagnosticContext,
+          attempt,
+          maxAttempts: YTDLP_DOWNLOAD_RETRY_MAX_ATTEMPTS,
+          delayMs: delay,
+          error: error?.message || String(error),
+        });
         await sleep(delay);
       }
     }
@@ -2224,7 +2279,11 @@ function convertAudioToMp3(inputPath, outputPath, options = {}) {
 }
 
 function convertSubtitleToSrt(inputPath, outputPath, options = {}) {
-  const { token = null, processKey = "videoDownload" } = options;
+  const {
+    token = null,
+    processKey = "videoDownload",
+    diagnosticContext = null,
+  } = options;
   const processStore = getProcessStore(token);
   return new Promise((resolve, reject) => {
     if (isCancelled(token)) {
@@ -2256,17 +2315,34 @@ function convertSubtitleToSrt(inputPath, outputPath, options = {}) {
       }
       if (code !== 0) {
         const detail = stderrOutput.trim().split("\n").filter(Boolean).pop();
-        return reject(
-          new Error(
-            `ffmpeg subtitle conversion exited with code ${code}${detail ? `: ${detail}` : ""}`,
-          ),
+        const error = new Error(
+          `ERR_SUBTITLE_CONVERSION_FAILED: ${detail || `ffmpeg exited with code ${code}`}`,
         );
+        error.exitCode = code;
+        if (diagnosticContext) {
+          log.error("[download] ffmpeg subtitle conversion failed", {
+            ...diagnosticContext,
+            exitCode: code,
+            stderr: getDiagnosticTail(stderrOutput, 4000),
+          });
+        }
+        return reject(error);
       }
       resolve();
     });
     proc.on("error", (err) => {
       processStore[processKey] = null;
-      reject(err);
+      if (diagnosticContext) {
+        log.error("[download] ffmpeg subtitle conversion could not start", {
+          ...diagnosticContext,
+          error: err?.message || String(err),
+        });
+      }
+      reject(
+        new Error(
+          `ERR_SUBTITLE_CONVERSION_FAILED: ${err?.message || String(err)}`,
+        ),
+      );
     });
   });
 }
@@ -2510,12 +2586,20 @@ async function downloadMedia({
         targetPath: finalSubtitlePath,
         tempPath: tempOutputTemplate,
       });
+      const subtitleDiagnostics = {
+        mode: "subtitle-only",
+        stage: "subtitle-download",
+        language: subtitleOptions.lang,
+        source: subtitleOptions.source,
+        url,
+      };
+      let subtitleProcessResult = null;
       const runSubtitleDownload = async () => {
         emitDownloadProgress(event, 5, {
           jobId,
           phase: "download",
         });
-        await spawnDownloadProcess(
+        subtitleProcessResult = await spawnDownloadProcess(
           null,
           tempOutputTemplate,
           url,
@@ -2527,6 +2611,8 @@ async function downloadMedia({
             processKey: "videoDownload",
             token,
             retryable: true,
+            retryTransientNetwork: true,
+            diagnosticContext: subtitleDiagnostics,
           },
         );
         return findSubtitleOutputPath(
@@ -2538,8 +2624,10 @@ async function downloadMedia({
       const producedPath = await runSubtitleDownload();
       if (!producedPath) {
         log.warn("[download] Subtitle artifact not found", {
+          ...subtitleDiagnostics,
           lang: subtitleOptions.lang,
           source: subtitleOptions.source,
+          stderr: subtitleProcessResult?.stderr || "",
           artifacts: getSubtitleArtifactEntries(
             downloadPath,
             tempPrefix,
@@ -2553,8 +2641,14 @@ async function downloadMedia({
           tempPrefix,
           subtitleOptions.lang,
         );
+        log.error("[download] Subtitle download completed without an artifact", {
+          ...subtitleDiagnostics,
+          stage: "artifact-check",
+          artifacts,
+          stderr: subtitleProcessResult?.stderr || "",
+        });
         throw new Error(
-          `Субтитры ${subtitleOptions.lang} (${subtitleOptions.source}) не были сохранены${artifacts.length ? `: найдено ${artifacts.join(", ")}` : ""}`,
+          `ERR_SUBTITLE_NOT_SAVED: Субтитры ${subtitleOptions.lang} (${subtitleOptions.source}) не были сохранены${artifacts.length ? `: найдено ${artifacts.join(", ")}` : ""}`,
         );
       }
       if (
@@ -2566,6 +2660,12 @@ async function downloadMedia({
         await convertSubtitleToSrt(producedPath, finalSubtitlePath, {
           token,
           processKey: "videoDownload",
+          diagnosticContext: {
+            ...subtitleDiagnostics,
+            stage: "subtitle-conversion",
+            inputPath: producedPath,
+            outputPath: finalSubtitlePath,
+          },
         });
         try {
           await fs.promises.unlink(producedPath);
@@ -2967,6 +3067,8 @@ const api = {
   buildYtDlpCookiesArgs,
   normalizeYtDlpCookiesSettings,
   buildSubtitleDownloadArgs,
+  isYtDlpTransientNetworkError,
+  shouldRetryYtDlpDownload,
   findSubtitleOutputPath,
   normalizeSubtitleDownloadOptions,
   getVideoInfoCacheTtl,

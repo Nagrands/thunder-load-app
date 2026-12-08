@@ -1,6 +1,36 @@
 (function initDownloadErrorClassifier(globalScope) {
   const DEFINITIONS = [
     {
+      prefix: "ERR_SUBTITLE_TRACK_UNAVAILABLE:",
+      code: "SUBTITLE_TRACK_UNAVAILABLE",
+      toastKey: "download.error.subtitleTrackUnavailable",
+      queueReasonKey: "queue.reason.subtitleTrackUnavailable",
+      historyReasonKey: "history.failed.reason.subtitleTrackUnavailable",
+      retryable: false,
+      defaultMessage:
+        "Выбранная дорожка субтитров недоступна. Обновите список и выберите другую дорожку.",
+    },
+    {
+      prefix: "ERR_SUBTITLE_NOT_SAVED:",
+      code: "SUBTITLE_NOT_SAVED",
+      toastKey: "download.error.subtitleNotSaved",
+      queueReasonKey: "queue.reason.subtitleNotSaved",
+      historyReasonKey: "history.failed.reason.subtitleNotSaved",
+      retryable: false,
+      defaultMessage:
+        "Источник не создал файл субтитров. Обновите список дорожек и попробуйте другой вариант.",
+    },
+    {
+      prefix: "ERR_SUBTITLE_CONVERSION_FAILED:",
+      code: "SUBTITLE_CONVERSION_FAILED",
+      toastKey: "download.error.subtitleConversionFailed",
+      queueReasonKey: "queue.reason.subtitleConversionFailed",
+      historyReasonKey: "history.failed.reason.subtitleConversionFailed",
+      retryable: false,
+      defaultMessage:
+        "Субтитры скачаны, но не удалось преобразовать их в SRT. Попробуйте другую дорожку.",
+    },
+    {
       prefix: "ERR_YTDLP_NETWORK_TIMEOUT:",
       code: "NETWORK_TIMEOUT",
       toastKey: "download.error.networkTimeout",

@@ -220,6 +220,8 @@ const createEntry = (overrides = {}) => ({
   downloadStatus: overrides.downloadStatus ?? "done",
   error: overrides.error ?? false,
   errorCode: overrides.errorCode ?? "",
+  downloadKind: overrides.downloadKind ?? "",
+  retryOfHistoryId: overrides.retryOfHistoryId ?? "",
   retryable: overrides.retryable,
   isMissing: overrides.isMissing ?? false,
   thumbnail:
@@ -822,6 +824,68 @@ describe("Downloader history list", () => {
     expect(row.querySelector(".history-row__summary")).not.toBeNull();
     expect(row.querySelector(".history-row__meta")).not.toBeNull();
     expect(row.querySelector(".history-row__size")).not.toBeNull();
+  });
+
+  test("renders subtitle downloads with a dedicated language badge", async () => {
+    const { renderHistory } = await import("../history.js");
+    renderHistory([
+      createEntry({
+        quality: "subtitle: pt-BR",
+        resolution: "",
+        downloadKind: "subtitle",
+      }),
+    ]);
+
+    const row = document.querySelector(".history-row");
+    const subtitleBadge = row.querySelector(".history-badge--subtitle");
+    expect(subtitleBadge).not.toBeNull();
+    expect(subtitleBadge.textContent).toContain("Субтитры");
+    expect(subtitleBadge.querySelector("[data-lucide='captions']")).not.toBeNull();
+    expect(subtitleBadge.querySelector(".history-badge__language").textContent).toBe(
+      "PT-BR",
+    );
+    expect(row.querySelector(".history-badge--quality")).toBeNull();
+  });
+
+  test("links a failed history entry to a successful retry", async () => {
+    const { renderHistory } = await import("../history.js");
+    const { setHistoryData } = await import("../state.js");
+    window.electron.invoke.mockResolvedValue(true);
+    const entries = [
+      createEntry({
+        id: "failed-entry",
+        filePath: "",
+        downloadStatus: "failed",
+        downloadKind: "video",
+      }),
+      createEntry({
+        id: "retry-success",
+        filePath: "/tmp/retried-video.mp4",
+        downloadStatus: "done",
+        downloadKind: "video",
+        retryOfHistoryId: "failed-entry",
+      }),
+    ];
+    setHistoryData(entries);
+    renderHistory(entries);
+
+    const button = document.querySelector(
+      ".history-row[data-id='failed-entry'] .history-badge--retry-success",
+    );
+    expect(button).not.toBeNull();
+    button.click();
+    await Promise.resolve();
+
+    expect(window.electron.invoke).toHaveBeenNthCalledWith(
+      1,
+      "check-file-exists",
+      "/tmp/retried-video.mp4",
+    );
+    expect(window.electron.invoke).toHaveBeenNthCalledWith(
+      2,
+      "open-last-video",
+      "/tmp/retried-video.mp4",
+    );
   });
 
   test("renders failed history entry with failure badge and disabled file actions", async () => {

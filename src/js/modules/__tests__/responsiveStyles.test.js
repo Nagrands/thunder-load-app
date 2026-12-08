@@ -92,6 +92,10 @@ describe("application responsive contract", () => {
   });
 
   test("uses a fixed desktop sidebar and compact top navigation on narrow windows", () => {
+    const narrowSidebarStyles = sidebar.slice(
+      sidebar.indexOf("@media (max-width: $breakpoint-tablet)"),
+      sidebar.indexOf("@media (max-width: 560px)"),
+    );
     expect(sidebar).toContain("inset: 0 auto 0 0;");
     expect(sidebar).toContain("width: var(--app-sidebar-width);");
     expect(sidebar).toContain(
@@ -116,8 +120,8 @@ describe("application responsive contract", () => {
     expect(adaptive).not.toContain(".app-sidebar--nav-mode");
     expect(sidebar).toContain("body.app-sidebar-collapsed");
     expect(sidebar).toContain("--app-sidebar-width: 84px;");
-    expect(sidebar).toContain(
-      ".app-sidebar__brand-version {\n      display: none;",
+    expect(narrowSidebarStyles).toMatch(
+      /\.app-sidebar__brand-version\s*\{\s*display:\s*none;/,
     );
     expect(sidebar).toContain("font-size: 22px;");
     expect(topBarTemplate).not.toContain("top-bar__divider");

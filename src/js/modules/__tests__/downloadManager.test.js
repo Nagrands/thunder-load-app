@@ -142,6 +142,95 @@ describe("downloadManager queue persistence", () => {
     });
   });
 
+  it("does not count failed history records as completed downloads", () => {
+    jest.isolateModules(() => {
+      const historyEntries = [
+        {
+          id: "video-failed",
+          sourceUrl: "https://example.com/video",
+          downloadKind: "video",
+          downloadStatus: "failed",
+        },
+        {
+          id: "audio-failed",
+          sourceUrl: "https://example.com/audio",
+          downloadKind: "audio",
+          status: "error",
+        },
+        {
+          id: "subs-failed",
+          sourceUrl: "https://example.com/subtitles",
+          quality: "RU subtitles",
+          error: { code: "SUBTITLE_NOT_SAVED" },
+        },
+        {
+          id: "video-done",
+          sourceUrl: "https://example.com/video-done",
+          downloadKind: "video",
+          downloadStatus: "done",
+        },
+      ];
+      jest.doMock("../domElements", () => ({
+        urlInput: document.getElementById("url"),
+        downloadButton: document.getElementById("download-button"),
+        enqueueButton: document.getElementById("enqueue-button"),
+        downloadCancelButton: document.getElementById("download-cancel"),
+        buttonText: document.querySelector(".button-text"),
+        progressBarContainer: document.getElementById("progress-bar-container"),
+        progressBar: document.getElementById("progress-bar"),
+        openLastVideoButton: document.getElementById("open-last-video"),
+        queueClearButton: document.getElementById("queue-clear-button"),
+        historyContainer: null,
+      }));
+      jest.doMock("../history", () => ({
+        addNewEntryToHistory: jest.fn(async () => {}),
+        updateDownloadCount: jest.fn(async () => {}),
+        getHistoryData: jest.fn(() => historyEntries),
+      }));
+
+      const { _buildDownloadedUrlMap, _getUnresolvedFailedHistoryEntryId } =
+        require("../downloadManager");
+      const downloaded = _buildDownloadedUrlMap(historyEntries);
+      expect(downloaded.has("https://example.com/video")).toBe(false);
+      expect(downloaded.has("https://example.com/audio")).toBe(false);
+      expect(downloaded.has("https://example.com/subtitles")).toBe(false);
+      expect(downloaded.get("https://example.com/video-done")).toEqual(
+        new Set(["video"]),
+      );
+
+      historyEntries.push(
+        {
+          id: "older-failure",
+          sourceUrl: "https://example.com/retry",
+          downloadKind: "video",
+          downloadStatus: "failed",
+          timestamp: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "newer-failure",
+          sourceUrl: "https://example.com/retry",
+          downloadKind: "video",
+          downloadStatus: "failed",
+          timestamp: "2026-01-02T00:00:00.000Z",
+        },
+        { id: "old-recovered", retryOfHistoryId: "older-failure" },
+      );
+      expect(
+        _getUnresolvedFailedHistoryEntryId(
+          "https://example.com/retry",
+          "video",
+        ),
+      ).toBe("newer-failure");
+      historyEntries.push({ id: "new-recovered", retryOfHistoryId: "newer-failure" });
+      expect(
+        _getUnresolvedFailedHistoryEntryId(
+          "https://example.com/retry",
+          "video",
+        ),
+      ).toBe("");
+    });
+  });
+
   it("classifies subtitle-only payloads and gives them a distinct queue signature", () => {
     jest.isolateModules(() => {
       jest.doMock("../domElements", () => ({

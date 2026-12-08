@@ -113,12 +113,47 @@ function createDownloadRuntime(options = {}) {
       );
       throw new Error("Отсутствуют необходимые инструменты (yt-dlp/ffmpeg)");
     }
-    const info = await engine.getVideoInfo(normalizedUrl, token);
-    if (token.cancelled) throw new Error(token.cancelReason || "Download cancelled");
-    const title = String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
-    const formats = engine.selectFormatsByQuality(info.formats, quality);
     const isSubtitle =
       quality?.type === "subtitle-only" || quality?.downloadKind === "subtitle";
+    // The user may have picked a track from cached metadata. Refresh it before
+    // starting the job so a removed/changed track fails clearly before yt-dlp
+    // starts writing a temporary file.
+    const info = await engine.getVideoInfo(normalizedUrl, token, {
+      forceRefresh: isSubtitle,
+    });
+    if (token.cancelled) throw new Error(token.cancelReason || "Download cancelled");
+    if (isSubtitle) {
+      const source = quality.subtitleSource === "automatic"
+        ? "automatic_captions"
+        : "subtitles";
+      const language = String(quality.subtitleLang || "").trim();
+      const tracks = info?.[source];
+      if (
+        !language ||
+        !tracks ||
+        typeof tracks !== "object" ||
+        !Object.prototype.hasOwnProperty.call(tracks, language)
+      ) {
+        const alternateSource = source === "subtitles" ? "automatic_captions" : "subtitles";
+        const error = new Error(
+          `ERR_SUBTITLE_TRACK_UNAVAILABLE: Выбранная дорожка «${language || "?"}» (${quality.subtitleSource === "automatic" ? "автоматические" : "ручные"}) больше недоступна.`,
+        );
+        error.subtitleTrackUnavailable = true;
+        if (
+          language &&
+          info?.[alternateSource] &&
+          Object.prototype.hasOwnProperty.call(info[alternateSource], language)
+        ) {
+          error.subtitleFallbackQuality = {
+            ...quality,
+            subtitleSource: source === "subtitles" ? "automatic" : "manual",
+          };
+        }
+        throw error;
+      }
+    }
+    const title = String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
+    const formats = engine.selectFormatsByQuality(info.formats, quality);
     const actualQuality = isSubtitle
       ? `subtitle: ${quality.subtitleLang || "unknown"}`
       : formats.videoFormat === null
@@ -178,6 +213,17 @@ function createDownloadRuntime(options = {}) {
       return { success: true, ...result, sourceUrl: normalizedUrl, jobId };
     } catch (error) {
       if (error.message === "Download cancelled") return { cancelled: true, jobId };
+      if (error.subtitleTrackUnavailable) {
+        return {
+          success: false,
+          jobId,
+          sourceUrl: normalizedUrl,
+          errorCode: "SUBTITLE_TRACK_UNAVAILABLE",
+          message: error.message,
+          retryable: false,
+          subtitleFallbackQuality: error.subtitleFallbackQuality || null,
+        };
+      }
       const classified = classifyDownloadError(error);
       if (classified.code !== "UNKNOWN") {
         notifyDownloadError(error);
