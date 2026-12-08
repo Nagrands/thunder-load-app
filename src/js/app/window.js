@@ -302,6 +302,7 @@ function createWindow(
       nodeIntegration: false,
       sandbox: true,
       devTools: isDev,
+      additionalArguments: isDev ? ["--thunder-dev-mode"] : [],
     },
   });
   activeMainWindow = mainWindow;

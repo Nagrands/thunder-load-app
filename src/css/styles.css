@@ -14003,6 +14003,27 @@ body.low-effects .app-sidebar__action--tools.is-busy {
   border-color: transparent;
 }
 
+.top-bar__reload-button {
+  -webkit-app-region: no-drag;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-highlight);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.top-bar__reload-button:hover {
+  color: var(--color-accent);
+  border-color: rgba(var(--color-accent-rgb), 0.4);
+  background: rgba(var(--color-accent-rgb), 0.08);
+}
+
 body:not(.is-mac) .top-bar.is-scrolled .window-controls button {
   border-color: rgba(0, 0, 0, 0.72) !important;
   background-color: #080d16 !important;

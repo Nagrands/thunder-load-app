@@ -383,6 +383,7 @@ try {
 
   /** @type {ElectronBridge} */
   const electronAPI = {
+    isDev: process.argv.includes("--thunder-dev-mode"),
     // Совместимость со старым API
     invoke: safeInvoke,
     on: safeOn,

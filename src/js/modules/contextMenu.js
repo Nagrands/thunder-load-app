@@ -252,6 +252,7 @@ async function handleContextMenuClick(event) {
 
   const action = getHistoryCommandByContextId(menuItem.id);
   const { filePath } = getEntryData(currentLogEntry);
+  let menuAlreadyHidden = false;
 
   try {
     switch (action) {
@@ -271,6 +272,10 @@ async function handleContextMenuClick(event) {
         await handleDeleteFile(currentLogEntry);
         break;
       case "retry":
+        // Closing the menu restores focus to the history row. Do that before
+        // moving focus to the URL field so the menu cannot steal it back.
+        hideContextMenu();
+        menuAlreadyHidden = true;
         handleRetryDownload(currentLogEntry);
         break;
       default:
@@ -280,7 +285,7 @@ async function handleContextMenuClick(event) {
     console.error("Error handling context menu action:", error);
     showToast("Ошибка при выполнении действия.", "error");
   } finally {
-    hideContextMenu();
+    if (!menuAlreadyHidden) hideContextMenu();
   }
 }
 

@@ -16,10 +16,24 @@ function initWindowControls(root = document) {
   disposeWindowControls();
 
   activeRoot = root;
+  const reloadButton = root.querySelector(
+    '.top-bar__reload-button[data-window-action="reload"]',
+  );
+  if (reloadButton) {
+    const showReload = Boolean(window.electron?.isDev);
+    reloadButton.hidden = !showReload;
+    reloadButton.classList.toggle("hidden", !showReload);
+  }
   activeHandler = (event) => {
     const button = resolveWindowAction(event.target, root);
     if (!button || button.disabled) return;
     const action = button.dataset.windowAction;
+    if (action === "reload") {
+      if (!window.electron?.isDev) return;
+      event.preventDefault();
+      window.location.reload();
+      return;
+    }
     const handler =
       action === "minimize"
         ? window.electron?.minimize

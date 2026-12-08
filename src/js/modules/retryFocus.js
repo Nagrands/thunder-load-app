@@ -54,18 +54,39 @@ function focusUrlInputAfterRetry() {
     } catch {}
   }
 
-  requestAnimationFrame(() => {
+  const focusInput = () => {
+    if (!urlInput.isConnected) return;
+    try {
+      window.focus();
+    } catch {}
+    try {
+      urlInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch {}
+    try {
+      urlInput.focus({ preventScroll: true });
+    } catch {
+      urlInput.focus();
+    }
+    try {
+      urlInput.select?.();
+    } catch {}
+  };
+
+  // Focus synchronously while the click's user activation is still active.
+  // Then re-apply it after preview rendering and menu teardown have completed.
+  focusInput();
+  const scheduleFocus = (delay) => {
     setTimeout(() => {
       try {
-        urlInput.focus({ preventScroll: true });
+        requestAnimationFrame(focusInput);
       } catch {
-        urlInput.focus();
+        focusInput();
       }
-      try {
-        urlInput.select?.();
-      } catch {}
-    }, 80);
-  });
+    }, delay);
+  };
+  scheduleFocus(0);
+  scheduleFocus(180);
+  scheduleFocus(500);
 }
 
 export { focusUrlInputAfterRetry };
