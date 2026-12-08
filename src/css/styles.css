@@ -12486,7 +12486,7 @@ body.app-sidebar-collapsed {
   width: var(--app-sidebar-width);
   z-index: 940;
   pointer-events: none;
-  transition: width 180ms ease;
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 body.modal-overlay-active .app-sidebar {
   opacity: 0;
@@ -12507,6 +12507,7 @@ body.modal-overlay-active .app-sidebar {
   gap: 12px;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   padding: 16px 12px 12px;
   border-right: 1px solid var(--thunder-border);
   background: linear-gradient(180deg, rgba(3, 29, 41, 0.92) 0%, rgba(2, 17, 34, 0.94) 58%, rgba(1, 5, 18, 0.96) 100%);
@@ -12523,8 +12524,13 @@ body.low-effects .app-sidebar__panel {
 .app-sidebar__statusbar {
   position: static;
   grid-column: 1;
+  width: 100%;
+  min-width: 0;
   padding-inline: 0;
   pointer-events: auto;
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 180ms ease, transform 240ms ease, max-height 240ms ease;
 }
 
 .app-sidebar__statusbar:has(#sidebar-tools-status.is-context-hidden) {
@@ -12738,16 +12744,16 @@ body.low-effects .app-sidebar__panel {
   border-top: 0;
 }
 .app-sidebar__statusbar > .app-sidebar__tools-status .downloader-tools-status__line {
-  display: grid;
-  grid-template-columns: 12px minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   width: 100%;
-  white-space: normal;
+  min-width: 0;
 }
 .app-sidebar__statusbar > .app-sidebar__tools-status .downloader-tools-status__state-icon {
   display: inline-block;
-  flex: 0 0 auto;
+  flex: 0 0 12px;
   font-size: 11px;
   color: #74d9aa;
 }
@@ -12762,18 +12768,19 @@ body.low-effects .app-sidebar__panel {
 }
 .app-sidebar__statusbar > .app-sidebar__tools-status .downloader-tools-status__text {
   display: block;
+  flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   color: rgba(226, 236, 249, 0.83);
   font-size: 10px;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .app-sidebar__statusbar > .app-sidebar__tools-status .downloader-tools-status__badges {
-  grid-column: 1/-1;
   display: flex;
   width: 100%;
+  flex: 1 0 100%;
   flex-direction: row;
   align-items: stretch;
   gap: 5px;
@@ -13053,6 +13060,9 @@ body.low-effects .app-sidebar__panel {
   padding: 12px 4px 0;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 180ms ease, transform 240ms ease, max-height 280ms ease, margin 280ms ease, padding 280ms ease, border-color 180ms ease;
 }
 .app-sidebar-history[hidden] {
   display: none;
@@ -13469,11 +13479,51 @@ body.low-effects .app-sidebar__action--tools.is-busy {
   }
 }
 @media (min-width: 901px) {
+  .app-sidebar__brand-title,
+  .app-sidebar__brand-version,
+  .app-sidebar__tab-nav .menu-text,
+  .app-sidebar__tab-nav .menu-badge,
+  .app-sidebar__action--tools span,
+  .app-sidebar__tool-item span {
+    display: inline-block;
+    transition: opacity 180ms ease, transform 240ms ease, max-width 280ms ease, margin 280ms ease, padding 280ms ease;
+  }
+  .app-sidebar__brand-version,
+  .app-sidebar__action--tools span,
+  .app-sidebar__tool-item span {
+    max-width: 180px;
+  }
+  .app-sidebar__brand-title,
+  .app-sidebar__tab-nav .menu-text {
+    display: inline-block;
+  }
+  .app-sidebar__tab-nav .menu-text {
+    max-width: 180px;
+  }
+  .app-sidebar__tab-nav .menu-badge {
+    max-width: 40px;
+  }
+  .app-sidebar__statusbar {
+    max-height: 120px;
+  }
   body.app-sidebar-collapsed .app-sidebar-history {
-    display: none;
+    max-height: 0;
+    flex-basis: 0;
+    margin-top: 0;
+    padding-block: 0;
+    border-color: transparent;
+    opacity: 0;
+    transform: translateX(-14px);
+    visibility: hidden;
+    transition: opacity 160ms ease, transform 220ms ease, max-height 280ms ease, margin 280ms ease, padding 280ms ease, border-color 180ms ease, visibility 0s linear 280ms;
   }
   body.app-sidebar-collapsed .app-sidebar__statusbar {
-    display: none;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-12px);
+    visibility: hidden;
+    transition: opacity 160ms ease, transform 220ms ease, max-height 240ms ease, visibility 0s linear 240ms;
   }
   body.app-sidebar-collapsed .app-sidebar__zone--lead {
     align-items: stretch;
@@ -13485,10 +13535,16 @@ body.low-effects .app-sidebar__action--tools.is-busy {
     padding: 0;
   }
   body.app-sidebar-collapsed .app-sidebar__brand-title {
-    display: none;
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-8px);
   }
   body.app-sidebar-collapsed .app-sidebar__brand-version {
-    display: none;
+    max-width: 0;
+    overflow: hidden;
+    padding-inline: 0;
+    opacity: 0;
+    transform: translateX(-8px);
   }
   body.app-sidebar-collapsed .app-sidebar__tab-nav .group-menu {
     align-items: stretch;
@@ -13502,7 +13558,11 @@ body.low-effects .app-sidebar__action--tools.is-busy {
   }
   body.app-sidebar-collapsed .app-sidebar__tab-nav .menu-text,
   body.app-sidebar-collapsed .app-sidebar__tab-nav .menu-badge {
-    display: none !important;
+    opacity: 0;
+    transform: translateX(-8px);
+    max-width: 0;
+    overflow: hidden;
+    margin-inline: 0;
   }
   body.app-sidebar-collapsed .app-sidebar__zone--bottom {
     align-items: center;
@@ -13533,7 +13593,10 @@ body.low-effects .app-sidebar__action--tools.is-busy {
     justify-content: center;
   }
   body.app-sidebar-collapsed .app-sidebar__action--tools span {
-    display: none;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
   }
   body.app-sidebar-collapsed .app-sidebar__tab-nav .menu-item {
     min-height: 52px;
@@ -13552,7 +13615,10 @@ body.low-effects .app-sidebar__action--tools.is-busy {
     padding: 0;
   }
   body.app-sidebar-collapsed .app-sidebar__tool-item span {
-    display: none;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-8px);
   }
   body.app-sidebar-collapsed .app-sidebar__tool-item i {
     font-size: 18px;
