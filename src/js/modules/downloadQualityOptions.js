@@ -393,6 +393,30 @@ function buildOutputSummary({ videoOption, audioOption, t }) {
   return { text: parts.join(" • "), container, codecs, sizeBytes, approximate };
 }
 
+function buildQualityIntent(payload = {}) {
+  if (!payload || payload.type === "subtitle-only") return null;
+  const resolution = `${String(payload.resolution || "")} ${String(payload.label || "")}`;
+  const height = Number(
+    resolution.match(/x(\d{3,4})/i)?.[1] ||
+      resolution.match(/(\d{3,4})p/i)?.[1] ||
+      0,
+  );
+  const profileMode =
+    payload.type === "audio-only"
+      ? "audio-only"
+      : payload.type === "video-only"
+        ? "video-only"
+        : "video-audio";
+  return {
+    type: "profile-intent",
+    profileMode,
+    targetHeight: height,
+    audioOutput: payload.audioExt === MP3_AUDIO_EXT ? "mp3" : "source",
+    downloadKind: profileMode === "audio-only" ? "audio" : "video",
+    label: payload.label || resolution || "Best available",
+  };
+}
+
 function buildDownloaderSelection({
   videoOption,
   audioOption,
@@ -459,6 +483,7 @@ export {
   buildDownloaderSelection,
   buildCompactPayload,
   buildCompactQualityOptions,
+  buildQualityIntent,
   buildOutputSummary,
   buildSubtitleQualityOptions,
   buildWebCompactQualityOptions,

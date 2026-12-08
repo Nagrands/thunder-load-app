@@ -36,6 +36,7 @@ function buildDom() {
 describe("batch review controller", () => {
   let controller;
   let getVideoPreviewMock;
+  let getVideoInfoMock;
 
   beforeEach(() => {
     jest.resetModules();
@@ -47,8 +48,30 @@ describe("batch review controller", () => {
       thumbnail: "https://example.com/thumb.jpg",
       uploader: "Example channel",
     });
+    getVideoInfoMock = jest.fn().mockResolvedValue({
+      success: true,
+      formats: [
+        {
+          format_id: "137",
+          ext: "mp4",
+          height: 1080,
+          vcodec: "avc1",
+          acodec: "none",
+        },
+        {
+          format_id: "140",
+          ext: "m4a",
+          vcodec: "none",
+          acodec: "mp4a",
+          abr: 128,
+        },
+      ],
+      subtitles: [{ lang: "ru", formats: [] }],
+      automatic_captions: [{ lang: "en", formats: [] }],
+    });
     jest.doMock("../videoInfoBroker.js", () => ({
       getVideoPreview: getVideoPreviewMock,
+      getVideoInfo: getVideoInfoMock,
     }));
     jest.doMock("../i18n.js", () => ({
       t: (key, vars = {}) => `${key}:${JSON.stringify(vars)}`,
@@ -109,6 +132,13 @@ describe("batch review controller", () => {
     await expect(pending).resolves.toEqual({
       mode: "batch",
       urls: ["https://example.com/a"],
+      items: [
+        {
+          url: "https://example.com/a",
+          mediaPayload: null,
+          subtitlePayloads: [],
+        },
+      ],
       action: "enqueue",
     });
   });
@@ -215,7 +245,58 @@ describe("batch review controller", () => {
     await expect(pending).resolves.toEqual({
       mode: "playlist",
       urls: ["https://example.com/a", "https://example.com/b"],
+      items: [
+        {
+          url: "https://example.com/a",
+          mediaPayload: null,
+          subtitlePayloads: [],
+        },
+        {
+          url: "https://example.com/b",
+          mediaPayload: null,
+          subtitlePayloads: [],
+        },
+      ],
       action: "download",
+    });
+  });
+
+  test("loads item formats on demand and returns custom media and subtitle payloads", async () => {
+    const pending = controller.openPlaylist({
+      items: [{ id: "a", url: "https://example.com/a", title: "Alpha" }],
+    });
+    document.querySelector(".batch-review-item__settings").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/a");
+    const audio = document.querySelector('[data-profile-part="audio"]');
+    audio.value = "audio-140";
+    audio.dispatchEvent(new Event("change", { bubbles: true }));
+    const subtitles = document.querySelector(
+      '[data-profile-part="subtitles"]',
+    );
+    subtitles.value = "subtitle-manual-ru";
+    subtitles.dispatchEvent(new Event("change", { bubbles: true }));
+
+    document.querySelector('[data-action="batch-review-enqueue"]').click();
+    await expect(pending).resolves.toMatchObject({
+      items: [
+        {
+          url: "https://example.com/a",
+          mediaPayload: {
+            type: "pair",
+            videoFormatId: "137",
+            audioFormatId: "140",
+          },
+          subtitlePayloads: [
+            {
+              type: "subtitle-only",
+              subtitleLang: "ru",
+              subtitleSource: "manual",
+            },
+          ],
+        },
+      ],
     });
   });
 

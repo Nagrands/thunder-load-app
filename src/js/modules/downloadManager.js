@@ -24,6 +24,7 @@ import {
   queueRetryFailedButton,
 } from "./domElements.js";
 import { resolveDownloaderSelection } from "./downloaderSelectionCard.js";
+import { buildQualityIntent } from "./downloadQualityOptions.js";
 import { initTooltips } from "./tooltipInitializer.js";
 import { showConfirmationDialog } from "./modals.js";
 import { t } from "./i18n.js";
@@ -877,8 +878,15 @@ function getQueueQualityLabel(quality) {
 function getQueueSignature(url, quality) {
   const normalizedUrl = normalizeUrl(url);
   const kind = resolveDownloadKind(quality);
-  const label = getQueueQualityLabel(quality).trim().toLowerCase();
-  return `${normalizedUrl}::${kind}::${label}`;
+  // Labels are presentation only: two per-item format choices can share a
+  // label while pointing to different source format IDs or subtitle tracks.
+  // Keep string presets label-based for compatibility, but identify object
+  // payloads by their actual selection.
+  const selection =
+    quality && typeof quality === "object"
+      ? JSON.stringify(quality)
+      : getQueueQualityLabel(quality).trim().toLowerCase();
+  return `${normalizedUrl}::${kind}::${selection}`;
 }
 
 function buildDownloadedUrlMap(entries = []) {
@@ -1933,7 +1941,12 @@ const initiateDownload = async (url, quality, options = {}) => {
   }
 };
 
-async function submitBatchUrls(urls, options = {}, context = {}) {
+async function submitBatchUrls(
+  urls,
+  options = {},
+  context = {},
+  itemProfiles = [],
+) {
   const validUrls = (Array.isArray(urls) ? urls : [])
     .map(normalizeUrl)
     .filter((url) => isValidUrl(url) && isSupportedUrl(url));
@@ -1949,37 +1962,104 @@ async function submitBatchUrls(urls, options = {}, context = {}) {
   }
   const downloadedMap =
     context.downloadedMap || (await getDownloadedUrlMap());
+  const sharedProfile = buildQualityIntent(payload);
+  const profileByUrl = new Map(
+    (Array.isArray(itemProfiles) ? itemProfiles : []).map((item) => [
+      normalizeUrl(item.url),
+      item,
+    ]),
+  );
   lastChosenQualityLabel =
     typeof payload === "string" ? payload : payload.label || null;
   persistLastQuality(lastChosenQualityLabel);
   const maxActive =
     Number(state.maxParallelDownloads) || PARALLEL_DOWNLOAD_LIMIT;
   const controller = getQueueController();
+  const result = {
+    added: 0,
+    duplicates: 0,
+    activeDup: 0,
+    invalid: 0,
+    capped: 0,
+    alreadyDownloaded: 0,
+  };
+  const addedJobs = [];
+  const existingJobs = controller.getSnapshot().jobs;
   const existingSignatures = new Set(
-    controller
-      .getSnapshot()
-      .jobs.map((job) => getQueueSignature(job.url, job.quality)),
+    existingJobs.map((job) => getQueueSignature(job.url, job.quality)),
   );
-  const result = enqueueMany(validUrls, payload, {
-    ...options,
-    downloadedMap,
-  });
-  if (!options.enqueueOnly && result.added > 0) {
+  let pendingCount = getPendingDownloadJobs(state).length;
+  for (const url of validUrls) {
+    const item = profileByUrl.get(url);
+    const mediaQuality = item?.mediaPayload || sharedProfile;
+    if (!mediaQuality) {
+      result.invalid += 1;
+      continue;
+    }
+    const requestedQualities = [
+      mediaQuality,
+      ...(Array.isArray(item?.subtitlePayloads) ? item.subtitlePayloads : []),
+    ];
+    const freshQualities = [];
+    for (const quality of requestedQualities) {
+      if (isAlreadyDownloaded(url, downloadedMap, quality)) {
+        result.alreadyDownloaded += 1;
+        continue;
+      }
+      const signature = getQueueSignature(url, quality);
+      if (existingSignatures.has(signature)) {
+        const duplicate = existingJobs.find(
+          (job) => getQueueSignature(job.url, job.quality) === signature,
+        );
+        if (duplicate?.status === JOB_STATUS.running) result.activeDup += 1;
+        else result.duplicates += 1;
+        continue;
+      }
+      existingSignatures.add(signature);
+      freshQualities.push(quality);
+    }
+    if (!freshQualities.length) continue;
+    if (pendingCount + freshQualities.length > QUEUE_MAX) {
+      result.capped += freshQualities.length;
+      freshQualities.forEach((quality) =>
+        existingSignatures.delete(getQueueSignature(url, quality)),
+      );
+      continue;
+    }
+    for (const quality of freshQualities) {
+      const next = enqueueMany([url], quality, {
+        ...options,
+        downloadedMap,
+      });
+      Object.keys(result).forEach((key) => {
+        result[key] += Number(next[key]) || 0;
+      });
+      if (next.added) {
+        addedJobs.push({ url, quality });
+        pendingCount += 1;
+      }
+    }
+  }
+  if (!options.enqueueOnly && addedJobs.length > 0) {
     const availableSlots = Math.max(
       0,
       maxActive - getActiveDownloadJobs(state).length,
+    );
+    const addedSignatures = new Set(
+      addedJobs.map(({ url, quality }) => getQueueSignature(url, quality)),
     );
     const jobsBySignature = new Map(
       controller
         .getSnapshot()
         .jobs.filter(
-          (job) =>
-            !existingSignatures.has(getQueueSignature(job.url, job.quality)),
+          (job) => addedSignatures.has(getQueueSignature(job.url, job.quality)),
         )
         .map((job) => [getQueueSignature(job.url, job.quality), job]),
     );
-    validUrls
-      .map((url) => jobsBySignature.get(getQueueSignature(url, payload)))
+    addedJobs
+      .map(({ url, quality }) =>
+        jobsBySignature.get(getQueueSignature(url, quality)),
+      )
       .filter(Boolean)
       .slice(0, availableSlots)
       .forEach((job) => {
@@ -2005,7 +2085,7 @@ const handleDownloadButtonClick = async (options = {}) => {
     await submitBatchUrls(reviewed.urls, {
       ...options,
       enqueueOnly: Boolean(options.enqueueOnly),
-    });
+    }, {}, reviewed.items);
     return;
   }
   const raw = urlInput.value.trim();
@@ -2530,7 +2610,7 @@ function initDownloadButton() {
     const urls = Array.isArray(event.detail?.urls) ? event.detail.urls : [];
     void submitBatchUrls(urls, {
       enqueueOnly: event.detail?.action === "enqueue",
-    });
+    }, {}, event.detail?.items || []);
   };
   window.addEventListener(
     "downloader:batch-reviewed",

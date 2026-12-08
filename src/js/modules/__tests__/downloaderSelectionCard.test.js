@@ -124,6 +124,24 @@ describe("downloader quality selection model", () => {
     expect(unknown.text).toBe("WEBM • VP9 + Opus • Size unavailable");
   });
 
+  test("converts a selected media format into a source-independent intent", async () => {
+    const { buildQualityIntent } = await import("../downloadQualityOptions.js");
+    expect(
+      buildQualityIntent({
+        type: "pair",
+        label: "1080p + audio",
+        resolution: "1920x1080",
+      }),
+    ).toEqual({
+      type: "profile-intent",
+      profileMode: "video-audio",
+      targetHeight: 1080,
+      audioOutput: "source",
+      downloadKind: "video",
+      label: "1080p + audio",
+    });
+  });
+
   test("distinguishes exact size from bitrate-derived approximate size", async () => {
     const { buildCompactQualityOptions, buildOutputSummary } =
       await import("../downloadQualityOptions.js");

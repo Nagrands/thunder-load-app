@@ -173,6 +173,84 @@ describe("yt-dlp cookies args", () => {
 });
 
 describe("selectFormatsByQuality object fallback", () => {
+  it("maps a shared target resolution to each source's available formats", () => {
+    const formats = [
+      {
+        format_id: "720",
+        vcodec: "avc1",
+        acodec: "none",
+        height: 720,
+        ext: "mp4",
+      },
+      {
+        format_id: "1440",
+        vcodec: "av01",
+        acodec: "none",
+        height: 1440,
+        ext: "webm",
+      },
+      {
+        format_id: "audio",
+        vcodec: "none",
+        acodec: "opus",
+        abr: 160,
+        ext: "webm",
+      },
+    ];
+    const picked = selectFormatsByQuality(formats, {
+      type: "profile-intent",
+      profileMode: "video-audio",
+      targetHeight: 1080,
+      audioOutput: "source",
+      downloadKind: "video",
+      label: "1080p + audio",
+    });
+
+    expect(picked.videoFormat).toBe("720");
+    expect(picked.audioFormat).toBe("audio");
+  });
+
+  it("uses the next available resolution above the target when no lower one exists", () => {
+    const formats = [
+      {
+        format_id: "1440",
+        vcodec: "avc1",
+        acodec: "none",
+        height: 1440,
+        ext: "mp4",
+      },
+    ];
+    const picked = selectFormatsByQuality(formats, {
+      type: "profile-intent",
+      profileMode: "video-only",
+      targetHeight: 1080,
+      downloadKind: "video",
+    });
+    expect(picked.videoFormat).toBe("1440");
+    expect(picked.audioFormat).toBeNull();
+  });
+
+  it("preserves MP3 output for shared audio-only profile intents", () => {
+    const formats = [
+      {
+        format_id: "audio",
+        vcodec: "none",
+        acodec: "opus",
+        abr: 160,
+        ext: "webm",
+      },
+    ];
+    const picked = selectFormatsByQuality(formats, {
+      type: "profile-intent",
+      profileMode: "audio-only",
+      audioOutput: "mp3",
+      downloadKind: "audio",
+      label: "MP3",
+    });
+    expect(picked.audioFormat).toBe("audio");
+    expect(picked.audioExt).toBe("mp3");
+  });
+
   it("falls back by quality label when stored format IDs are unavailable", () => {
     const formats = [
       {

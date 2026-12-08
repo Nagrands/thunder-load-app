@@ -8,6 +8,7 @@ This guide describes the current user-facing application.
 
 - Paste, type, or drop a media URL to load its preview.
 - Choose a video, video-only, audio, or MP3 option in the quality picker.
+- Use one shared profile for a URL batch or playlist, then customize video, audio, and subtitles for individual available items.
 - Add individual links or playlist entries to the persistent queue.
 - Run one or two downloads in parallel, cancel active work, and open the output folder or last downloaded file.
 - Use the optional clipboard watcher and automatic quality-dialog behavior from Settings.

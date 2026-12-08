@@ -101,6 +101,10 @@ function getCurrentSelection() {
   return selection;
 }
 
+function getCurrentDownloaderSelection() {
+  return getCurrentSelection();
+}
+
 function syncCompatibility() {
   const video = getSelected(state.videoOptions, elements.videoSelect);
   const subtitle = getSelected(state.subtitleOptions, elements.subtitleSelect);
@@ -394,6 +398,7 @@ export {
   PREVIEW_EVENT,
   applyAdvancedSelection,
   ensureSelectionReady,
+  getCurrentDownloaderSelection,
   initDownloaderSelectionCard,
   resetDownloaderSelection,
   resolveDownloaderSelection,

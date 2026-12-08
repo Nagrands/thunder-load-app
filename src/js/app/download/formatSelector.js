@@ -97,6 +97,63 @@ function selectExact(formats, quality) {
   };
 }
 
+function pickVideoAtTarget(formats, targetHeight) {
+  if (!formats.length) return null;
+  const compareVideo = (a, b) =>
+    (b.height || 0) - (a.height || 0) || (b.tbr || 0) - (a.tbr || 0);
+  if (!targetHeight) return pickBest(formats, compareVideo);
+  const exact = formats.filter((format) => Number(format.height) === targetHeight);
+  if (exact.length) return pickBest(exact, compareVideo);
+  const lower = formats.filter((format) => Number(format.height || 0) < targetHeight);
+  if (lower.length) return pickBest(lower, compareVideo);
+  return pickBest(
+    formats.filter((format) => Number(format.height || 0) > targetHeight),
+    (a, b) =>
+      (a.height || 0) - (b.height || 0) || (b.tbr || 0) - (a.tbr || 0),
+  );
+}
+
+function selectProfileIntent(formats, quality) {
+  const audioOnly = formats.filter(
+    (format) => format.acodec !== "none" && format.vcodec === "none",
+  );
+  const videoOnly = formats.filter(
+    (format) => format.vcodec !== "none" && format.acodec === "none",
+  );
+  const muxed = formats.filter(
+    (format) => format.vcodec !== "none" && format.acodec !== "none",
+  );
+  const targetHeight = Number(quality.targetHeight) || 0;
+  if (quality.profileMode === "audio-only") {
+    const audio = pickBest(audioOnly, compareAudio);
+    const muxedAudio = pickBest(
+      muxed,
+      (a, b) => (b.abr || b.tbr || 0) - (a.abr || a.tbr || 0),
+    );
+    const selected = audio || muxedAudio;
+    if (!selected) throw new Error("No audio formats are available for this URL");
+    const result = audio
+      ? describe(null, audio)
+      : describe(muxedAudio, null, { muxed: true });
+    result.resolution = audio ? "audio only" : "audio (muxed)";
+    if (quality.audioOutput === "mp3") result.audioExt = "mp3";
+    return result;
+  }
+
+  const video = pickVideoAtTarget(videoOnly, targetHeight);
+  if (video) {
+    if (quality.profileMode === "video-only") return describe(video, null);
+    const audio = pickBest(audioOnly, compareAudio);
+    if (audio) return describe(video, audio);
+  }
+
+  const combined = pickVideoAtTarget(muxed, targetHeight);
+  if (combined) {
+    return describe(combined, null, { muxed: true });
+  }
+  throw new Error("No video format is available for this URL");
+}
+
 function selectFormatsByQuality(formats = [], desiredQuality) {
   if (desiredQuality && typeof desiredQuality === "object") {
     if (isSubtitleOnly(desiredQuality)) {
@@ -108,6 +165,9 @@ function selectFormatsByQuality(formats = [], desiredQuality) {
         videoExt: null,
         audioExt: null,
       };
+    }
+    if (desiredQuality.type === "profile-intent") {
+      return selectProfileIntent(formats, desiredQuality);
     }
     const exact = selectExact(formats, desiredQuality);
     if (exact) return exact;
@@ -176,4 +236,4 @@ function selectFormatsByQuality(formats = [], desiredQuality) {
   throw new Error(`No available video formats for quality ${desiredQuality} or lower`);
 }
 
-module.exports = { selectFormatsByQuality };
+module.exports = { selectFormatsByQuality, selectProfileIntent };

@@ -176,6 +176,19 @@ describe("downloadManager queue persistence", () => {
       expect(
         _getQueueSignature("https://example.com/video", subtitleQuality),
       ).not.toBe(_getQueueSignature("https://example.com/video", "Source"));
+      expect(
+        _getQueueSignature("https://example.com/video", {
+          type: "exact",
+          label: "1080p",
+          videoFormatId: "video-a",
+        }),
+      ).not.toBe(
+        _getQueueSignature("https://example.com/video", {
+          type: "exact",
+          label: "1080p",
+          videoFormatId: "video-b",
+        }),
+      );
     });
   });
 
@@ -850,8 +863,74 @@ describe("downloadManager enqueueOnly behavior", () => {
 
       expect(pendingJobs(state)).toHaveLength(2);
       expect(pendingJobs(state).map((job) => job.quality)).toEqual([
-        mediaPayload,
-        mediaPayload,
+        {
+          type: "profile-intent",
+          profileMode: "video-audio",
+          targetHeight: 1080,
+          audioOutput: "source",
+          downloadKind: "video",
+          label: "1080p + audio",
+        },
+        {
+          type: "profile-intent",
+          profileMode: "video-audio",
+          targetHeight: 1080,
+          audioOutput: "source",
+          downloadKind: "video",
+          label: "1080p + audio",
+        },
+      ]);
+    });
+  });
+
+  it("queues per-item media overrides and subtitle companions", async () => {
+    await jest.isolateModulesAsync(async () => {
+      const mediaPayload = { type: "pair", label: "1080p + audio" };
+      const subtitlePayload = {
+        type: "subtitle-only",
+        downloadKind: "subtitle",
+        label: "RU subtitles",
+        subtitleLang: "ru",
+      };
+      const customMedia = {
+        type: "video-only",
+        downloadKind: "video",
+        label: "720p without audio",
+        videoFormatId: "v720",
+        resolution: "720p",
+      };
+      jest.doMock("../history", () => ({ getHistoryData: jest.fn(() => []) }));
+      jest.doMock("../downloaderSelectionCard", () => ({
+        resolveDownloaderSelection: jest.fn().mockResolvedValue({
+          mediaPayload,
+          subtitlePayloads: [],
+          summary: { text: "MP4 · H.264 + AAC" },
+        }),
+      }));
+
+      const { state } = require("../state");
+      const { submitBatchUrls } = require("../downloadManager");
+      await submitBatchUrls(
+        ["https://example.com/a", "https://example.com/b"],
+        { enqueueOnly: true },
+        {},
+        [
+          { url: "https://example.com/a", mediaPayload: customMedia },
+          {
+            url: "https://example.com/b",
+            subtitlePayloads: [subtitlePayload],
+          },
+        ],
+      );
+
+      expect(pendingJobs(state)).toHaveLength(3);
+      expect(pendingJobs(state).map((job) => [job.url, job.quality])).toEqual([
+        ["https://example.com/a", customMedia],
+        [
+          "https://example.com/b",
+          expect.objectContaining({ type: "profile-intent", targetHeight: 1080 }),
+        ],
+        ["https://example.com/b", subtitlePayload],
       ]);
     });
   });
