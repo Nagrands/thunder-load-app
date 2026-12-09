@@ -476,6 +476,69 @@ $themes: (
   ),
 );
 
+$holiday-theme: map.merge(
+  map.get($themes, dark),
+  (
+    color-accent: #e8b66a,
+    color-bg-log: #101713,
+    color-bg-main: #141c16,
+    color-bg-secondary: #1b281fe8,
+    color-border: #39483a,
+    menu-item-active: linear-gradient(180deg, #c99a55, #75502b),
+    menu-item-hover: linear-gradient(
+        180deg,
+        rgba(255, 242, 213, 0.2),
+        rgba(232, 182, 106, 0.08)
+      ),
+    color-highlight: #fff3dc,
+    color-history-scroll: rgba(232, 182, 106, 0.24),
+    color-hover: rgba(232, 182, 106, 0.09),
+    color-icon-links: #d6bd8b,
+    color-progress-bar: #d2a45e,
+    color-progress-bg: rgba(12, 19, 14, 0.82),
+    color-quality: rgba(239, 225, 198, 0.6),
+    color-toast-bg: #202a20,
+    color-toast-error: #ee766d,
+    color-toast-success: #8acb87,
+    color-toast-text: #fff7e8,
+    color-toast-warning: #e8bf72,
+    color-url-bg: rgba(17, 26, 19, 0.82),
+    color-url-border: #526247,
+    color-url-link: #e4c27e,
+    color-url-text: #f3ead8,
+    topbar-bg: rgb(18, 27, 20),
+    topbar-border: rgba(232, 211, 166, 0.14),
+    topbar-shadow: 0 10px 24px rgba(5, 10, 6, 0.52),
+    topbar-chip-bg: rgba(238, 224, 192, 0.05),
+    topbar-chip-border: rgba(238, 224, 192, 0.12),
+    topbar-tab-bg: rgba(238, 224, 192, 0.04),
+    topbar-tab-border: rgba(238, 224, 192, 0.12),
+    topbar-tab-active: rgba(232, 182, 106, 0.19),
+    button-color: #fff7e8,
+    button-default: linear-gradient(180deg, rgba(196, 151, 83, 0.72), #273426),
+    button-download: linear-gradient(180deg, #d7ad68, #79552f),
+    sidebar-background: #142017ee,
+    sidebar-color: #f1e8d6,
+    sidebar-list-color: rgba(233, 222, 193, 0.1),
+    color-text-main: #f1e8d6,
+    app-bg-gradient: linear-gradient(
+        180deg,
+        rgba(226, 194, 139, 0.035) 0%,
+        rgba(226, 194, 139, 0.014) 24%,
+        rgba(226, 194, 139, 0) 56%
+      ),
+    app-bg-vignette: radial-gradient(
+        132% 108% at 50% 100%,
+        rgba(5, 11, 6, 0) 0%,
+        rgba(5, 11, 6, 0.2) 72%,
+        rgba(5, 11, 6, 0.31) 100%
+      ),
+    badge-size-bg: rgba(233, 222, 193, 0.08),
+    badge-size-border: rgba(233, 222, 193, 0.2),
+    color-delete: rgba(239, 112, 95, 0.15),
+  )
+);
+
 // Mixin для экспорта переменных в CSS
 @function theme-value($theme-name, $key) {
   @return map.get(map.get($themes, $theme-name), $key);
@@ -595,4 +658,33 @@ $themes: (
     #{color.channel(theme-value(violet, color-accent), "red", $space: rgb)},
     #{color.channel(theme-value(violet, color-accent), "green", $space: rgb)},
     #{color.channel(theme-value(violet, color-accent), "blue", $space: rgb)};
+}
+
+html[data-holiday-theme="active"] {
+  @include export-css-variables($holiday-theme);
+  --color-accent-rgb: 232, 182, 106;
+  --app-bg-base-wash: var(--app-bg-gradient);
+  --thunder-ink-950: #080d09;
+  --thunder-ink-900: #101713;
+  --thunder-ink-800: #1b281f;
+  --thunder-surface: rgba(17, 26, 19, 0.84);
+  --thunder-surface-strong: rgba(11, 18, 12, 0.94);
+  --thunder-surface-soft: rgba(238, 224, 192, 0.045);
+  --thunder-border: rgba(232, 182, 106, 0.18);
+  --thunder-border-strong: rgba(232, 182, 106, 0.38);
+  --thunder-electric: #e8b66a;
+  --thunder-electric-rgb: 232, 182, 106;
+  --thunder-blue: #95a879;
+  --thunder-blue-rgb: 149, 168, 121;
+  --thunder-spark: #e7c783;
+  --thunder-spark-rgb: 231, 199, 131;
+  --thunder-bolt: #fff3dc;
+  --thunder-muted: #d6ceb9;
+  --thunder-focus-ring: 0 0 0 3px rgba(232, 182, 106, 0.24);
+  --thunder-glow: 0 0 24px rgba(232, 182, 106, 0.16);
+  --thunder-control-hover: linear-gradient(
+    180deg,
+    rgba(232, 182, 106, 0.15),
+    rgba(238, 224, 192, 0.04)
+  );
 }
