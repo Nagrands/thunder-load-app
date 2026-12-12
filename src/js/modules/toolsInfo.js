@@ -1,4 +1,9 @@
 import {
+  createSourceControls,
+  renderSourceControls,
+  confirmRollback,
+} from "./dependencies/sourceControls.js";
+import {
   TOOL_DEFINITIONS,
   formatVersion,
   hasUpdate,
@@ -352,7 +357,11 @@ function createToolRow(definition) {
   const label = document.createElement("summary");
   label.dataset.i18n = "tools.diagnostics";
   label.textContent = t(label.dataset.i18n);
-  diagnostics.append(label, document.createElement("div"));
+  diagnostics.append(
+    label,
+    document.createElement("div"),
+    createSourceControls(definition),
+  );
   const status = document.createElement("span");
   status.className = "dependency-status-badge dependency-row__status";
   const menuButton = createButton({
@@ -599,29 +608,31 @@ function createContext(section) {
 
   const rebuildMenu = (tool, menu) => {
     menu.replaceChildren();
-    addMenuItem(menu, {
-      action: "check",
-      icon: "fa-solid fa-rotate",
-      labelKey: "tools.menu.check",
-      disabled: tool.isChecking || tool.isUpdating || !navigator.onLine,
-    });
-    if (!tool.installed) {
+    if (tool.sourceMode !== "system") {
       addMenuItem(menu, {
-        action: "install",
-        icon: "fa-solid fa-download",
-        labelKey: "tools.menu.install",
-        disabled: tool.isUpdating || !navigator.onLine,
+        action: "check",
+        icon: "fa-solid fa-rotate",
+        labelKey: "tools.menu.check",
+        disabled: tool.isChecking || tool.isUpdating || !navigator.onLine,
       });
-    } else if (tool.updateAvailable && !tool.skipUpdates) {
-      addMenuItem(menu, {
-        action: "update",
-        icon: "fa-solid fa-arrow-up",
-        labelKey: "tools.menu.update",
-        disabled: tool.isUpdating || !navigator.onLine,
-      });
+      if (!tool.installed) {
+        addMenuItem(menu, {
+          action: "install",
+          icon: "fa-solid fa-download",
+          labelKey: "tools.menu.install",
+          disabled: tool.isUpdating || !navigator.onLine,
+        });
+      } else if (tool.updateAvailable && !tool.skipUpdates) {
+        addMenuItem(menu, {
+          action: "update",
+          icon: "fa-solid fa-arrow-up",
+          labelKey: "tools.menu.update",
+          disabled: tool.isUpdating || !navigator.onLine,
+        });
+      }
     }
     if (tool.installed) {
-      if (tool.id !== "ffprobe")
+      if (tool.id !== "ffprobe" && tool.sourceMode !== "system")
         addMenuItem(menu, {
           action: "reinstall",
           icon: "fa-solid fa-arrow-rotate-right",
@@ -650,6 +661,7 @@ function createContext(section) {
 
   const batchTargets = (action) =>
     state.tools.filter((tool) => {
+      if (tool.sourceMode === "system") return false;
       if (action === "install") return tool.status === "missing";
       if (action === "repair")
         return (
@@ -722,14 +734,15 @@ function createContext(section) {
     );
     const operation = getOperation();
     const busy =
+      state.settingSource ||
       !!operation ||
       state.tools.some((tool) => tool.isUpdating || tool.isChecking);
     const notice = section.querySelector("#tools-notice");
     notice.textContent = operation
       ? t("tools.progress", operation)
-      : !navigator.onLine
-        ? t("tools.status.noNetwork")
-        : state.notice;
+      : [!navigator.onLine && t("tools.status.noNetwork"), state.notice]
+          .filter(Boolean)
+          .join(" · ");
     notice.hidden = !notice.textContent;
     for (const action of ["install", "repair", "update"]) {
       const button = section.querySelector("#tools-batch-" + action);
@@ -737,7 +750,10 @@ function createContext(section) {
       button.disabled = busy || !navigator.onLine;
     }
     elements.locationChoose.disabled = busy;
-    elements.reinstallAll.disabled = busy || !navigator.onLine;
+    elements.reinstallAll.disabled =
+      busy ||
+      !navigator.onLine ||
+      state.tools.every((tool) => tool.sourceMode === "system");
     const overall = getOverallState(state.tools, state.forcedOverallState);
     const copy = OVERALL_COPY[overall] || OVERALL_COPY.error;
     elements.panel.dataset.summaryState = overall;
@@ -782,8 +798,10 @@ function createContext(section) {
       primary.textContent = t(
         action === "repair" ? "tools.repair" : "tools.menu." + action,
       );
+      renderSourceControls(row, tool, busy);
       primary.hidden =
-        action === "check" && (tool.id === "ffprobe" || tool.skipUpdates);
+        tool.sourceMode === "system" ||
+        (action === "check" && (tool.id === "ffprobe" || tool.skipUpdates));
       primary.disabled =
         busy || !navigator.onLine || tool.error === "invalid-response";
       const info = row.querySelector(".dependency-row__details div");
@@ -856,6 +874,8 @@ function createContext(section) {
     state.tools.forEach((tool) => {
       const raw = normalized[tool.id];
       tool.source = raw.source;
+      tool.sourceMode = raw.sourceMode;
+      tool.previousVersion = raw.previousVersion;
       tool.size = raw.size;
       const previousVersion = tool.currentVersion;
       tool.installed = raw.ok && !!raw.path;
@@ -1086,7 +1106,12 @@ function createContext(section) {
   };
 
   async function executeBatch(targets, action) {
-    if (!targets.length || getOperation() || !navigator.onLine) return;
+    if (
+      !targets.length ||
+      getOperation() ||
+      (action !== "rollback" && !navigator.onLine)
+    )
+      return;
     state.notice = "";
     try {
       const { failed, cancelled } = await runBatch(
@@ -1097,6 +1122,7 @@ function createContext(section) {
       else if (failed.length)
         state.notice =
           t("tools.toast.installError") + " · " + failed.join(", ");
+      else if (action === "rollback") state.notice = t("tools.restored");
       else announce(t("tools.toast.installSuccess"));
     } catch {
       state.notice = t("tools.toast.installError");
@@ -1243,7 +1269,28 @@ function createContext(section) {
       tone: "danger",
     });
     if (!confirmed) return;
-    await executeBatch(state.tools, "reinstall");
+    await executeBatch(
+      state.tools.filter((tool) => tool.sourceMode !== "system"),
+      "reinstall",
+    );
+  });
+  on(elements.list, "change", async (event) => {
+    const select = event.target.closest("[data-source-for]");
+    if (!select || state.settingSource || getOperation()) return;
+    const payload = { id: select.dataset.sourceFor, mode: select.value };
+    state.settingSource = true;
+    state.notice = "";
+    render();
+    try {
+      const result = await window.electron.tools.setSource(payload);
+      if (!result?.success) throw new Error(result?.error);
+      await refresh({ force: true });
+    } catch {
+      state.notice = t("tools.source.unavailable");
+    } finally {
+      state.settingSource = false;
+      render();
+    }
   });
   on(elements.list, "click", async (event) => {
     const trigger = event.target.closest?.("[data-tool-menu-trigger]");
@@ -1270,7 +1317,10 @@ function createContext(section) {
     const action = actionButton.dataset.toolAction;
     closeMenu({ restoreFocus: true });
     if (!tool) return;
-    if (action === "check")
+    if (action === "rollback") {
+      if (tool.previousVersion && (await confirmRollback(tool)))
+        await executeBatch([tool], "rollback");
+    } else if (action === "check")
       await checkUpdates(tool.id === "ffprobe" ? "ffmpeg" : tool.id);
     else if (["install", "repair", "update", "reinstall"].includes(action)) {
       await runToolAction(tool, action);

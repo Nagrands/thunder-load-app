@@ -290,6 +290,19 @@ describe("ipcHandlers tools quick actions", () => {
     expect(clipboardMonitor.stop).toHaveBeenCalledTimes(1);
   });
 
+  test("validates source choices and refuses unavailable system tools",async()=>{
+    const {CHANNELS}=require("../../ipc/channels");
+    const {store}=initHandlers();
+    const set=payload=>handlers[CHANNELS.TOOLS_SET_SOURCE](null,payload);
+    expect(await set({id:"deno",mode:"managed"})).toEqual({success:true});
+    expect(store.set).toHaveBeenCalledWith("tools.sources.deno","managed");
+    expect(await set({id:"ffprobe",mode:"system"})).toMatchObject({success:false});
+    expect(await set({id:"deno",mode:"/tmp/file"})).toMatchObject({success:false});
+    require("../toolsVersions").getToolsVersions.mockResolvedValueOnce({deno:{ok:false}});
+    expect(await set({id:"deno",mode:"system"})).toMatchObject({success:false});
+    expect(store.set).not.toHaveBeenCalledWith("tools.sources.deno","system");
+  });
+
   test("hashPickFile returns selected path", async () => {
     const { dialog } = require("electron");
     const { CHANNELS } = require("../../ipc/channels");
@@ -1490,6 +1503,8 @@ describe("ipcHandlers tools quick actions", () => {
     const existingPath = path.join(toolsDir, "yt-dlp");
     fs.writeFileSync(existingPath, "old-binary", "utf8");
     toolsVersions.getToolsVersions.mockResolvedValueOnce({
+      ytDlp: { ok: true, path: existingPath, version: "2026.06.01" },
+    }).mockResolvedValueOnce({
       ytDlp: { ok: true, path: existingPath, version: "2026.07.29" },
     });
     download.installYtDlp.mockImplementationOnce(async ({ targetPath }) => {

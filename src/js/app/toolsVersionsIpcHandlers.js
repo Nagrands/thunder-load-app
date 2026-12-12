@@ -11,11 +11,17 @@ function markDarwinFfmpegSkipUpdates(tools) {
   return tools;
 }
 
-function registerToolsVersionsIpcHandlers({ ipcMain, store }) {
+function registerToolsVersionsIpcHandlers({ ipcMain, store, dependencyActions }) {
   ipcMain.handle(CHANNELS.TOOLS_GETVERSIONS, async () => {
     try {
       const tools = markDarwinFfmpegSkipUpdates(await getToolsVersions(store));
 
+      if (dependencyActions) {
+        for (const [id,tool] of Object.entries(tools)) {
+          if (tool.sourceMode === "system") tool.skipUpdates = true;
+          else tool.previousVersion = dependencyActions.previousVersion(id);
+        }
+      }
       log.info("Загрузчик → Проверка версий инструментов завершена", {
         ytDlpOk: tools?.ytDlp?.ok === true,
         ffmpegOk: tools?.ffmpeg?.ok === true,

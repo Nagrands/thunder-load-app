@@ -702,3 +702,23 @@
   color: var(--color-accent);
   font-size: 0.78rem;
 }
+
+.dependency-source {
+  &,
+  label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  margin-top: 10px;
+  select,
+  button {
+    max-width: 100%;
+    padding: 7px 10px;
+    color: var(--color-highlight);
+    border: 1px solid var(--dependency-border);
+    border-radius: 9px;
+    background: var(--color-bg-secondary);
+  }
+}

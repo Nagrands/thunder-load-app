@@ -63,6 +63,25 @@ describe("runtimeTools", () => {
     });
   });
 
+  test("uses one explicit source for FFmpeg and ffprobe", () => {
+    const {
+      resolveRuntimeBinaryDetails,
+      resolveRuntimeFfmpegDir,
+    } = require("../runtimeTools");
+    const store = new Map([["tools.sources.ffmpeg", "system"]]);
+    for (const id of ["ffmpeg", "ffprobe"])
+      expect(resolveRuntimeBinaryDetails(id, store).source).toBe("path");
+    expect(resolveRuntimeFfmpegDir(store)).toBe(
+      require("path").dirname(
+        resolveRuntimeBinaryDetails("ffmpeg", store).path,
+      ),
+    );
+    store.set("tools.sources.ffmpeg", "managed");
+    expect(resolveRuntimeBinaryDetails("ffprobe", store).source).toBe(
+      "preferred",
+    );
+  });
+
   test("blocks Python-backed yt-dlp launchers on macOS", () => {
     Object.defineProperty(process, "platform", {
       value: "darwin",

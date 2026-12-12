@@ -107,6 +107,8 @@ export function normalizeVersionsPayload(payload) {
     normalized[id] = {
       size: raw.size,
       source: raw.source,
+      sourceMode: raw.sourceMode || "auto",
+      previousVersion: raw.previousVersion || null,
       ok: raw.ok === true,
       path: typeof raw.path === "string" ? raw.path : "",
       version: typeof raw.version === "string" ? raw.version : "",
@@ -156,7 +158,8 @@ export function summarizeToolsState(payload) {
       label: displayName,
       ok: raw.ok && !!raw.path,
       version,
-      skip: raw.skipUpdates,
+      system: raw.sourceMode === "system",
+      skip: raw.skipUpdates && raw.sourceMode !== "system",
     };
   });
   const missing = details.filter((item) => !item.ok).map((item) => item.label);

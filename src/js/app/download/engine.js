@@ -225,6 +225,8 @@ function getYtDlpEnvironment() {
   }
   const denoPath = resolveRuntimeToolPath("deno");
   if (fs.existsSync(denoPath)) {
+    const denoDir = path.dirname(denoPath);
+    env.PATH = [denoDir,...env.PATH.split(path.delimiter).filter(dir=>dir!==denoDir)].join(path.delimiter);
     try {
       env.DENO_DIR = ensureDenoCacheDir();
     } catch (err) {

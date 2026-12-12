@@ -33,6 +33,16 @@ describe("preload dependency tools API", () => {
     );
   });
 
+  test("exposes source preferences and rollback", async () => {
+    const api = mockExposeInMainWorld.mock.calls[0][1].tools;
+    await api.setSource({ id: "ffmpeg", mode: "managed" });
+    await api.runDependencyAction({ id: "ffmpeg", action: "rollback" });
+    expect(mockInvoke.mock.calls).toEqual([
+      ["tools:setSource", { id: "ffmpeg", mode: "managed" }],
+      ["tools:runDependencyAction", { id: "ffmpeg", action: "rollback" }],
+    ]);
+  });
+
   test("preserves legacy dependency methods", async () => {
     const api = mockExposeInMainWorld.mock.calls[0][1];
 

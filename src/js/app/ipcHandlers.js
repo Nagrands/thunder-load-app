@@ -35,7 +35,7 @@ const { registerToolsHashIpcHandlers } = require("./toolsHashIpcHandlers");
 const {
   registerToolsVersionsIpcHandlers,
 } = require("./toolsVersionsIpcHandlers");
-const { createDependencyActions } = require("./dependencyActions");
+const { createDependencyActions, DEPENDENCY_IDS } = require("./dependencyActions");
 const { registerDiagnosticsIpcHandlers } = require("./diagnosticsIpcHandlers");
 const { createTrackedIpcMain } = require("./ipcRuntime");
 const {
@@ -74,6 +74,7 @@ const {
 } = require("./shortcuts.js");
 const { isValidUrl, normalizeUrl } = require("./utils.js");
 const {
+  getSourceMode,
   getRuntimeFfmpegPath,
   getRuntimeFfprobePath,
   prepareBinaryForExecution,
@@ -570,6 +571,7 @@ async function resolveMediaInspectorProbePath(store, installFfmpeg) {
     return ffprobePath;
   }
 
+  if (getSourceMode("ffmpeg",store) === "system") return "";
   try {
     log.info(
       "[tools:mediaInspectorAnalyze] ffprobe missing, attempting ffmpeg install",
@@ -688,7 +690,7 @@ function setupIpcHandlers(dependencies) {
     normalizeUrl,
   });
 
-  registerToolsVersionsIpcHandlers({ ipcMain, store });
+  registerToolsVersionsIpcHandlers({ ipcMain, store, dependencyActions });
 
   registerFullscreenIpcHandlers({ ipcMain, mainWindow });
 
@@ -1034,7 +1036,7 @@ function setupIpcHandlers(dependencies) {
 
         ffmpegPath = getRuntimeFfmpegPath(store);
         await prepareBinaryForExecution(ffmpegPath);
-        if (!ffmpegPath || !fs.existsSync(ffmpegPath)) {
+        if ((!ffmpegPath || !fs.existsSync(ffmpegPath)) && getSourceMode("ffmpeg",store) !== "system") {
           try {
             await downloadEngine.installFfmpeg();
           } catch (error) {
@@ -1543,10 +1545,35 @@ function setupIpcHandlers(dependencies) {
     }
   });
 
+  ipcMain.handle(CHANNELS.TOOLS_SET_SOURCE, async (_event, payload) => {
+    const {id,mode} = payload || {};
+    if (!DEPENDENCY_IDS.includes(id) || !["auto","managed","system"].includes(mode)) {
+      return {success:false,error:"Invalid source"};
+    }
+    const key = "tools.sources."+id;
+    try {
+      if (dependencyActions.busy()) return {success:false,error:"busy"};
+      if (mode === "system") {
+        const tools = await getToolsVersions(name => name === key ? mode : store.get(name));
+        if (!tools[id]?.ok || (id === "ffmpeg" && (!tools.ffprobe?.ok ||
+          path.dirname(tools.ffprobe.path)!==path.dirname(tools.ffmpeg.path)))) {
+          return {success:false,error:"unavailable"};
+        }
+      }
+      if (dependencyActions.busy()) return {success:false,error:"busy"};
+      store.set(key,mode);
+      downloadEngine.resetYtDlpBinaryCache?.();
+      return {success:true};
+    } catch (error) {
+      return {success:false,error:error.message};
+    }
+  });
   ipcMain.handle(CHANNELS.TOOLS_CANCEL_DEPENDENCY, (_event,id) => dependencyActions.cancel(id));
-  ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, async (_event, payload) =>
-    dependencyActions.run(payload),
-  );
+  ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, async (_event, payload) => {
+    const result = await dependencyActions.run(payload);
+    if (result.success && result.toolId === "ytDlp") downloadEngine.resetYtDlpBinaryCache?.();
+    return result;
+  });
 
   // Ручная установка зависимостей по запросу из UI.
   ipcMain.handle(CHANNELS.TOOLS_INSTALLALL, async () => {

@@ -279,6 +279,60 @@ describe("tools dependency manager", () => {
     );
   });
 
+  it("refreshes the selected source and prevents system updates", async () => {
+    window.electron.tools.setSource = jest
+      .fn()
+      .mockResolvedValue({ success: true });
+    await renderToolsInfo();
+    const select = row("deno").querySelector("select");
+    window.electron.tools.getVersions.mockResolvedValue({
+      ...versionPayload,
+      deno: { ...versionPayload.deno, sourceMode: "system", skipUpdates: true },
+    });
+    select.value = "system";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await flush();
+    expect(window.electron.tools.setSource).toHaveBeenCalledWith({
+      id: "deno",
+      mode: "system",
+    });
+    expect(select.value).toBe("system");
+    expect(row("deno").querySelector(".dependency-row__primary").hidden).toBe(
+      true,
+    );
+    expect(
+      row("deno").querySelector('[data-tool-action="reinstall"]'),
+    ).toBeNull();
+    expect(row("ffprobe").querySelector("select")).toBeNull();
+  });
+
+  it("requires confirmation for offline rollback", async () => {
+    const { showConfirmationDialog } = require("../modals.js");
+    showConfirmationDialog
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    Object.defineProperty(navigator, "onLine", {
+      value: false,
+      configurable: true,
+    });
+    window.electron.tools.getVersions.mockResolvedValueOnce({
+      ...versionPayload,
+      deno: { ...versionPayload.deno, previousVersion: "deno 1.41.0" },
+    });
+    await renderToolsInfo();
+    const button = row("deno").querySelector('[data-tool-action="rollback"]');
+    expect(button.hidden).toBe(false);
+    button.click();
+    await flush();
+    expect(window.electron.tools.runDependencyAction).not.toHaveBeenCalled();
+    button.click();
+    await flush();
+    expect(window.electron.tools.runDependencyAction).toHaveBeenCalledWith({
+      id: "deno",
+      action: "rollback",
+    });
+  });
+
   it("offers install only for a missing dependency", async () => {
     window.electron.tools.getVersions.mockResolvedValueOnce({
       ...versionPayload,

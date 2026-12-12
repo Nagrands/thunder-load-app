@@ -18,6 +18,7 @@ const fs = require("fs");
 const {
   prepareBinaryForExecution,
   resolveRuntimeBinaryDetails,
+  getSourceMode,
 } = require("./runtimeTools");
 const YTDLP_VERSION_TIMEOUT_MS = 30_000;
 
@@ -91,6 +92,7 @@ function getToolsAvailability(store) {
       ok: exists && details.executable,
       path: details.path,
       source: details.source,
+      sourceMode: getSourceMode(name,store),
     };
     if (!exists) {
       status.error = "missing";

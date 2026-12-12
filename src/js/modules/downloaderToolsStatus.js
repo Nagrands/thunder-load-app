@@ -163,7 +163,10 @@ async function runAction() {
     setActionBusy(true, action);
     const { failed, raw, cancelled } = await runBatch(missing, "install");
     if (cancelled) return;
-    if (failed.length || !summarizeToolsState(raw).hasAll)
+    if (
+      failed.length ||
+      summarizeToolsState(raw).details.some((item) => !item.ok && !item.system)
+    )
       throw new Error("Installation incomplete");
     await showToast(t("tools.toast.installSuccess"), "success");
   } catch (error) {
@@ -226,11 +229,17 @@ function bindDom() {
     const summary = ev.detail?.summary;
     if (!summary) return;
     missing = summary.details
-      .filter((item) => !item.ok)
+      .filter((item) => !item.ok && !item.system)
       .map((item) => item.toolId);
     if (summary.state === "ok")
       setState("ok", t("tools.status.ready"), summary.details);
-    else setState(summary.state, summary.text, summary.details, "install");
+    else
+      setState(
+        summary.state,
+        summary.text,
+        summary.details,
+        missing.length ? "install" : null,
+      );
   });
   window.addEventListener("tools:operation", () => {
     if (currentAction) setActionBusy(!!getOperation());

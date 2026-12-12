@@ -1,10 +1,16 @@
+const { previousCopy, restoreCopy, saveCopy } = require("./dependencyBackups");
 const fs = require("fs");
 const path = require("path");
 
 const { getEffectiveToolsDir, getExecName } = require("./toolsPaths");
 
 const DEPENDENCY_IDS = Object.freeze(["ytDlp", "ffmpeg", "deno"]);
-const DEPENDENCY_ACTIONS = Object.freeze(["install", "update", "reinstall"]);
+const DEPENDENCY_ACTIONS = Object.freeze([
+  "install",
+  "update",
+  "reinstall",
+  "rollback",
+]);
 
 const TOOL_NAMES = Object.freeze({
   ytDlp: "yt-dlp",
@@ -104,8 +110,12 @@ function createDependencyActions({
       (id !== "ffmpeg" ||
         isVerifiedTarget(versions, "ffprobe", targetPaths[1]));
 
-    if (action === "install" && existingPaths.length) {
-      const versions = await getToolsVersions(store);
+    const before =
+      existingPaths.length && (store?.set || action === "install")
+        ? await getToolsVersions(store)
+        : null;
+    if (action === "install" && before) {
+      const versions = before;
       if (
         versions[id]?.ok &&
         readToolVersion(versions, id) &&
@@ -120,6 +130,14 @@ function createDependencyActions({
       }
     }
 
+    const previous = previousCopy(store, id, targetPaths);
+    if (action === "rollback" && !previous)
+      return { success: false, toolId: id, error: "No previous version" };
+    const keep =
+      store?.set &&
+      before &&
+      verified(before) &&
+      existingPaths.every((file) => fs.lstatSync(file).isFile());
     const backups = [];
     try {
       for (const targetPath of existingPaths) {
@@ -129,20 +147,40 @@ function createDependencyActions({
       }
 
       if (token?.cancelled) throw new Error("Cancelled");
-      await runInstaller(id, targetPaths, token);
+      if (action === "rollback") {
+        token?.onToolProgress({ phase: "rollback" });
+        await restoreCopy(previous, targetPaths);
+      } else await runInstaller(id, targetPaths, token);
       if (token?.cancelled) throw new Error("Cancelled");
       token?.onToolProgress({ phase: "verify" });
       const versions = await getToolsVersions(store);
       if (token?.cancelled) throw new Error("Cancelled");
-      if (!verified(versions)) {
+      if (
+        !verified(versions) ||
+        (action === "rollback" &&
+          readToolVersion(versions, id) !== previous.version)
+      ) {
         throw new Error(`${TOOL_NAMES[id]} version verification failed`);
       }
 
-      await Promise.all(
-        backups.map(({ backupPath }) =>
-          fs.promises.unlink(backupPath).catch(() => {}),
-        ),
-      );
+      if (
+        keep &&
+        (action === "rollback" ||
+          readToolVersion(before, id) !== readToolVersion(versions, id))
+      ) {
+        await saveCopy(
+          store,
+          id,
+          readToolVersion(before, id),
+          backups,
+          previous,
+        );
+      } else
+        await Promise.all(
+          backups.map(({ backupPath }) =>
+            fs.promises.unlink(backupPath).catch(() => {}),
+          ),
+        );
       return {
         success: true,
         toolId: id,
@@ -191,11 +229,20 @@ function createDependencyActions({
       };
     }
     const key = normalized.id;
+    if (store?.get?.("tools.sources." + key) === "system") {
+      return {
+        success: false,
+        toolId: key,
+        error: "System components are managed externally",
+      };
+    }
     if (inFlight.has(key)) return inFlight.get(key);
-    const operation = execute(normalized).finally(() => {
-      inFlight.delete(key);
-      tokens.delete(key);
-    });
+    const operation = execute(normalized)
+      .catch((error) => ({ success: false, toolId: key, error: error.message }))
+      .finally(() => {
+        inFlight.delete(key);
+        tokens.delete(key);
+      });
     inFlight.set(key, operation);
     return operation;
   };
@@ -206,7 +253,13 @@ function createDependencyActions({
     await stopDownload(token);
     return { success: true };
   }
-  return { run, cancel };
+  function previousVersion(id) {
+    if (!DEPENDENCY_IDS.includes(id)) return null;
+    return (
+      previousCopy(store, id, getDependencyPaths(id, store))?.version || null
+    );
+  }
+  return { run, cancel, previousVersion, busy: () => inFlight.size > 0 };
 }
 
 module.exports = {

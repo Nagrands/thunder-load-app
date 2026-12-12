@@ -183,6 +183,65 @@ describe("dependencyActions", () => {
     }
   });
 
+  function versionedService(store) {
+    return createDependencyActions({
+      store,
+      ...installers,
+      log: { error: jest.fn() },
+      getToolsVersions: async () =>
+        Object.fromEntries(
+          ["ffmpeg", "ffprobe", "deno"].map((id) => {
+            const file = toolPath(id);
+            const version = fs.existsSync(file)
+              ? fs.readFileSync(file, "utf8")
+              : null;
+            return [id, { path: file, version, ok: !!version }];
+          }),
+        ),
+    });
+  }
+
+  test("restores a saved FFmpeg pair after restart and keeps the replacement", async () => {
+    const store = new Map();
+    for (const id of ["ffmpeg", "ffprobe"])
+      fs.writeFileSync(toolPath(id), "old-" + id);
+    const service = versionedService(store);
+    expect(
+      await service.run({ id: "ffmpeg", action: "reinstall" }),
+    ).toMatchObject({ success: true });
+    const restarted = versionedService(store);
+    expect(restarted.previousVersion("ffmpeg")).toBe("old-ffmpeg");
+    expect(
+      await restarted.run({ id: "ffmpeg", action: "rollback" }),
+    ).toMatchObject({ success: true });
+    for (const id of ["ffmpeg", "ffprobe"])
+      expect(fs.readFileSync(toolPath(id), "utf8")).toBe("old-" + id);
+    expect(restarted.previousVersion("ffmpeg")).toBe("new-ffmpeg");
+    expect(installers.installFfmpeg).toHaveBeenCalledTimes(1);
+  });
+
+  test("rejects a modified backup without losing the current executable", async () => {
+    const store = new Map();
+    const actions = versionedService(store);
+    fs.writeFileSync(toolPath("deno"), "old");
+    await actions.run({ id: "deno", action: "update" });
+    fs.writeFileSync(store.get("tools.previous.deno").files[0].path, "changed");
+    expect(await actions.run({ id: "deno", action: "rollback" })).toMatchObject(
+      { success: false },
+    );
+    expect(fs.readFileSync(toolPath("deno"), "utf8")).toBe("new-deno");
+  });
+
+  test("never installs over an explicit system choice", async () => {
+    const actions = versionedService(
+      new Map([["tools.sources.deno", "system"]]),
+    );
+    expect(
+      await actions.run({ id: "deno", action: "reinstall" }),
+    ).toMatchObject({ success: false });
+    expect(installers.installDeno).not.toHaveBeenCalled();
+  });
+
   test("deduplicates simultaneous operations for the same tool", async () => {
     let release;
     installers.installDeno.mockImplementationOnce(

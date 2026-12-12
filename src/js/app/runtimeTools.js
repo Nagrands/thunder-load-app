@@ -73,6 +73,13 @@ function resolveBinaryFromPath(name) {
   return "";
 }
 
+function getSourceMode(name, store) {
+  const id = name === "yt-dlp" ? "ytDlp" : name === "ffprobe" ? "ffmpeg" : name;
+  const key = "tools.sources." + id;
+  const mode = typeof store === "function" ? store(key) : store?.get?.(key);
+  return ["managed", "system"].includes(mode) ? mode : "auto";
+}
+
 function resolveRuntimeBinaryCandidates(name, storeOrGetter) {
   const candidates = [];
   const seen = new Set();
@@ -98,7 +105,13 @@ function resolveRuntimeBinaryCandidates(name, storeOrGetter) {
     name === "ffprobe"
       ? path.join(preferredDir, getBinaryName(name))
       : resolveToolPath(name, preferredDir);
+  const mode = getSourceMode(name, storeOrGetter);
+  if (mode === "system") {
+    push(resolveBinaryFromPath(getBinaryName(name)), "path");
+    return candidates;
+  }
   push(preferredPath, "preferred");
+  if (mode === "managed") return candidates;
 
   const fallbackDir = getDefaultToolsDir();
   const fallbackPath =
@@ -126,7 +139,8 @@ function resolveRuntimeBinaryDetails(name, storeOrGetter) {
   return (
     candidates[0] || {
       path: "",
-      source: "preferred",
+      source:
+        getSourceMode(name, storeOrGetter) === "system" ? "path" : "preferred",
       executable: false,
     }
   );
@@ -138,6 +152,10 @@ function resolveRuntimeBinaryPath(name, storeOrGetter) {
 
 function resolveRuntimeFfmpegDir(storeOrGetter) {
   const preferredDir = getEffectiveToolsDir(storeOrGetter);
+  if (getSourceMode("ffmpeg", storeOrGetter) !== "auto") {
+    const selected = resolveRuntimeBinaryPath("ffmpeg", storeOrGetter);
+    return selected ? path.dirname(selected) : "";
+  }
   const preferredFfmpeg = path.join(preferredDir, getBinaryName("ffmpeg"));
   const preferredFfprobe = path.join(preferredDir, getBinaryName("ffprobe"));
   if (isExecutableFile(preferredFfmpeg) && isExecutableFile(preferredFfprobe)) {
@@ -180,6 +198,7 @@ async function prepareBinaryForExecution(cmd) {
 
 module.exports = {
   getBinaryName,
+  getSourceMode,
   getRuntimeFfmpegPath,
   getRuntimeFfmpegDir: resolveRuntimeFfmpegDir,
   getRuntimeFfprobePath,
