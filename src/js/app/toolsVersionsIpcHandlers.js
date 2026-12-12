@@ -26,8 +26,10 @@ function registerToolsVersionsIpcHandlers({ ipcMain, store }) {
     } catch (error) {
       log.error("Error in TOOLS_GETVERSIONS:", error);
       return {
+        ffprobe: { ok: false, error: error.message },
         ytDlp: { ok: false, error: error.message },
         ffmpeg: { ok: false, error: error.message },
+        deno: { ok: false, error: error.message },
       };
     }
   });
@@ -38,6 +40,7 @@ function registerToolsVersionsIpcHandlers({ ipcMain, store }) {
     } catch (error) {
       log.error("Error in TOOLS_GET_AVAILABILITY:", error);
       return {
+        ffprobe: { ok: false, error: error.message },
         ytDlp: { ok: false, error: error.message },
         ffmpeg: { ok: false, error: error.message },
         deno: { ok: false, error: error.message },

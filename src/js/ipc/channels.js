@@ -105,6 +105,8 @@ const CHANNELS = Object.freeze({
   TOOLS_GET_AVAILABILITY: "tools:getAvailability",
   TOOLS_GETVERSIONS: "tools:getVersions",
   TOOLS_INSTALLALL: "tools:installAll",
+  TOOLS_DEPENDENCY_PROGRESS: "tools:dependencyProgress",
+  TOOLS_CANCEL_DEPENDENCY: "tools:cancelDependency",
   TOOLS_RUN_DEPENDENCY_ACTION: "tools:runDependencyAction",
   TOOLS_SHOWINFOLDER: "tools:showInFolder",
   TOOLS_UPDATEFFMPEG: "tools:updateFfmpeg",

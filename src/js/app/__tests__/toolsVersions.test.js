@@ -98,6 +98,18 @@ describe("toolsVersions", () => {
     );
   });
 
+  test("checks ffprobe independently and flags launch failures", async () => {
+    mockSpawn.mockImplementation((cmd) =>
+      createProc(
+        cmd.endsWith("ffprobe") ? { code: 1 } : { stdout: "version 1" },
+      ),
+    );
+    const { getToolsVersions } = require("../toolsVersions");
+    const result = await getToolsVersions();
+    expect(result.ffprobe).toMatchObject({ ok: false, error: "launch-failed" });
+    expect(result.ffmpeg.ok).toBe(true);
+  });
+
   test("returns availability without spawning binaries", () => {
     const { getToolsAvailability } = require("../toolsVersions");
     const availability = getToolsAvailability();

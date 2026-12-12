@@ -4,9 +4,13 @@ const { processSupervisor } = require("./processSupervisor");
 const spawn = (command, args, options) =>
   processSupervisor.spawn(command, args, options, {
     owner: "Tools",
-    tool: String(command || "").toLowerCase().includes("yt-dlp")
+    tool: String(command || "")
+      .toLowerCase()
+      .includes("yt-dlp")
       ? "yt-dlp"
-      : String(command || "").toLowerCase().includes("ff")
+      : String(command || "")
+            .toLowerCase()
+            .includes("ff")
         ? "FFmpeg"
         : "process",
   });
@@ -76,7 +80,7 @@ function runVersion(cmd, args, timeoutMs = 8000) {
 }
 
 /**
- * Get fast availability of yt-dlp, ffmpeg and deno without spawning binaries.
+ * Get fast availability of yt-dlp, ffmpeg, ffprobe and deno without spawning binaries.
  * @param {any} store optional store/getter to resolve custom dir
  */
 function getToolsAvailability(store) {
@@ -102,50 +106,38 @@ function getToolsAvailability(store) {
     ytDlp: buildStatus("yt-dlp"),
     ffmpeg: buildStatus("ffmpeg"),
     deno: buildStatus("deno"),
+    ffprobe: buildStatus("ffprobe"),
   };
 }
 
 /**
- * Get current versions of yt-dlp, ffmpeg and deno from effective tools directory.
+ * Get current versions of yt-dlp, ffmpeg, ffprobe and deno from effective tools directory.
  * @param {any} store optional store/getter to resolve custom dir
  */
 async function getToolsVersions(store) {
-  const ytDetails = resolveRuntimeBinaryDetails("yt-dlp", store);
-  const ffDetails = resolveRuntimeBinaryDetails("ffmpeg", store);
-  const denoDetails = resolveRuntimeBinaryDetails("deno", store);
-  const ytPath = ytDetails.path;
-  const ffPath = ffDetails.path;
-  const denoPath = denoDetails.path;
-
-  const ytExists = !!ytPath && fs.existsSync(ytPath);
-  const yt = { ok: ytExists && ytDetails.executable, path: ytPath };
-  if (yt.ok) {
-    await prepareBinaryForExecution(ytPath);
-    const ver = await runVersion(
-      ytPath,
-      ["--version"],
-      YTDLP_VERSION_TIMEOUT_MS,
-    );
-    if (ver) yt.version = ver;
-  }
-
-  const ffExists = !!ffPath && fs.existsSync(ffPath);
-  const ff = { ok: ffExists && ffDetails.executable, path: ffPath };
-  if (ff.ok) {
-    await prepareBinaryForExecution(ffPath);
-    const ver = await runVersion(ffPath, ["-version"]);
-    if (ver) ff.version = ver;
-  }
-
-  const denoExists = !!denoPath && fs.existsSync(denoPath);
-  const deno = { ok: denoExists && denoDetails.executable, path: denoPath };
-  if (deno.ok) {
-    await prepareBinaryForExecution(denoPath);
-    const ver = await runVersion(denoPath, ["--version"]);
-    if (ver) deno.version = ver;
-  }
-
-  return { ytDlp: yt, ffmpeg: ff, deno };
+  const tools = getToolsAvailability(store);
+  await Promise.all(
+    Object.entries(tools).map(async ([id, tool]) => {
+      if (!tool.ok) return;
+      try {
+        await prepareBinaryForExecution(tool.path);
+        const version = await runVersion(
+          tool.path,
+          [id === "ffmpeg" || id === "ffprobe" ? "-version" : "--version"],
+          id === "ytDlp" ? YTDLP_VERSION_TIMEOUT_MS : undefined,
+        );
+        if (!version) throw new Error("launch-failed");
+        tool.version = version;
+        try {
+          tool.size = fs.statSync(tool.path).size;
+        } catch {}
+      } catch {
+        tool.ok = false;
+        tool.error = "launch-failed";
+      }
+    }),
+  );
+  return tools;
 }
 
 module.exports = { getToolsAvailability, getToolsVersions };

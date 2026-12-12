@@ -1,7 +1,9 @@
 // src/js/modules/downloaderToolsStatus.js
 
 import { hideAllTooltips, initTooltips } from "./tooltipInitializer.js";
-import { installAllTools, summarizeToolsState } from "./toolsInfo.js";
+import { readVersions, runBatch, getOperation } from "./dependencies/store.js";
+import { summarizeToolsState } from "./dependencies/model.js";
+let missing = [];
 import { t } from "./i18n.js";
 import { logRendererError } from "./rendererDiagnostics.js";
 
@@ -34,7 +36,9 @@ const setBadges = (details = []) => {
     badge.className = `tool-badge ${tool.ok ? "ok" : "missing"}`;
     badge.dataset.tool = tool.id;
     const ver = tool.version || "—";
-    badge.innerHTML = `<span class="tool-badge__state" aria-hidden="true"><i class="fa-solid ${tool.ok ? "fa-check" : "fa-xmark"}"></i></span><span class="tool-badge__label">${tool.label}</span>${tool.ok ? ` <span class="tool-badge__version">${ver}${tool.skip ? " (macOS)" : ""}</span>` : ""}`;
+    badge.innerHTML = `<span class="tool-badge__state" aria-hidden="true"><i class="fa-solid ${tool.ok ? "fa-check" : "fa-xmark"}"></i></span><span class="tool-badge__label">${tool.label}</span>${tool.ok ? ` <span class="tool-badge__version"></span>` : ""}`;
+    const version = badge.querySelector(".tool-badge__version");
+    if (version) version.textContent = ver + (tool.skip ? " (macOS)" : "");
     frag.appendChild(badge);
   });
   el.badges.appendChild(frag);
@@ -92,7 +96,7 @@ function setActionBusy(isBusy, action = currentAction) {
 const setState = (state, message, details = [], action = null) => {
   if (!el.line || !el.icon || !el.text || !el.action) return;
 
-  el.line.classList.remove("is-ok", "is-error", "is-loading");
+  el.line.classList.remove("is-limited", "is-ok", "is-error", "is-loading");
   hideAllTooltips();
   hideAction();
 
@@ -104,8 +108,9 @@ const setState = (state, message, details = [], action = null) => {
       setBadges(details);
       setAction(action);
       break;
+    case "limited":
     case "error":
-      el.line.classList.add("is-error");
+      el.line.classList.add("is-" + state);
       el.icon.className = "fa-solid fa-triangle-exclamation";
       el.text.textContent = message || t("tools.status.unavailable");
       setBadges(details);
@@ -134,15 +139,7 @@ async function fetchStatus() {
   isLoading = true;
   setState("loading");
   try {
-    const res = await window.electron.tools.getVersions();
-    const summary = summarizeToolsState(res);
-    if (summary.state !== "ok") {
-      setState("error", summary.text, summary.details, "install");
-      return;
-    }
-    // Version/update network checks belong to the explicitly opened Tools view.
-    // The Downloader footer only needs the local availability snapshot.
-    setState("ok", t("tools.status.ready"), summary.details);
+    await readVersions();
   } catch (error) {
     logError("tools-status-refresh-failed", error);
     setState("error", t("tools.status.error"));
@@ -153,7 +150,7 @@ async function fetchStatus() {
 
 async function runAction() {
   const action = currentAction;
-  if (action !== "install" || isActionRunning) return;
+  if (action !== "install" || isActionRunning || getOperation()) return;
   if (!navigator.onLine) {
     setState("error", t("tools.status.noNetwork"), [], action);
     return;
@@ -164,9 +161,11 @@ async function runAction() {
     setState("loading", t("tools.status.installing"));
     setAction(action);
     setActionBusy(true, action);
-    await installAllTools();
+    const { failed, raw, cancelled } = await runBatch(missing, "install");
+    if (cancelled) return;
+    if (failed.length || !summarizeToolsState(raw).hasAll)
+      throw new Error("Installation incomplete");
     await showToast(t("tools.toast.installSuccess"), "success");
-    await fetchStatus();
   } catch (error) {
     logError("tools-status-action-failed", error);
     const message = t("tools.error.install");
@@ -174,6 +173,7 @@ async function runAction() {
     await showToast(message, "error");
   } finally {
     isActionRunning = false;
+    setActionBusy(false);
   }
 }
 
@@ -222,18 +222,18 @@ function bindDom() {
     } catch {}
     if (!hidden) fetchStatus();
   });
-  // Слушаем broadcast от блока настроек, чтобы обновлять UI после переустановки
   window.addEventListener("tools:status", (ev) => {
-    const summary = ev?.detail?.summary;
-    if (summary) {
-      if (summary.state === "ok") {
-        fetchStatus();
-        return;
-      }
-      setState("error", summary.text, summary.details, "install");
-    } else {
-      fetchStatus();
-    }
+    const summary = ev.detail?.summary;
+    if (!summary) return;
+    missing = summary.details
+      .filter((item) => !item.ok)
+      .map((item) => item.toolId);
+    if (summary.state === "ok")
+      setState("ok", t("tools.status.ready"), summary.details);
+    else setState(summary.state, summary.text, summary.details, "install");
+  });
+  window.addEventListener("tools:operation", () => {
+    if (currentAction) setActionBusy(!!getOperation());
   });
   return true;
 }

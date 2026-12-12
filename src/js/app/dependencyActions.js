@@ -30,7 +30,10 @@ function getDependencyPaths(id, store) {
   if (id !== "ffmpeg") return [executable];
   return [
     executable,
-    path.join(toolsDir, process.platform === "win32" ? "ffprobe.exe" : "ffprobe"),
+    path.join(
+      toolsDir,
+      process.platform === "win32" ? "ffprobe.exe" : "ffprobe",
+    ),
   ];
 }
 
@@ -58,6 +61,9 @@ function createDependencyActions({
   installDeno,
   getToolsVersions,
   log = console,
+  createDownloadToken,
+  stopDownload,
+  onProgress,
 }) {
   const installers = {
     ytDlp: installYtDlp,
@@ -65,31 +71,47 @@ function createDependencyActions({
     deno: installDeno,
   };
   const inFlight = new Map();
+  const tokens = new Map();
 
-  const runInstaller = async (id, targetPaths) => {
+  const runInstaller = async (id, targetPaths, token) => {
     if (id === "ytDlp") {
       const targetPath = targetPaths[0];
       const temporaryPath = `${targetPath}.install-${Date.now()}`;
       try {
-        await installYtDlp({ targetPath: temporaryPath });
+        await installYtDlp({ targetPath: temporaryPath, token });
         await fs.promises.rename(temporaryPath, targetPath);
       } finally {
         await fs.promises.unlink(temporaryPath).catch(() => {});
       }
       return;
     }
-    await installers[id]();
+    await installers[id](token);
   };
 
   const execute = async ({ id, action }) => {
+    const token = createDownloadToken?.();
+    if (token) {
+      tokens.set(id, token);
+      token.onToolProgress = (data) => onProgress?.({ id, ...data });
+    }
     const targetPaths = getDependencyPaths(id, store);
     const existingPaths = targetPaths.filter((targetPath) =>
       fs.existsSync(targetPath),
     );
 
+    const verified = (versions) =>
+      isVerifiedTarget(versions, id, targetPaths[0]) &&
+      (id !== "ffmpeg" ||
+        isVerifiedTarget(versions, "ffprobe", targetPaths[1]));
+
     if (action === "install" && existingPaths.length) {
       const versions = await getToolsVersions(store);
-      if (isVerifiedTarget(versions, id, targetPaths[0])) {
+      if (
+        versions[id]?.ok &&
+        readToolVersion(versions, id) &&
+        (id !== "ffmpeg" ||
+          (versions.ffprobe?.ok && readToolVersion(versions, "ffprobe")))
+      ) {
         return {
           success: true,
           toolId: id,
@@ -106,9 +128,13 @@ function createDependencyActions({
         backups.push({ targetPath, backupPath });
       }
 
-      await runInstaller(id, targetPaths);
+      if (token?.cancelled) throw new Error("Cancelled");
+      await runInstaller(id, targetPaths, token);
+      if (token?.cancelled) throw new Error("Cancelled");
+      token?.onToolProgress({ phase: "verify" });
       const versions = await getToolsVersions(store);
-      if (!isVerifiedTarget(versions, id, targetPaths[0])) {
+      if (token?.cancelled) throw new Error("Cancelled");
+      if (!verified(versions)) {
         throw new Error(`${TOOL_NAMES[id]} version verification failed`);
       }
 
@@ -123,10 +149,15 @@ function createDependencyActions({
         version: readToolVersion(versions, id),
       };
     } catch (error) {
+      token?.onToolProgress({ phase: "rollback" });
       await Promise.all(
-        targetPaths.map((targetPath) =>
-          fs.promises.unlink(targetPath).catch(() => {}),
-        ),
+        targetPaths
+          .filter(
+            (targetPath) =>
+              !existingPaths.includes(targetPath) ||
+              backups.some((entry) => entry.targetPath === targetPath),
+          )
+          .map((targetPath) => fs.promises.unlink(targetPath).catch(() => {})),
       );
       for (const { targetPath, backupPath } of backups.reverse()) {
         if (fs.existsSync(backupPath)) {
@@ -137,6 +168,7 @@ function createDependencyActions({
       return {
         success: false,
         toolId: id,
+        cancelled: !!token?.cancelled,
         error: error?.message || String(error),
       };
     }
@@ -160,12 +192,21 @@ function createDependencyActions({
     }
     const key = normalized.id;
     if (inFlight.has(key)) return inFlight.get(key);
-    const operation = execute(normalized).finally(() => inFlight.delete(key));
+    const operation = execute(normalized).finally(() => {
+      inFlight.delete(key);
+      tokens.delete(key);
+    });
     inFlight.set(key, operation);
     return operation;
   };
 
-  return { run };
+  async function cancel(id) {
+    const token = tokens.get(id);
+    if (!token || !stopDownload) return { success: false };
+    await stopDownload(token);
+    return { success: true };
+  }
+  return { run, cancel };
 }
 
 module.exports = {

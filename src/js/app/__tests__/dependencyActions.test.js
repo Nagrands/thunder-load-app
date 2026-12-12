@@ -83,6 +83,11 @@ describe("dependencyActions", () => {
     ["deno", "deno", "installDeno"],
   ])("installs and verifies %s", async (id, executable, installer) => {
     getToolsVersions.mockImplementation(async () => ({
+      ffprobe: {
+        ok: true,
+        path: toolPath("ffprobe"),
+        version: "ffprobe version 8.0",
+      },
       [id]: {
         ok: fs.existsSync(toolPath(executable)),
         path: toolPath(executable),
@@ -113,6 +118,69 @@ describe("dependencyActions", () => {
     names.forEach((name) => {
       expect(fs.readFileSync(toolPath(name), "utf8")).toBe(`old-${name}`);
     });
+  });
+
+  test("restores both files when only the new ffprobe fails verification", async () => {
+    for (const id of ["ffmpeg", "ffprobe"])
+      fs.writeFileSync(toolPath(id), "original");
+    getToolsVersions.mockResolvedValue({
+      ffmpeg: { ok: true, path: toolPath("ffmpeg"), version: "8" },
+      ffprobe: { ok: false },
+    });
+    expect(
+      await service.run({ id: "ffmpeg", action: "reinstall" }),
+    ).toMatchObject({ success: false });
+    for (const id of ["ffmpeg", "ffprobe"])
+      expect(fs.readFileSync(toolPath(id), "utf8")).toBe("original");
+  });
+
+  test("cancels the active token and rolls back a partial install", async () => {
+    fs.writeFileSync(toolPath("deno"), "original");
+    const onProgress = jest.fn();
+    const actions = createDependencyActions({
+      ...installers,
+      getToolsVersions,
+      onProgress,
+      log: { error: jest.fn() },
+      createDownloadToken: () => ({ cancelled: false }),
+      stopDownload: async (token) => {
+        token.cancelled = true;
+      },
+    });
+    installers.installDeno.mockImplementationOnce(async (token) => {
+      token.onToolProgress({ phase: "download", bytesWritten: 128 });
+      fs.writeFileSync(toolPath("deno"), "partial");
+      await actions.cancel("deno");
+    });
+    const result = await actions.run({ id: "deno", action: "reinstall" });
+    expect(result).toMatchObject({ success: false, cancelled: true });
+    expect(onProgress).toHaveBeenLastCalledWith({
+      id: "deno",
+      phase: "rollback",
+    });
+    expect(fs.readFileSync(toolPath("deno"), "utf8")).toBe("original");
+    expect(await actions.cancel("deno")).toEqual({ success: false });
+  });
+
+  test("keeps the original pair when the second backup fails", async () => {
+    for (const id of ["ffmpeg", "ffprobe"])
+      fs.writeFileSync(toolPath(id), "original");
+    const rename = fs.promises.rename;
+    const spy = jest
+      .spyOn(fs.promises, "rename")
+      .mockImplementation(async (from, to) => {
+        if (from === toolPath("ffprobe")) throw new Error("locked");
+        return rename(from, to);
+      });
+    try {
+      expect(
+        await service.run({ id: "ffmpeg", action: "reinstall" }),
+      ).toMatchObject({ success: false });
+      for (const id of ["ffmpeg", "ffprobe"])
+        expect(fs.readFileSync(toolPath(id), "utf8")).toBe("original");
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   test("deduplicates simultaneous operations for the same tool", async () => {
@@ -150,6 +218,11 @@ describe("dependencyActions", () => {
     fs.writeFileSync(toolPath("ffmpeg"), "old-ffmpeg");
     fs.writeFileSync(toolPath("ffprobe"), "old-ffprobe");
     getToolsVersions.mockResolvedValue({
+      ffprobe: {
+        ok: true,
+        path: toolPath("ffprobe"),
+        version: "ffprobe version 8.0",
+      },
       ffmpeg: {
         ok: true,
         path: toolPath("ffmpeg"),

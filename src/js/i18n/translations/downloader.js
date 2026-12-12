@@ -203,7 +203,7 @@ export const downloaderTranslations = {
     "downloader.tools.hideTitle": "Скрыть статус",
     "downloader.tools.hideAria": "Скрыть статус инструментов",
     "downloader.tools.installTitle":
-      "Установить зависимости (yt-dlp, ffmpeg, Deno)",
+      "Установить недостающие компоненты",
     "downloader.tools.updateTitle": "Обновить инструменты (yt-dlp, ffmpeg)",
     "queue.label": "В очереди:",
     "queue.active.label": "Активно:",
@@ -626,7 +626,7 @@ export const downloaderTranslations = {
     "downloader.tools.hideTitle": "Hide status",
     "downloader.tools.hideAria": "Hide tools status",
     "downloader.tools.installTitle":
-      "Install dependencies (yt-dlp, ffmpeg, Deno)",
+      "Install missing components",
     "downloader.tools.updateTitle": "Update tools (yt-dlp, ffmpeg)",
     "queue.label": "In queue:",
     "queue.active.label": "Active:",

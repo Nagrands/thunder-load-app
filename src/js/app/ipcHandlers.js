@@ -634,6 +634,13 @@ function setupIpcHandlers(dependencies) {
     installYtDlp: downloadEngine.installYtDlp,
     installFfmpeg: downloadEngine.installFfmpeg,
     installDeno: downloadEngine.installDeno,
+    createDownloadToken: downloadEngine.createDownloadToken,
+    stopDownload: downloadEngine.stopDownload,
+    onProgress: (progress) => {
+      if (mainWindow?.webContents && !mainWindow.webContents.isDestroyed?.()) {
+        mainWindow.webContents.send(CHANNELS.TOOLS_DEPENDENCY_PROGRESS, progress);
+      }
+    },
     getToolsVersions,
     log,
   });
@@ -1382,40 +1389,8 @@ function setupIpcHandlers(dependencies) {
       // Берём текущие версии из выбранной пользователем папки (через electron-store)
       const tools = await getToolsVersions(store);
 
-      // Try to read local versions from disk by executing the binaries (more reliable than cached values)
-      let ytCurrent = tools?.ytDlp?.ok
-        ? (tools.ytDlp.version || "").split("\n")[0]
-        : null;
-      try {
-        if (tools?.ytDlp?.path && fs.existsSync(tools.ytDlp.path)) {
-          const { stdout } = await execFileAsync(
-            tools.ytDlp.path,
-            ["--version"],
-            { timeout: 8000 },
-          );
-          ytCurrent = String(stdout || "")
-            .trim()
-            .split("\n")[0];
-        }
-      } catch (e) {
-        log.warn("yt-dlp local exec failed:", e.message || e);
-      }
-      ytCurrent = normalizeYtDlpVersion(ytCurrent);
-
-      let ffCurrent = tools?.ffmpeg?.ok ? tools.ffmpeg.version || "" : null;
-      try {
-        if (tools?.ffmpeg?.path && fs.existsSync(tools.ffmpeg.path)) {
-          const { stdout } = await execFileAsync(
-            tools.ffmpeg.path,
-            ["-version"],
-            { timeout: 8000 },
-          );
-          ffCurrent = String(stdout || "").trim();
-        }
-      } catch (e) {
-        log.warn("ffmpeg local exec failed:", e.message || e);
-      }
-      ffCurrent = normalizeFfmpegVersion(ffCurrent);
+      const ytCurrent = tools.ytDlp?.ok ? normalizeYtDlpVersion(tools.ytDlp.version) : null;
+      const ffCurrent = tools.ffmpeg?.ok ? normalizeFfmpegVersion(tools.ffmpeg.version) : null;
 
       // When fetching latest versions from GitHub, honor opts.noCache/forceFetch by appending a timestamp query to URLs
       const ts =
@@ -1568,6 +1543,7 @@ function setupIpcHandlers(dependencies) {
     }
   });
 
+  ipcMain.handle(CHANNELS.TOOLS_CANCEL_DEPENDENCY, (_event,id) => dependencyActions.cancel(id));
   ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, async (_event, payload) =>
     dependencyActions.run(payload),
   );

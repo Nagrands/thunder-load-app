@@ -78,6 +78,7 @@ describe("downloaderToolsStatus", () => {
       tools: {
         getVersions: jest.fn(),
         installAll: jest.fn(),
+        runDependencyAction: jest.fn().mockResolvedValue({ success: true }),
         checkUpdates: jest.fn(),
         updateYtDlp: jest.fn(),
         updateFfmpeg: jest.fn(),
@@ -175,7 +176,7 @@ describe("downloaderToolsStatus", () => {
     ).toBe(true);
   });
 
-  test("install action triggers installAll and refresh", async () => {
+  test("install action targets missing tools and refreshes", async () => {
     let resolveInstall;
     window.electron.tools.getVersions
       .mockImplementationOnce(() =>
@@ -201,7 +202,7 @@ describe("downloaderToolsStatus", () => {
       ffmpeg: { current: "7.1", latest: "7.1" },
       deno: { current: "2.1.0", latest: "2.1.0" },
     });
-    window.electron.tools.installAll.mockImplementation(
+    window.electron.tools.runDependencyAction.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
           resolveInstall = resolve;
@@ -227,11 +228,12 @@ describe("downloaderToolsStatus", () => {
       "fa-spin",
     );
 
-    resolveInstall?.();
+    resolveInstall?.({ success: true });
     await tick();
     await tick();
 
-    expect(window.electron.tools.installAll).toHaveBeenCalledTimes(1);
+    expect(window.electron.tools.installAll).not.toHaveBeenCalled();
+    expect(window.electron.tools.runDependencyAction).toHaveBeenCalledTimes(3);
     expect(window.electron.invoke).toHaveBeenCalledWith(
       "toast",
       "Dependencies installed",
@@ -243,6 +245,36 @@ describe("downloaderToolsStatus", () => {
     expect(
       document.getElementById("dl-tools-action").classList.contains("hidden"),
     ).toBe(true);
+  });
+
+  test("never reports success for a failed install", async () => {
+    window.electron.tools.getVersions.mockResolvedValue({
+      ytDlp: { ok: true, path: "/yt" },
+      ffmpeg: { ok: true, path: "/ff" },
+      deno: { ok: false },
+    });
+    window.electron.tools.runDependencyAction.mockResolvedValue({
+      success: false,
+    });
+    const { initDownloaderToolsStatus } =
+      await import("../downloaderToolsStatus.js");
+    initDownloaderToolsStatus();
+    await tick();
+    document.getElementById("dl-tools-action").click();
+    await tick();
+    expect(window.electron.tools.runDependencyAction.mock.calls).toEqual([
+      [{ id: "deno", action: "install" }],
+    ]);
+    expect(window.electron.invoke).toHaveBeenCalledWith(
+      "toast",
+      "Install failed",
+      "error",
+    );
+    expect(window.electron.invoke).not.toHaveBeenCalledWith(
+      "toast",
+      expect.anything(),
+      "success",
+    );
   });
 
   test("defers remote update checks to the explicitly opened Tools view", async () => {

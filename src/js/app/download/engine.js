@@ -601,8 +601,15 @@ function downloadFile(url, dest, redirects = 0, attempt = 1, options = {}) {
         contentLength = Number(response.headers["content-length"] || 0) || null;
         const fileStream = fs.createWriteStream(dest);
 
+        const startedAt = Date.now();
+        let lastProgress = 0;
         response.on("data", (chunk) => {
           bytesWritten += chunk.length;
+          const now = Date.now();
+          if (token?.onToolProgress && (now-lastProgress >= 200 || bytesWritten === contentLength)) {
+            lastProgress = now;
+            token.onToolProgress({phase:"download",bytesWritten,contentLength,speed:bytesWritten*1000/Math.max(1,now-startedAt)});
+          }
           resetIdle();
         });
 
@@ -626,6 +633,7 @@ function downloadFile(url, dest, redirects = 0, attempt = 1, options = {}) {
             }
             if (!settled) {
               settled = true;
+              token?.onToolProgress?.({phase:"prepare"});
               resolve();
             }
           });
@@ -997,7 +1005,7 @@ async function installFfmpeg(token = null) {
       if (foundBinPath) {
         const dir = getToolsDir();
         const ffmpegPath = getFfmpegPath();
-        const ffprobePath = getFfprobePath();
+        const ffprobePath = getLocalFfprobePath();
         await ensureToolsDir(dir);
         fs.copyFileSync(path.join(foundBinPath, ffmpegExecutable), ffmpegPath);
         const ffprobeSource = path.join(foundBinPath, ffprobeExecutable);

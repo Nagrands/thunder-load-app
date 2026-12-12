@@ -138,6 +138,8 @@ try {
     "tools:getVersions",
     "tools:installAll",
     "tools:runDependencyAction",
+    "tools:dependencyProgress",
+    "tools:cancelDependency",
     "tools:showInFolder",
     "tools:updateFfmpeg",
     "tools:updateYtDlp",
@@ -403,6 +405,8 @@ try {
       getVersions: () => safeInvoke("tools:getVersions"),
       showInFolder: (p) => safeInvoke("tools:showInFolder", p),
       installAll: () => safeInvoke("tools:installAll"),
+      onDependencyProgress: (callback) => safeOn("tools:dependencyProgress",callback),
+      cancelDependency: (id) => safeInvoke("tools:cancelDependency",id),
       runDependencyAction: (payload) =>
         safeInvoke("tools:runDependencyAction", payload),
       checkUpdates: (opts) => safeInvoke("tools:checkUpdates", opts),

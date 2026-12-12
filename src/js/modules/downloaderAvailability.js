@@ -8,6 +8,7 @@ const MISSING_HELPER_KEY = "input.url.helper.ytDlpMissing";
 
 let isInitialized = false;
 let hasYtDlp = false;
+let receivedStatus = false;
 
 const getElements = () => ({
   shell: document.querySelector(".url-entry-shell"),
@@ -109,10 +110,10 @@ function setYtDlpAvailability(nextValue) {
 async function fetchInitialAvailability() {
   try {
     const availability = await window.electron?.tools?.getAvailability?.();
-    setYtDlpAvailability(hasUsableYtDlp(availability));
+    if (!receivedStatus) setYtDlpAvailability(hasUsableYtDlp(availability));
   } catch (error) {
     console.warn("[downloaderAvailability] getAvailability failed:", error);
-    setYtDlpAvailability(false);
+    if (!receivedStatus) setYtDlpAvailability(false);
   }
 }
 
@@ -126,6 +127,7 @@ export function initDownloaderAvailability() {
   isInitialized = true;
 
   window.addEventListener("tools:status", (event) => {
+    receivedStatus = true;
     setYtDlpAvailability(resolveYtDlpAvailability(event?.detail || {}));
   });
 

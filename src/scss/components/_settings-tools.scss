@@ -183,6 +183,7 @@
   background: rgba(62, 227, 107, 0.12);
 }
 
+.dependency-summary__icon[data-status="limited"],
 .dependency-summary__icon[data-status="updates_available"] {
   color: var(--color-toast-warning);
   background: rgba(255, 212, 59, 0.1);
@@ -256,6 +257,7 @@
   background: rgba(62, 227, 107, 0.1);
 }
 
+.dependency-status-badge[data-status="limited"],
 .dependency-status-badge[data-status="updates_available"],
 .dependency-status-badge[data-status="update_available"] {
   color: var(--color-toast-warning);
@@ -597,4 +599,106 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.dependency-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  h3 {
+    margin-right: auto;
+  }
+}
+
+.dependency-toolbar button,
+.dependency-row__primary {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.dependency-row__details {
+  grid-column: 2 / -1;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  color: var(--color-quality);
+  summary {
+    cursor: pointer;
+    width: fit-content;
+  }
+  div {
+    padding-top: 6px;
+    user-select: text;
+  }
+}
+
+.dependency-row__identity small,
+#tools-notice {
+  font-size: 0.8rem;
+  color: var(--color-quality);
+}
+
+.dependency-manager [hidden] {
+  display: none;
+}
+
+@media (min-width: 921px) {
+  .dependency-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  }
+  .dependency-row__menu-button {
+    grid-column: 5;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 920px) {
+  .dependency-row__primary {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}
+
+.dependency-row__progress {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8rem;
+  progress {
+    flex: 1;
+    min-width: 90px;
+    accent-color: var(--color-accent);
+  }
+  button {
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+}
+
+.dependency-auto,
+.dependency-history {
+  flex-basis: 100%;
+  font-size: 0.84rem;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+  input {
+    margin-right: 8px;
+    accent-color: var(--color-accent);
+  }
+  summary {
+    cursor: pointer;
+  }
+  li {
+    margin-block: 6px;
+  }
+}
+.dependency-update-count {
+  position: absolute;
+  top: 26px;
+  right: 54px;
+  color: var(--color-accent);
+  font-size: 0.78rem;
 }

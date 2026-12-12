@@ -16,6 +16,7 @@ jest.mock("../modals.js", () => ({
 }));
 
 const versionPayload = {
+  ffprobe: { ok: true, path: "/bin/ffprobe", version: "ffprobe version 7.1" },
   ytDlp: { ok: true, path: "/bin/yt-dlp", version: "2024.01.01" },
   ffmpeg: { ok: true, path: "/bin/ffmpeg", version: "ffmpeg version 7.1" },
   deno: { ok: true, path: "/bin/deno", version: "deno 1.42.0" },
@@ -82,7 +83,7 @@ describe("tools dependency manager", () => {
   it("renders all dependencies as one structured list with real versions", async () => {
     await renderToolsInfo();
 
-    expect(document.querySelectorAll(".dependency-row")).toHaveLength(3);
+    expect(document.querySelectorAll(".dependency-row")).toHaveLength(4);
     expect(row("ytDlp")?.textContent).toContain("2024.01.01");
     expect(row("ffmpeg")?.textContent).toContain("7.1");
     expect(row("deno")?.textContent).toContain("1.42.0");
@@ -181,7 +182,7 @@ describe("tools dependency manager", () => {
     );
   });
 
-  it("isolates a failed update check and exposes an error summary", async () => {
+  it("preserves local readiness when update check fails", async () => {
     window.electron.tools.checkUpdates.mockRejectedValueOnce(
       new Error("network failed"),
     );
@@ -191,9 +192,10 @@ describe("tools dependency manager", () => {
     await flush();
 
     expect(document.getElementById("tools-panel")?.dataset.summaryState).toBe(
-      "error",
+      "ready",
     );
-    expect(row("ytDlp")?.dataset.status).toBe("error");
+    expect(row("ytDlp")?.dataset.status).toBe("installed");
+    expect(document.getElementById("tools-notice").hidden).toBe(false);
   });
 
   it("shows an explicit offline state without discarding local versions", async () => {
@@ -205,8 +207,9 @@ describe("tools dependency manager", () => {
     await renderToolsInfo();
 
     expect(document.getElementById("tools-panel")?.dataset.summaryState).toBe(
-      "offline",
+      "ready",
     );
+    expect(document.getElementById("tools-notice").hidden).toBe(false);
     expect(row("ytDlp")?.textContent).toContain("2024.01.01");
     expect(document.getElementById("tools-check-btn")?.disabled).toBe(true);
   });
@@ -232,6 +235,48 @@ describe("tools dependency manager", () => {
       action: "update",
     });
     expect(window.electron.tools.getVersions).toHaveBeenCalledTimes(2);
+  });
+
+  it("installs a missing probe through the FFmpeg bundle and leaves unrelated tools alone", async () => {
+    window.electron.tools.getVersions.mockResolvedValueOnce({
+      ...versionPayload,
+      ffprobe: { ok: false, error: "missing" },
+    });
+    await renderToolsInfo();
+    expect(document.getElementById("tools-panel").dataset.summaryState).toBe(
+      "limited",
+    );
+    document.getElementById("tools-batch-install").click();
+    await flush();
+    expect(window.electron.tools.runDependencyAction.mock.calls).toEqual([
+      [{ id: "ffmpeg", action: "install" }],
+    ]);
+    expect(row("ffprobe").dataset.status).toBe("installed");
+  });
+
+  it("limits opt-in automatic checks to one per day", async () => {
+    await renderToolsInfo();
+    document.getElementById("tools-auto-check").click();
+    await flush();
+    await refreshToolsInfoState({ force: true });
+    expect(window.electron.tools.checkUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it("deduplicates a missing bundle and records one history item", async () => {
+    window.electron.tools.getVersions.mockResolvedValueOnce({
+      ...versionPayload,
+      ffmpeg: { ok: false, error: "missing" },
+      ffprobe: { ok: false, error: "missing" },
+    });
+    await renderToolsInfo();
+    document.getElementById("tools-batch-install").click();
+    await flush();
+    expect(window.electron.tools.runDependencyAction).toHaveBeenCalledTimes(1);
+    expect(document.querySelectorAll(".dependency-history li")).toHaveLength(1);
+    document.getElementById("tools-report").click();
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+      expect.stringContaining("/bin/ffprobe"),
+    );
   });
 
   it("offers install only for a missing dependency", async () => {
@@ -339,7 +384,7 @@ describe("tools dependency manager", () => {
     ).toBe("menu");
     expect(
       row("ffmpeg")
-        ?.querySelector('[data-tool-action="check"]')
+        ?.querySelector('[role="menu"] [data-tool-action="check"]')
         ?.getAttribute("role"),
     ).toBe("menuitem");
   });

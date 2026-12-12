@@ -401,6 +401,7 @@ $transition-interactive:
     color: #74d9aa;
   }
 
+  .status-line.is-limited .downloader-tools-status__state-icon { color: var(--color-toast-warning); }
   .status-line.is-error .downloader-tools-status__state-icon { color: #ff9298; }
   .status-line.is-loading .downloader-tools-status__state-icon { color: #f2c66f; }
 

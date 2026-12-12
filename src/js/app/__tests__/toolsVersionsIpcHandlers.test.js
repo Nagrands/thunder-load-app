@@ -173,6 +173,8 @@ describe("toolsVersionsIpcHandlers", () => {
     expect(result).toEqual({
       ytDlp: { ok: false, error: "boom" },
       ffmpeg: { ok: false, error: "boom" },
+      ffprobe: { ok: false, error: "boom" },
+      deno: { ok: false, error: "boom" },
     });
   });
 
@@ -188,6 +190,7 @@ describe("toolsVersionsIpcHandlers", () => {
     expect(result).toEqual({
       ytDlp: { ok: false, error: "boom" },
       ffmpeg: { ok: false, error: "boom" },
+      ffprobe: { ok: false, error: "boom" },
       deno: { ok: false, error: "boom" },
     });
   });
