@@ -9,6 +9,8 @@
 | Download queue        | Tasks are grouped by status, and pending downloads can be reordered.                                     |
 | Media tools           | The tools screen, converter, and media inspector have been refreshed. List formatting opens in a separate window, and the file sorter has been removed. |
 | Dependency manager | Install missing components, check ffprobe, and track installation progress. Diagnostics and operation history are available. Choose a component source and restore the previous version. |
+| Component maintenance | Thunder protects files while in use, shows free space and lets you clear the installer cache. Background checks and automatic updates are optional. |
+| Component updates | Checking one component contacts only its own sources. Thunder restores the working copy if the installer returns the same or an older version. Rolling back a component turns off its automatic updates. |
 | Web control panel     | The interface now has sidebar navigation and an updated queue view.                                     |
 | Subtitle selection    | Choosing subtitles disables the video and audio selectors to make it clear that only subtitles will be downloaded. Turning subtitles off restores video and audio selection. |
 | Built-in player       | Removed so the app can focus on downloads and media tools.                                                |

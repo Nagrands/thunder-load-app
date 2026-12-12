@@ -10,12 +10,14 @@ const {
 const { autoUpdater } = require("electron-updater");
 const { CHANNELS } = require("../ipc/channels");
 
+const { verifyReleaseAsset } = require("./dependencyBackups");
+const { measureStorage, expiredScratch } = require("./dependencyStorage");
 const { getToolsVersions } = require("./toolsVersions");
 const fs = require("fs");
 const fsPromises = fs.promises;
 const path = require("path");
 const log = require("electron-log");
-const https = require("https");
+const { createUpdateChecker, fetchJson } = require("./dependencyUpdates");
 const crypto = require("crypto");
 const {
   registerAppPreferencesIpcHandlers,
@@ -631,6 +633,11 @@ function setupIpcHandlers(dependencies) {
   });
   const activeConverterRuns = new Map();
   const downloadEngine = downloadRuntime.engine;
+  const access = downloadRuntime.dependencyAccess;
+  const changeTools = (handler) => (...args) => access.change(() => handler(...args));
+  const useMediaTools = (handler) => (event, payload) => access.use((bootstrap) =>
+    handler(event, payload, () => bootstrap(downloadEngine.installFfmpeg)),
+  );
   const dependencyActions = createDependencyActions({
     store,
     installYtDlp: downloadEngine.installYtDlp,
@@ -638,6 +645,11 @@ function setupIpcHandlers(dependencies) {
     installDeno: downloadEngine.installDeno,
     createDownloadToken: downloadEngine.createDownloadToken,
     stopDownload: downloadEngine.stopDownload,
+    verifyAsset: async (url,file) => {
+      if (!await verifyReleaseAsset(url,file,fetchJson)) {
+        log.warn("[tools] No release digest available for",url);
+      }
+    },
     onProgress: (progress) => {
       if (mainWindow?.webContents && !mainWindow.webContents.isDestroyed?.()) {
         mainWindow.webContents.send(CHANNELS.TOOLS_DEPENDENCY_PROGRESS, progress);
@@ -789,7 +801,7 @@ function setupIpcHandlers(dependencies) {
 
   ipcMain.handle(
     CHANNELS.TOOLS_MEDIA_INSPECTOR_ANALYZE,
-    async (_evt, payload = {}) => {
+    useMediaTools(async (_evt, payload = {}, installMissing) => {
       let ffprobePath = "";
       try {
         const rawFilePath =
@@ -823,7 +835,7 @@ function setupIpcHandlers(dependencies) {
 
         ffprobePath = await resolveMediaInspectorProbePath(
           store,
-          downloadEngine.installFfmpeg,
+          installMissing,
         );
         if (!ffprobePath || !fs.existsSync(ffprobePath)) {
           return {
@@ -909,7 +921,7 @@ function setupIpcHandlers(dependencies) {
         log.error("tools:mediaInspectorAnalyze error:", error);
         return normalizeMediaInspectorFailure(error, "analyzeFailed");
       }
-    },
+    }),
   );
 
   ipcMain.handle(CHANNELS.TOOLS_CONVERTER_PICK_FILE, async () => {
@@ -981,7 +993,7 @@ function setupIpcHandlers(dependencies) {
 
   ipcMain.handle(
     CHANNELS.TOOLS_CONVERTER_CONVERT,
-    async (_evt, payload = {}) => {
+    useMediaTools(async (_evt, payload = {}, installMissing) => {
       let ffmpegPath = "";
       const normalized = normalizeConverterPayload(payload);
       try {
@@ -1038,7 +1050,7 @@ function setupIpcHandlers(dependencies) {
         await prepareBinaryForExecution(ffmpegPath);
         if ((!ffmpegPath || !fs.existsSync(ffmpegPath)) && getSourceMode("ffmpeg",store) !== "system") {
           try {
-            await downloadEngine.installFfmpeg();
+            await installMissing();
           } catch (error) {
             log.warn(
               "[tools:converterConvert] ffmpeg install failed:",
@@ -1168,12 +1180,13 @@ function setupIpcHandlers(dependencies) {
         log.error("tools:converterConvert error:", error);
         return normalizeConverterFailure(error);
       }
-    },
+    }),
   );
 
   registerToolsHashIpcHandlers({ ipcMain, dialog, mainWindow });
 
   registerToolsLocationIpcHandlers({
+    changeTools,
     ipcMain,
     dialog,
     shell,
@@ -1181,371 +1194,27 @@ function setupIpcHandlers(dependencies) {
     store,
   });
 
-  // --- helpers for update checks ---
-  function fetchJson(url) {
-    return new Promise((resolve, reject) => {
-      const req = https.get(
-        url,
-        {
-          headers: {
-            "User-Agent": "Thunder/1.0 (+https://example.local)",
-            Accept: "application/vnd.github+json",
-          },
-        },
-        (res) => {
-          let data = "";
-          res.on("data", (chunk) => (data += chunk));
-          res.on("end", () => {
-            try {
-              resolve(JSON.parse(data));
-            } catch (e) {
-              reject(e);
-            }
-          });
-        },
-      );
-      req.on("error", reject);
-      req.setTimeout(10000, () => {
-        req.destroy(new Error("Request timeout"));
-      });
-    });
-  }
-  function fetchText(url) {
-    return new Promise((resolve, reject) => {
-      const req = https.get(
-        url,
-        {
-          headers: {
-            "User-Agent": "Thunder/1.0 (+https://example.local)",
-            Accept: "text/plain, text/html,*/*;q=0.8",
-          },
-        },
-        (res) => {
-          let data = "";
-          res.on("data", (chunk) => (data += chunk));
-          res.on("end", () => resolve(data));
-        },
-      );
-      req.on("error", reject);
-      req.setTimeout(10000, () => req.destroy(new Error("Request timeout")));
-    });
-  }
+  const checkUpdates = createUpdateChecker({
+    readLocal: (ids) => access.use(() => getToolsVersions(store, ids)),
+  });
+  ipcMain.handle(CHANNELS.TOOLS_CHECKUPDATES, (_event, opts) => checkUpdates(opts));
 
-  // ---- Extra helpers for latest resolution & heuristics ----
-  async function resolveLatestYtDlpViaPyPI(ts) {
+  ipcMain.handle(CHANNELS.TOOLS_STORAGE, async () => {
     try {
-      const p = await fetchJson(
-        `https://pypi.org/pypi/yt-dlp/json${ts ? `?t=${Date.now()}` : ""}`,
-      );
-      const ver = p?.info?.version ? String(p.info.version).trim() : null; // e.g. "2025.08.11"
-      return ver || null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function resolveLatestFfmpegViaFfbinaries(ts) {
-    try {
-      const f = await fetchJson(
-        `https://ffbinaries.com/api/v1/version/latest${ts ? `?t=${Date.now()}` : ""}`,
-      );
-      const ver = f?.version ? String(f.version).trim() : null; // e.g. "7.1"
-      return ver || null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function parseYtDlpDateVersion(ver) {
-    // Accepts formats like "2025.08.11" or "2025.8.11" → returns a Date or null
-    if (!ver) return null;
-    const m = String(ver).match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})$/);
-    if (!m) return null;
-    const y = Number(m[1]);
-    const mo = Number(m[2]) - 1; // 0-based
-    const d = Number(m[3]);
-    const dt = new Date(Date.UTC(y, mo, d));
-    return isNaN(dt.getTime()) ? null : dt;
-  }
-
-  async function resolveLatestFfmpegViaGyan(ts) {
-    // Try lightweight .ver endpoints first, then fall back to parsing the builds page
-    const addTs = (u) =>
-      ts ? u + (u.includes("?") ? "&" : "?") + "t=" + Date.now() : u;
-    const candidates = [
-      "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.7z.ver",
-      "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.ver",
-      "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full.7z.ver",
-      "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-full-shared.7z.ver",
-    ];
-    const rx = /(\d+\.\d+(?:\.\d+)?)/; // 7.1 or 7.1.1
-    for (const url of candidates) {
-      try {
-        const txt = await fetchText(addTs(url));
-        const m = String(txt || "").match(rx);
-        if (m && m[1]) return m[1];
-      } catch (_) {}
-    }
-    try {
-      const html = await fetchText(
-        addTs("https://www.gyan.dev/ffmpeg/builds/"),
-      );
-      const m = String(html || "").match(
-        /latest\s+release\s+version\s*:\s*([0-9]+\.[0-9]+(?:\.[0-9]+)?)/i,
-      );
-      if (m && m[1]) return m[1];
-    } catch (_) {}
-    return null;
-  }
-  // ---- /helpers ----
-
-  function normalizeYtDlpVersion(v) {
-    if (!v) return null;
-    return String(v).replace(/^v/i, "").trim();
-  }
-
-  function normalizeFfmpegVersion(vstr) {
-    if (!vstr) return null;
-    // expects: "ffmpeg version 6.1.1 ..."
-    const m = String(vstr).match(/ffmpeg\s+version\s+([^\s]+)/i);
-    return m ? m[1] : String(vstr).split(/\s+/)[0];
-  }
-
-  function normalizeDenoVersion(vstr) {
-    if (!vstr) return null;
-    return String(vstr).replace(/^deno\s+/i, "").replace(/^v/i, "").trim();
-  }
-
-  function parseSemver(v) {
-    // принимает "7.1.1", "6.0", "6", "7.1.1-rc1" → [major, minor, patch]
-    if (!v) return null;
-    const m = String(v).match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-    if (!m) return null;
-    return [
-      parseInt(m[1], 10),
-      m[2] !== undefined ? parseInt(m[2], 10) : 0,
-      m[3] !== undefined ? parseInt(m[3], 10) : 0,
-    ];
-  }
-
-  function compareSemver(a, b) {
-    const pa = parseSemver(a);
-    const pb = parseSemver(b);
-    if (!pa || !pb) return null; // невозможно сравнить семантически
-    for (let i = 0; i < 3; i++) {
-      if (pa[i] > pb[i]) return 1;
-      if (pa[i] < pb[i]) return -1;
-    }
-    return 0;
-  }
-
-  function isReasonableFfVersion(v) {
-    const p = parseSemver(v);
-    if (!p) return false;
-    // FFmpeg 4.x and newer are reasonable for our builds. Reject abnormally small/huge majors.
-    const major = p[0];
-    return major >= 4 && major < 50;
-  }
-
-  function normalizeOfficialFfmpegTag(tag) {
-    // Официальные теги FFmpeg вида "n7.1.1" → "7.1.1"
-    if (!tag) return null;
-    const m = String(tag).match(/n(\d+(?:\.\d+){0,2})/i);
-    return m ? m[1] : null;
-  }
-
-  function canUpdate(current, latest) {
-    if (!current || !latest) return false;
-    // Пробуем семантически (для ffmpeg и подобных)
-    const cmp = compareSemver(current, latest);
-    if (cmp !== null) {
-      return cmp < 0; // обновление доступно, если latest > current
-    }
-    // Фолбэк — нестрогое сравнение строк (подходит для yt-dlp с датами)
-    return String(current).trim() !== String(latest).trim();
-  }
-
-  // Handler for checking tool updates, reading actual versions from disk and honoring noCache/forceFetch
-  ipcMain.handle(CHANNELS.TOOLS_CHECKUPDATES, async (_event, opts = {}) => {
-    const rawOptions =
-      opts && typeof opts === "object" && !Array.isArray(opts) ? opts : {};
-    const requestedToolId =
-      rawOptions.toolId === undefined ? null : String(rawOptions.toolId);
-    if (
-      requestedToolId !== null &&
-      !["ytDlp", "ffmpeg", "deno"].includes(requestedToolId)
-    ) {
-      return {
-        ytDlp: { current: null, latest: null, canUpdate: false },
-        ffmpeg: { current: null, latest: null, canUpdate: false },
-        deno: { current: null, latest: null, canUpdate: false },
-        error: "Invalid toolId",
-      };
-    }
-    const safeOptions = {
-      noCache: rawOptions.noCache === true,
-      forceFetch: rawOptions.forceFetch === true,
-      toolId: requestedToolId,
-    };
-    try {
-      // Берём текущие версии из выбранной пользователем папки (через electron-store)
-      const tools = await getToolsVersions(store);
-
-      const ytCurrent = tools.ytDlp?.ok ? normalizeYtDlpVersion(tools.ytDlp.version) : null;
-      const ffCurrent = tools.ffmpeg?.ok ? normalizeFfmpegVersion(tools.ffmpeg.version) : null;
-
-      // When fetching latest versions from GitHub, honor opts.noCache/forceFetch by appending a timestamp query to URLs
-      const ts =
-        safeOptions.noCache || safeOptions.forceFetch
-          ? `?t=${Date.now()}`
-          : "";
-      // --- yt-dlp latest (with fallbacks) ---
-      let ytLatest = null;
-      try {
-        const ytrel = await fetchJson(
-          `https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest${ts}`,
-        );
-        ytLatest = normalizeYtDlpVersion(ytrel?.tag_name);
-        if (!ytLatest) {
-          // Fallback #1: latest release from list
-          const rels = await fetchJson(
-            `https://api.github.com/repos/yt-dlp/yt-dlp/releases?per_page=1${ts ? `&t=${Date.now()}` : ""}`,
-          );
-          if (Array.isArray(rels) && rels.length) {
-            ytLatest = normalizeYtDlpVersion(rels[0]?.tag_name);
-          }
-        }
-        if (!ytLatest) {
-          // Fallback #2: latest tag
-          const tags = await fetchJson(
-            `https://api.github.com/repos/yt-dlp/yt-dlp/tags?per_page=1${ts ? `&t=${Date.now()}` : ""}`,
-          );
-          if (Array.isArray(tags) && tags.length) {
-            ytLatest = normalizeYtDlpVersion(tags[0]?.name);
-          }
-        }
-      } catch (e) {
-        log.warn("yt-dlp latest fetch failed:", e.message || e);
-      }
-
-      // Extra fallback for yt-dlp: PyPI
-      if (!ytLatest) {
-        const viaPyPI = await resolveLatestYtDlpViaPyPI(ts);
-        if (viaPyPI) ytLatest = normalizeYtDlpVersion(viaPyPI);
-      }
-
-      // --- ffmpeg latest (prefer installer source; sanitize) ---
-      let ffLatest = null;
-      try {
-        if (process.platform === "win32") {
-          // 1) Prefer gyan.dev (source we actually install from)
-          ffLatest = await resolveLatestFfmpegViaGyan(ts);
-          // 2) If gyan not reachable, fall back to BtbN tag on GitHub
-          if (!ffLatest) {
-            const ffrel = await fetchJson(
-              `https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest${ts}`,
-            );
-            const tag = ffrel?.tag_name || ""; // e.g., n7.1.1-10-gXXXX
-            const m = String(tag).match(/n(\d+\.\d+(?:\.\d+)?)/i);
-            ffLatest = m ? m[1] : null;
-          }
-        } else if (process.platform === "darwin") {
-          // macOS: use official FFmpeg repo tags
-          const tags = await fetchJson(
-            `https://api.github.com/repos/FFmpeg/FFmpeg/tags?per_page=1${ts ? `&t=${Date.now()}` : ""}`,
-          );
-          const tag = Array.isArray(tags) && tags.length ? tags[0]?.name : null; // e.g., "n7.1.1"
-          ffLatest = normalizeOfficialFfmpegTag(tag); // -> "7.1.1"
-        } else {
-          // Linux: leave unknown (package managers vary); later we may consult ffbinaries
-          ffLatest = null;
-        }
-      } catch (e) {
-        log.warn("ffmpeg latest fetch failed:", e.message || e);
-      }
-
-      // Optional fallback for non-Windows platforms only
-      if (!ffLatest && process.platform !== "win32") {
-        const viaFfb = await resolveLatestFfmpegViaFfbinaries(ts);
-        if (viaFfb) ffLatest = viaFfb;
-      }
-
-      // Sanity check: ignore clearly bogus versions (e.g., 2.0)
-      if (ffLatest && !isReasonableFfVersion(ffLatest)) {
-        log.warn(
-          `[tools:checkUpdates] ffmpeg latest looked unreasonable: ${ffLatest} — ignoring`,
-        );
-        ffLatest = null;
-      }
-
-      // Heuristic: if latest is unknown but local yt-dlp is older than N days, suggest update
-      let ytHeuristicCanUpdate = false;
-      let ytDaysOld = null;
-      if (!ytLatest && ytCurrent) {
-        const dt = parseYtDlpDateVersion(ytCurrent);
-        if (dt) {
-          const ms = Date.now() - dt.getTime();
-          ytDaysOld = Math.floor(ms / (1000 * 60 * 60 * 24));
-          if (ytDaysOld >= 30) ytHeuristicCanUpdate = true; // threshold 30 days
-        }
-      }
-
-      const denoCurrent = tools?.deno?.ok
-        ? normalizeDenoVersion((tools.deno.version || "").split("\n")[0])
-        : null;
-      let denoLatest = null;
-      try {
-        const denoRelease = await fetchJson(
-          `https://api.github.com/repos/denoland/deno/releases/latest${ts}`,
-        );
-        denoLatest = normalizeDenoVersion(denoRelease?.tag_name);
-      } catch (e) {
-        log.warn("Deno latest fetch failed:", e.message || e);
-      }
-
-      const isMac = process.platform === "darwin";
-      const result = {
-        ytDlp: {
-          current: ytCurrent || null,
-          latest: ytLatest || null,
-          canUpdate: canUpdate(ytCurrent, ytLatest) || ytHeuristicCanUpdate,
-          unknownLatest: !ytLatest,
-          daysOld: ytDaysOld,
-        },
-        ffmpeg: {
-          current: ffCurrent || null,
-          latest: ffLatest || null,
-          canUpdate: canUpdate(ffCurrent, ffLatest),
-          unknownLatest: !ffLatest,
-        },
-        deno: {
-          current: denoCurrent || null,
-          latest: denoLatest || null,
-          canUpdate: canUpdate(denoCurrent, denoLatest),
-          unknownLatest: !denoLatest,
-        },
-      };
-
-      if (isMac) {
-        result.ffmpeg.skipUpdates = true;
-        result.ffmpeg.latest = result.ffmpeg.current;
-        result.ffmpeg.canUpdate = false;
-        result.ffmpeg.unknownLatest = false;
-      }
-
-      return result;
-    } catch (e) {
-      log.error("tools:checkUpdates failed:", e);
-      return {
-        ytDlp: { current: null, latest: null, canUpdate: false },
-        ffmpeg: { current: null, latest: null, canUpdate: false },
-        deno: { current: null, latest: null, canUpdate: false },
-        error: e.message || String(e),
-      };
+      return await measureStorage(store);
+    } catch (error) {
+      return {success:false,error:error.message};
     }
   });
+  ipcMain.handle(CHANNELS.TOOLS_CLEAN_CACHE, changeTools(async () => {
+    try {
+      return {success:true,bytes:await expiredScratch(true)};
+    } catch (error) {
+      return {success:false,error:error.message};
+    }
+  }));
 
-  ipcMain.handle(CHANNELS.TOOLS_SET_SOURCE, async (_event, payload) => {
+  ipcMain.handle(CHANNELS.TOOLS_SET_SOURCE, changeTools(async (_event, payload) => {
     const {id,mode} = payload || {};
     if (!DEPENDENCY_IDS.includes(id) || !["auto","managed","system"].includes(mode)) {
       return {success:false,error:"Invalid source"};
@@ -1567,16 +1236,16 @@ function setupIpcHandlers(dependencies) {
     } catch (error) {
       return {success:false,error:error.message};
     }
-  });
+  }));
   ipcMain.handle(CHANNELS.TOOLS_CANCEL_DEPENDENCY, (_event,id) => dependencyActions.cancel(id));
-  ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, async (_event, payload) => {
+  ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, changeTools(async (_event, payload) => {
     const result = await dependencyActions.run(payload);
     if (result.success && result.toolId === "ytDlp") downloadEngine.resetYtDlpBinaryCache?.();
     return result;
-  });
+  }));
 
   // Ручная установка зависимостей по запросу из UI.
-  ipcMain.handle(CHANNELS.TOOLS_INSTALLALL, async () => {
+  ipcMain.handle(CHANNELS.TOOLS_INSTALLALL, changeTools(async () => {
     try {
       if (mainWindow && mainWindow.webContents) {
         mainWindow.webContents.send("status-message", "Скачиваю Deno…");
@@ -1632,15 +1301,15 @@ function setupIpcHandlers(dependencies) {
       }
       return { success: false, error: e.message };
     }
-  });
+  }));
 
-  ipcMain.handle(CHANNELS.TOOLS_UPDATEYTDLP, async () => {
+  ipcMain.handle(CHANNELS.TOOLS_UPDATEYTDLP, changeTools(async () => {
     return dependencyActions.run({ id: "ytDlp", action: "update" });
-  });
+  }));
 
-  ipcMain.handle(CHANNELS.TOOLS_UPDATEFFMPEG, async () => {
+  ipcMain.handle(CHANNELS.TOOLS_UPDATEFFMPEG, changeTools(async () => {
     return dependencyActions.run({ id: "ffmpeg", action: "update" });
-  });
+  }));
 
   registerBackupIpcHandlers({
     ipcMain,

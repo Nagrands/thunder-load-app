@@ -806,6 +806,7 @@ export function initMediaInspectorPanel({
 
   const mapErrorMessageKey = (response = {}) => {
     const code = String(response.code || "");
+    if (code === "dependenciesBusy") return "tools.maintenance";
     if (code === "missingDependency")
       return "tools.mediaInspector.error.missingDependency";
     if (code === "fileNotFound")

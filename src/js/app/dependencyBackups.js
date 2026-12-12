@@ -17,7 +17,7 @@ function previousCopy(store, id, targets) {
     if (
       typeof file !== "string" ||
       !file.startsWith(target + ".backup-") ||
-      !/^\d+-\d+$/.test(file.slice(target.length + 8)) ||
+      !/^(?:\d+|[a-f0-9]{32})-\d+$/.test(file.slice(target.length + 8)) ||
       path.dirname(file) !== path.dirname(target)
     )
       return null;
@@ -50,4 +50,23 @@ async function saveCopy(store, id, version, backups, previous) {
   }
 }
 
-module.exports = { previousCopy, restoreCopy, saveCopy };
+// Source URLs are selected by the engine, never supplied by the renderer.
+async function verifyReleaseAsset(url, file, fetchJson) {
+  const match =
+    /^https:\/\/github\.com\/(yt-dlp\/yt-dlp|denoland\/deno)\/releases\/latest\/download\/([^/]+)$/.exec(
+      url,
+    );
+  if (!match) return false;
+  const release = await fetchJson(
+    "https://api.github.com/repos/" + match[1] + "/releases/latest",
+  ).catch(() => null);
+  const digest = release?.assets?.find(
+    (asset) => asset.name === match[2],
+  )?.digest;
+  if (!digest?.startsWith("sha256:")) return false;
+  if ("sha256:" + (await checksum(file)) !== digest.toLowerCase())
+    throw new Error("Release checksum mismatch");
+  return true;
+}
+
+module.exports = { previousCopy, restoreCopy, saveCopy, verifyReleaseAsset };

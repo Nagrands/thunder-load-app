@@ -427,6 +427,10 @@ export function initMediaConverterSection({
       if (elements.openResult) elements.openResult.disabled = !state.outputPath;
       return;
     }
+    if (response?.code === "dependenciesBusy") {
+      setResult("tools.maintenance", { tone: "warning" });
+      return;
+    }
     const key =
       response?.code === "missingDependency"
         ? "tools.converter.error.missingDependency"

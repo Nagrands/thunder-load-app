@@ -1,6 +1,7 @@
 const log = require("electron-log");
 
 const { classifyDownloadError, formatMissingDownloadToolsMessage } = require("../notifications");
+const { createDependencyAccess } = require("../dependencyAccess");
 const { getToolsVersions } = require("../toolsVersions");
 const { isValidUrl, normalizeUrl } = require("../utils");
 const { createDownloadEngine } = require("./engine");
@@ -27,6 +28,7 @@ function normalizeParallelLimit(value) {
 }
 
 function createDownloadRuntime(options = {}) {
+  const dependencyAccess = createDependencyAccess();
   const {
     store,
     getDownloadPath,
@@ -286,13 +288,14 @@ function createDownloadRuntime(options = {}) {
     cancelVideoInfo,
     dispose,
     engine,
+    dependencyAccess,
     getActiveCount: () => activeDownloads.size,
     getParallelLimit,
-    getVideoInfo: (url, options) => requestMetadata(url, { ...options, previewOnly: false }),
-    getVideoPreview: (url, options) => requestMetadata(url, { ...options, previewOnly: true }),
+    getVideoInfo: (url, options) => dependencyAccess.use(() => requestMetadata(url, { ...options, previewOnly: false })),
+    getVideoPreview: (url, options) => dependencyAccess.use(() => requestMetadata(url, { ...options, previewOnly: true })),
     isBusy: () => activeDownloads.size > 0,
     setParallelLimit,
-    start,
+    start: (params) => dependencyAccess.use(() => start(params)),
   });
 }
 

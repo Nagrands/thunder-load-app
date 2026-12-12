@@ -1,4 +1,6 @@
 const { previousCopy, restoreCopy, saveCopy } = require("./dependencyBackups");
+const { isNewer } = require("./dependencyVersions");
+const { randomBytes } = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -70,6 +72,7 @@ function createDependencyActions({
   createDownloadToken,
   stopDownload,
   onProgress,
+  verifyAsset,
 }) {
   const installers = {
     ytDlp: installYtDlp,
@@ -98,6 +101,7 @@ function createDependencyActions({
     const token = createDownloadToken?.();
     if (token) {
       tokens.set(id, token);
+      token.verifyAsset = verifyAsset;
       token.onToolProgress = (data) => onProgress?.({ id, ...data });
     }
     const targetPaths = getDependencyPaths(id, store);
@@ -110,9 +114,11 @@ function createDependencyActions({
       (id !== "ffmpeg" ||
         isVerifiedTarget(versions, "ffprobe", targetPaths[1]));
 
+    const ids = id === "ffmpeg" ? ["ffmpeg", "ffprobe"] : [id];
     const before =
-      existingPaths.length && (store?.set || action === "install")
-        ? await getToolsVersions(store)
+      action === "update" ||
+      (existingPaths.length && (store?.set || action === "install"))
+        ? await getToolsVersions(store, ids)
         : null;
     if (action === "install" && before) {
       const versions = before;
@@ -139,9 +145,10 @@ function createDependencyActions({
       verified(before) &&
       existingPaths.every((file) => fs.lstatSync(file).isFile());
     const backups = [];
+    const backupId = randomBytes(16).toString("hex");
     try {
       for (const targetPath of existingPaths) {
-        const backupPath = `${targetPath}.backup-${Date.now()}-${backups.length}`;
+        const backupPath = `${targetPath}.backup-${backupId}-${backups.length}`;
         await fs.promises.rename(targetPath, backupPath);
         backups.push({ targetPath, backupPath });
       }
@@ -153,7 +160,7 @@ function createDependencyActions({
       } else await runInstaller(id, targetPaths, token);
       if (token?.cancelled) throw new Error("Cancelled");
       token?.onToolProgress({ phase: "verify" });
-      const versions = await getToolsVersions(store);
+      const versions = await getToolsVersions(store, ids);
       if (token?.cancelled) throw new Error("Cancelled");
       if (
         !verified(versions) ||
@@ -163,6 +170,15 @@ function createDependencyActions({
         throw new Error(`${TOOL_NAMES[id]} version verification failed`);
       }
 
+      if (
+        action === "update" &&
+        before?.[id]?.ok &&
+        !isNewer(id, readToolVersion(before, id), readToolVersion(versions, id))
+      ) {
+        throw Object.assign(new Error("No newer version installed"), {
+          code: "notNewer",
+        });
+      }
       if (
         keep &&
         (action === "rollback" ||
@@ -197,16 +213,25 @@ function createDependencyActions({
           )
           .map((targetPath) => fs.promises.unlink(targetPath).catch(() => {})),
       );
+      let restoreFailed = false;
       for (const { targetPath, backupPath } of backups.reverse()) {
-        if (fs.existsSync(backupPath)) {
-          await fs.promises.rename(backupPath, targetPath).catch(() => {});
+        try {
+          await fs.promises.rename(backupPath, targetPath);
+        } catch (restoreError) {
+          restoreFailed = true;
+          log.error?.(
+            "[dependencyActions] restore failed",
+            backupPath,
+            restoreError,
+          );
         }
       }
       log.error?.(`[dependencyActions] ${action} ${id} failed`);
       return {
         success: false,
         toolId: id,
-        cancelled: !!token?.cancelled,
+        cancelled: !restoreFailed && !!token?.cancelled,
+        code: restoreFailed ? "restoreFailed" : error.code,
         error: error?.message || String(error),
       };
     }
@@ -266,5 +291,6 @@ module.exports = {
   DEPENDENCY_ACTIONS,
   DEPENDENCY_IDS,
   createDependencyActions,
+  getDependencyPaths,
   normalizeDependencyActionPayload,
 };

@@ -7,6 +7,7 @@ import { initContextMenu } from "../contextMenu.js";
 import { initWhatsNewModal } from "../whatsNewModal.js";
 import { initSettings } from "../settings.js";
 import { initUrlInputHandler } from "../urlInputHandler.js";
+import {startUpdateScheduler} from "../dependencies/updateScheduler.js";
 import { initDownloaderAvailability } from "../downloaderAvailability.js";
 import { initDownloaderSelectionCard } from "../downloaderSelectionCard.js";
 import { initBatchReviewController } from "../features/batchReview/controller.js";
@@ -84,6 +85,7 @@ async function runCriticalInitialization(mainView) {
   const batchReviewRuntime = initBatchReviewController();
   initUrlInputHandler();
   initDownloaderAvailability();
+  const stopUpdateScheduler = startUpdateScheduler();
   initHistory();
   const disposeWindowControls = initWindowControls();
   initTopBarResponsive();
@@ -96,6 +98,7 @@ async function runCriticalInitialization(mainView) {
   return {
     tabs,
     dispose() {
+      stopUpdateScheduler();
       disposeStatusListener?.();
       disposeI18nListener?.();
       disposeWindowControls();

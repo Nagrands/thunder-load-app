@@ -49,6 +49,7 @@ async function migrateExistingTools({ fromDir, toDir }) {
 
 function registerToolsLocationIpcHandlers({
   ipcMain,
+  changeTools = (handler) => handler,
   dialog,
   shell,
   mainWindow,
@@ -70,7 +71,7 @@ function registerToolsLocationIpcHandlers({
     }
   });
 
-  ipcMain.handle(CHANNELS.TOOLS_SET_LOCATION, async (_evt, newDir) => {
+  ipcMain.handle(CHANNELS.TOOLS_SET_LOCATION, changeTools(async (_evt, newDir) => {
     try {
       const previousDir = getEffectiveToolsDir(store);
       const dir = await ensureToolsDir(newDir);
@@ -84,7 +85,7 @@ function registerToolsLocationIpcHandlers({
       log.error("tools:setLocation error:", e);
       return { success: false, error: e.message };
     }
-  });
+  }));
 
   ipcMain.handle(CHANNELS.TOOLS_OPEN_LOCATION, async () => {
     try {
@@ -98,7 +99,7 @@ function registerToolsLocationIpcHandlers({
     }
   });
 
-  ipcMain.handle(CHANNELS.TOOLS_RESET_LOCATION, async () => {
+  ipcMain.handle(CHANNELS.TOOLS_RESET_LOCATION, changeTools(async () => {
     try {
       const def = getDefaultToolsDir();
       await ensureToolsDir(def);
@@ -112,9 +113,9 @@ function registerToolsLocationIpcHandlers({
       log.error("tools:resetLocation error:", e);
       return { success: false, error: e.message };
     }
-  });
+  }));
 
-  ipcMain.handle(CHANNELS.TOOLS_MIGRATE_OLD, async (_evt, opts) => {
+  ipcMain.handle(CHANNELS.TOOLS_MIGRATE_OLD, changeTools(async (_evt, opts) => {
     try {
       const dir = getEffectiveToolsDir(store);
       const result = await migrateLegacy(dir, opts || {});
@@ -123,7 +124,7 @@ function registerToolsLocationIpcHandlers({
       log.error("tools:migrateOld error:", e);
       return { success: false, error: e.message };
     }
-  });
+  }));
 
   ipcMain.handle(CHANNELS.TOOLS_DETECT_LEGACY, async () => {
     try {

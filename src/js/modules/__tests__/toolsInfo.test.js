@@ -182,6 +182,22 @@ describe("tools dependency manager", () => {
     );
   });
 
+  it("clears obsolete background updates and ignores checks for replaced versions", async () => {
+    await renderToolsInfo();
+    const publish = (current, latest) =>
+      window.dispatchEvent(
+        new CustomEvent("tools:updates", {
+          detail: { ytDlp: { current, latest, skipUpdates: false } },
+        }),
+      );
+    publish("2024.01.01", "2024.03.01");
+    expect(row("ytDlp").dataset.status).toBe("update_available");
+    publish("2024.01.01", "2024.01.01");
+    expect(row("ytDlp").dataset.status).toBe("installed");
+    publish("2023.12.01", "2024.02.01");
+    expect(row("ytDlp").dataset.status).toBe("installed");
+  });
+
   it("preserves local readiness when update check fails", async () => {
     window.electron.tools.checkUpdates.mockRejectedValueOnce(
       new Error("network failed"),
@@ -196,6 +212,7 @@ describe("tools dependency manager", () => {
     );
     expect(row("ytDlp")?.dataset.status).toBe("installed");
     expect(document.getElementById("tools-notice").hidden).toBe(false);
+    expect(localStorage.getItem("toolsLastRemoteCheck")).toBeNull();
   });
 
   it("shows an explicit offline state without discarding local versions", async () => {
@@ -306,7 +323,8 @@ describe("tools dependency manager", () => {
     expect(row("ffprobe").querySelector("select")).toBeNull();
   });
 
-  it("requires confirmation for offline rollback", async () => {
+  it("requires confirmation for offline rollback and disables auto-update only after success", async () => {
+    localStorage.setItem("toolsAutoUpdate.deno", "1");
     const { showConfirmationDialog } = require("../modals.js");
     showConfirmationDialog
       .mockResolvedValueOnce(false)
@@ -325,12 +343,59 @@ describe("tools dependency manager", () => {
     button.click();
     await flush();
     expect(window.electron.tools.runDependencyAction).not.toHaveBeenCalled();
+    expect(localStorage.getItem("toolsAutoUpdate.deno")).toBe("1");
     button.click();
     await flush();
     expect(window.electron.tools.runDependencyAction).toHaveBeenCalledWith({
       id: "deno",
       action: "rollback",
     });
+    expect(localStorage.getItem("toolsAutoUpdate.deno")).toBeNull();
+  });
+
+  it("runs local checks, reports space, and refreshes after cleanup", async () => {
+    const api = window.electron.tools;
+    api.storage = jest.fn().mockResolvedValue({
+      success: true,
+      writable: true,
+      platform: "darwin",
+      arch: "arm64",
+      installed: 1048576,
+      temporary: 4096,
+    });
+    api.cleanCache = jest.fn().mockResolvedValue({ success: true });
+    await renderToolsInfo();
+    document.getElementById("tools-diagnose").click();
+    await flush();
+    expect(
+      document.querySelector(".dependency-diagnostics__results").textContent,
+    ).toContain("arm64");
+    expect(api.checkUpdates).toHaveBeenCalledTimes(1);
+    const clean = document.getElementById("tools-clean-cache");
+    expect(clean.hidden).toBe(false);
+    clean.click();
+    await flush();
+    expect(api.cleanCache).toHaveBeenCalledTimes(1);
+    expect(api.storage).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops a batch when active downloads prevent maintenance", async () => {
+    window.electron.tools.runDependencyAction.mockResolvedValue({
+      success: false,
+      code: "dependenciesBusy",
+    });
+    window.electron.tools.getVersions.mockResolvedValue({
+      ...versionPayload,
+      ytDlp: { ok: false },
+      deno: { ok: false },
+    });
+    await renderToolsInfo();
+    document.getElementById("tools-batch-install").click();
+    await flush();
+    expect(window.electron.tools.runDependencyAction).toHaveBeenCalledTimes(1);
+    expect(document.getElementById("tools-notice").textContent).toMatch(
+      /заняты|in use/,
+    );
   });
 
   it("offers install only for a missing dependency", async () => {
@@ -342,7 +407,10 @@ describe("tools dependency manager", () => {
 
     menuTrigger("deno").click();
     const menu = row("deno").querySelector('[data-tool-menu="deno"]');
-    expect(menu.querySelector('[data-tool-action="install"]')).not.toBeNull();
+    expect(
+      row("deno").querySelectorAll('[data-tool-action="install"]'),
+    ).toHaveLength(1);
+    expect(menu.querySelector('[data-tool-action="install"]')).toBeNull();
     expect(menu.querySelector('[data-tool-action="reinstall"]')).toBeNull();
   });
 
@@ -438,7 +506,7 @@ describe("tools dependency manager", () => {
     ).toBe("menu");
     expect(
       row("ffmpeg")
-        ?.querySelector('[role="menu"] [data-tool-action="check"]')
+        ?.querySelector('[role="menu"] [data-tool-action="copy-path"]')
         ?.getAttribute("role"),
     ).toBe("menuitem");
   });

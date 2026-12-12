@@ -220,11 +220,49 @@ describe("dependencyActions", () => {
     expect(installers.installFfmpeg).toHaveBeenCalledTimes(1);
   });
 
+  test.each(["deno 2.3.0", "deno 2.2.9", "unrecognized"])(
+    "rejects update to %s and preserves both the current and previous versions",
+    async (candidate) => {
+      const clock = jest.spyOn(Date, "now").mockReturnValue(1700000000000);
+      const store = new Map();
+      const actions = versionedService(store);
+      const file = toolPath("deno");
+      fs.writeFileSync(file, "deno 2.2.0");
+      installers.installDeno.mockImplementationOnce(async () =>
+        fs.writeFileSync(file, "deno 2.3.0"),
+      );
+      expect(await actions.run({ id: "deno", action: "update" })).toMatchObject(
+        { success: true },
+      );
+      installers.installDeno.mockImplementationOnce(async () =>
+        fs.writeFileSync(file, candidate),
+      );
+      expect(await actions.run({ id: "deno", action: "update" })).toMatchObject(
+        { success: false, code: "notNewer" },
+      );
+      expect(fs.readFileSync(file, "utf8")).toBe("deno 2.3.0");
+      clock.mockRestore();
+      expect(actions.previousVersion("deno")).toBe("deno 2.2.0");
+    },
+  );
+
+  test("keeps backups made before random IDs readable", () => {
+    const file = toolPath("deno") + ".backup-1700000000000-0";
+    fs.writeFileSync(file, "deno 2.2.0");
+    const store = new Map([
+      [
+        "tools.previous.deno",
+        { version: "deno 2.2.0", files: [{ path: file }] },
+      ],
+    ]);
+    expect(versionedService(store).previousVersion("deno")).toBe("deno 2.2.0");
+  });
+
   test("rejects a modified backup without losing the current executable", async () => {
     const store = new Map();
     const actions = versionedService(store);
     fs.writeFileSync(toolPath("deno"), "old");
-    await actions.run({ id: "deno", action: "update" });
+    await actions.run({ id: "deno", action: "reinstall" });
     fs.writeFileSync(store.get("tools.previous.deno").files[0].path, "changed");
     expect(await actions.run({ id: "deno", action: "rollback" })).toMatchObject(
       { success: false },

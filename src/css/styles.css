@@ -21908,12 +21908,11 @@ body:has(.windows-tray-menu) {
 .dependency-row {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(160px, 1fr) minmax(150px, auto) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 14px;
+  gap: 6px 12px;
   min-width: 0;
-  min-height: 74px;
-  padding: 12px 16px;
+  padding: 10px 14px;
 }
 
 .dependency-row + .dependency-row {
@@ -21966,7 +21965,7 @@ body:has(.windows-tray-menu) {
 .dependency-row__menu {
   position: absolute;
   z-index: 30;
-  top: calc(50% + 20px);
+  top: 54px;
   right: 12px;
   width: min(240px, 100vw - 48px);
   display: grid;
@@ -22130,8 +22129,14 @@ body:has(.windows-tray-menu) {
   .dependency-location__surface {
     grid-template-columns: minmax(0, 1fr);
   }
+  .dependency-location__actions {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+  }
   .dependency-location__actions button {
-    flex: 1 1 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 8px;
   }
 }
 @media (max-width: 920px) {
@@ -22165,10 +22170,6 @@ body:has(.windows-tray-menu) {
   }
   .dependency-row__error {
     grid-column: 2/-1;
-  }
-  .dependency-location__actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .dependency-location__actions button,
   .dependency-advanced__panel button {
@@ -22230,9 +22231,6 @@ body:has(.windows-tray-menu) {
 }
 
 @media (min-width: 921px) {
-  .dependency-row {
-    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
-  }
   .dependency-row__menu-button {
     grid-column: 5;
     grid-row: 1;
@@ -22311,6 +22309,58 @@ body:has(.windows-tray-menu) {
   background: var(--color-bg-secondary);
 }
 
+.dependency-diagnostics {
+  padding: 12px 16px;
+  min-width: 0;
+  background: var(--dependency-surface);
+  border: 1px solid var(--dependency-border);
+  border-radius: var(--border-radius);
+  font-size: 0.85rem;
+}
+.dependency-diagnostics summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.dependency-diagnostics button {
+  min-height: 36px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dependency-diagnostics__results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 0 24px;
+  margin: 12px 0;
+}
+.dependency-diagnostics__results > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--dependency-border);
+  gap: 10px;
+  color: var(--color-quality);
+}
+.dependency-diagnostics__results > div strong {
+  color: var(--color-highlight);
+  overflow-wrap: anywhere;
+}
+.dependency-diagnostics__results > div .dependency-warning {
+  color: var(--color-toast-warning);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dependency-row__details[open] > :not(summary),
+  .dependency-diagnostics[open] > :not(summary),
+  .dependency-row__progress:not([hidden]),
+  .dependency-history[open] ol {
+    animation: dependency-reveal 0.16s ease-out;
+  }
+  .dependency-status-badge {
+    transition: background-color 0.18s, color 0.18s, border-color 0.18s;
+  }
+}
 .settings-web-control-panel {
   display: grid;
   gap: 10px;

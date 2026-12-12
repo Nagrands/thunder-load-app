@@ -1684,6 +1684,11 @@ const downloadVideo = async (url, quality, options = {}) => {
     }
 
     if (response?.success === false || response?.errorCode) {
+      if (response?.code === "dependenciesBusy") {
+        const message = t("tools.maintenance");
+        showToast(message, "warning");
+        return { error: true, message, errorCode: "DEPENDENCIES_BUSY", retryable: true };
+      }
       if (response?.subtitleFallbackQuality) {
         const fallbackSource =
           response.subtitleFallbackQuality.subtitleSource === "automatic"

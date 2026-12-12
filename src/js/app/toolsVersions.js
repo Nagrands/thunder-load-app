@@ -92,7 +92,7 @@ function getToolsAvailability(store) {
       ok: exists && details.executable,
       path: details.path,
       source: details.source,
-      sourceMode: getSourceMode(name,store),
+      sourceMode: getSourceMode(name, store),
     };
     if (!exists) {
       status.error = "missing";
@@ -113,11 +113,15 @@ function getToolsAvailability(store) {
 }
 
 /**
- * Get current versions of yt-dlp, ffmpeg, ffprobe and deno from effective tools directory.
+ * Probe only the requested executables. Omit ids for a full inventory.
  * @param {any} store optional store/getter to resolve custom dir
+ * @param {string[]} [ids] optional component identifiers
  */
-async function getToolsVersions(store) {
-  const tools = getToolsAvailability(store);
+async function getToolsVersions(store, ids) {
+  const available = getToolsAvailability(store);
+  const tools = ids
+    ? Object.fromEntries(ids.map((id) => [id, available[id]]))
+    : available;
   await Promise.all(
     Object.entries(tools).map(async ([id, tool]) => {
       if (!tool.ok) return;

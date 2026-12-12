@@ -53,6 +53,37 @@ function createFixture({ parallelLimit = 2 } = {}) {
 }
 
 describe("download runtime", () => {
+  test("holds the dependency guard through concurrent metadata and download requests", async () => {
+    const {runtime,engine} = createFixture();
+    const media = deferred();
+    const preview = deferred();
+    engine.downloadMedia.mockReturnValueOnce(media.promise);
+    engine.getVideoPreview.mockReturnValueOnce(preview.promise);
+    const job = runtime.start({event:{},url:"https://example.com/a",quality:"Source"});
+    const info = runtime.getVideoPreview("https://example.com/a");
+    const replace = jest.fn().mockResolvedValue("done");
+    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({code:"dependenciesBusy"});
+    media.resolve({filePath:"/tmp/a.mp4",actualQuality:"Source"});
+    await job;
+    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({code:"dependenciesBusy"});
+    expect(replace).not.toHaveBeenCalled();
+    preview.reject(new Error("failed"));
+    await info;
+    expect(await runtime.dependencyAccess.change(replace)).toBe("done");
+  });
+
+  test("prevents new jobs during replacement and releases after failure",async()=>{
+    const {runtime,engine}=createFixture();
+    const update=deferred();
+    const work=runtime.dependencyAccess.change(()=>update.promise);
+    const args={event:{},url:"https://example.com/a",quality:"Source"};
+    expect(await runtime.start(args)).toMatchObject({code:"dependenciesBusy"});
+    expect(engine.createDownloadToken).not.toHaveBeenCalled();
+    update.reject(new Error("failed"));
+    await expect(work).rejects.toThrow("failed");
+    expect(await runtime.dependencyAccess.use(()=>42)).toBe(42);
+  });
+
   test("normalizes and persists the supported parallel range", () => {
     const { runtime, store } = createFixture();
 

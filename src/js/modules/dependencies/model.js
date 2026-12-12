@@ -37,7 +37,8 @@ function formatDenoVersion(value = "") {
   return firstLine(value)
     .replace(/^deno\s+/i, "")
     .replace(/^v/i, "")
-    .trim();
+    .trim()
+    .split(/\s+/)[0];
 }
 
 export function formatVersion(id, value = "") {

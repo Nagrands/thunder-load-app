@@ -272,7 +272,7 @@ describe("ipcHandlers tools quick actions", () => {
       dispatchPendingWhatsNew: jest.fn(),
       clearPendingWhatsNewVersion: jest.fn(),
     });
-    return { mainWindow, store, setDownloadPath };
+    return { mainWindow, store, setDownloadPath, runtime: downloadDependencies.downloadRuntime };
   }
 
   test("set-open-on-copy-url-status toggles clipboard monitor and persists state", async () => {
@@ -301,6 +301,22 @@ describe("ipcHandlers tools quick actions", () => {
     require("../toolsVersions").getToolsVersions.mockResolvedValueOnce({deno:{ok:false}});
     expect(await set({id:"deno",mode:"system"})).toMatchObject({success:false});
     expect(store.set).not.toHaveBeenCalledWith("tools.sources.deno","system");
+  });
+
+  test("blocks all dependency mutations while a download is using components",async()=>{
+    const {CHANNELS}=require("../../ipc/channels");
+    const {runtime,store}=initHandlers();
+    await runtime.dependencyAccess.use(async()=>{
+      for(const name of ["TOOLS_SET_SOURCE","TOOLS_SET_LOCATION","TOOLS_RESET_LOCATION","TOOLS_MIGRATE_OLD","TOOLS_RUN_DEPENDENCY_ACTION","TOOLS_INSTALLALL","TOOLS_UPDATEFFMPEG","TOOLS_UPDATEYTDLP"]){
+        expect(await handlers[CHANNELS[name]](null,{id:"deno",action:"rollback"})).toMatchObject({code:"dependenciesBusy",success:false});
+      }
+    });
+    expect(store.set).not.toHaveBeenCalledWith("tools.dir",expect.anything());
+    await runtime.dependencyAccess.change(async()=>{
+      for(const name of ["TOOLS_MEDIA_INSPECTOR_ANALYZE","TOOLS_CONVERTER_CONVERT"]){
+        expect(await handlers[CHANNELS[name]](null,{})).toMatchObject({code:"dependenciesBusy"});
+      }
+    });
   });
 
   test("hashPickFile returns selected path", async () => {
@@ -1590,6 +1606,30 @@ describe("ipcHandlers tools quick actions", () => {
         requestedUrls.find((url) => url.includes("denoland/deno")),
       ).not.toContain("?t=");
 
+      requestedUrls.length = 0;
+      const checkDeno = () =>
+        handlers[CHANNELS.TOOLS_CHECKUPDATES](null, { toolId: "deno" });
+      const deno = { ok: true, version: "deno 2.3.0 (stable, release)" };
+      getToolsVersions
+        .mockResolvedValueOnce({ deno })
+        .mockResolvedValueOnce({ deno });
+      const [single, concurrent] = await Promise.all([checkDeno(), checkDeno()]);
+      expect(Object.keys(single)).toEqual(["deno"]);
+      expect(single.deno.current).toBe("2.3.0");
+      expect(concurrent).toEqual(single);
+      expect(requestedUrls).toEqual([
+        "https://api.github.com/repos/denoland/deno/releases/latest",
+      ]);
+      expect(getToolsVersions).toHaveBeenLastCalledWith(expect.anything(), [
+        "deno",
+      ]);
+
+      requestedUrls.length = 0;
+      getToolsVersions.mockResolvedValueOnce({
+        deno: { ...deno, sourceMode: "system" },
+      });
+      expect((await checkDeno()).deno.skipUpdates).toBe(true);
+      expect(requestedUrls).toEqual([]);
       await expect(
         handlers[CHANNELS.TOOLS_CHECKUPDATES](null, {
           toolId: "../../deno",

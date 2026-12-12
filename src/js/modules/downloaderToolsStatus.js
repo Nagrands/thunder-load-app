@@ -161,7 +161,8 @@ async function runAction() {
     setState("loading", t("tools.status.installing"));
     setAction(action);
     setActionBusy(true, action);
-    const { failed, raw, cancelled } = await runBatch(missing, "install");
+    const { failed, raw, cancelled, busy } = await runBatch(missing, "install");
+    if (busy) return await showToast(t("tools.inUse"),"warning");
     if (cancelled) return;
     if (
       failed.length ||

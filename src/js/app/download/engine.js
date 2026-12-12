@@ -68,6 +68,8 @@ const {
   resolveRuntimeFfmpegDir: resolveRuntimeFfmpegDirHelper,
 } = require("../runtimeTools");
 
+const { createScratch } = require("../dependencyStorage");
+
 function createDownloadEngine({ store = null } = {}) {
 
 function getStore() {
@@ -561,6 +563,8 @@ function downloadFile(url, dest, redirects = 0, attempt = 1, options = {}) {
       log.warn(
         `Retry ${attempt}/${maxRetries} for ${url}: ${err?.message || err}`,
       );
+      settled = true;
+      token?.onToolProgress?.({ phase: "retry", attempt: attempt + 1, delay });
       setTimeout(() => {
         downloadFile(url, dest, 0, attempt + 1, options)
           .then(resolve)
@@ -601,6 +605,19 @@ function downloadFile(url, dest, redirects = 0, attempt = 1, options = {}) {
         }
 
         contentLength = Number(response.headers["content-length"] || 0) || null;
+        if (contentLength && token?.onToolProgress) {
+          let available = null;
+          try {
+            const stat = fs.statfsSync(path.dirname(dest));
+            available = stat.bavail * stat.bsize;
+          } catch {}
+          if (available !== null && available < contentLength) {
+            settled = true;
+            cleanup();
+            response.destroy();
+            return reject(new Error("Insufficient disk space"));
+          }
+        }
         const fileStream = fs.createWriteStream(dest);
 
         const startedAt = Date.now();
@@ -735,6 +752,7 @@ async function installYtDlp(token = null) {
       ...TOOL_DOWNLOAD_OPTIONS,
       token: activeToken,
     });
+    await activeToken?.verifyAsset?.(ytDlpUrl, ytDlpPath);
 
     // Устанавливаем права доступа
     if (process.platform !== "win32") {
@@ -874,8 +892,7 @@ function getDenoDownloadInfo() {
 }
 
 async function installDeno(token = null) {
-  let zipPath = null;
-  let extractPath = null;
+  let scratch;
   try {
     const version = await getDenoVersion(token);
     if (version) {
@@ -885,14 +902,16 @@ async function installDeno(token = null) {
 
     const { url, binaryName } = getDenoDownloadInfo();
     log.info("Downloading Deno runtime from", url);
-    zipPath = path.join(os.tmpdir(), `deno-${Date.now()}.zip`);
-    extractPath = path.join(os.tmpdir(), `deno-extract-${Date.now()}`);
+    scratch = await createScratch();
+    const zipPath = path.join(scratch,"deno.zip");
+    const extractPath = path.join(scratch,"bin");
     await fs.promises.mkdir(extractPath, { recursive: true });
     await downloadFile(url, zipPath, 0, 1, {
       ...TOOL_DOWNLOAD_OPTIONS,
       token,
     });
 
+    await token?.verifyAsset?.(url, zipPath);
     await new Promise((resolve, reject) => {
       fs.createReadStream(zipPath)
         .pipe(unzipper.Extract({ path: extractPath }))
@@ -923,20 +942,7 @@ async function installDeno(token = null) {
     log.error("Error in installDeno:", error);
     throw error;
   } finally {
-    if (zipPath) {
-      try {
-        fs.unlinkSync(zipPath);
-      } catch {}
-    }
-    if (extractPath) {
-      try {
-        if (fs.rmSync) {
-          fs.rmSync(extractPath, { recursive: true, force: true });
-        } else {
-          fs.rmdirSync(extractPath, { recursive: true });
-        }
-      } catch {}
-    }
+    if (scratch) await fs.promises.rm(scratch,{recursive:true,force:true}).catch(()=>{});
   }
 }
 
@@ -953,6 +959,7 @@ async function getFfmpegVersion(token = null) {
  * Устанавливает ffmpeg (для Windows и macOS).
  */
 async function installFfmpeg(token = null) {
+  let scratch;
   try {
     const version = await getFfmpegVersion(token);
     const ffprobeTargetPath = getLocalFfprobePath();
@@ -974,8 +981,9 @@ async function installFfmpeg(token = null) {
     if (process.platform === "win32") {
       ffmpegUrl =
         "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
-      ffmpegZipPath = path.join(os.tmpdir(), "ffmpeg-release-essentials.zip");
-      ffmpegExtractPath = path.join(os.tmpdir(), "ffmpeg-extract");
+      scratch = await createScratch();
+      ffmpegZipPath = path.join(scratch, "ffmpeg.zip");
+      ffmpegExtractPath = path.join(scratch,"bin");
       await downloadFile(ffmpegUrl, ffmpegZipPath, 0, 1, {
         ...TOOL_DOWNLOAD_OPTIONS,
         token,
@@ -1023,8 +1031,7 @@ async function installFfmpeg(token = null) {
           }
         }
         log.info("ffmpeg installed successfully.");
-        fs.unlinkSync(ffmpegZipPath);
-        fs.rmSync(ffmpegExtractPath, { recursive: true, force: true });
+
       } else {
         throw new Error("Failed to locate ffmpeg binaries after extraction.");
       }
@@ -1077,7 +1084,7 @@ async function installFfmpeg(token = null) {
         ffprobeZipUrl,
         sourceLabel,
       }) => {
-        const tmpDir = path.join(os.tmpdir(), `ffmpeg-bootstrap-${Date.now()}`);
+        const tmpDir = await createScratch();
         const ffmpegZipPath = path.join(tmpDir, "ffmpeg.zip");
         const ffprobeZipPath = path.join(tmpDir, "ffprobe.zip");
         await fs.promises.mkdir(tmpDir, { recursive: true });
@@ -1150,7 +1157,7 @@ async function installFfmpeg(token = null) {
         const version = latest?.version || "latest";
         const ffmpegUrl = `https://evermeet.cx/ffmpeg/ffmpeg-${archKey}-${version}.zip`;
         const ffprobeUrl = `https://evermeet.cx/ffmpeg/ffprobe-${archKey}-${version}.zip`;
-        const tmpDir = path.join(os.tmpdir(), `ffmpeg-evermeet-${Date.now()}`);
+        const tmpDir = await createScratch();
         const ffmpegZipPath = path.join(tmpDir, "ffmpeg.zip");
         const ffprobeZipPath = path.join(tmpDir, "ffprobe.zip");
         await fs.promises.mkdir(tmpDir, { recursive: true });
@@ -1272,6 +1279,8 @@ async function installFfmpeg(token = null) {
     }
     log.error("Error in installFfmpeg:", error);
     throw error;
+  } finally {
+    if (scratch) await fs.promises.rm(scratch,{recursive:true,force:true}).catch(()=>{});
   }
 }
 
