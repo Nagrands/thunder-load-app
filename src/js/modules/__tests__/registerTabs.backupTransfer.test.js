@@ -186,13 +186,12 @@ describe("registerTabs backup transfer", () => {
     expect(applyI18nMock).toHaveBeenCalledWith(wrapper);
   });
 
-  test("does not mount Format inside the main view", async () => {
-    getDefaultTabMock.mockResolvedValueOnce("download");
+  test("falls back to the downloader for an unknown saved tab", async () => {
+    getDefaultTabMock.mockResolvedValueOnce("unknown");
 
     await registerTabs(document.getElementById("main-view"));
 
-    expect(addTabMock.mock.calls.map(([id]) => id)).not.toContain("products");
-    expect(document.getElementById("products-view-wrapper")).toBeNull();
+    expect(activateTabMock).toHaveBeenCalledWith("download");
+    expect(document.getElementById("open-history").style.display).toBe("");
   });
-
 });

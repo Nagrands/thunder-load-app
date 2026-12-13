@@ -15,18 +15,6 @@ This guide describes the current user-facing application.
 
 The downloader uses managed `yt-dlp`, `ffmpeg`, `ffprobe`, and Deno tools. Source support follows the installed `yt-dlp` version; preview-specific features are strongest for YouTube.
 
-### Products
-
-The Products section reformats structured product lists. It can:
-
-- normalize headings and item names;
-- group entries into sections;
-- build summaries and green-product summaries;
-- report uncertain or invalid lines;
-- compare the formatted output with the source;
-- apply corrections back to the input and copy a section or the complete result;
-- use an editable local dictionary for recurring normalization rules.
-
 ### Tools
 
 The Tools launcher contains:

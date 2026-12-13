@@ -26,7 +26,7 @@
 
 Статус: выполнено.
 
-- Убрать статические импорты тяжелых Tools/Products view из `registerTabs`.
+- Убрать статические импорты тяжелых Tools view из `registerTabs`.
 - Вынести чтение default tab в маленький settings-store модуль.
 - Загружать тяжелые views только при первом открытии вкладки.
 - Обновить тесты tab system/registerTabs.

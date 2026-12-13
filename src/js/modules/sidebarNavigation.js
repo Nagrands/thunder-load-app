@@ -1,6 +1,5 @@
 import { initTooltips } from "./tooltipInitializer.js";
 import { getLanguage, t } from "./i18n.js";
-import { readDeveloperModeEnabled } from "./developerMode.js";
 import { getHistoryData } from "./state.js";
 
 const dom = {
@@ -11,7 +10,6 @@ const dom = {
   toolsStatus: null,
   sidebarNavHost: null,
   groupMenu: null,
-  formatButton: null,
   historySection: null,
   historyList: null,
   historyCount: null,
@@ -41,7 +39,6 @@ function bindDom() {
   dom.toolsStatus = document.getElementById("sidebar-tools-status");
   dom.sidebarNavHost = document.getElementById("sidebar-tab-nav");
   dom.groupMenu = document.querySelector(".group-menu");
-  dom.formatButton = document.getElementById("sidebar-open-format");
   dom.historySection = document.getElementById("app-sidebar-history");
   dom.historyList = document.getElementById("app-sidebar-history-list");
   dom.historyCount = document.getElementById("app-sidebar-history-count");
@@ -68,11 +65,6 @@ function bindDom() {
     dom.sidebarNavHost &&
     dom.groupMenu
   );
-}
-
-function syncFormatVisibility() {
-  if (!dom.formatButton) return;
-  dom.formatButton.hidden = !readDeveloperModeEnabled();
 }
 
 function renderRecentHistory() {
@@ -182,20 +174,6 @@ function getHistoryDate(entry = {}) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-async function openFormatWindow() {
-  try {
-    const response = await window.electron?.invoke?.("open-format-window");
-    if (!response?.success) {
-      console.error(
-        "[sidebarNavigation] Failed to open Format window:",
-        response?.error,
-      );
-    }
-  } catch (error) {
-    console.error("[sidebarNavigation] Failed to open Format window:", error);
-  }
-}
-
 function syncToolsVisibility() {
   if (!dom.toolsStatus || !dom.toolsAction) return;
   const locallyHidden =
@@ -282,11 +260,6 @@ function initSidebarNavigation() {
       state.toolsHiddenByPreference = event?.detail?.hidden === true;
       syncToolsVisibility();
     });
-    window.addEventListener(
-      "tools:developer-unlock-changed",
-      syncFormatVisibility,
-    );
-    dom.formatButton?.addEventListener("click", openFormatWindow);
     state.isInitialized = true;
   }
 
@@ -297,7 +270,6 @@ function initSidebarNavigation() {
   state.activeTabId =
     document.querySelector(".group-menu .menu-item.active")?.dataset?.menu ||
     "download";
-  syncFormatVisibility();
   setSoftVisibility(dom.sidebarNavHost, true);
   syncToolsVisibility();
   renderRecentHistory();

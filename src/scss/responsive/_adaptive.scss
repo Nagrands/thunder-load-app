@@ -17,19 +17,6 @@ body {
   overscroll-behavior: none;
 }
 
-body.format-window {
-  overflow: hidden;
-  background-color: #050b16;
-  background-image:
-    radial-gradient(110% 85% at 50% 0%, rgba(37, 99, 235, 0.12), transparent 60%),
-    linear-gradient(180deg, #071321 0%, #050b16 72%);
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-attachment: scroll;
-  background-blend-mode: normal;
-}
-
 #main-view {
   min-width: 0;
 }
@@ -40,12 +27,7 @@ body.format-window {
 
 @media (max-width: variables.$breakpoint-app-compact) {
   .tools-shell,
-  .tools-workspace,
-  .products-view,
-  .products-center,
-  .products-formatter-shell,
-  .products-workbench,
-  .products-pane {
+  .tools-workspace {
     min-width: 0;
   }
 }
@@ -212,10 +194,6 @@ body.format-window {
   .tools-sidebar {
     padding: 10px;
   }
-
-  .products-pane {
-    padding: clamp(14px, 2vw, 18px);
-  }
 }
 
 @media (max-width: variables.$breakpoint-app-zoom) {
@@ -315,10 +293,6 @@ body.format-window {
     top: 0;
     min-height: 68px;
   }
-
-  .products-pane {
-    min-height: clamp(360px, 72dvh, 480px);
-  }
 }
 
 @media (max-height: variables.$breakpoint-app-short) {
@@ -366,14 +340,6 @@ body.format-window {
   .settings-pane-header {
     min-height: 68px;
     padding-block: 10px;
-  }
-
-  .products-center {
-    padding-block: 8px;
-  }
-
-  .products-pane {
-    min-height: clamp(320px, 70dvh, 430px);
   }
 }
 

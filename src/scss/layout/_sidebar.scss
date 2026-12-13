@@ -547,10 +547,6 @@ $transition-interactive:
     @include soft-hidden;
   }
 
-  .app-sidebar__format-action {
-    margin-top: 3px;
-  }
-
   .group-menu {
     display: flex;
     align-items: stretch;
@@ -1191,12 +1187,6 @@ body.low-effects .app-sidebar__action--tools.is-busy {
   .app-sidebar__tab-nav .menu-item.active {
     flex: 0 1 auto;
     max-width: 180px;
-  }
-
-  // The developer-only Format shortcut is useful in the full sidebar, but it
-  // wraps beneath the two primary tabs in the compact navigation.
-  .app-sidebar__format-action {
-    display: none !important;
   }
 
   // Tool-specific links live in the Tools view's own compact navigation.

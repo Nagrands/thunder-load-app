@@ -98,9 +98,9 @@ describe("uiSettingsIpcHandlers", () => {
 
     expect(handlers[CHANNELS.GET_DEFAULT_TAB]()).toBe("tools");
     expect(
-      handlers[CHANNELS.SET_DEFAULT_TAB](null, "products"),
+      handlers[CHANNELS.SET_DEFAULT_TAB](null, "download"),
     ).toBeUndefined();
-    expect(store.set).toHaveBeenCalledWith("defaultTab", "products");
+    expect(store.set).toHaveBeenCalledWith("defaultTab", "download");
   });
 
   test("reads and writes theme", () => {

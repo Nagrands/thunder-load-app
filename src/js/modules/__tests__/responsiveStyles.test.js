@@ -107,7 +107,6 @@ describe("application responsive contract", () => {
     );
     expect(sidebar).toContain("inset: var(--topbar-height, 54px) 0 auto;");
     expect(sidebar).toContain("display: none !important;");
-    expect(sidebar).toContain(".app-sidebar__format-action {");
     expect(sidebar).toContain(".app-sidebar__statusbar");
     expect(sidebarTemplate).toContain('class="app-sidebar__brand"');
     expect(sidebarTemplate).toContain('id="sidebar-tab-nav"');

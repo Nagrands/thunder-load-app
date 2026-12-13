@@ -14,7 +14,7 @@ alias: Вкладка Downloader
 - Исходная верстка собирается из `templates/` в `src/index.html`.
 - `src/js/modules/app/registerTabs.js` создает `#downloader-view`, а `renderDownloaderView` из `src/js/modules/views/downloaderView.js` оформляет содержимое вкладки.
 - `renderer.js` остается точкой инициализации и не содержит UI-логики.
-- Стили описаны в `src/scss/tab/_downloader.scss`, `src/scss/tab/_products.scss` и общих SCSS-компонентах.
+- Стили описаны в `src/scss/tab/_downloader.scss` и общих SCSS-компонентах.
 - Основные элементы: строка ввода URL с иконкой источника, предпросмотр карточки, прогресс‑оверлей, группа кнопок (скачать, отмена, открыть папку, открыть последний файл), модал выбора качества, блоки очереди, история загрузок.
 
 ---
