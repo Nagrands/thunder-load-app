@@ -43,8 +43,6 @@
   &:focus-visible { outline: 2px solid rgba(var(--color-accent-rgb), 0.88); outline-offset: 2px; }
 }
 
-.queue-actions .queue-action-button--start { border-color: rgba(var(--color-accent-rgb), 0.52); color: #071525; background: linear-gradient(135deg, #a9dcff, #64b8ff 58%, #368df0); box-shadow: 0 3px 12px rgba(var(--color-accent-rgb), 0.18); }
-.queue-actions .queue-action-button--start:hover:not(:disabled) { border-color: rgba(201, 235, 255, 0.8); background: linear-gradient(135deg, #c3e8ff, #7cc6ff 58%, #55a2ff); box-shadow: 0 5px 16px rgba(var(--color-accent-rgb), 0.3); transform: translateY(-1px); }
 .queue-actions .queue-action-button--pause { border-color: rgba(170, 198, 236, 0.18); color: rgba(235, 243, 255, 0.88); background: rgba(255, 255, 255, 0.045); }
 .queue-actions .queue-action-button--pause:hover:not(:disabled) { border-color: rgba(170, 198, 236, 0.36); background: rgba(255, 255, 255, 0.085); }
 .queue-actions .queue-action-button--pause.is-active { border-color: rgba(245, 196, 66, 0.42); color: #ffe29a; background: rgba(245, 196, 66, 0.12); }
@@ -94,48 +92,31 @@
 .queue-start-indicator { display: none; }
 .queue-start-indicator.show { display: block; }
 
-.downloader-view .url-input-wrapper--downloader > #download-queue-info {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  margin: 4px 0 0;
-  padding: 8px 2px 2px;
-  border: 0;
-  border-top: 1px solid rgba(150, 185, 228, 0.09);
-  border-radius: 0;
-  background: transparent;
-  backdrop-filter: none;
-}
-
-.downloader-view .url-input-wrapper--downloader > #download-queue-info.hidden {
-  display: none;
-}
-
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-header {
+.pulse-deck #download-queue-info .queue-header {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-header-left {
+.pulse-deck #download-queue-info .queue-header-left {
   gap: 8px;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-title {
-  font-size: 0.82rem;
+.pulse-deck #download-queue-info .queue-title {
+  font-size: 18px;
   font-weight: 650;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-title-icon {
+.pulse-deck #download-queue-info .queue-title-icon {
   color: rgba(var(--color-accent-rgb), 0.78);
   font-size: 0.8rem;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-title-count {
+.pulse-deck #download-queue-info .queue-title-count {
   font-size: 0.72rem;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-actions {
+.pulse-deck #download-queue-info .queue-actions {
   width: auto;
   min-width: 0;
   flex-wrap: wrap;
@@ -144,11 +125,11 @@
   margin-left: auto;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group {
+.pulse-deck #download-queue-info .queue-action-group {
   gap: 6px;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--primary {
+.pulse-deck #download-queue-info .queue-action-group--primary {
   flex: 0 1 auto;
   padding: 0;
   border: 0;
@@ -156,7 +137,7 @@
   background: transparent;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--secondary {
+.pulse-deck #download-queue-info .queue-action-group--secondary {
   gap: 4px;
   margin-left: 0;
   padding: 2px;
@@ -165,12 +146,12 @@
   background: rgba(4, 10, 20, 0.24);
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-actions-divider {
+.pulse-deck #download-queue-info .queue-actions-divider {
   display: none;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-actions .queue-action-button,
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-toggle-button {
+.pulse-deck #download-queue-info .queue-actions .queue-action-button,
+.pulse-deck #download-queue-info .queue-toggle-button {
   width: 30px;
   min-width: 30px;
   min-height: 30px;
@@ -180,14 +161,14 @@
   padding: 0;
   border: 0;
   border-radius: 7px;
-  color: rgba(214, 225, 241, 0.7);
+  color: var(--color-text-main);
   background: transparent;
   box-shadow: none;
   transform: none;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-actions .queue-action-button:hover:not(:disabled),
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-toggle-button:hover {
+.pulse-deck #download-queue-info .queue-actions .queue-action-button:hover:not(:disabled),
+.pulse-deck #download-queue-info .queue-toggle-button:hover {
   border-color: transparent;
   color: var(--color-accent);
   background: rgba(255, 255, 255, 0.055);
@@ -195,43 +176,43 @@
   transform: none;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button:focus-visible,
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-toggle-button:focus-visible {
+.pulse-deck #download-queue-info .queue-action-button:focus-visible,
+.pulse-deck #download-queue-info .queue-toggle-button:focus-visible {
   outline: 2px solid rgba(var(--color-accent-rgb), 0.68);
   outline-offset: 1px;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button--start,
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button--pause,
-.downloader-view .url-input-wrapper--downloader #download-queue-info #download-cancel {
+.pulse-deck #download-queue-info .queue-action-button--start,
+.pulse-deck #download-queue-info .queue-action-button--pause,
+.pulse-deck #download-queue-info #download-cancel {
   color: rgba(var(--color-accent-rgb), 0.82);
   background: transparent;
   box-shadow: none;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button--pause.is-active {
+.pulse-deck #download-queue-info .queue-action-button--pause.is-active {
   color: #ffe29a;
   background: rgba(245, 196, 66, 0.1);
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button--danger,
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button--clear {
+.pulse-deck #download-queue-info .queue-action-button--danger,
+.pulse-deck #download-queue-info .queue-action-button--clear {
   color: rgba(255, 157, 165, 0.78);
   background: transparent;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--secondary #download-cancel {
+.pulse-deck #download-queue-info .queue-action-group--secondary #download-cancel {
   color: #ff9da5;
   background: rgba(255, 90, 103, 0.08);
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--secondary #download-cancel:hover:not(:disabled) {
+.pulse-deck #download-queue-info .queue-action-group--secondary #download-cancel:hover:not(:disabled) {
   color: #ffc0c5;
   background: rgba(255, 90, 103, 0.16);
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button__label,
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--primary .queue-action-button > span:not(.cancel-count) {
+.pulse-deck #download-queue-info .queue-action-button__label,
+.pulse-deck #download-queue-info .queue-action-group--primary .queue-action-button > span:not(.cancel-count) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -243,34 +224,34 @@
   margin: -1px;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-button svg {
+.pulse-deck #download-queue-info .queue-action-button svg {
   width: 15px;
   height: 15px;
 }
 
-.downloader-view .url-input-wrapper--downloader #download-queue-info .queue-toggle-button svg {
+.pulse-deck #download-queue-info .queue-toggle-button svg {
   width: 15px;
   height: 15px;
 }
 
-.downloader-view .url-input-wrapper--downloader > #queue-start-indicator {
+.downloader-view #queue-start-indicator {
   margin: 0;
   padding: 3px 2px;
   font-size: 0.72rem;
 }
 
 @media (max-width: 480px) {
-  .downloader-view .url-input-wrapper--downloader #download-queue-info .queue-header {
+  .pulse-deck #download-queue-info .queue-header {
     align-items: center;
   }
 
-  .downloader-view .url-input-wrapper--downloader #download-queue-info .queue-actions {
+  .pulse-deck #download-queue-info .queue-actions {
     width: auto;
     margin-left: auto;
     justify-content: flex-end;
   }
 
-  .downloader-view .url-input-wrapper--downloader #download-queue-info .queue-action-group--primary {
+  .pulse-deck #download-queue-info .queue-action-group--primary {
     min-width: 0;
   }
 }

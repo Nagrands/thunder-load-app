@@ -19,7 +19,6 @@ export default function renderDownloader(wrapper) {
 
     const headerEl = find("header");
     const urlInputWrapper = find(".url-input-wrapper--downloader");
-    const urlInputSecondary = find(".url-input-secondary");
     const buttonGroup = find("nav.button-group");
     const historySection = find("#history-container");
     const downloadsToolbar = find(".downloads-toolbar");
@@ -72,30 +71,6 @@ export default function renderDownloader(wrapper) {
     const hdr = document.createElement("header");
     hdr.className = "downloader-shell-header";
     hdr.innerHTML = `
-      <div class="downloader-shell-header__hero">
-        <div class="tab-hero downloader-hero">
-          <div class="tab-hero__content downloader-hero__content">
-            <span class="tab-hero__icon downloader-hero__icon" aria-hidden="true">
-              <i class="fa-solid fa-download"></i>
-            </span>
-            <div class="title-content">
-              <h1 class="wg-text-gradient" data-i18n="downloader.title">${t("downloader.title")}</h1>
-              <p class="subtitle" data-i18n="downloader.subtitle">
-                ${t("downloader.subtitle")}
-              </p>
-            </div>
-          </div>
-          <div class="tab-hero__art downloader-hero__art" aria-hidden="true">
-            <img
-              src="../assets/img/downloader-hero.png"
-              alt=""
-              draggable="false"
-              width="1808"
-              height="870"
-            />
-          </div>
-        </div>
-      </div>
       <div class="downloader-shell-header__meta">
         <div
           id="downloader-job-summary"
@@ -123,23 +98,32 @@ export default function renderDownloader(wrapper) {
     if (buttonGroup && !headerEl?.contains(buttonGroup)) {
       glass.appendChild(buttonGroup);
     }
-    if (queueInfo) {
-      if (urlInputWrapper) urlInputWrapper.appendChild(queueInfo);
-      else glass.appendChild(queueInfo);
+    const deck = document.createElement("div");
+    deck.className = "pulse-deck";
+    const preview = glass.querySelector("#preview-card");
+    if (preview && urlInputWrapper) {
+      urlInputWrapper.appendChild(preview);
+      const toggle = preview.querySelector("#pulse-format");
+      const input = glass.querySelector("#url");
+      input?.addEventListener("input", () => {
+        preview.classList.remove("is-expanded");
+        toggle?.setAttribute("aria-expanded", "false");
+      });
+      toggle?.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") !== "true";
+        toggle.setAttribute("aria-expanded", String(expanded));
+        preview.classList.toggle("is-expanded", expanded);
+      });
     }
-    if (queueStart) {
-      if (urlInputWrapper) urlInputWrapper.appendChild(queueStart);
-      else glass.appendChild(queueStart);
-    }
-    if (downloadsToolbar) {
-      if (urlInputSecondary) urlInputSecondary.appendChild(downloadsToolbar);
-      else if (urlInputWrapper) urlInputWrapper.appendChild(downloadsToolbar);
-      else glass.appendChild(downloadsToolbar);
-    }
-    if (historySection) {
-      if (urlInputWrapper) urlInputWrapper.appendChild(historySection);
-      else glass.appendChild(historySection);
-    }
+    const progress = find("#pulse-progress");
+    if (progress) glass.append(progress);
+    if (downloadsToolbar) glass.append(downloadsToolbar);
+    if (queueStart) glass.append(queueStart);
+    if (queueInfo) deck.append(queueInfo);
+    if (historySection) deck.append(historySection);
+    glass.append(deck);
+    const footer = glass.querySelector(".storage-footer");
+    if (footer) glass.append(footer);
 
     center.appendChild(glass);
 

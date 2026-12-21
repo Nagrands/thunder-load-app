@@ -2510,6 +2510,7 @@ function createOverallProgressTracker(segmentCount, event, options = {}) {
  * Основная функция для скачивания медиа (аудио или видео+аудио).
  */
 async function downloadMedia({
+  onResumeTarget,
   event,
   downloadPath,
   url,
@@ -2544,6 +2545,7 @@ async function downloadMedia({
       sanitizedFilename,
     ]);
     const resumePrefix = `${sanitizedFilename}__${resumeKey}`;
+
     // дефолт расширений (если вызывающий код ещё не передаёт videoExt/audioExt)
     audioExt = audioExt || "m4a";
     videoExt = videoExt || "mp4";
@@ -2598,6 +2600,7 @@ async function downloadMedia({
         source: subtitleOptions.source,
         url,
       });
+      onResumeTarget?.(tempOutputTemplate);
       writeResumeState(downloadPath, resumeKey, {
         mode: "subtitle-only",
         url,
@@ -2805,6 +2808,7 @@ async function downloadMedia({
           url,
           resume: hasResumeArtifacts(tempAudioPath, downloadPath, resumeKey),
         });
+        onResumeTarget?.(tempAudioOutput);
         writeResumeState(downloadPath, resumeKey, {
           mode: "audio-only",
           url,
@@ -2875,7 +2879,7 @@ async function downloadMedia({
     );
 
     if (combinedAvailable) {
-      const mergedExt = "mkv";
+      const mergedExt = quality?.outputContainer === "mp4" ? "mp4" : "mkv";
       const finalMergedOutput = path.join(
         downloadPath,
         `${sanitizedFilename}.${mergedExt}`,
@@ -2892,6 +2896,7 @@ async function downloadMedia({
         resume: hasResumeArtifacts(tempMergedOutput, downloadPath, resumeKey),
       });
       try {
+        onResumeTarget?.(tempMergedOutput);
         writeResumeState(downloadPath, resumeKey, {
           mode: "combined",
           url,
@@ -2950,6 +2955,7 @@ async function downloadMedia({
       resume: hasResumeArtifacts(tempOutput, downloadPath, resumeKey),
     });
     try {
+      onResumeTarget?.(tempOutput);
       writeResumeState(downloadPath, resumeKey, {
         mode: "direct",
         url,

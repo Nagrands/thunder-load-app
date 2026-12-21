@@ -59,7 +59,8 @@ function applyDownloaderAvailability() {
 
   shell?.classList.toggle("is-downloader-unavailable", disabled);
   wrapper?.classList.toggle("is-downloader-unavailable", disabled);
-  wrapper?.setAttribute("aria-disabled", disabled ? "true" : "false");
+  // Import, history and appearance remain usable without download tools.
+  wrapper?.removeAttribute("aria-disabled");
 
   setDisabled(urlInput, disabled);
   setDisabled(pasteButton, disabled);

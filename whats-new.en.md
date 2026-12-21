@@ -4,7 +4,9 @@
 
 | What changed          | What’s new                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
-| Sidebar navigation    | The bottom menu has been replaced with a persistent sidebar, with tools grouped in a nested menu.       |
+| Thunder Pulse | Downloads and Tools are now at the top. Queue and history adapt to the window width. |
+| Appearance | Choose a theme and accent in Settings or next to free disk space. |
+| Interrupted downloads | After restarting, resume in the original folder or start the download again. |
 | Redesigned downloader | The URL field, preview, and quality selection have been refreshed. Review multiple links and choose videos from playlists. |
 | Download queue        | Tasks are grouped by status, and pending downloads can be reordered.                                     |
 | Media tools           | The tools screen, converter, and media inspector have been refreshed. The file sorter has been removed. |

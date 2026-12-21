@@ -101,46 +101,9 @@ export default function renderToolsView() {
     ["backup", "fa-box-archive", "tools.nav.current.backup"],
   ];
   const renderToolNavigation = (className) => {
-    const tooltipAttrs =
-      className === "app-sidebar__tool-item"
-        ? 'data-bs-toggle="tooltip" data-bs-placement="right"'
-        : "";
     return toolNavigationItems.map(
-      ([tool, icon, labelKey]) => `<button type="button" class="${className}" data-tool-nav="${tool}" ${tooltipAttrs} data-i18n-title="${labelKey}" title="${t(labelKey)}" aria-label="${t(labelKey)}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span data-i18n="${labelKey}">${t(labelKey)}</span></button>`,
+      ([tool, icon, labelKey]) => `<button type="button" class="${className}" data-tool-nav="${tool}" data-i18n-title="${labelKey}" title="${t(labelKey)}" aria-label="${t(labelKey)}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span data-i18n="${labelKey}">${t(labelKey)}</span></button>`,
     ).join("");
-  };
-  let desktopToolNavigation = null;
-
-  const mountDesktopToolNavigation = () => {
-    const groupMenu = document.querySelector(".group-menu");
-    const toolsTab = groupMenu?.querySelector('[data-menu="wireguard"]');
-    if (!groupMenu || !toolsTab) return;
-    desktopToolNavigation?.remove();
-    desktopToolNavigation = document.createElement("nav");
-    desktopToolNavigation.className = "app-sidebar__tools-nav";
-    desktopToolNavigation.setAttribute("aria-label", t("tools.sidebar.aria"));
-    desktopToolNavigation.setAttribute("role", "group");
-    desktopToolNavigation.innerHTML = renderToolNavigation("app-sidebar__tool-item");
-    toolsTab.insertAdjacentElement("afterend", desktopToolNavigation);
-    initTooltips(desktopToolNavigation);
-    const syncVisibility = (event) => {
-      desktopToolNavigation?.classList.toggle(
-        "is-visible",
-        String(event?.detail?.id || "") === "wireguard",
-      );
-    };
-    cleanup.onWindowEvent("tabs:activated", syncVisibility);
-    syncVisibility({ detail: { id: document.querySelector(".group-menu .menu-item.active")?.dataset?.menu } });
-    cleanup.addCleanup(() => {
-      desktopToolNavigation?.remove();
-      desktopToolNavigation = null;
-    });
-    desktopToolNavigation.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-tool-nav]");
-      if (!button || !desktopToolNavigation.contains(button)) return;
-      const nextView = button.dataset.toolNav;
-      selectToolView(nextView);
-    });
   };
   const logController = createLogController({ view, getEl, t });
   const log = logController.log;
@@ -264,26 +227,7 @@ export default function renderToolsView() {
         class="tools-shell-header"
         data-ui="tools-entrance-header"
       >
-        <div class="tab-hero tools-hero">
-          <div class="tab-hero__content tools-hero__content">
-            <span class="tab-hero__icon tools-hero__icon" aria-hidden="true">
-              <i class="fa-solid fa-screwdriver-wrench"></i>
-            </span>
-            <div class="title-content">
-              <h1 class="wg-text-gradient" data-i18n="wg.title">${t("wg.title")}</h1>
-              <p class="subtitle" data-i18n="wg.subtitle">${t("wg.subtitle")}</p>
-            </div>
-          </div>
-          <div class="tab-hero__art tools-hero__art" aria-hidden="true">
-            <img
-              src="../assets/img/tools-hero.png"
-              alt=""
-              draggable="false"
-              width="1717"
-              height="916"
-            />
-          </div>
-        </div>
+        <h1 data-i18n="wg.title">${t("wg.title")}</h1>
       </header>
     <div class="tools-shell" data-ui="tools-entrance-root">
       <aside class="tools-sidebar" aria-label="${t("tools.sidebar.aria")}">
@@ -693,7 +637,7 @@ export default function renderToolsView() {
       }
     }
 
-    [...view.querySelectorAll("[data-tool-nav]"), ...(desktopToolNavigation?.querySelectorAll("[data-tool-nav]") || [])].forEach((button) => {
+    [...view.querySelectorAll("[data-tool-nav]")].forEach((button) => {
       const toolView = button.dataset.toolNav;
       const available =
         toolView === "launcher" || isToolAvailable(toolView);
@@ -965,7 +909,7 @@ export default function renderToolsView() {
         "hidden",
         launcherUnavailableGrid.children.length === 0,
       );
-      [...view.querySelectorAll("[data-tool-nav]"), ...(desktopToolNavigation?.querySelectorAll("[data-tool-nav]") || [])].forEach((button) => {
+      [...view.querySelectorAll("[data-tool-nav]")].forEach((button) => {
         const toolView = button.dataset.toolNav;
         button.classList.toggle(
           "hidden",
@@ -999,7 +943,7 @@ export default function renderToolsView() {
         selectToolView(button.dataset.toolNav);
       });
     });
-    mountDesktopToolNavigation();
+
     setToolView(toolState.currentToolView, { persist: false });
     sidebarToggle?.addEventListener("click", () => {
       const open = sidebarToggle.getAttribute("aria-expanded") !== "true";

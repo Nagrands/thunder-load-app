@@ -15,6 +15,7 @@ const QUALITY_PROFILE_KEY = "downloadQualityProfile";
 const LAST_QUALITY_KEY = "downloadLastQuality";
 
 const state = {
+  preset: "",
   currentUrl: "",
   info: null,
   videoOptions: [],
@@ -98,6 +99,9 @@ function getCurrentSelection() {
   ) {
     selection.subtitlePayloads = [];
   }
+  if (state.preset === "mp4" && selection?.mediaPayload?.type === "pair") {
+    selection.mediaPayload.outputContainer = "mp4";
+  }
   return selection;
 }
 
@@ -127,6 +131,12 @@ function syncCompatibility() {
 }
 
 function syncSelectionUi() {
+  for (const button of document.querySelectorAll("[data-preset]")) {
+    button.setAttribute(
+      "aria-pressed",
+      String(button.dataset.preset === state.preset),
+    );
+  }
   syncCompatibility();
   const subtitle = getSelected(state.subtitleOptions, elements.subtitleSelect);
   const subtitleOnly = subtitle?.kind === "subtitle";
@@ -196,13 +206,46 @@ function selectDefaults() {
   syncSelectionUi();
 }
 
+function updatePresets() {
+  const video = state.videoOptions.find((option) => option.kind === "video");
+  const mp4 = state.videoOptions.find(
+    (option) => option.fmt?.ext === "mp4" && Number(option.fmt.height) === 1080,
+  );
+  const audio = state.audioOptions.find(
+    (option) => option.source === "audio-only",
+  );
+  const m4a = state.audioOptions.find((option) => option.fmt?.ext === "m4a");
+  for (const button of document.querySelectorAll("[data-preset]")) {
+    const preset = button.dataset.preset;
+    const target =
+      preset === "audio"
+        ? state.videoOptions.find((option) => option.kind === "none")
+        : preset === "mp4"
+          ? mp4
+          : video;
+    const track = preset === "mp4" ? m4a || audio : audio;
+    button.setAttribute("aria-pressed", "false");
+    button.disabled = !target || (preset === "audio" && !track);
+    button.onclick = () => {
+      if (!target) return;
+      state.preset = preset;
+      elements.videoSelect.value = target.id;
+      elements.audioSelect.value = track?.id || "no-audio";
+      elements.subtitleSelect.selectedIndex = 0;
+      syncSelectionUi();
+    };
+  }
+}
+
 function renderQualityControls(info, url = "") {
+  state.preset = "";
   if (!info?.success || !Array.isArray(info.formats) || !info.formats.length) {
     state.info = null;
     state.currentUrl = "";
     state.videoOptions = [];
     state.audioOptions = [];
     state.subtitleOptions = [];
+    updatePresets();
     renderOptions(elements.videoSelect, []);
     renderOptions(elements.audioSelect, []);
     renderOptions(elements.subtitleSelect, []);
@@ -227,6 +270,7 @@ function renderQualityControls(info, url = "") {
   renderOptions(elements.subtitleSelect, state.subtitleOptions);
   if (elements.advanced) elements.advanced.disabled = false;
   selectDefaults();
+  updatePresets();
 }
 
 function renderQualityState(key, url = "") {
@@ -291,6 +335,7 @@ function findOptionByPayload(options, payload) {
 
 function applyAdvancedSelection(payload) {
   if (!payload) return;
+  state.preset = "";
   if (payload.type === "subtitle-only") {
     const option = state.subtitleOptions.find(
       (entry) =>
@@ -339,7 +384,11 @@ function initDownloaderSelectionCard() {
     return;
   }
   [elements.videoSelect, elements.audioSelect, elements.subtitleSelect].forEach(
-    (select) => select.addEventListener("change", syncSelectionUi),
+    (select) =>
+      select.addEventListener("change", () => {
+        state.preset = "";
+        syncSelectionUi();
+      }),
   );
   window.addEventListener("download:state", (event) => {
     const detail = event?.detail || {};

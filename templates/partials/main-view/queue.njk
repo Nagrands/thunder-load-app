@@ -1,9 +1,11 @@
+<div id="pulse-progress" hidden><span></span><progress max="100" data-i18n-aria="pulse.progress" aria-label="Прогресс загрузки"></progress><strong></strong></div>
   <section class="downloads-toolbar" aria-label="Быстрый доступ" data-i18n-aria="downloader.quickAccess.title">
     <div class="downloads-toolbar__title">
       <span class="downloads-toolbar__icon" aria-hidden="true"><i data-lucide="download"></i></span>
       <strong data-i18n="downloader.quickAccess.title">Быстрый доступ</strong>
     </div>
     <div class="downloads-toolbar__actions">
+      <button id="pulse-queue" type="button" aria-controls="download-queue-info" data-i18n="pulse.queue">Очередь</button>
       <button
         id="open-last-video"
         data-shortcut-action="downloads.last.open"

@@ -114,7 +114,7 @@ describe("web control UI contract", () => {
     expect(css).toMatch(/\.sidebar-history\s*\{\s*display: none;/);
   });
 
-  it("includes recent history and its count setting in the main app sidebar", () => {
+  it("includes recent history and its count setting in the top bar popover", () => {
     const html = fs.readFileSync(
       path.resolve(__dirname, "../../index.html"),
       "utf8",
@@ -125,11 +125,8 @@ describe("web control UI contract", () => {
     );
     expect(html).toContain('id="app-sidebar-history-list"');
     expect(html).toContain('id="settings-sidebar-history-count"');
-    expect(scss).toContain("body.app-sidebar-collapsed {");
-    expect(scss).toContain(".app-sidebar-history { display: none; }");
-    expect(scss).toContain(
-      ".app-sidebar__statusbar > .app-sidebar__tools-status",
-    );
+    expect(html).toContain('popovertarget="app-sidebar-history"');
+    expect(scss).toContain("#app-sidebar-history");
   });
 
   it("accepts one HTTP URL and rejects multi-value input", () => {

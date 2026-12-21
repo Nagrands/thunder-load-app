@@ -31,7 +31,8 @@ const state = {
   queueCollapsed: false,
   suppressAutoPump: false,
   currentUrl: "",
-  historyVisible: window.localStorage.getItem("historyVisible") === "true",
+  historyVisible: window.localStorage.getItem("historyVisible") === "true" ||
+    (window.localStorage.getItem("historyVisible") === null && window.innerWidth >= 1280),
   theme: window.localStorage.getItem("theme") || "dark",
   currentSortOrder: window.localStorage.getItem("currentSortOrder") || "desc",
   currentSortKey: window.localStorage.getItem("currentSortKey") || "date",

@@ -477,6 +477,9 @@ const refreshHistoryLucideIcons = () => {
 function setHistoryPanelVisible(isVisible, { animate = true } = {}) {
   if (!historyContainer) return;
   const visible = !!isVisible;
+  const queueTab = document.getElementById("pulse-queue");
+  queueTab?.setAttribute("aria-pressed", String(!visible));
+  openHistoryButton?.setAttribute("aria-pressed", String(visible));
 
   if (historyVisibilityTimer) {
     clearTimeout(historyVisibilityTimer);
@@ -3410,26 +3413,54 @@ function initHistory() {
     });
   }
 
-  openHistoryButton.addEventListener("click", () => {
-    const newVisibility = !state.historyVisible;
-    if (newVisibility) unreadHistoryEntries = 0;
-    toggleHistoryVisibility(newVisibility);
-    setHistoryPanelVisible(state.historyVisible);
+  const wide = window.matchMedia?.("(min-width: 1280px)");
+  const compact = window.matchMedia?.("(max-width: 999px)");
+  const queueTab = document.getElementById("pulse-queue");
+  const dismiss = document.getElementById("pulse-close");
+  function selectHistory(visible) {
+    if (visible === state.historyVisible) return;
+    if (visible) unreadHistoryEntries = 0;
+    toggleHistoryVisibility(visible);
+    setHistoryPanelVisible(visible);
     syncDownloadsHistoryButton();
-    if (
-      state.historyVisible &&
-      (state.historyStale || !state.historyHydrated)
-    ) {
+    if (visible && (state.historyStale || !state.historyHydrated)) {
       if (historyUpdateTimer) {
         window.clearTimeout(historyUpdateTimer);
         historyUpdateTimer = null;
       }
       void refreshHistoryFromDisk();
     }
-    // queueMicrotask(() => initTooltips());
-    // if (tooltipInstance) tooltipInstance.hide();
+  }
+  function adaptHistory() {
+    const focused = document.activeElement;
+    const withinHistory = historyContainer?.contains(focused);
+    selectHistory(Boolean(wide.matches || withinHistory));
+    if (focused === dismiss && (wide.matches || compact.matches)) {
+      historyContainer.querySelector("input, button:not(#pulse-close)")?.focus();
+    } else if (focused === queueTab && !compact.matches) {
+      (wide.matches ? document.getElementById("url") : openHistoryButton)?.focus();
+    }
+  }
+  openHistoryButton.addEventListener("click", () => {
+    const drawer = !wide?.matches && !compact?.matches;
+    selectHistory(drawer ? !state.historyVisible : true);
+    if (drawer && state.historyVisible) dismiss?.focus();
   });
 
+  if (queueTab && wide && compact) {
+    queueTab.addEventListener("click", () => selectHistory(false));
+    const closeDrawer = () => {
+      selectHistory(false);
+      openHistoryButton.focus();
+    };
+    dismiss?.addEventListener("click", closeDrawer);
+    historyContainer?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !wide.matches && !compact.matches) closeDrawer();
+    });
+    wide.addEventListener?.("change", adaptHistory);
+    compact.addEventListener?.("change", adaptHistory);
+    adaptHistory();
+  }
   setHistoryPanelVisible(state.historyVisible, { animate: false });
   refreshHistoryLucideIcons();
 

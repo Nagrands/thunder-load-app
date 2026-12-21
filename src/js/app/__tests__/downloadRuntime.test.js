@@ -247,3 +247,43 @@ describe("download runtime", () => {
     ).rejects.toThrow("disposed");
   });
 });
+
+test("restart finds the exact partial and retains the original directory, name and formats", async () => {
+  const fs = require("node:fs/promises");
+  const path = require("node:path");
+  const dir = await fs.mkdtemp(path.join(require("node:os").tmpdir(),"thunder-resume-"));
+  const {engine,store} = createFixture();
+  const args = {event:{},url:"https://example.com/test",quality:{videoFormatId:"137"},jobId:"job-check"};
+  const target = path.join(dir,"combined_Fixture__key.mkv");
+  const partial = path.join(dir,"combined_Fixture__key.fbestvideo.mp4.part");
+  const entered = deferred();
+  const active = deferred();
+  engine.downloadMedia.mockImplementationOnce(({onResumeTarget})=>{
+    onResumeTarget(target);
+    entered.resolve();
+    return active.promise;
+  });
+  const first = createDownloadRuntime({engine,store,getDownloadPath:()=>dir});
+  const work = first.start(args);
+  await entered.promise;
+  try {
+    const next = createDownloadRuntime({engine,store,getDownloadPath:()=>"/changed"});
+    await fs.writeFile(target+".json","{}");
+    expect(await next.hasPartial(args.jobId)).toBe(false);
+    await fs.writeFile(partial,"partial content");
+    expect(await next.hasPartial(args.jobId)).toBe(true);
+    await fs.unlink(partial);
+    expect(await next.hasPartial(args.jobId)).toBe(false);
+    engine.getVideoInfo.mockResolvedValue({title:"Renamed"});
+    engine.downloadMedia.mockResolvedValue(target);
+    await next.start(args);
+    expect(engine.downloadMedia).toHaveBeenLastCalledWith(expect.objectContaining({
+      downloadPath:dir,outputFilename:"Fixture",videoFormat:"bestvideo",audioFormat:"bestaudio",
+    }));
+    expect(engine.selectFormatsByQuality).toHaveBeenCalledTimes(1);
+  } finally {
+    active.resolve(target);
+    await work;
+    await fs.rm(dir,{recursive:true});
+  }
+});

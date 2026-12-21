@@ -1,4 +1,7 @@
-import { createQueueRepository, STORAGE_KEYS } from "../features/queue/repository.js";
+import {
+  createQueueRepository,
+  STORAGE_KEYS,
+} from "../features/queue/repository.js";
 
 const createStorage = () => {
   const values = new Map();
@@ -44,17 +47,53 @@ describe("queue repository", () => {
     expect(repository.hydrate().jobs).toEqual([]);
 
     repository.persist({
-      jobs: [{
-        url: "https://example.com/a",
-        quality: "Source",
-        signature: "a",
-        status: "pending",
-        downloadedBytes: 10,
-        speedBytesPerSec: 5,
-      }],
+      jobs: [
+        {
+          url: "https://example.com/a",
+          quality: "Source",
+          signature: "a",
+          status: "pending",
+          downloadedBytes: 10,
+          speedBytesPerSec: 5,
+        },
+      ],
     });
-    expect(JSON.parse(storage.values.get(STORAGE_KEYS.pending))[0]).not.toHaveProperty(
-      "downloadedBytes",
-    );
+    expect(
+      JSON.parse(storage.values.get(STORAGE_KEYS.pending))[0],
+    ).not.toHaveProperty("downloadedBytes");
   });
+});
+
+test("an interrupted job survives restart once and waits for manual retry alongside legacy jobs", () => {
+  const storage = createStorage();
+  const repository = createQueueRepository({ storage });
+  const running = {
+    jobId: "job-1",
+    url: "https://example.com/a",
+    quality: { videoFormatId: "137" },
+    status: "running",
+  };
+  storage.values.set(
+    STORAGE_KEYS.pending,
+    JSON.stringify([{ url: "https://example.com/b", quality: "Source" }]),
+  );
+  storage.values.set(
+    STORAGE_KEYS.failed,
+    JSON.stringify([{ url: "https://example.com/c", quality: "Source" }]),
+  );
+  const legacy = repository.hydrate();
+  repository.persist({ jobs: [...legacy.jobs, running], paused: true });
+  // Simulate a stale pending copy left by an interrupted storage update.
+  storage.values.set(
+    STORAGE_KEYS.pending,
+    JSON.stringify([...legacy.jobs.slice(0, 1), running]),
+  );
+  const restored = createQueueRepository({ storage }).hydrate();
+  expect(restored.jobs).toMatchObject([
+    { status: "paused", url: "https://example.com/b" },
+    { ...running, status: "failed", retryable: true, errorCode: "INTERRUPTED" },
+    { status: "failed", url: "https://example.com/c" },
+  ]);
+  repository.persist(restored);
+  expect(repository.hydrate().jobs).toHaveLength(3);
 });

@@ -12,7 +12,7 @@ describe("sidebarNavigation", () => {
     localStorage.clear();
     document.body.innerHTML = `
       <div class="top-bar"><div class="top-bar__center">
-        <div class="center-menu" role="tablist"><div class="group-menu">
+        <div id="sidebar-tab-nav"><div class="group-menu">
           <button class="menu-item active is-progress-active" data-menu="download" style="--download-tab-progress: 0.42">
             <span class="menu-progress" aria-hidden="true"></span>
             <span class="menu-main"><span class="menu-text">Загрузчик</span><span class="menu-badge" aria-hidden="true">7</span></span>
@@ -22,9 +22,9 @@ describe("sidebarNavigation", () => {
       <span id="downloads-history-count">15</span>
       <aside id="app-sidebar" class="app-sidebar">
         <div class="app-sidebar__panel">
-          <button id="app-sidebar-toggle"><i class="fa-solid fa-angles-left"></i></button>
+          <button id="recent-files" hidden></button>
           <span id="sidebar-app-version"></span>
-          <div id="sidebar-tab-nav" class="app-sidebar__tab-nav" role="navigation"></div>
+
           <section id="app-sidebar-history"><div id="app-sidebar-history-count"></div><div id="app-sidebar-history-list" role="list"></div></section>
           <div id="sidebar-tools-status" class="app-sidebar__tools-status downloader-tools-status"></div>
           <div class="app-sidebar__zone--actions">
@@ -62,7 +62,7 @@ describe("sidebarNavigation", () => {
     return import("../sidebarNavigation.js");
   }
 
-  test("mounts the existing tab menu permanently in the sidebar and loads app version", async () => {
+  test("mounts the existing tab menu permanently in the top bar and loads app version", async () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
     await Promise.resolve();
@@ -171,27 +171,11 @@ describe("sidebarNavigation", () => {
     expect(document.getElementById("footer-back-to-top")).toBeNull();
   });
 
-  test("collapses and expands the sidebar and persists the preference", async () => {
-    const { initSidebarNavigation } = await loadModule();
-    initSidebarNavigation();
-    const toggle = document.getElementById("app-sidebar-toggle");
-    toggle.click();
-    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(true);
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(localStorage.getItem("appSidebarCollapsed")).toBe("1");
-    expect(toggle.getAttribute("aria-label")).toBe("Expand sidebar");
-
-    toggle.click();
-    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(false);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(localStorage.getItem("appSidebarCollapsed")).toBe("0");
-  });
-
-  test("restores the collapsed sidebar preference on startup", async () => {
+  test("keeps top navigation visible with a legacy collapse preference", async () => {
     localStorage.setItem("appSidebarCollapsed", "1");
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(true);
-    expect(document.getElementById("app-sidebar-toggle").getAttribute("aria-expanded")).toBe("false");
+    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(false);
+    expect(document.querySelector("#sidebar-tab-nav .group-menu")).toBeTruthy();
   });
 });

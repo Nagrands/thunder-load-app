@@ -199,6 +199,9 @@ describe("downloaderSelectionCard", () => {
         <button id="downloader-advanced-formats"></button>
         <button id="download-button"></button>
         <button id="enqueue-button"></button>
+        <button data-preset="mp4"></button>
+        <button data-preset="audio"></button>
+        <button data-preset="best"></button>
       </section>`;
     jest.doMock("../i18n.js", () => ({ t: translate }));
     jest.doMock("../videoInfoCache.js", () => ({
@@ -215,6 +218,27 @@ describe("downloaderSelectionCard", () => {
         subtitleSource: "manual",
       })),
     }));
+  });
+
+  test("quick presets share the manual controls and reset on changes", async () => {
+    const card = await import("../downloaderSelectionCard.js");
+    card.initDownloaderSelectionCard();
+    const show = (data) => window.dispatchEvent(new CustomEvent(card.PREVIEW_EVENT, {
+      detail: {info:data,url:"https://example.com/video"},
+    }));
+    show(info);
+    const select = (name) => {
+      document.querySelector('[data-preset="' + name + '"]').click();
+      return card.getCurrentDownloaderSelection().mediaPayload;
+    };
+    expect(select("audio").type).toBe("audio-only");
+    expect(select("mp4")).toMatchObject({videoFormatId:"137",audioFormatId:"140",outputContainer:"mp4"});
+    expect(select("best").type).toBe("pair");
+    document.getElementById("downloader-video-quality").value="no-video";
+    document.getElementById("downloader-video-quality").dispatchEvent(new Event("change"));
+    expect(card.getCurrentDownloaderSelection().mediaPayload.type).toBe("audio-only");
+    show(null);
+    expect(document.querySelector("[data-preset]").disabled).toBe(true);
   });
 
   test("renders preview selections, applies Advanced result, and resets", async () => {

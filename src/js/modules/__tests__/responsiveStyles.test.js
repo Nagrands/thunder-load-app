@@ -85,95 +85,22 @@ describe("application responsive contract", () => {
     expect(adaptive).toContain("body:not(.is-mac) .window-controls button");
   });
 
-  test("uses icon-first navigation", () => {
-    expect(adaptive).toContain(
-      ".center-menu .menu-item:not(.active) .menu-text",
-    );
-  });
-
-  test("uses a fixed desktop sidebar and compact top navigation on narrow windows", () => {
-    const narrowSidebarStyles = sidebar.slice(
-      sidebar.indexOf("@media (max-width: $breakpoint-tablet)"),
-      sidebar.indexOf("@media (max-width: 560px)"),
-    );
-    expect(sidebar).toContain("inset: 0 auto 0 0;");
-    expect(sidebar).toContain("width: var(--app-sidebar-width);");
-    expect(sidebar).toContain(
-      "grid-template-rows: auto minmax(0, 1fr) auto auto;",
-    );
-    expect(sidebar).toContain("@media (max-width: $breakpoint-tablet)");
-    expect(sidebar).toContain(
-      "grid-template-columns: auto minmax(0, 1fr) auto;",
-    );
-    expect(sidebar).toContain("inset: var(--topbar-height, 54px) 0 auto;");
-    expect(sidebar).toContain("display: none !important;");
-    expect(sidebar).toContain(".app-sidebar__statusbar");
-    expect(sidebarTemplate).toContain('class="app-sidebar__brand"');
+  test("keeps the tab list and app actions in the draggable top bar", () => {
+    expect(topBarTemplate).toContain("partials/sidebar.njk");
     expect(sidebarTemplate).toContain('id="sidebar-tab-nav"');
     expect(sidebarTemplate).toContain('id="sidebar-open-settings"');
-    expect(sidebarTemplate).toContain('class="app-sidebar__statusbar"');
-    expect(sidebar).toContain("body.is-mac .app-sidebar__panel");
-    expect(sidebar).toContain("padding-top: 52px;");
-    expect(sidebar).toContain("flex-direction: row;");
-    expect(layout).toContain("margin-left: var(--app-sidebar-width, 232px);");
-    expect(adaptive).not.toContain(".app-sidebar--nav-mode");
-    expect(sidebar).toContain("body.app-sidebar-collapsed");
-    expect(sidebar).toContain("--app-sidebar-width: 84px;");
-    expect(narrowSidebarStyles).toMatch(
-      /\.app-sidebar__brand-version\s*\{\s*display:\s*none;/,
-    );
-    expect(sidebar).toContain("font-size: 22px;");
-    expect(topBarTemplate).not.toContain("top-bar__divider");
-    expect(topBarTemplate).not.toContain('id="shortcuts-button"');
-    expect(topBarTemplate).not.toContain('id="open-github"');
-    expect(topBarStyles).toContain(
-      "body:not(.is-mac) .top-bar.is-scrolled .window-controls button",
-    );
-    expect(topBarStyles).toContain("background-color: #080d16 !important;");
-    expect(topBarStyles).toContain(
-      "body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover",
-    );
-  });
-
-  test("nests tool navigation in the desktop sidebar and retains the narrow menu", () => {
-    expect(sidebar).toContain(".app-sidebar__tools-nav");
-    expect(sidebar).toContain(".app-sidebar__tool-item");
-    expect(sidebar).toMatch(/\.app-sidebar__tool-item \{[\s\S]*?span \{\s*display: none;/);
-    expect(sidebar).toMatch(
-      /\.app-sidebar__tools-nav \{\s*display: none !important;/,
-    );
-    expect(toolsStyles).toContain("@media (min-width: 901px)");
-    expect(toolsStyles).toContain(".tools-sidebar {\n    display: none;");
-    expect(toolsStyles).toContain("@media (max-width: 900px)");
-  });
-
-  test("stacks downloader tool badges within the sidebar width", () => {
-    expect(sidebar).toContain(
-      ".app-sidebar__statusbar > .app-sidebar__tools-status",
-    );
-    expect(sidebar).toContain(".downloader-tools-status__badges {");
-    expect(sidebar).toContain("flex-direction: column;");
-    expect(sidebar).toContain(".tool-badge {");
-    expect(sidebar).toContain("max-width: 100%;");
-    expect(sidebar).toContain("text-overflow: ellipsis;");
-  });
-
-  test("hides the sidebar tool status at the compact mobile breakpoint", () => {
-    expect(sidebar).toContain("$breakpoint-mobile: 560px;");
-    expect(sidebar).toMatch(
-      /@media \(max-width: \$breakpoint-mobile\) \{\s*\.app-sidebar__statusbar \{\s*display: none;/,
-    );
-    expect(sidebar).toMatch(
-      /@media \(max-height: 540px\) \{\s*\.app-sidebar__statusbar \{\s*display: none;/,
-    );
+    expect(sidebarTemplate).toContain('id="dl-tools-action"');
+    expect(sidebarTemplate).not.toContain('id="app-sidebar-toggle"');
+    expect(sidebar).toContain("-webkit-app-region:");
+    expect(topBarStyles).toContain("-webkit-app-region: drag");
+    expect(layout).not.toContain("var(--app-sidebar-width");
+    expect(toolsStyles).toContain(".tools-sidebar__navigation.is-open");
   });
 
   test("uses compact downloader spacing while keeping quick actions available", () => {
     expect(adaptive).toContain("@media (max-width: 900px)");
     expect(adaptive).toContain("--topbar-safe-space: 76px;");
-    expect(adaptive).toContain(
-      ".downloader-view .downloader-shell-header__hero",
-    );
+
     expect(adaptive).toContain(".downloader-view .url-input-main");
     expect(adaptive).toContain(".downloader-view .downloads-toolbar__actions");
     expect(adaptive).toContain(".downloader-view #open-history");

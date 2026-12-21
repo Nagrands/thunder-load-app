@@ -37,6 +37,7 @@ function createDownloadRuntime(options = {}) {
     sendDownloadCompletionNotification = () => {},
     engine = createDownloadEngine({ store }),
   } = options;
+  const recovery = require("./recovery").createRecovery(store);
   const activeDownloads = new Map();
   const activeMetadata = new Map();
   let disposed = false;
@@ -104,6 +105,12 @@ function createDownloadRuntime(options = {}) {
   }
 
   async function runDownload(event, normalizedUrl, quality, token, jobId) {
+    const previous = recovery.lookup(jobId);
+    const saved = previous?.url === normalizedUrl &&
+      JSON.stringify(previous.quality) === JSON.stringify(quality) ? previous : null;
+    const downloadPath = saved?.downloadPath || getDownloadPath();
+    const record = { url: normalizedUrl, quality, downloadPath };
+    if (!saved) recovery.save(jobId, record);
     const tools = await getToolsVersions(store);
     const hasYtDlp = tools?.ytDlp?.ok;
     const hasFfmpeg = tools?.ffmpeg?.ok;
@@ -154,8 +161,8 @@ function createDownloadRuntime(options = {}) {
         throw error;
       }
     }
-    const title = String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
-    const formats = engine.selectFormatsByQuality(info.formats, quality);
+    const title = saved?.title ?? String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
+    const formats = saved?.formats || engine.selectFormatsByQuality(info.formats, quality);
     const actualQuality = isSubtitle
       ? `subtitle: ${quality.subtitleLang || "unknown"}`
       : formats.videoFormat === null
@@ -165,7 +172,8 @@ function createDownloadRuntime(options = {}) {
           : "unknown";
     const filePath = await engine.downloadMedia({
       event,
-      downloadPath: getDownloadPath(),
+      downloadPath,
+      onResumeTarget: (target) => recovery.save(jobId, { ...record, title, formats, target }),
       url: normalizedUrl,
       videoFormat: formats.videoFormat,
       audioFormat: formats.audioFormat,
@@ -178,6 +186,7 @@ function createDownloadRuntime(options = {}) {
       token,
       jobId,
     });
+    recovery.save(jobId, null);
     const mainWindow = getMainWindow();
     if (mainWindow?.webContents && !mainWindow.webContents.isDestroyed?.()) {
       sendDownloadCompletionNotification(title, filePath, store, mainWindow);
@@ -283,6 +292,7 @@ function createDownloadRuntime(options = {}) {
   }
 
   return Object.freeze({
+    hasPartial: recovery.hasPartial,
     cancel,
     cancelAll,
     cancelVideoInfo,

@@ -32,6 +32,7 @@ import { initTopBarResponsive } from "../topBarResponsive.js";
 import { initWindowControls } from "../windowControls.js";
 import { initWebControlBridge } from "../webControlBridge.js";
 import { initFirstRunModal } from "../firstRunModal.js";
+import { initAppearance } from "../appearance.js";
 import { initializeTheme } from "../themeManager.js";
 import { initializeFontSize } from "../fontSizeManager.js";
 import { initLowEffectsFromStore } from "../effectsMode.js";
@@ -211,6 +212,7 @@ export async function startRenderer() {
     initTrayStateSync();
     document.title = t("app.title");
     await initializeTheme();
+    initAppearance();
     await initializeFontSize();
 
     const mainView = document.getElementById("main-view");

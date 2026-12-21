@@ -283,20 +283,8 @@ describe("toolsView quick actions", () => {
     const header = el.querySelector("#tools-launcher-header");
     const sidebar = el.querySelector(".tools-sidebar");
     const nav = el.querySelector("#tools-sidebar-navigation");
-    const hero = header?.querySelector(".tools-hero");
-    const heroArt = hero?.querySelector(".tools-hero__art");
-    const heroImage = heroArt?.querySelector("img");
-    expect(header).not.toBeNull();
-    expect(hero).not.toBeNull();
-    expect(hero?.classList.contains("tab-hero")).toBe(true);
-    expect(hero?.querySelector(".tab-hero__content")).not.toBeNull();
-    expect(hero?.querySelector(".tab-hero__icon")).not.toBeNull();
-    expect(hero?.querySelector(".tab-hero__art")).not.toBeNull();
-    expect(hero?.querySelector(".title-content")).not.toBeNull();
-    expect(heroArt?.getAttribute("aria-hidden")).toBe("true");
-    expect(heroImage?.getAttribute("src")).toBe("../assets/img/tools-hero.png");
-    expect(heroImage?.getAttribute("alt")).toBe("");
-    expect(heroImage?.getAttribute("draggable")).toBe("false");
+    expect(header.querySelector("h1")).not.toBeNull();
+    expect(header.querySelector("img")).toBeNull();
     expect(el.querySelector("#tools-breadcrumb-home")).toBeNull();
     expect(sidebar).not.toBeNull();
     expect(nav).not.toBeNull();
@@ -330,39 +318,14 @@ describe("toolsView quick actions", () => {
     expect(el.querySelector("#wg-tip-toggle")).toBeNull();
   });
 
-  test("mounts a synchronized tools submenu under the main Tools tab", async () => {
-    const groupMenu = document.createElement("div");
-    groupMenu.className = "group-menu";
-    const toolsTab = document.createElement("button");
-    toolsTab.className = "menu-item active";
-    toolsTab.dataset.menu = "wireguard";
-    groupMenu.appendChild(toolsTab);
-    document.body.appendChild(groupMenu);
-
+  test("keeps tool navigation inside the tools view", async () => {
     const el = await renderView();
-    const desktopNav = groupMenu.querySelector(".app-sidebar__tools-nav");
-    expect(desktopNav).not.toBeNull();
-    expect(desktopNav?.classList.contains("is-visible")).toBe(true);
-    expect(desktopNav?.querySelector('[data-tool-nav="hash"]')?.dataset.bsToggle).toBe("tooltip");
-    expect(desktopNav?.querySelector('[data-tool-nav="hash"]')?.dataset.bsPlacement).toBe("right");
-    expect(desktopNav?.querySelector('[data-tool-nav="launcher"]')?.getAttribute("aria-current")).toBe("page");
-
-    desktopNav?.querySelector('[data-tool-nav="hash"]')?.click();
+    el.querySelector('[data-tool-nav="hash"]').click();
     await nextTick();
-    expect(el.querySelector('[data-tool-nav="hash"]')?.getAttribute("aria-current")).toBe("page");
-    expect(desktopNav?.querySelector('[data-tool-nav="hash"]')?.getAttribute("aria-current")).toBe("page");
-
-    desktopNav?.querySelector('[data-tool-nav="launcher"]')?.click();
+    expect(el.querySelector('[data-tool-nav="hash"]').getAttribute("aria-current")).toBe("page");
+    el.querySelector('[data-tool-nav="launcher"]').click();
     await nextTick();
-    expect(el.querySelector('[data-tool-nav="launcher"]')?.getAttribute("aria-current")).toBe("page");
-
-    window.dispatchEvent(new CustomEvent("tabs:activated", { detail: { id: "download" } }));
-    expect(desktopNav?.classList.contains("is-visible")).toBe(false);
-    window.dispatchEvent(new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }));
-    expect(desktopNav?.classList.contains("is-visible")).toBe(true);
-
-    el.dispatchEvent(new CustomEvent("tools:view-hidden", { bubbles: true }));
-    expect(groupMenu.querySelector(".app-sidebar__tools-nav")).toBeNull();
+    expect(el.querySelector('[data-tool-nav="launcher"]').getAttribute("aria-current")).toBe("page");
   });
 
   test("uses localized launcher strings in initial markup", async () => {

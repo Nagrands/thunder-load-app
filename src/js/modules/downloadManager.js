@@ -2,7 +2,8 @@
 
 import { historyContainer } from "./domElements.js";
 import { state, updateButtonState } from "./state.js";
-import { showLoading, showToast } from "./toast.js";
+import { paintActivity } from "./features/queue/pulse.js";
+import { notify, showLoading, showToast } from "./toast.js";
 import { addNewEntryToHistory, getHistoryData } from "./history.js";
 import {
   loadHistoryEntries,
@@ -95,10 +96,7 @@ function updateDownloaderTabLabel() {
     const label = tab.querySelector(".menu-text");
     const badge = tab.querySelector(".menu-badge");
     if (!label) return;
-    const activeCount = getActiveDownloadJobs(state).length;
-    const failedCount = getFailedDownloadJobs(state).length;
-    const count =
-      activeCount + getPendingDownloadJobs(state).length + failedCount;
+    const count = getActiveDownloadJobs(state).length;
     const base = t("tabs.download");
     label.textContent = base;
     if (badge) {
@@ -146,27 +144,9 @@ let downloadPoolLoadingToast = null;
 let downloadPoolLoadingToastElement = null;
 let downloadPoolToastDismissed = false;
 let downloadPoolSessionActive = false;
-let downloadPoolSessionSucceeded = 0;
-let downloadPoolSessionBlocked = false;
-
 function beginDownloadPoolSession() {
   downloadPoolSessionActive = true;
   downloadPoolToastDismissed = false;
-  downloadPoolSessionSucceeded = 0;
-  downloadPoolSessionBlocked = false;
-}
-
-function recordDownloadPoolResult(result) {
-  if (!downloadPoolSessionActive) return;
-  if (result?.ok) {
-    downloadPoolSessionSucceeded += 1;
-    return;
-  }
-  downloadPoolSessionBlocked = true;
-}
-
-function blockDownloadPoolSuccess() {
-  if (downloadPoolSessionActive) downloadPoolSessionBlocked = true;
 }
 
 function getDownloadPoolToastContent() {
@@ -257,23 +237,11 @@ function syncDownloadPoolToast() {
   const activeCount = getActiveDownloadJobs(state).length;
   if (activeCount === 0) {
     if (!downloadPoolSessionActive) return;
-    const shouldShowSuccess =
-      downloadPoolSessionSucceeded > 0 && !downloadPoolSessionBlocked;
     downloadPoolLoadingToast?.close?.();
     downloadPoolLoadingToast = null;
     downloadPoolLoadingToastElement = null;
     downloadPoolToastDismissed = false;
     downloadPoolSessionActive = false;
-    downloadPoolSessionSucceeded = 0;
-    downloadPoolSessionBlocked = false;
-    if (shouldShowSuccess) {
-      showToast(
-        t("download.complete.sessionMessage"),
-        "success",
-        5500,
-        t("download.complete.title"),
-      );
-    }
     return;
   }
 
@@ -528,6 +496,8 @@ function detectSource(url) {
     return { label: "S", color: "#a6c0ff", bg: "rgba(166,192,255,0.16)" };
   }
 }
+
+const resumableJobs = new Set();
 
 function normalizeQueueItem(item) {
   const url = String(item?.url || "").trim();
@@ -1047,6 +1017,7 @@ function getQueueController() {
     startJob: (job) =>
       initiateDownload(job.url, job.quality, {
         fromQueue: true,
+        jobId: job.jobId?.startsWith("job-") ? job.jobId : undefined,
         initialTitle: job.title || "",
       }),
     onChange: (_snapshot, reason) => {
@@ -1144,6 +1115,7 @@ function updateQueueDisplay() {
       createdAt: item.createdAt || 0,
     }),
   );
+  paintActivity(activeItems, formatBytes);
   const pendingItems = getPendingDownloadJobs(state).map((item) =>
     normalizeQueueItem({
       ...item,
@@ -1172,7 +1144,7 @@ function updateQueueDisplay() {
   if (totalCounter) totalCounter.textContent = `(${totalVisible})`;
 
   if (queueInfo) {
-    queueInfo.classList.toggle("hidden", !hasQueueItems);
+    queueInfo.classList.remove("hidden");
     if (queueStartButton) {
       queueStartButton.disabled = pendingCount <= 0;
       queueStartButton.classList.toggle("hidden", pendingCount <= 0);
@@ -1232,7 +1204,7 @@ function updateQueueDisplay() {
   if (queueList) {
     queueList.classList.toggle(
       "hidden",
-      !hasQueueItems || Boolean(state.queueCollapsed),
+      Boolean(state.queueCollapsed),
     );
   }
   if (queueToggleButton) {
@@ -1266,7 +1238,8 @@ function updateQueueDisplay() {
       item.status === "downloading" && item.stage
         ? t(`queue.stage.${item.stage}`)
         : "";
-    const reasonLabel =
+    const interrupted = item.errorCode === "INTERRUPTED";
+    const reasonLabel = interrupted ? t("queue.interrupted") :
       item.status === "error" ? getQueueReasonLabel(item) : "";
     const qualityLabel = getQueueQualityLabel(item.quality);
     const kindLabel =
@@ -1311,9 +1284,9 @@ function updateQueueDisplay() {
       pausedLabel: item.status === "paused" ? t("queue.status.paused") : "",
       pendingLabel: t("queue.status.pending"),
       reasonLabel,
-      errorMessage: item.errorMessage || item.reason || reasonLabel,
+      errorMessage: interrupted ? "" : item.errorMessage || item.reason || reasonLabel,
       retryable: item.retryable || isHistoryRecovery,
-      retryLabel: isHistoryRecovery
+      retryLabel: interrupted ? t(resumableJobs.has(item.jobId) ? "queue.continue" : "queue.restart") : isHistoryRecovery
         ? t("queue.item.archiveRetry.title")
         : t(item.retryable ? "queue.action.retry" : "queue.retryState.needsAction"),
       retryDelay: item.retryAfterMinutes
@@ -1392,6 +1365,7 @@ function updateQueueDisplay() {
             quality: row.item.quality,
             type: row.item.type,
             reason: row.item.reason,
+            resumable: resumableJobs.has(row.item.jobId),
             retryable: row.item.retryable,
             filePath: row.item.filePath,
             thumbnail: row.item.thumbnail,
@@ -1489,7 +1463,6 @@ function resetDownloadUiState(options = {}) {
     resetActiveDownloads = true,
   } = options;
   clearProgressResetTimer();
-  blockDownloadPoolSuccess();
   getQueueController().setPaused(Boolean(suppressAutoPump));
   if (resetActiveDownloads) {
     getActiveDownloadJobs(state).forEach((job) =>
@@ -1900,7 +1873,7 @@ const initiateDownload = async (url, quality, options = {}) => {
     progressBarContainer.classList.add("is-active");
   }
 
-  const jobId = `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const jobId = options.jobId || `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   addActiveDownload(
     normalizeQueueItem({
       id: jobId,
@@ -1990,7 +1963,16 @@ const initiateDownload = async (url, quality, options = {}) => {
       });
     }
 
-    recordDownloadPoolResult(result);
+    if (activeEntry && result?.ok && result.historyRecorded && result.filePath) {
+      notify({
+        id: "saved-" + jobId, type: "success", duration: 5500,
+        title: t("download.complete.title"), message: resolvedTitle || result.filePath,
+        actions: [
+          { id: "open", label: t("pulse.open"), onClick: () => openCompletedDownload(result) },
+          { id: "folder", label: t("pulse.folder"), onClick: () => revealCompletedDownload(result) },
+        ],
+      });
+    }
     syncDownloadState();
 
     if (getActiveDownloadJobs(state).length === 0) {
@@ -2578,8 +2560,7 @@ function initDownloadButton() {
           showToast(t("download.url.active"), "warning");
           return;
         }
-        getQueueController().retry(jobId);
-        initiateDownload(task.url, task.quality, { fromQueue: false });
+        if (getQueueController().retry(jobId)) startPendingQueueItem(jobId);
         showToast(t("queue.item.retrying"), "info");
         return;
       }
@@ -2664,6 +2645,17 @@ function initDownloadButton() {
   getQueueController().hydrate({
     preserveJobs: ensureDownloadJobsState(state).length > 0,
   });
+  resumableJobs.clear();
+  for (const job of getFailedDownloadJobs(state)) {
+    if (job.errorCode !== "INTERRUPTED") continue;
+    void Promise.resolve(window.electron.invoke("download-partial", job.jobId))
+      .then(found => {
+        if (found === true) {
+          resumableJobs.add(job.jobId);
+          updateQueueDisplay();
+        }
+      }).catch(() => {});
+  }
   void migrateLegacyCompletedJobs();
   ensureDownloadJobsState(state);
   if (
@@ -2739,6 +2731,7 @@ function initDownloadButton() {
     const now = Date.now();
     if (now - lastProgressRenderTs < PROGRESS_RENDER_THROTTLE_MS) return;
     lastProgressRenderTs = now;
+    paintActivity(getActiveDownloadJobs(state), formatBytes);
     const item = normalizeQueueItem({
       ...active,
       status: "downloading",

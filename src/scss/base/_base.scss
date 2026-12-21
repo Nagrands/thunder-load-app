@@ -220,10 +220,6 @@ body.low-effects {
 }
 
 html[data-holiday-theme="active"]:not(.low-effects) body:not(.low-effects) {
-  .app-sidebar__panel {
-    position: relative;
-  }
-
   .downloader-shell,
   .downloader-job-summary,
   .history-panel-shell,
@@ -232,7 +228,6 @@ html[data-holiday-theme="active"]:not(.low-effects) body:not(.low-effects) {
   }
 
   .top-bar::before,
-  .app-sidebar__panel::before,
   .downloader-shell::before,
   .downloader-job-summary::before,
   #downloader-view .wg-glass > header::before,

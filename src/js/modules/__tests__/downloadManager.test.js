@@ -1,3 +1,7 @@
+beforeEach(() => {
+  jest.doMock("../toast", () => ({ ...jest.requireActual("../toast"), notify: jest.fn() }));
+});
+
 const buildDom = () => {
   document.body.innerHTML = `
     <input id="url" />
@@ -1426,7 +1430,7 @@ describe("downloadManager queue smart logic", () => {
         return key;
       }),
     }));
-    jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+    jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
   };
 
   it("retry all repeats only retryable failed jobs", async () => {
@@ -1652,7 +1656,7 @@ describe("downloadManager queue smart logic", () => {
           return key;
         }),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const {
@@ -1713,7 +1717,7 @@ describe("downloadManager queue smart logic", () => {
           return key;
         }),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const {
@@ -2252,7 +2256,7 @@ describe("downloadManager queue smart logic", () => {
           return key;
         }),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -2349,7 +2353,7 @@ describe("downloadManager queue smart logic", () => {
           return dict[key] || key;
         }),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -2768,7 +2772,7 @@ describe("downloadManager queue smart logic", () => {
     });
   });
 
-  it("hides queue block when there are no queue items", () => {
+  it("shows empty queue when there are no queue items", () => {
     jest.isolateModules(() => {
       jest.doMock("../domElements", () => ({
         urlInput: document.getElementById("url"),
@@ -2799,7 +2803,7 @@ describe("downloadManager queue smart logic", () => {
         document
           .getElementById("download-queue-info")
           .classList.contains("hidden"),
-      ).toBe(true);
+      ).toBe(false);
     });
   });
 });
@@ -2870,7 +2874,7 @@ describe("downloadManager progress activity class", () => {
       jest.doMock("../tooltipInitializer", () => ({
         initTooltips: jest.fn(),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "en"),
@@ -2955,7 +2959,7 @@ describe("downloadManager progress activity class", () => {
       jest.doMock("../tooltipInitializer", () => ({
         initTooltips: jest.fn(),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "en"),
@@ -3029,7 +3033,7 @@ describe("downloadManager progress activity class", () => {
       jest.doMock("../tooltipInitializer", () => ({
         initTooltips: jest.fn(),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "en"),
@@ -3095,7 +3099,7 @@ describe("downloadManager progress activity class", () => {
       jest.doMock("../tooltipInitializer", () => ({
         initTooltips: jest.fn(),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "en"),
@@ -3176,7 +3180,7 @@ describe("downloadManager progress activity class", () => {
         initTooltips: jest.fn(),
       }));
       const showToast = jest.fn();
-      jest.doMock("../toast", () => ({ showToast }));
+      jest.doMock("../toast", () => ({ showToast, notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "ru"),
@@ -3270,7 +3274,7 @@ describe("downloadManager progress activity class", () => {
         initTooltips: jest.fn(),
       }));
       const showToast = jest.fn();
-      jest.doMock("../toast", () => ({ showToast }));
+      jest.doMock("../toast", () => ({ showToast, notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "ru"),
@@ -3354,7 +3358,7 @@ describe("downloadManager progress activity class", () => {
       jest.doMock("../tooltipInitializer", () => ({
         initTooltips: jest.fn(),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
       jest.doMock("../i18n", () => ({
         getLanguage: jest.fn(() => "ru"),
@@ -3426,7 +3430,7 @@ describe("downloadManager parallel pool", () => {
       jest.doMock("../history", () => ({
         getHistoryData: jest.fn(() => []),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const { initiateDownload } = require("../downloadManager");
@@ -3502,7 +3506,7 @@ describe("downloadManager parallel pool", () => {
       jest.doMock("../modals", () => ({
         showConfirmationDialog: jest.fn(async () => "all"),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const { initDownloadButton } = require("../downloadManager");
@@ -3576,7 +3580,7 @@ describe("downloadManager parallel pool", () => {
       jest.doMock("../modals", () => ({
         showConfirmationDialog: jest.fn(async () => "single"),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const { initDownloadButton } = require("../downloadManager");
@@ -3652,7 +3656,7 @@ describe("downloadManager parallel pool", () => {
       jest.doMock("../modals", () => ({
         showConfirmationDialog: jest.fn(async () => "all"),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
 
       const { state } = require("../state");
       const { initDownloadButton } = require("../downloadManager");
@@ -3731,7 +3735,7 @@ describe("downloadManager parallel pool", () => {
       jest.doMock("../downloadQualityModal", () => ({
         openDownloadQualityModal: jest.fn().mockResolvedValue("Source"),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -3842,7 +3846,7 @@ describe("downloadManager parallel pool", () => {
         updateDownloadCount: jest.fn(async () => {}),
         getHistoryData: jest.fn(() => []),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -3948,7 +3952,7 @@ describe("downloadManager parallel pool", () => {
         updateDownloadCount: jest.fn(async () => {}),
         getHistoryData: jest.fn(() => []),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -4068,7 +4072,7 @@ describe("downloadManager parallel pool", () => {
         updateDownloadCount: jest.fn(async () => {}),
         getHistoryData: jest.fn(() => []),
       }));
-      jest.doMock("../toast", () => ({ showToast: jest.fn() }));
+      jest.doMock("../toast", () => ({ showToast: jest.fn(), notify: jest.fn() }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 
       const { state } = require("../state");
@@ -4152,7 +4156,7 @@ describe("downloadManager pool loading toast", () => {
       getHistoryData: jest.fn(() => []),
     }));
     jest.doMock("../toast", () => ({
-      showToast: jest.fn(),
+      showToast: jest.fn(), notify: jest.fn(),
       showLoading,
     }));
     jest.doMock("../i18n", () => ({
@@ -4276,7 +4280,7 @@ describe("downloadManager pool loading toast", () => {
     });
   });
 
-  it("shows success only after every download in the session succeeds", async () => {
+  it("offers open and reveal once per saved download", async () => {
     await jest.isolateModulesAsync(async () => {
       const first = deferred();
       const second = deferred();
@@ -4295,7 +4299,7 @@ describe("downloadManager pool loading toast", () => {
       mockDependencies(showLoading);
 
       const { state } = require("../state");
-      const { showToast } = require("../toast");
+      const { notify } = require("../toast");
       const { initiateDownload } = require("../downloadManager");
       state.maxParallelDownloads = 2;
       const firstPromise = initiateDownload("https://example.com/a", "Source");
@@ -4303,22 +4307,12 @@ describe("downloadManager pool loading toast", () => {
 
       first.resolve({ success: true, filePath: "/tmp/a.mp4" });
       await firstPromise;
-      expect(showToast).not.toHaveBeenCalledWith(
-        "download.complete.sessionMessage",
-        "success",
-        5500,
-        "download.complete.title",
-      );
-
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(notify.mock.calls[0][0].actions.map(a => a.id)).toEqual(["open", "folder"]);
       second.resolve({ success: true, filePath: "/tmp/b.mp4" });
       await secondPromise;
-      expect(showToast).toHaveBeenCalledTimes(1);
-      expect(showToast).toHaveBeenCalledWith(
-        "download.complete.sessionMessage",
-        "success",
-        5500,
-        "download.complete.title",
-      );
+      expect(notify).toHaveBeenCalledTimes(2);
+      expect(notify.mock.calls[1][0].id).not.toBe(notify.mock.calls[0][0].id);
     });
   });
 
@@ -4343,15 +4337,10 @@ describe("downloadManager pool loading toast", () => {
         };
         mockDependencies(showLoading);
 
-        const { showToast } = require("../toast");
+        const { notify } = require("../toast");
         const { initiateDownload } = require("../downloadManager");
         await initiateDownload("https://example.com/result", "Source");
-        expect(showToast).not.toHaveBeenCalledWith(
-          "download.complete.sessionMessage",
-          "success",
-          5500,
-          "download.complete.title",
-        );
+        expect(notify).not.toHaveBeenCalled();
       });
     },
   );
@@ -4375,7 +4364,7 @@ describe("downloadManager pool loading toast", () => {
       mockDependencies(showLoading);
 
       const { state } = require("../state");
-      const { showToast } = require("../toast");
+      const { notify } = require("../toast");
       const { initiateDownload } = require("../downloadManager");
       state.maxParallelDownloads = 1;
       setPendingJobs(state, [
@@ -4389,13 +4378,13 @@ describe("downloadManager pool loading toast", () => {
 
       expect(showLoading).toHaveBeenCalledTimes(1);
       expect(close).not.toHaveBeenCalled();
-      expect(showToast).not.toHaveBeenCalled();
+      expect(notify).toHaveBeenCalledTimes(1);
 
       second.resolve({ cancelled: true });
       await Promise.resolve();
       await Promise.resolve();
       expect(close).toHaveBeenCalledTimes(1);
-      expect(showToast).not.toHaveBeenCalled();
+      expect(notify).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -4471,7 +4460,7 @@ describe("downloadManager pool loading toast", () => {
       };
       mockDependencies(showLoading);
 
-      const { showToast } = require("../toast");
+      const { notify } = require("../toast");
       const { initiateDownload } = require("../downloadManager");
       const promise = initiateDownload("https://example.com/a", "Source");
       document.querySelector(".toast-loading .toast-close").click();
@@ -4479,12 +4468,7 @@ describe("downloadManager pool loading toast", () => {
       await promise;
 
       expect(showLoading).toHaveBeenCalledTimes(1);
-      expect(showToast).toHaveBeenCalledWith(
-        "download.complete.sessionMessage",
-        "success",
-        5500,
-        "download.complete.title",
-      );
+      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ type: "success", duration: 5500 }));
     });
   });
 
@@ -4537,22 +4521,12 @@ describe("downloadManager pool loading toast", () => {
       );
       resetDownloadUiState({ suppressAutoPump: true });
       expect(close).toHaveBeenCalledTimes(1);
-      const { showToast } = require("../toast");
-      expect(showToast).not.toHaveBeenCalledWith(
-        "download.complete.sessionMessage",
-        "success",
-        5500,
-        "download.complete.title",
-      );
+      const { notify } = require("../toast");
+      expect(notify).not.toHaveBeenCalled();
 
       active.resolve({ success: true, filePath: "/tmp/reset.mp4" });
       await downloadPromise;
-      expect(showToast).not.toHaveBeenCalledWith(
-        "download.complete.sessionMessage",
-        "success",
-        5500,
-        "download.complete.title",
-      );
+      expect(notify).not.toHaveBeenCalled();
     });
   });
 });
@@ -4590,7 +4564,7 @@ describe("downloadManager History recovery actions", () => {
     }));
     jest.doMock("../toast", () => ({
       showLoading: jest.fn(),
-      showToast: jest.fn(),
+      showToast: jest.fn(), notify: jest.fn(),
     }));
   };
 
@@ -4899,7 +4873,7 @@ describe("downloadManager legacy completed migration", () => {
     }));
     jest.doMock("../toast", () => ({
       showLoading: jest.fn(),
-      showToast: jest.fn(),
+      showToast: jest.fn(), notify: jest.fn(),
     }));
     jest.doMock("../modals", () => ({
       showConfirmationDialog: jest.fn().mockResolvedValue(confirmClear),
@@ -5119,7 +5093,7 @@ describe("downloadManager queue completion semantics", () => {
     }));
     jest.doMock("../toast", () => ({
       showLoading: jest.fn(),
-      showToast: jest.fn(),
+      showToast: jest.fn(), notify: jest.fn(),
     }));
     jest.doMock("../modals", () => ({
       showConfirmationDialog: jest.fn().mockResolvedValue(confirmClear),
@@ -5399,7 +5373,7 @@ describe("downloadManager active job cancellation", () => {
     }));
     jest.doMock("../toast", () => ({
       showLoading: jest.fn(),
-      showToast: jest.fn(),
+      showToast: jest.fn(), notify: jest.fn(),
     }));
     jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
   };
@@ -5601,7 +5575,7 @@ describe("downloadManager grouped queue sections", () => {
       }));
       jest.doMock("../toast", () => ({
         showLoading: jest.fn(),
-        showToast: jest.fn(),
+        showToast: jest.fn(), notify: jest.fn(),
       }));
       jest.doMock("../iconUpdater", () => ({ updateIcon: jest.fn() }));
 

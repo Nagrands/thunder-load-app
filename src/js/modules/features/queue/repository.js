@@ -131,17 +131,20 @@ function createQueueRepository({
 
   function hydrate() {
     const paused = storage.getItem(STORAGE_KEYS.paused) === "1";
+    const failed = normalizeCollection(
+      readJsonArray(storage, STORAGE_KEYS.failed),
+      JOB_STATUS.failed,
+      maxJobs + 2, // Up to two interrupted downloads alongside legacy failures.
+    );
+    const interrupted = new Set(
+      failed.filter(job => job.errorCode === "INTERRUPTED").map(getSignature),
+    );
+    const pending = normalizeCollection(
+      readJsonArray(storage, STORAGE_KEYS.pending),
+      paused ? JOB_STATUS.paused : JOB_STATUS.pending,
+    ).filter(job => !interrupted.has(getSignature(job)));
     return {
-      jobs: [
-        ...normalizeCollection(
-          readJsonArray(storage, STORAGE_KEYS.pending),
-          paused ? JOB_STATUS.paused : JOB_STATUS.pending,
-        ),
-        ...normalizeCollection(
-          readJsonArray(storage, STORAGE_KEYS.failed),
-          JOB_STATUS.failed,
-        ),
-      ],
+      jobs: [...pending, ...failed],
       paused,
       collapsed: storage.getItem(STORAGE_KEYS.collapsed) === "1",
       completed: loadCompletedJobs(storage),
@@ -160,7 +163,12 @@ function createQueueRepository({
     writeJobs(
       storage,
       STORAGE_KEYS.failed,
-      jobs.filter((job) => job.status === JOB_STATUS.failed),
+      [
+        ...jobs.filter(job => job.status === JOB_STATUS.running).map(job => ({
+          ...job, status: JOB_STATUS.failed, errorCode: "INTERRUPTED", retryable: true,
+        })),
+        ...jobs.filter((job) => job.status === JOB_STATUS.failed),
+      ],
     );
     try {
       if (snapshot?.paused) storage.setItem(STORAGE_KEYS.paused, "1");

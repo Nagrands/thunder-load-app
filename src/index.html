@@ -24,16 +24,108 @@
   <div class="toast-container" id="toast-container" data-ui="toast-container"></div>
 
   <div class="top-bar">
-  <div class="top-bar__center" data-topbar-priority="p1">
-    <div
-      class="center-menu"
-      role="tablist"
-      aria-label="Навигация по разделам"
-      data-i18n-aria="topbar.nav"
-    >
-      <div class="group-menu"></div>
-    </div>
+  <div id="app-sidebar" class="pulse-bar">
+  <div class="pulse-brand"><i class="fa-solid fa-bolt" aria-hidden="true"></i>Thunder
+          <button
+            id="app-version-label"
+            class="app-sidebar__brand-version version-container"
+            type="button"
+            title="Версия приложения"
+            data-bs-toggle="tooltip"
+            data-bs-placement="bottom"
+            data-i18n-title="topbar.appVersion"
+          >
+            <span id="sidebar-app-version">v?</span>
+          </button>
+</div>
+  <div id="sidebar-tab-nav" data-i18n-aria="topbar.nav" role="navigation">
+    <div class="group-menu"></div>
   </div>
+  <div class="pulse-actions">
+    <button id="recent-files" type="button" popovertarget="app-sidebar-history" data-i18n-aria="sidebar.history.title" data-i18n-title="sidebar.history.title" aria-label="Недавняя история" hidden><i class="fa-solid fa-clock-rotate-left"></i></button>
+          <section popover
+            class="app-sidebar-history"
+            id="app-sidebar-history"
+            aria-labelledby="app-sidebar-history-title"
+          >
+            <div class="app-sidebar-history__header">
+              <h2
+                id="app-sidebar-history-title"
+                data-i18n="sidebar.history.title"
+              >
+                Недавняя история
+              </h2>
+              <span id="app-sidebar-history-count" aria-hidden="true"></span>
+            </div>
+            <div
+              id="app-sidebar-history-list"
+              class="app-sidebar-history__list"
+              role="list"
+            ></div>
+          </section>
+            <button
+              id="dl-tools-action"
+              class="app-sidebar__action app-sidebar__action--tools hidden"
+              type="button"
+              title=""
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+            >
+              <i
+                id="dl-tools-action-icon"
+                class="fa-solid fa-download"
+                aria-hidden="true"
+              ></i>
+              <span id="dl-tools-action-label">Скачать зависимости</span>
+            </button>
+            <button
+              id="sidebar-open-settings"
+              class="app-sidebar__action"
+              type="button"
+              title="Открыть настройки"
+              data-bs-toggle="tooltip"
+              data-bs-placement="bottom"
+              data-i18n-title="sidebar.openSettings"
+              aria-label="Открыть настройки приложения"
+              data-i18n-aria="sidebar.openSettingsAria"
+              data-hotkey="Ctrl+,"
+              data-shortcut-action="settings.open"
+            >
+              <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            </button>
+</div>
+        <div class="app-sidebar__statusbar">
+        <div
+          id="sidebar-tools-status"
+          class="app-sidebar__tools-status downloader-tools-status is-context-hidden"
+          aria-hidden="true"
+        >
+          <div
+            class="status-line downloader-tools-status__line"
+            id="dl-tools-status"
+            role="status"
+            aria-live="polite"
+          >
+            <i
+              class="fa-solid fa-circle-notch fa-spin downloader-tools-status__state-icon"
+              id="dl-tools-icon"
+              aria-hidden="true"
+            ></i>
+            <span
+              id="dl-tools-text"
+              class="downloader-tools-status__text"
+              data-i18n="downloader.tools.checking"
+            >
+              Проверяем инструменты…
+            </span>
+            <div
+              class="tool-badges downloader-tools-status__badges"
+              id="dl-tools-badges"
+            ></div>
+          </div>
+        </div>
+        </div>
+</div>
 
   <div class="top-bar__right">
       <button
@@ -108,10 +200,14 @@
           <span id="preview-ready" class="preview-chip preview-chip--ready hidden"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span data-i18n="input.url.preview.ready">Готово к скачиванию</span></span>
         </div>
         <div id="preview-details" class="preview-details hidden"></div>
+        <div class="downloader-selection-card__summary">
+          <span id="downloader-output-summary" data-i18n="quality.quick.summaryWaiting">Формат будет показан после анализа ссылки</span>
+          <span id="downloader-quality-status" class="downloader-quality-status" role="status" aria-live="polite"></span>
+        </div>
         <div id="preview-actions" class="preview-card__actions preview-actions"></div>
       </div>
 
-      <div class="downloader-selection-card__quality" aria-label="Быстрый выбор формата" data-i18n-aria="quality.quick.group">
+      <div id="pulse-options" class="downloader-selection-card__quality" aria-label="Быстрый выбор формата" data-i18n-aria="quality.quick.group">
         <div class="downloader-quality-field">
           <span class="downloader-quality-field__icon downloader-quality-field__icon--video" aria-hidden="true"><i class="fa-solid fa-film"></i></span>
           <span class="downloader-quality-field__copy"><span id="downloader-video-quality-title" class="downloader-quality-field__label" data-i18n="quality.quick.video">Видео</span></span>
@@ -128,28 +224,21 @@
           <div class="settings-cookies-select downloader-quality-select" data-quality-select="subtitle"><button type="button" class="settings-cookies-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span data-quality-label></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><select class="settings-cookies-native-select" id="downloader-subtitle-quality" disabled tabindex="-1" aria-hidden="true"></select><div class="settings-cookies-select__menu hidden" role="listbox"></div></div>
         </div>
 
-        <div class="downloader-selection-card__summary">
-          <span id="downloader-output-summary" data-i18n="quality.quick.summaryWaiting">Формат будет показан после анализа ссылки</span>
-          <span id="downloader-quality-status" class="downloader-quality-status" role="status" aria-live="polite"></span>
-        </div>
         <div class="downloader-selection-card__footer">
           <button id="downloader-advanced-formats" type="button" class="downloader-advanced-formats" data-i18n="quality.quick.advanced" disabled>Расширенные форматы…</button>
-          <div class="downloader-selection-card__actions">
-            <button id="enqueue-button" type="button" class="btn btn-secondary downloader-selection-card__enqueue" data-i18n="quality.split.action.enqueue" disabled aria-disabled="true">Добавить в очередь</button>
-            <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
-              <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
-            </button>
-          </div>
+
         </div>
       </div>
 
       <div class="preview-card__controls">
+        <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Формат</span></button>
         <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
     </section>
 
     <div class="url-entry-shell">
       <div class="url-input-wrapper url-input-wrapper--downloader">
+        <div class="link-row">
         <div class="url-input-main">
           <div class="url-input-leading">
             <button type="button" class="url-input-leading__icon url-source-link" id="url-source-link" aria-label="Открыть источник" data-i18n-aria="input.url.openSource" title="Открыть источник" data-i18n-title="input.url.openSource">
@@ -171,6 +260,19 @@
           </div>
         </div>
 
+        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
+          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+          <button id="open-batch-review" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></button>
+        </div>
+        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
+              <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
+            </button>
+        </div>
+        <div class="quick-presets">
+          <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
+          <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
+          <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
+        </div>
         <div class="url-input-secondary">
           <div class="url-input-service-row">
             <div
@@ -193,12 +295,15 @@
               <span class="download-destination__label" data-i18n="downloader.destination.label">Сохранить в</span>
               <strong id="download-destination-path" class="download-destination__path" data-i18n="downloader.destination.loading">Загрузка пути…</strong>
             </span>
-            <button id="open-batch-review" type="button" class="url-input-service-row__batch" aria-label="Несколько URL…" data-i18n-aria="batchReview.open" data-bs-toggle="tooltip" data-bs-placement="top" title="Несколько URL…" data-i18n-title="batchReview.open">
-              <i class="fa-solid fa-list-check" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="batchReview.open">Несколько URL…</span>
-            </button>
+
           </div>
         </div>
 
+        <footer class="storage-footer">
+          <span id="download-free"></span>
+          <button type="button" popovertarget="quick-appearance" aria-label="Оформление" title="Оформление" data-i18n-title="settings.tabs.appearance" data-i18n-aria="settings.tabs.appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+          <div popover id="quick-appearance" data-appearance></div>
+        </footer>
         <label class="url-drop-zone" for="url">
           <span class="url-drop-zone__icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-down"></i></span>
           <strong class="url-drop-zone__title" data-i18n="input.url.drop.title">Перетащите ссылку сюда</strong>
@@ -738,12 +843,14 @@
   </div>
 </div>
 
-    <section class="downloads-toolbar" aria-label="Быстрый доступ" data-i18n-aria="downloader.quickAccess.title">
+  <div id="pulse-progress" hidden><span></span><progress max="100" data-i18n-aria="pulse.progress" aria-label="Прогресс загрузки"></progress><strong></strong></div>
+  <section class="downloads-toolbar" aria-label="Быстрый доступ" data-i18n-aria="downloader.quickAccess.title">
     <div class="downloads-toolbar__title">
       <span class="downloads-toolbar__icon" aria-hidden="true"><i data-lucide="download"></i></span>
       <strong data-i18n="downloader.quickAccess.title">Быстрый доступ</strong>
     </div>
     <div class="downloads-toolbar__actions">
+      <button id="pulse-queue" type="button" aria-controls="download-queue-info" data-i18n="pulse.queue">Очередь</button>
       <button
         id="open-last-video"
         data-shortcut-action="downloads.last.open"
@@ -911,6 +1018,7 @@
   <div class="history-area" aria-live="polite">
     <div class="history-panel-shell">
       <div class="history-toolbar">
+        <button id="pulse-close" type="button" data-i18n-aria="quality.close" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button>
         <div class="history-toolbar__identity">
           <div class="history-toolbar__icon" aria-hidden="true">
             <i data-lucide="history"></i>
@@ -2134,14 +2242,14 @@
                               for="settings-sidebar-history-count"
                               data-i18n="settings.downloader.sidebarHistory"
                             >
-                              История в боковом меню
+                              Недавняя история в верхнем меню
                             </label>
                             <div class="settings-cookies-select settings-history-select" data-history-count-select>
                               <button type="button" class="settings-cookies-select__trigger" id="settings-sidebar-history-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-sidebar-history-menu">
                                 <span id="settings-sidebar-history-label">3 последние записи</span>
                                 <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                               </button>
-                              <select class="settings-cookies-native-select" id="settings-sidebar-history-count" aria-label="История в боковом меню" data-i18n-aria="settings.downloader.sidebarHistory" tabindex="-1">
+                              <select class="settings-cookies-native-select" id="settings-sidebar-history-count" aria-label="Недавняя история в верхнем меню" data-i18n-aria="settings.downloader.sidebarHistory" tabindex="-1">
                                 <option value="0" data-i18n="settings.downloader.sidebarHistory.off">Не показывать</option>
                                 <option value="3" data-i18n="settings.downloader.sidebarHistory.three">3 последние записи</option>
                                 <option value="6" data-i18n="settings.downloader.sidebarHistory.six">6 последних записей</option>
@@ -2486,6 +2594,111 @@
                   <section
                     class="settings-card"
                     data-settings-search-item
+                    data-settings-search-id="appearance-theme"
+                  >
+                    <div class="settings-card__icon" aria-hidden="true">
+                      <i data-lucide="swatch-book"></i>
+                    </div>
+                    <div class="settings-card__intro">
+                      <h3 class="settings-card__title" data-i18n="settings.appearance.theme">
+                        Цветовая тема
+                      </h3>
+                      <p class="settings-card__desc" data-i18n="settings.appearance.themeHint">
+                        Выбор темы и снижение визуальной нагрузки.
+                      </p>
+                    </div>
+                    <div class="settings-card__body">
+                      <div data-appearance></div>
+                      <ul class="module settings-control-list settings-control-list--appearance">
+                        <li class="custom-theme-select settings-control settings-control--split">
+                          <div class="settings-control__copy">
+                            <label for="theme-dropdown-btn">
+                              <i data-lucide="palette" aria-hidden="true"></i>
+                              <span class="settings-control__meta">
+                                <strong data-i18n="mode.palette">Палитра тёмного режима</strong>
+                                <small data-i18n="settings.appearance.theme.optionHint">
+                                  Выберите цветовую схему приложения.
+                                </small>
+                              </span>
+                            </label>
+                          </div>
+                          <div class="settings-control__actions">
+                            <div class="dropdown">
+                              <button
+                                class="dropdown-toggle"
+                                id="theme-dropdown-btn"
+                                type="button"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="theme-dropdown-menu"
+                              >
+                                <span id="theme-selected-label" data-i18n="settings.appearance.theme.dark">
+                                  Dark
+                                </span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                              </button>
+                              <ul
+                                class="dropdown-menu"
+                                id="theme-dropdown-menu"
+                                role="listbox"
+                              >
+                                <li data-value="dark" data-i18n="settings.appearance.theme.dark" role="option" aria-selected="true" tabindex="-1">
+                                  Dark
+                                </li>
+                                <li data-value="midnight" data-i18n="settings.appearance.theme.midnight" role="option" aria-selected="false" tabindex="-1">
+                                  Midnight
+                                </li>
+                                <li data-value="emerald" data-i18n="settings.appearance.theme.emerald" role="option" aria-selected="false" tabindex="-1">
+                                  Emerald
+                                </li>
+                                <li data-value="sunset" data-i18n="settings.appearance.theme.sunset" role="option" aria-selected="false" tabindex="-1">
+                                  Sunset
+                                </li>
+                                <li data-value="violet" data-i18n="settings.appearance.theme.violet" role="option" aria-selected="false" tabindex="-1">
+                                  Violet
+                                </li>
+                              </ul>
+                            </div>
+                            <button
+                              id="reset-theme"
+                              class="dropdown-reset"
+                              data-bs-toggle="tooltip"
+                              data-bs-placement="top"
+                              title="Сбросить тему по умолчанию"
+                              data-i18n-title="settings.appearance.theme.reset"
+                              aria-label="Сбросить тему по умолчанию"
+                              data-i18n-aria="settings.appearance.theme.reset"
+                              type="button"
+                            >
+                              <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                          </div>
+                        </li>
+
+                        <li class="settings-control settings-control--split settings-control--low-effects">
+                          <input type="checkbox" id="settings-low-effects-toggle" />
+                          <label
+                            for="settings-low-effects-toggle"
+                          >
+                            <i data-lucide="leaf" aria-hidden="true"></i>
+                            <span class="settings-control__meta">
+                              <strong data-i18n="settings.appearance.lowEffects">
+                                Режим экономии эффектов
+                              </strong>
+                              <small data-i18n="settings.appearance.lowEffects.hint">
+                                Отключает анимации и эффекты размытия.
+                              </small>
+                            </span>
+                            <span class="settings-switch" aria-hidden="true"></span>
+                          </label>
+                        </li>
+                      </ul>
+                    </div>
+                  </section>
+
+                  <section
+                    class="settings-card"
+                    data-settings-search-item
                     data-settings-search-id="appearance-interface"
                   >
                     <div class="settings-card__icon" aria-hidden="true">
@@ -2607,109 +2820,6 @@
                     </div>
                   </section>
 
-                  <section
-                    class="settings-card"
-                    data-settings-search-item
-                    data-settings-search-id="appearance-theme"
-                  >
-                    <div class="settings-card__icon" aria-hidden="true">
-                      <i data-lucide="swatch-book"></i>
-                    </div>
-                    <div class="settings-card__intro">
-                      <h3 class="settings-card__title" data-i18n="settings.appearance.theme">
-                        Цветовая тема
-                      </h3>
-                      <p class="settings-card__desc" data-i18n="settings.appearance.themeHint">
-                        Выбор темы и снижение визуальной нагрузки.
-                      </p>
-                    </div>
-                    <div class="settings-card__body">
-                      <ul class="module settings-control-list settings-control-list--appearance">
-                        <li class="custom-theme-select settings-control settings-control--split">
-                          <div class="settings-control__copy">
-                            <label for="theme-dropdown-btn">
-                              <i data-lucide="palette" aria-hidden="true"></i>
-                              <span class="settings-control__meta">
-                                <strong data-i18n="settings.appearance.theme">Цветовая тема</strong>
-                                <small data-i18n="settings.appearance.theme.optionHint">
-                                  Выберите цветовую схему приложения.
-                                </small>
-                              </span>
-                            </label>
-                          </div>
-                          <div class="settings-control__actions">
-                            <div class="dropdown">
-                              <button
-                                class="dropdown-toggle"
-                                id="theme-dropdown-btn"
-                                type="button"
-                                aria-haspopup="listbox"
-                                aria-expanded="false"
-                                aria-controls="theme-dropdown-menu"
-                              >
-                                <span id="theme-selected-label" data-i18n="settings.appearance.theme.dark">
-                                  Dark
-                                </span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                              </button>
-                              <ul
-                                class="dropdown-menu"
-                                id="theme-dropdown-menu"
-                                role="listbox"
-                              >
-                                <li data-value="dark" data-i18n="settings.appearance.theme.dark" role="option" aria-selected="true" tabindex="-1">
-                                  Dark
-                                </li>
-                                <li data-value="midnight" data-i18n="settings.appearance.theme.midnight" role="option" aria-selected="false" tabindex="-1">
-                                  Midnight
-                                </li>
-                                <li data-value="emerald" data-i18n="settings.appearance.theme.emerald" role="option" aria-selected="false" tabindex="-1">
-                                  Emerald
-                                </li>
-                                <li data-value="sunset" data-i18n="settings.appearance.theme.sunset" role="option" aria-selected="false" tabindex="-1">
-                                  Sunset
-                                </li>
-                                <li data-value="violet" data-i18n="settings.appearance.theme.violet" role="option" aria-selected="false" tabindex="-1">
-                                  Violet
-                                </li>
-                              </ul>
-                            </div>
-                            <button
-                              id="reset-theme"
-                              class="dropdown-reset"
-                              data-bs-toggle="tooltip"
-                              data-bs-placement="top"
-                              title="Сбросить тему по умолчанию"
-                              data-i18n-title="settings.appearance.theme.reset"
-                              aria-label="Сбросить тему по умолчанию"
-                              data-i18n-aria="settings.appearance.theme.reset"
-                              type="button"
-                            >
-                              <i class="fa-solid fa-rotate-left"></i>
-                            </button>
-                          </div>
-                        </li>
-
-                        <li class="settings-control settings-control--split settings-control--low-effects">
-                          <input type="checkbox" id="settings-low-effects-toggle" />
-                          <label
-                            for="settings-low-effects-toggle"
-                          >
-                            <i data-lucide="leaf" aria-hidden="true"></i>
-                            <span class="settings-control__meta">
-                              <strong data-i18n="settings.appearance.lowEffects">
-                                Режим экономии эффектов
-                              </strong>
-                              <small data-i18n="settings.appearance.lowEffects.hint">
-                                Отключает анимации и эффекты размытия.
-                              </small>
-                            </span>
-                            <span class="settings-switch" aria-hidden="true"></span>
-                          </label>
-                        </li>
-                      </ul>
-                    </div>
-                  </section>
                 </div>
               </div>
 
@@ -3494,150 +3604,7 @@
   style="text-align: center; padding: 0.5rem; color: #aaa"
 ></div>
 
-      <!-- Application sidebar and compact navigation -->
-    <aside
-      id="app-sidebar"
-      class="app-sidebar"
-      aria-label="Навигация и состояние приложения"
-      data-i18n-aria="sidebar.aria"
-    >
-      <div class="app-sidebar__panel">
-        <div class="app-sidebar__zone app-sidebar__zone--lead">
-          <div class="app-sidebar__brand" role="img" aria-label="Thunder">
-            <img
-              class="app-sidebar__brand-mark"
-              src="../assets/icons/app/app-icon.png"
-              alt=""
-              aria-hidden="true"
-            />
-            <span class="app-sidebar__brand-title">Thunder</span>
-          </div>
-          <button
-            id="app-version-label"
-            class="app-sidebar__brand-version version-container"
-            type="button"
-            title="Версия приложения"
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            data-i18n-title="topbar.appVersion"
-          >
-            <span id="sidebar-app-version">v?</span>
-          </button>
-        </div>
-
-        <div class="app-sidebar__zone app-sidebar__zone--center">
-          <div
-            id="sidebar-tab-nav"
-            class="app-sidebar__tab-nav"
-            role="navigation"
-            aria-label="Навигация по разделам"
-            data-i18n-aria="topbar.nav"
-          ></div>
-          <section
-            class="app-sidebar-history"
-            id="app-sidebar-history"
-            aria-labelledby="app-sidebar-history-title"
-          >
-            <div class="app-sidebar-history__header">
-              <h2
-                id="app-sidebar-history-title"
-                data-i18n="sidebar.history.title"
-              >
-                Недавняя история
-              </h2>
-              <span id="app-sidebar-history-count" aria-hidden="true"></span>
-            </div>
-            <div
-              id="app-sidebar-history-list"
-              class="app-sidebar-history__list"
-              role="list"
-            ></div>
-          </section>
-        </div>
-
-        <div class="app-sidebar__zone app-sidebar__zone--bottom">
-          <div class="app-sidebar__zone app-sidebar__zone--actions">
-            <button
-              id="dl-tools-action"
-              class="app-sidebar__action app-sidebar__action--tools hidden"
-              type="button"
-              title=""
-              data-bs-toggle="tooltip"
-              data-bs-placement="top"
-            >
-              <i
-                id="dl-tools-action-icon"
-                class="fa-solid fa-download"
-                aria-hidden="true"
-              ></i>
-              <span id="dl-tools-action-label">Скачать зависимости</span>
-            </button>
-            <button
-              id="sidebar-open-settings"
-              class="app-sidebar__action"
-              type="button"
-              title="Открыть настройки"
-              data-bs-toggle="tooltip"
-              data-bs-placement="top"
-              data-i18n-title="sidebar.openSettings"
-              aria-label="Открыть настройки приложения"
-              data-i18n-aria="sidebar.openSettingsAria"
-              data-hotkey="Ctrl+,"
-              data-shortcut-action="settings.open"
-            >
-              <i class="fa-solid fa-gear" aria-hidden="true"></i>
-            </button>
-            <button
-              id="app-sidebar-toggle"
-              class="app-sidebar__collapse"
-              type="button"
-              aria-expanded="true"
-              aria-label="Свернуть меню"
-              title="Свернуть меню"
-              data-i18n-aria="sidebar.collapseSidebar"
-              data-i18n-title="sidebar.collapseSidebar"
-            >
-              <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="app-sidebar__statusbar">
-        <div
-          id="sidebar-tools-status"
-          class="app-sidebar__tools-status downloader-tools-status is-context-hidden"
-          aria-hidden="true"
-        >
-          <div
-            class="status-line downloader-tools-status__line"
-            id="dl-tools-status"
-            role="status"
-            aria-live="polite"
-          >
-            <i
-              class="fa-solid fa-circle-notch fa-spin downloader-tools-status__state-icon"
-              id="dl-tools-icon"
-              aria-hidden="true"
-            ></i>
-            <span
-              id="dl-tools-text"
-              class="downloader-tools-status__text"
-              data-i18n="downloader.tools.checking"
-            >
-              Проверяем инструменты…
-            </span>
-            <div
-              class="tool-badges downloader-tools-status__badges"
-              id="dl-tools-badges"
-            ></div>
-          </div>
-        </div>
-        </div>
-      </div>
-    </aside>
-
-    <div class="downloader-bg-preload"></div>
-
+  <div class="downloader-bg-preload"></div>
       <!-- Scripts -->
     <script>
       (function () {

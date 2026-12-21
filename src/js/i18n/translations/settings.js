@@ -39,7 +39,7 @@ export const settingsTranslations = {
     "settings.close.exitTitle": "Выйти из приложения",
     "settings.close.exitHint": "Полностью завершать Thunder при закрытии окна.",
     "settings.downloader.title": "Вкладка «Загрузчик»",
-    "settings.downloader.sidebarHistory": "История в боковом меню",
+    "settings.downloader.sidebarHistory": "Недавняя история в верхнем меню",
     "settings.downloader.sidebarHistory.off": "Не показывать",
     "settings.downloader.sidebarHistory.three": "3 последние записи",
     "settings.downloader.sidebarHistory.six": "6 последних записей",
@@ -351,7 +351,7 @@ export const settingsTranslations = {
     "settings.close.exitHint":
       "Close Thunder completely when the window closes.",
     "settings.downloader.title": "Tab “Downloader”",
-    "settings.downloader.sidebarHistory": "History in the sidebar",
+    "settings.downloader.sidebarHistory": "Recent history in the top bar",
     "settings.downloader.sidebarHistory.off": "Hidden",
     "settings.downloader.sidebarHistory.three": "3 recent entries",
     "settings.downloader.sidebarHistory.six": "6 recent entries",

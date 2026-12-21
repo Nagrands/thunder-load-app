@@ -6,7 +6,6 @@ const dom = {
   root: null,
   version: null,
   toolsAction: null,
-  sidebarToggle: null,
   toolsStatus: null,
   sidebarNavHost: null,
   groupMenu: null,
@@ -20,7 +19,6 @@ const state = {
   isInitialized: false,
   activeTabId: "download",
   toolsHiddenByPreference: false,
-  sidebarCollapsed: false,
   focusedHistoryId: "",
 };
 
@@ -35,7 +33,6 @@ function bindDom() {
   dom.root = document.getElementById("app-sidebar");
   dom.version = document.getElementById("sidebar-app-version");
   dom.toolsAction = document.getElementById("dl-tools-action");
-  dom.sidebarToggle = document.getElementById("app-sidebar-toggle");
   dom.toolsStatus = document.getElementById("sidebar-tools-status");
   dom.sidebarNavHost = document.getElementById("sidebar-tab-nav");
   dom.groupMenu = document.querySelector(".group-menu");
@@ -49,18 +46,14 @@ function bindDom() {
   try {
     state.toolsHiddenByPreference =
       localStorage.getItem("downloaderToolsStatusHidden") === "1";
-    state.sidebarCollapsed =
-      localStorage.getItem("appSidebarCollapsed") === "1";
   } catch {
     state.toolsHiddenByPreference = false;
-    state.sidebarCollapsed = false;
   }
 
   return !!(
     dom.root &&
     dom.version &&
     dom.toolsAction &&
-    dom.sidebarToggle &&
     dom.toolsStatus &&
     dom.sidebarNavHost &&
     dom.groupMenu
@@ -86,6 +79,8 @@ function renderRecentHistory() {
     })
     .slice(0, displayLimit);
   dom.historySection.hidden = displayLimit === 0 || entries.length === 0;
+  const recent = document.getElementById("recent-files");
+  if (recent) recent.hidden = dom.historySection.hidden;
   syncTotalHistoryCount();
   dom.historyList.replaceChildren();
   entries.forEach(({ entry, date }) => {
@@ -110,6 +105,8 @@ function renderRecentHistory() {
     item.dataset.historyId = historyId;
     item.addEventListener("click", () => {
       if (!historyId) return;
+      dom.historySection.hidePopover?.();
+      document.getElementById("app-tab-download")?.click();
       state.focusedHistoryId = historyId;
       dom.historyList
         .querySelectorAll(".app-sidebar-history__item.is-current")
@@ -212,40 +209,10 @@ function handleI18nChanged() {
   } catch {}
 }
 
-function syncSidebarCollapsed() {
-  document.body.classList.toggle(
-    "app-sidebar-collapsed",
-    state.sidebarCollapsed,
-  );
-  dom.sidebarToggle?.setAttribute(
-    "aria-expanded",
-    String(!state.sidebarCollapsed),
-  );
-  const label = state.sidebarCollapsed
-    ? t("sidebar.expandSidebar")
-    : t("sidebar.collapseSidebar");
-  dom.sidebarToggle?.setAttribute("aria-label", label);
-  dom.sidebarToggle?.setAttribute("title", label);
-  dom.sidebarToggle?.setAttribute("data-bs-original-title", label);
-  const icon = dom.sidebarToggle?.querySelector("i");
-  icon?.classList.toggle("fa-angles-left", !state.sidebarCollapsed);
-  icon?.classList.toggle("fa-angles-right", state.sidebarCollapsed);
-  try {
-    localStorage.setItem(
-      "appSidebarCollapsed",
-      state.sidebarCollapsed ? "1" : "0",
-    );
-  } catch {}
-}
-
 function initSidebarNavigation() {
   if (!bindDom()) return;
 
   if (!state.isInitialized) {
-    dom.sidebarToggle.addEventListener("click", () => {
-      state.sidebarCollapsed = !state.sidebarCollapsed;
-      syncSidebarCollapsed();
-    });
     window.addEventListener("tabs:activated", handleTabsActivated);
     window.addEventListener("i18n:changed", handleI18nChanged);
     window.addEventListener("history:data-changed", renderRecentHistory);
@@ -265,8 +232,6 @@ function initSidebarNavigation() {
 
   dom.groupMenu.setAttribute("role", "tablist");
   dom.groupMenu.setAttribute("aria-label", t("topbar.nav"));
-  dom.sidebarNavHost.prepend(dom.groupMenu);
-  syncSidebarCollapsed();
   state.activeTabId =
     document.querySelector(".group-menu .menu-item.active")?.dataset?.menu ||
     "download";

@@ -69,8 +69,8 @@ describe("main view header template", () => {
     );
     expect(footerEnd).toBeGreaterThan(footerStart);
     expect(footerHtml).toContain('id="downloader-advanced-formats"');
-    expect(footerHtml).toContain('id="enqueue-button"');
-    expect(footerHtml).toContain('id="download-button"');
+    expect(redesignedShellHtml).toContain('id="enqueue-button"');
+    expect(redesignedShellHtml).toContain('id="download-button"');
     expect(template).not.toContain('id="open-last-video"');
     expect(template).not.toContain('id="open-folder"');
 

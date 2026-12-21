@@ -13,10 +13,10 @@
 
 @media (min-width: 901px) {
   #main-view {
-    width: calc(100% - var(--app-sidebar-width, 232px));
+    width: 100%;
     max-width: none;
     margin-right: 0;
-    margin-left: var(--app-sidebar-width, 232px);
+    margin-left: 0;
     padding-right: clamp(20px, 3vw, 42px);
     padding-left: clamp(20px, 3vw, 42px);
     --sidebar-safe-space: 28px;

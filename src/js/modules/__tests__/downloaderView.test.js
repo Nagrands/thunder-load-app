@@ -37,35 +37,41 @@ const buildWrapper = () => {
   return { wrapper };
 };
 
-describe("downloaderView hero", () => {
+describe("downloaderView Pulse", () => {
   beforeEach(() => {
     document.body.innerHTML = "";
     localStorage.clear();
   });
 
-  test("builds illustrated hero with integrated quick access and preserved ids", () => {
+  test("moves the same preview under the URL and collapses options for a new link", () => {
+    const { wrapper } = buildWrapper();
+    const card = document.createElement("section");
+    card.id = "preview-card";
+    card.innerHTML =
+      '<button id="pulse-format" aria-expanded="false"></button>';
+    wrapper.querySelector("header").prepend(card);
+    const input = document.createElement("input");
+    input.id = "url";
+    wrapper.querySelector(".url-input-wrapper").append(input);
+    renderDownloader(wrapper);
+    expect(input.nextElementSibling).toBe(card);
+    const button = card.querySelector("button");
+    button.click();
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    input.dispatchEvent(new Event("input"));
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(card.classList.contains("is-expanded")).toBe(false);
+  });
+
+  test("builds an adaptive deck with integrated quick access and preserved ids", () => {
     const { wrapper } = buildWrapper();
 
     renderDownloader(wrapper);
 
     const header = wrapper.querySelector(".downloader-shell-header");
-    const hero = wrapper.querySelector(".downloader-shell-header__hero");
-    const heroPanel = hero?.querySelector(".downloader-hero");
-    const heroArt = wrapper.querySelector(".downloader-hero__art img");
     const meta = wrapper.querySelector(".downloader-shell-header__meta");
     expect(header).not.toBeNull();
-    expect(hero).not.toBeNull();
-    expect(heroPanel?.classList.contains("tab-hero")).toBe(true);
-    expect(heroPanel?.querySelector(".tab-hero__content")).not.toBeNull();
-    expect(heroPanel?.querySelector(".tab-hero__icon")).not.toBeNull();
-    expect(heroPanel?.querySelector(".tab-hero__art")).not.toBeNull();
-    expect(hero?.querySelector(".downloader-hero__icon")).not.toBeNull();
-    expect(meta).not.toBeNull();
-    expect(hero?.querySelector(".title-content")).not.toBeNull();
-    expect(heroArt?.getAttribute("src")).toBe(
-      "../assets/img/downloader-hero.png",
-    );
-    expect(heroArt?.getAttribute("alt")).toBe("");
+    expect(wrapper.querySelector(".downloader-hero")).toBeNull();
     expect(meta?.querySelector("#downloader-job-summary")).not.toBeNull();
     expect(meta?.querySelector("#dl-tools-status")).toBeNull();
     expect(
@@ -78,32 +84,25 @@ describe("downloaderView hero", () => {
     expect(
       wrapper.querySelector("#downloader-media-inspector-slot"),
     ).toBeNull();
-    expect(wrapper.querySelector(".downloads-toolbar")).not.toBeNull();
+    const queueInfo = wrapper.querySelector(
+      ".pulse-deck > #download-queue-info",
+    );
     expect(
-      wrapper.querySelector(
-        ".url-input-wrapper--downloader > .downloads-toolbar",
-      ),
+      wrapper.querySelector(".wg-glass > .downloads-toolbar"),
     ).not.toBeNull();
-    expect(wrapper.querySelector(".wg-glass > .downloads-toolbar")).toBeNull();
-    const urlWrapper = wrapper.querySelector(".url-input-wrapper--downloader");
-    const queueInfo = urlWrapper?.querySelector(":scope > #download-queue-info");
-    const queueStart = urlWrapper?.querySelector(":scope > #queue-start-indicator");
-    const quickAccess = urlWrapper?.querySelector(":scope > .downloads-toolbar");
-    const historyContainer = urlWrapper?.querySelector(":scope > #history-container");
-    expect(queueInfo).not.toBeNull();
-    expect(queueStart).not.toBeNull();
-    expect(queueInfo.closest(".url-input-wrapper--downloader")).toBe(urlWrapper);
+    expect(
+      wrapper.querySelector(".wg-glass > #queue-start-indicator"),
+    ).not.toBeNull();
+    expect(queueInfo.nextElementSibling.id).toBe("history-container");
     expect(queueInfo.querySelector("#queue-start-button")).not.toBeNull();
     expect(queueInfo.querySelector("#queue-pause-button")).not.toBeNull();
     expect(queueInfo.querySelector("#queue-clear-button")).not.toBeNull();
-    expect(queueInfo.nextElementSibling).toBe(queueStart);
-    expect(queueStart.nextElementSibling).toBe(quickAccess);
-    expect(historyContainer).not.toBeNull();
-    expect(quickAccess.nextElementSibling).toBe(historyContainer);
-    expect(wrapper.querySelector(".wg-glass > #download-queue-info")).toBeNull();
-    expect(wrapper.querySelector(".downloads-toolbar").getAttribute("aria-label")).toBe(
-      "Quick access",
-    );
+    expect(
+      wrapper.querySelector(".wg-glass > #download-queue-info"),
+    ).toBeNull();
+    expect(
+      wrapper.querySelector(".downloads-toolbar").getAttribute("aria-label"),
+    ).toBe("Quick access");
     expect(
       wrapper.querySelector(".downloads-toolbar #open-last-video"),
     ).not.toBeNull();

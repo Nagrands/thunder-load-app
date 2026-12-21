@@ -1310,17 +1310,7 @@ $wg-max-width: 1200px;
   }
 }
 
-@media (min-width: 901px) {
-  .tools-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tools-sidebar {
-    display: none;
-  }
-}
-
-@media (max-width: 900px) {
+.tools-shell.is-launcher .tools-sidebar { display: none; }
   .tools-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1375,7 +1365,6 @@ $wg-max-width: 1200px;
     padding-top: 6px;
     border-top: 1px solid rgba(var(--color-accent-rgb), 0.12);
   }
-}
 
 .tools-entrance {
   .tools-entrance__item {
