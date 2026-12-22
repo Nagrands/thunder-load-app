@@ -29,7 +29,14 @@ const HISTORY_COMMANDS = Object.freeze({
     labelKey: "history.action.retry",
     available: (entry) => Boolean(entry?.sourceUrl),
   },
+  details: {
+    contextId: "history-details",
+    labelKey: "history.details.expand",
+    icon: "info",
+    available: () => true,
+  },
   inspect: {
+    contextId: "history-inspect",
     icon: "activity",
     labelKey: "history.action.inspect",
     available: (entry, context) =>

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { jest } from "@jest/globals";
 
 const mockShowToast = jest.fn();
@@ -40,111 +41,7 @@ const setupDom = () => {
     <button id="download-button"><span class="button-text"></span></button>
     <button id="download-cancel"></button>
     <button id="open-history"></button>
-    <div id="history-container">
-      <div class="history-controls">
-        <div id="history-header" class="history-count-pill">
-          <i data-lucide="files"></i>
-          <span id="total-downloads">0</span>
-          <span id="total-downloads-label"></span>
-          <span id="total-download-size">0 MB</span>
-          <span id="total-download-size-label"></span>
-        </div>
-        <button id="refresh-button"></button>
-        <button id="sort-button"><i data-lucide="arrow-down-wide-narrow"></i></button>
-        <button id="clear-history"></button>
-        <button id="history-more-trigger" aria-expanded="false"></button>
-        <div id="history-more-menu" class="hidden">
-          <button id="restore-history" class="history-more-menu__item"></button>
-          <button id="history-export-json" class="history-more-menu__item"></button>
-          <button id="history-export-csv" class="history-more-menu__item"></button>
-          <button id="history-density-compact" class="history-more-menu__item"></button>
-          <button id="history-density-comfort" class="history-more-menu__item"></button>
-          <button id="toggle-all-details" class="history-more-menu__item">
-            <i data-lucide="chevron-down"></i>
-          </button>
-        </div>
-
-        <div class="history-search-filters-card">
-          <div class="history-controls-row history-controls-row--primary history-controls-row--search-filter">
-            <div class="history-search-card">
-              <div class="history-search-wrapper">
-                <i id="icon-filter-search"></i>
-                <input id="filter-input" />
-                <button id="clear-filter-input" class="hidden"></button>
-              </div>
-            </div>
-          </div>
-
-          <div class="history-controls-row history-controls-row--filters history-filters-row">
-            <div id="history-filters-card">
-              <button id="history-filters-toggle" aria-expanded="true">
-                <i data-lucide="chevron-up"></i>
-              </button>
-              <div class="history-filters-head-actions">
-                <span id="history-active-filters-count" class="hidden"></span>
-                <button
-                  id="history-reset-filters"
-                  class="history-filter-reset hidden"
-                  aria-label="Сбросить фильтры"
-                  title="Сбросить активные фильтры"
-                  data-bs-toggle="tooltip"
-                  data-bs-placement="top"
-                  data-hint="Сбросить активные фильтры"
-                  data-i18n-aria="history.filters.reset"
-                  data-i18n-title="history.filters.resetHint"
-                  data-i18n-hint="history.filters.resetHint"
-                >
-                  <i data-lucide="rotate-ccw"></i>
-                </button>
-              </div>
-              <div id="history-filters-body"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <select id="history-source-filter"></select>
-      <select id="history-status-filter">
-        <option value="all">All</option>
-        <option value="available">Available</option>
-        <option value="missing">Missing</option>
-        <option value="error">Error</option>
-      </select>
-      <select id="history-sort-key"></select>
-      <select id="history-sort-mode"></select>
-      <div id="history-bulk-bar" class="history-bulk-bar hidden">
-        <span id="history-selected-count"></span>
-        <button id="history-select-page"></button>
-        <button id="history-select-filtered"></button>
-        <button id="history-export-selected-json"></button>
-        <button id="history-export-selected-csv"></button>
-        <button id="delete-selected"></button>
-        <button id="history-clear-selection"></button>
-      </div>
-      <div id="history"></div>
-      <div id="history-empty">
-        <p id="history-empty-message"></p>
-        <button id="history-empty-reset-search" class="hidden"></button>
-      </div>
-      <div id="history-pagination" class="history-pagination" data-ui="history-pagination">
-        <div class="history-page-side history-page-side--left">
-          <button id="history-page-prev-fast"></button>
-          <button id="history-page-prev"></button>
-        </div>
-        <div class="history-page-center">
-          <span id="history-page-info"></span>
-          <select id="history-page-size">
-            <option value="4">4</option>
-            <option value="10">10</option>
-            <option value="20">20</option>
-          </select>
-        </div>
-        <div class="history-page-side history-page-side--right">
-          <button id="history-page-next"></button>
-          <button id="history-page-next-fast"></button>
-        </div>
-      </div>
-    </div>
+    ${readFileSync("templates/partials/main-view/history.njk", "utf8")}
   `;
 
   global.window.electron = {
@@ -272,7 +169,7 @@ describe("Downloader history list", () => {
     ]);
 
     expect(
-      document.querySelector("#history-header [data-lucide='files']"),
+      document.querySelector("#history-header [data-lucide='hard-drive']"),
     ).not.toBeNull();
     expect(document.getElementById("total-downloads").textContent).toBe("3");
     expect(document.getElementById("total-downloads-label").textContent).toBe(
@@ -516,7 +413,7 @@ describe("Downloader history list", () => {
       "20",
     ]);
     expect(pageSize.value).toBe("10");
-    expect(pagination.querySelector(".bk-select-wrapper")).not.toBeNull();
+    expect(pageSize.disabled).toBe(false);
   });
 
   test("preserves surviving selections when history rows are rendered again", async () => {
@@ -701,61 +598,42 @@ describe("Downloader history list", () => {
     jest.useRealTimers();
   });
 
-  test("moves secondary actions into menu", async () => {
+  test("one menu trigger per row and day separators only for date order", async () => {
     const { renderHistory } = await import("../history.js");
+    const { state } = await import("../state.js");
+    for (const key of ["size", "quality", "source", "date"]) {
+      state.currentSortKey = key;
+      renderHistory([createEntry()]);
+      expect(document.querySelectorAll(".history-group")).toHaveLength(
+        key === "date" ? 1 : 0,
+      );
+      const actions = document.querySelectorAll(".history-row > button");
+      expect(actions).toHaveLength(1);
+      expect(actions[0].getAttribute("aria-controls")).toBe("context-menu");
+    }
+  });
 
-    renderHistory([createEntry()]);
-
-    const actions = document.querySelector(".history-row__actions");
-    expect(actions).not.toBeNull();
+  test("sort headings and menu stay in sync without losing selection", async () => {
+    const { state, setHistoryData } = await import("../state.js");
+    const { renderHistory, initHistory } = await import("../history.js");
+    const entries = [createEntry()];
+    setHistoryData(entries);
+    initHistory();
+    renderHistory(entries);
+    document.querySelector(".history-row").click();
+    const size = document.querySelector('[data-history-sort="size"]');
+    size.click();
+    expect(document.getElementById("history-sort-key").value).toBe("size");
+    expect(state.currentSortKey).toBe("size");
+    renderHistory(entries);
+    expect(size.dataset.order).toBe(state.currentSortOrder);
     expect(
-      actions.querySelector(".history-row__actions-primary"),
-    ).not.toBeNull();
-    expect(
-      actions.querySelector(".history-row__actions-secondary"),
-    ).not.toBeNull();
-
-    expect(
-      actions.querySelector('[data-action="open-file"] [data-lucide="play"]'),
-    ).not.toBeNull();
-    expect(
-      actions.querySelector(
-        '[data-action="open-folder"] [data-lucide="folder-open"]',
-      ),
-    ).not.toBeNull();
-    expect(actions.querySelector('[data-action="details"]')).not.toBeNull();
-
-    const menu = actions.querySelector(".history-row__menu");
-    const menuButton = actions.querySelector(".history-row__menu-button");
-    const menuList = actions.querySelector(".history-row__menu-list");
-
-    expect(menu).not.toBeNull();
-    expect(menuButton).not.toBeNull();
-    expect(menuList).not.toBeNull();
-    expect(menuList.textContent).toContain("Проверить");
-    expect(
-      menuList.querySelector(
-        '.history-row__menu-item[data-action="inspect"] .history-row__menu-icon',
-      ),
-    ).not.toBeNull();
-    expect(
-      menuList
-        .querySelector(
-          '.history-row__menu-item[data-action="inspect"] .history-row__menu-label',
-        )
-        ?.textContent.trim(),
-    ).toBe("Проверить");
-    const deleteItem = menuList.querySelector(
-      '.history-row__menu-item[data-action="delete-entry"]',
-    );
-    expect(deleteItem?.classList.contains("history-row__delete")).toBe(true);
-    expect(
-      deleteItem?.classList.contains("history-row__menu-item--danger"),
+      document.querySelector(".history-row").classList.contains("selected"),
     ).toBe(true);
-    expect(menu.classList.contains("is-open")).toBe(false);
-
-    menuButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(menu.classList.contains("is-open")).toBe(true);
+    const flip = jest.fn();
+    document.getElementById("sort-button").addEventListener("click", flip);
+    size.click();
+    expect(flip).toHaveBeenCalledTimes(1);
   });
 
   test("opens inline media inspector inside row details and keeps only one open", async () => {
@@ -767,11 +645,9 @@ describe("Downloader history list", () => {
       createEntry({ id: "2", fileName: "Second", filePath: "/tmp/second.mp4" }),
     ]);
 
-    const menuButtons = document.querySelectorAll(".history-row__menu-button");
-    menuButtons[0].click();
     document
-      .querySelector('.history-row__menu-item[data-action="inspect"]')
-      .click();
+      .querySelector(".history-row")
+      .dispatchEvent(new Event("history:inspect"));
     await Promise.resolve();
     await Promise.resolve();
 
@@ -785,10 +661,7 @@ describe("Downloader history list", () => {
       rows[0].querySelector(".history-row-inspector-slot.hidden"),
     ).toBeNull();
 
-    menuButtons[1].click();
-    rows[1]
-      .querySelector('.history-row__menu-item[data-action="inspect"]')
-      .click();
+    rows[1].dispatchEvent(new Event("history:inspect"));
     await Promise.resolve();
     await Promise.resolve();
 
@@ -821,8 +694,8 @@ describe("Downloader history list", () => {
     expect(badges).not.toBeNull();
     expect(badges.querySelector(".history-badge--host")).not.toBeNull();
     expect(badges.querySelector(".history-badge--media")).not.toBeNull();
-    expect(row.querySelector(".history-row__summary")).not.toBeNull();
-    expect(row.querySelector(".history-row__meta")).not.toBeNull();
+    expect(row.querySelector(".history-row__compact")).not.toBeNull();
+    expect(row.querySelector(".history-format")).not.toBeNull();
     expect(row.querySelector(".history-row__size")).not.toBeNull();
   });
 
@@ -840,10 +713,12 @@ describe("Downloader history list", () => {
     const subtitleBadge = row.querySelector(".history-badge--subtitle");
     expect(subtitleBadge).not.toBeNull();
     expect(subtitleBadge.textContent).toContain("Субтитры");
-    expect(subtitleBadge.querySelector("[data-lucide='captions']")).not.toBeNull();
-    expect(subtitleBadge.querySelector(".history-badge__language").textContent).toBe(
-      "PT-BR",
-    );
+    expect(
+      subtitleBadge.querySelector("[data-lucide='captions']"),
+    ).not.toBeNull();
+    expect(
+      subtitleBadge.querySelector(".history-badge__language").textContent,
+    ).toBe("PT-BR");
     expect(row.querySelector(".history-badge--quality")).toBeNull();
   });
 
@@ -907,21 +782,9 @@ describe("Downloader history list", () => {
     expect(row.querySelector(".history-badge--error").textContent).toContain(
       "Ошибка",
     );
-    expect(
-      row.querySelector('.history-row__action[data-action="open-file"]')
-        ?.disabled,
-    ).toBe(true);
-    expect(
-      row.querySelector('.history-row__action[data-action="open-folder"]')
-        ?.disabled,
-    ).toBe(true);
-
-    const toggle = row.querySelector(".history-row__toggle");
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(toggle.classList.contains("is-open")).toBe(false);
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(toggle.classList.contains("is-open")).toBe(true);
-    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(row.querySelector(".history-row__preview-play").disabled).toBe(true);
+    row.dispatchEvent(new Event("history:details"));
+    expect(row.classList.contains("is-open")).toBe(true);
     expect(row.textContent).toContain("Нужна авторизация");
     expect(
       row.querySelector(
@@ -934,9 +797,8 @@ describe("Downloader history list", () => {
       ),
     ).not.toBeNull();
 
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(toggle.classList.contains("is-open")).toBe(false);
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    row.dispatchEvent(new Event("history:details"));
+    expect(row.classList.contains("is-open")).toBe(false);
   });
 
   test("renders explicit error history entry with error highlight", async () => {
@@ -957,48 +819,6 @@ describe("Downloader history list", () => {
     expect(row.querySelector(".history-badge--error").textContent).toContain(
       "Ошибка",
     );
-  });
-
-  test("retry from row menu scrolls to URL input and focuses it", async () => {
-    jest.useFakeTimers();
-    const { renderHistory } = await import("../history.js");
-    window.electron.invoke.mockResolvedValue(true);
-
-    renderHistory([createEntry()]);
-
-    const menuButton = document.querySelector(".history-row__menu-button");
-    menuButton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-
-    const retryItem = document.querySelector(
-      '.history-row__menu-item[data-action="retry"]',
-    );
-    const forcePreviewEvents = [];
-    document
-      .getElementById("url")
-      .addEventListener("force-preview", (event) =>
-        forcePreviewEvents.push(event),
-      );
-    retryItem.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-
-    const url = document.getElementById("url");
-
-    expect(url.value).toBe("https://example.com/watch?v=1");
-    expect(forcePreviewEvents[0]).toBeInstanceOf(CustomEvent);
-    expect(forcePreviewEvents[0].detail).toEqual({ autoOpenQuality: true });
-    expect(window.scrollTo).toHaveBeenCalledWith(
-      expect.objectContaining({
-        behavior: "smooth",
-      }),
-    );
-
-    jest.runAllTimers();
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(document.activeElement).toBe(url);
-    expect(url.selectionStart).toBe(0);
-    expect(url.selectionEnd).toBe(url.value.length);
-    jest.useRealTimers();
   });
 
   test("toggles control-deck more menu and closes on escape", async () => {
@@ -1149,12 +969,10 @@ describe("Downloader history list", () => {
 
     const badge = document.getElementById("history-active-filters-count");
     const resetBtn = document.getElementById("history-reset-filters");
-    const actions = document.querySelector(".history-filters-head-actions");
-
-    expect(actions).not.toBeNull();
-    expect(badge.parentElement).toBe(actions);
-    expect(resetBtn.parentElement).toBe(actions);
-    expect(Array.from(actions.children)).toEqual([badge, resetBtn]);
+    expect(badge.parentElement.id).toBe("history-filters-toggle");
+    expect(resetBtn.parentElement.id).toBe("history-filters-body");
+    sortKeySelect.value = "quality";
+    sortKeySelect.dispatchEvent(new Event("change", { bubbles: true }));
     expect(resetBtn.textContent.trim()).toBe("");
     expect(resetBtn.getAttribute("aria-label")).toBe("Сбросить фильтры");
     expect(resetBtn.getAttribute("data-i18n-aria")).toBe(
@@ -1183,7 +1001,6 @@ describe("Downloader history list", () => {
     expect(badge.textContent).toContain("2");
     expect(resetBtn.disabled).toBe(false);
     expect(resetBtn.classList.contains("hidden")).toBe(false);
-    expect(resetBtn.closest(".history-filters-head-actions")).toBe(actions);
     expect(resetBtn.querySelector('[data-lucide="rotate-ccw"]')).not.toBeNull();
     expect(resetBtn.getAttribute("data-hint")).toBe(
       "Сбросить активные фильтры",
@@ -1192,7 +1009,7 @@ describe("Downloader history list", () => {
     resetBtn.click();
 
     expect(sourceSelect.value).toBe("");
-    expect(sortKeySelect.value).toBe("date");
+    expect(sortKeySelect.value).toBe("quality");
     expect(sortModeSelect.value).toBe("mixed");
     expect(badge.classList.contains("hidden")).toBe(true);
     expect(resetBtn.disabled).toBe(true);
@@ -1202,11 +1019,10 @@ describe("Downloader history list", () => {
   test("renders unified search+filters card with required controls", async () => {
     const unifiedCard = document.querySelector(".history-search-filters-card");
     expect(unifiedCard).not.toBeNull();
+    expect(unifiedCard.querySelector("#history-sort-key")).not.toBeNull();
     expect(
-      unifiedCard
-        .querySelector(".history-controls-row--primary")
-        .classList.contains("history-controls-row--search-filter"),
-    ).toBe(true);
+      unifiedCard.querySelector("#history-filters-body #history-sort-key"),
+    ).toBeNull();
     expect(unifiedCard.querySelector("#filter-input")).not.toBeNull();
     expect(unifiedCard.querySelector("#history-filters-card")).not.toBeNull();
   });
@@ -1283,21 +1099,33 @@ describe("Downloader history list", () => {
     expect(getHistoryData()[1].isMissing).toBe(false);
   });
 
-  test("toggles details when clicking history row body", async () => {
+  test("single click selects, modifiers extend selection and double click opens", async () => {
     const { renderHistory } = await import("../history.js");
-
-    renderHistory([createEntry()]);
-
-    const row = document.querySelector(".history-row");
-    const details = row.querySelector(".history-row__details");
-
-    expect(details.classList.contains("is-open")).toBe(false);
-
-    row.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(details.classList.contains("is-open")).toBe(true);
-
-    row.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    expect(details.classList.contains("is-open")).toBe(false);
+    const { state } = await import("../state.js");
+    window.electron.invoke.mockResolvedValue(true);
+    renderHistory(
+      ["a", "b", "c"].map((id) =>
+        createEntry({ id, filePath: "/tmp/" + id + ".mp4" }),
+      ),
+    );
+    const rows = document.querySelectorAll(".history-row");
+    rows[0].click();
+    expect(state.selectedEntries).toEqual(["a"]);
+    expect(rows[0].classList.contains("is-open")).toBe(false);
+    rows[2].dispatchEvent(new MouseEvent("click", { shiftKey: true }));
+    expect(state.selectedEntries).toEqual(["a", "b", "c"]);
+    rows[1].dispatchEvent(new MouseEvent("click", { metaKey: true }));
+    expect(state.selectedEntries).toEqual(["a", "c"]);
+    expect(window.electron.invoke).not.toHaveBeenCalledWith(
+      "open-last-video",
+      expect.anything(),
+    );
+    rows[0].dispatchEvent(new MouseEvent("dblclick"));
+    await Promise.resolve();
+    expect(window.electron.invoke).toHaveBeenCalledWith(
+      "open-last-video",
+      "/tmp/a.mp4",
+    );
   });
 
   test("keeps toggle-all details chevron state in sync", async () => {
@@ -1504,28 +1332,31 @@ describe("Downloader history list", () => {
     expect(row.classList.contains("history-row--error")).toBe(false);
     expect(row.querySelector(".history-row__status")).not.toBeNull();
     expect(row.querySelector(".history-badge--missing").textContent).toContain(
-      "удал",
+      "Удалён",
     );
-    expect(row.querySelector('[data-action="open-file"]').disabled).toBe(true);
-    expect(row.querySelector('[data-action="open-folder"]').disabled).toBe(
-      true,
+    expect(row.querySelector(".history-row__preview-play").disabled).toBe(true);
+    row.dispatchEvent(new MouseEvent("dblclick"));
+    expect(window.electron.invoke).not.toHaveBeenCalledWith(
+      "open-last-video",
+      expect.anything(),
     );
   });
 
-  test("collapses and expands filters with persisted state", async () => {
+  test("filters start closed and Escape restores focus", async () => {
     const { initHistory } = await import("../history.js");
     const toggle = document.getElementById("history-filters-toggle");
     const body = document.getElementById("history-filters-body");
-
     initHistory();
-    expect(body.hidden).toBe(false);
-
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(body.hidden).toBe(true);
-    expect(localStorage.getItem("historyFiltersCollapsed")).toBe("1");
-
-    toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    toggle.click();
     expect(body.hidden).toBe(false);
-    expect(localStorage.getItem("historyFiltersCollapsed")).toBe("0");
+    body.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(body.hidden).toBe(true);
+    expect(document.activeElement).toBe(toggle);
+    toggle.click();
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(body.hidden).toBe(true);
   });
 });

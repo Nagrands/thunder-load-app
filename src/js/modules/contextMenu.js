@@ -49,6 +49,7 @@ import {
  * Текущий выбранный элемент истории
  */
 let currentLogEntry = null;
+let menuRequest = 0;
 let contextMenuInitialized = false;
 const HISTORY_ENTRY_UNDO_MS = 8000;
 const HISTORY_PREVIEW_CLEANUP_MS = 8500;
@@ -138,24 +139,31 @@ async function showContextMenu(event, logEntry) {
       ? document.activeElement
       : null;
 
-  // Снимаем выделение с предыдущего выбранного лога, если он есть
-  if (currentLogEntry) {
-    currentLogEntry.classList.remove("selected");
-  }
-
-  // Устанавливаем текущий лог как выбранный
+  if (currentLogEntry && currentLogEntry !== logEntry) hideContextMenu(false);
+  const request = ++menuRequest;
   currentLogEntry = logEntry;
-  currentLogEntry.classList.add("selected");
-
-  // Проверяем доступность файла
-  const { filePath } = getEntryData(currentLogEntry);
-  console.log(`Путь к файлу: ${filePath}`);
-  let fileExists = false;
-  if (filePath) {
-    fileExists = await window.electron.invoke("check-file-exists", filePath);
-    console.log(`Файл существует: ${fileExists}`);
+  if (!logEntry.classList.contains("selected")) {
+    logEntry.querySelector(".history-row__main")?.click();
   }
-
+  const trigger = logEntry.querySelector(".history-row__menu-button");
+  trigger?.setAttribute("aria-expanded", "true");
+  const { filePath } = getEntryData(logEntry);
+  let fileExists = false;
+  if (filePath && !logEntry.matches(".missing, .history-row--error")) {
+    try {
+      fileExists = await window.electron.invoke("check-file-exists", filePath);
+    } catch (error) {
+      console.warn("History file check failed", error);
+    }
+  }
+  if (request !== menuRequest || !logEntry.isConnected) return;
+  const details = contextMenu.querySelector("#history-details .cm-title");
+  if (details) {
+    details.dataset.i18n = logEntry.classList.contains("is-open")
+      ? "history.details.collapse"
+      : "history.details.expand";
+    details.textContent = t(details.dataset.i18n);
+  }
   const entry = getEntryData(currentLogEntry);
   const titleElement = contextMenu.querySelector("#context-menu-title");
   if (titleElement) {
@@ -179,7 +187,11 @@ async function showContextMenu(event, logEntry) {
 
   // Меню закреплено относительно viewport, поэтому используем client-координаты.
   // Это не позволяет прокрутке body повторно смещать меню.
-  const { clientX: clickX, clientY: clickY } = event;
+  const rect = trigger?.getBoundingClientRect();
+  const anchored =
+    trigger && (event.type === "click" || !(event.clientX || event.clientY));
+  const clickX = anchored ? rect.right : event.clientX;
+  const clickY = anchored ? rect.bottom + 4 : event.clientY;
 
   // Получаем размеры и границы контекстного меню
   contextMenu.style.display = "block"; // Временно показываем, чтобы получить размеры
@@ -197,7 +209,10 @@ async function showContextMenu(event, logEntry) {
     windowHeight - menuHeight - CONTEXT_MENU_VIEWPORT_MARGIN,
   );
   const adjustedX = Math.min(
-    Math.max(clickX, CONTEXT_MENU_VIEWPORT_MARGIN),
+    Math.max(
+      anchored ? clickX - menuWidth : clickX,
+      CONTEXT_MENU_VIEWPORT_MARGIN,
+    ),
     maxX,
   );
   const adjustedY = Math.min(
@@ -215,18 +230,18 @@ async function showContextMenu(event, logEntry) {
 /**
  * Функция для скрытия контекстного меню
  */
-function hideContextMenu() {
+function hideContextMenu(restoreFocus = true) {
   if (!contextMenu) return;
+  menuRequest++;
   contextMenu.style.display = "none";
+  const trigger = currentLogEntry?.querySelector(".history-row__menu-button");
+  trigger?.setAttribute("aria-expanded", "false");
+  if (!restoreFocus) return;
   const focusTarget = currentLogEntry?.isConnected
-    ? currentLogEntry
+    ? trigger || currentLogEntry
     : lastFocusedElement?.isConnected
       ? lastFocusedElement
       : null;
-
-  if (currentLogEntry) {
-    currentLogEntry.classList.remove("selected");
-  }
   if (focusTarget) {
     if (
       focusTarget === currentLogEntry &&
@@ -256,6 +271,12 @@ async function handleContextMenuClick(event) {
 
   try {
     switch (action) {
+      case "details":
+      case "inspect":
+        hideContextMenu();
+        menuAlreadyHidden = true;
+        currentLogEntry.dispatchEvent(new Event("history:" + action));
+        break;
       case "open-file":
         await handleOpenVideo(filePath);
         break;
@@ -627,15 +648,8 @@ async function handleDeleteFile(logEntry) {
       if (textEl) {
         textEl.removeAttribute("data-filepath");
       }
-      logEntry
-        .querySelectorAll(".history-row__action, .open-folder-btn")
-        .forEach((btn) => {
-          if (btn.dataset.action === "retry") return;
-          if (btn.classList.contains("history-row__delete")) return;
-          btn.disabled = true;
-          btn.setAttribute("aria-disabled", "true");
-        });
       await markDeletedFileAsMissing(logEntry, filePath);
+      sortHistory(state.currentSortOrder);
       showToast(`Файл успешно удалён: ${fileName}.`, "success");
     } else {
       // В случае, если delete-file вернул false или другую неудачную индикацию
@@ -705,37 +719,30 @@ function initContextMenu() {
     { capture: true },
   );
 
-  if (history) {
-    history.addEventListener("click", async (event) => {
-      const logEntry = event.target.closest(".log-entry");
-      if (!logEntry) return;
-
-      try {
-        const data = getEntryData(logEntry);
-        if (event.target.matches(".log-entry img")) {
-          const url = data.sourceUrl;
-          if (url) {
-            await window.electron.invoke("open-external-link", url);
-          }
-        } else {
-          const filePath = data.filePath;
-          if (filePath) {
-            await window.electron.invoke("open-last-video", filePath);
-          }
-        }
-      } catch (error) {
-        console.error("Error handling history click:", error);
-        showToast("Ошибка при обработке клика по истории.", "error");
-      }
-    });
-  }
+  historyRoot.addEventListener("click", (event) => {
+    const button = event.target.closest(".history-row__menu-button");
+    if (!button) return;
+    if (button.getAttribute("aria-expanded") === "true") {
+      hideContextMenu();
+      return;
+    }
+    void showContextMenu(event, button.closest(".log-entry"));
+  });
 
   registerDismissibleOverlay({
     id: "history-context-menu",
     panel: contextMenu,
-    isOpen: () => contextMenu.style.display === "block",
+    isOpen: () =>
+      contextMenu.style.display === "block" ||
+      Boolean(
+        currentLogEntry?.querySelector(
+          '.history-row__menu-button[aria-expanded="true"]',
+        ),
+      ),
     close: hideContextMenu,
-    isInsideEvent: (target) => contextMenu.contains(target),
+    isInsideEvent: (target) =>
+      contextMenu.contains(target) ||
+      Boolean(target.closest(".history-row__menu-button")),
   });
 
   // Обработчик кликов по контекстному меню

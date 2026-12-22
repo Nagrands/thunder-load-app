@@ -13,9 +13,6 @@ const replaceHistoryRow = ({
     replacement
       .querySelector(".history-row__details")
       ?.classList.add("is-open");
-    const toggle = replacement.querySelector(".history-row__toggle");
-    toggle?.classList.add("is-open");
-    toggle?.setAttribute("aria-expanded", "true");
   }
   currentRow.replaceWith(replacement);
   afterReplace(replacement);

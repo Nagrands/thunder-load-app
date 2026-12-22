@@ -64,6 +64,7 @@ const setupDom = () => {
       <button id="toggle-all-details"></button>
       <div id="history">
         <div class="log-entry" data-id="42" data-filepath="/tmp/test.mp4">
+          <button class="history-row__menu-button"></button>
           <div class="text" data-filename="Test file" data-url="https://example.com/video"></div>
         </div>
       </div>
@@ -154,6 +155,22 @@ describe("context menu UI", () => {
 
     expect(document.getElementById("context-menu").style.display).toBe("block");
     expect(document.activeElement).toBe(document.getElementById("open-video"));
+  });
+
+  test("ellipsis opens the same menu and preserves selection after closing", async () => {
+    const { initContextMenu } = await import("../contextMenu.js");
+    initContextMenu();
+    const row = document.querySelector(".log-entry");
+    row.classList.add("selected","missing");
+    const trigger = row.querySelector(".history-row__menu-button");
+    trigger.click();
+    await flush();
+    expect(document.getElementById("open-video").hidden).toBe(true);
+    expect(document.getElementById("retry-download").hidden).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    trigger.click();
+    expect(row.classList.contains("selected")).toBe(true);
+    expect(document.activeElement).toBe(trigger);
   });
 
   test("positions the menu from viewport coordinates when body is scrolled", async () => {

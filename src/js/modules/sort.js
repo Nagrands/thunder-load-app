@@ -4,16 +4,13 @@ import { initTooltips } from "./tooltipInitializer.js";
 import { state } from "./state.js";
 import { sortButton } from "./domElements.js";
 import { filterAndSortHistory } from "./filterAndSortHistory.js"; // или ./filterAndSortHistory.js
-import { clearHistorySelection } from "./history.js";
 import { t } from "./i18n.js";
 
 /**
  * Обработчик клика на кнопку сортировки
  */
 function handleSortButtonClick() {
-  // ✅ Сброс выбранных записей при сортировке
-  clearHistorySelection();
-
+  state.historyPage = 1;
   state.currentSortOrder = state.currentSortOrder === "asc" ? "desc" : "asc";
   localStorage.setItem("currentSortOrder", state.currentSortOrder);
 

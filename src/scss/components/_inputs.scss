@@ -4,46 +4,6 @@
 
 /* ========== Стили для полей ввода ========== */
 
-#filter-input {
-  @include mixins.input-base(
-    var(--spacing-small) 35px var(--spacing-small) 45px
-  );
-  color: var(--color-accent);
-  transition:
-    background-color var(--transition-duration),
-    color var(--transition-duration);
-
-  &:focus {
-    color: var(--color-highlight);
-    transition: var(--transition-duration);
-  }
-
-  &::placeholder {
-    color: var(--color-quality);
-    font-style: italic;
-  }
-
-  $icon-buttons: (
-    clear-filter-input: 10px,
-    sort-button: 130px,
-    refresh-button: 90px,
-    clear-history: 50px,
-    delete-selected: 50px,
-    history-header: 10px,
-  );
-
-  @each $id, $width in $icon-buttons {
-    ~ ##{$id} {
-      @include mixins.icon-button-base($width);
-    }
-  }
-}
-
-#history-header {
-  cursor: default;
-  color: #8aa0bf !important;
-}
-
 .url-input-wrapper {
   position: relative;
   width: 100%;

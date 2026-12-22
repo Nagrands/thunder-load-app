@@ -10,8 +10,6 @@ import {
   totalDownloads,
   filterInput,
   openHistoryButton,
-  urlInput,
-  downloadButton,
   toggleAllDetailsButton,
 } from "../../domElements.js";
 import {
@@ -26,14 +24,12 @@ import { updateIcon } from "../../iconUpdater.js";
 import { showToast } from "../../toast.js";
 import { filterAndSortHistory } from "../../filterAndSortHistory.js";
 import { normalizeEntry } from "../../normalizeEntry.js";
-import { handleDeleteEntry } from "../../contextMenu.js";
 import {
   initTooltips,
   disposeAllTooltips,
   refreshTooltip,
 } from "../../tooltipInitializer.js";
 import { getLanguage, t } from "../../i18n.js";
-import { focusUrlInputAfterRetry } from "../../retryFocus.js";
 import { formatDownloadHistoryReason } from "../../downloadErrorUi.js";
 import { getVideoPreview } from "../../videoInfoBroker.js";
 import {
@@ -42,10 +38,7 @@ import {
   saveHistoryEntries,
   unwrapHistoryEntries,
 } from "./repositoryClient.js";
-import {
-  getHistoryCommand,
-  isHistoryCommandAvailable,
-} from "./commandRegistry.js";
+import { isHistoryCommandAvailable } from "./commandRegistry.js";
 import { replaceHistoryRow } from "./renderer.js";
 import { createHistoryInspector } from "./previewInspector.js";
 import {
@@ -100,13 +93,6 @@ let historyDensityButtons = {
   compact: null,
   comfort: null,
 };
-let historySelectUIs = {
-  source: null,
-  status: null,
-  pageSize: null,
-  sortKey: null,
-  sortMode: null,
-};
 let lastPaginationMeta = {
   page: state.historyPage || 1,
   totalPages: 1,
@@ -115,16 +101,13 @@ let lastPaginationMeta = {
 };
 let lastRenderedFiltered = [];
 let lastRenderedPageEntries = [];
-let historyTruncationBound = false;
-let historyTruncationResizeTimer = null;
+let selectionAnchor;
 let historyVisibilityTimer = null;
-let historyMenuBound = false;
 let historyMoreMenuBound = false;
 let historyMoreTriggerButton = null;
 let historyMoreMenu = null;
 let historyFiltersToggleButton = null;
 let historyFiltersBody = null;
-let historyFiltersCollapsed = false;
 let historySearchClearBound = false;
 let historyLoadPromise = null;
 let historyUpdateTimer = null;
@@ -138,8 +121,6 @@ let downloadsHistoryLiveRoot = null;
 let latestHistoryCount = null;
 let unreadHistoryEntries = 0;
 const pendingLocalHistoryAdds = new Set();
-
-const HISTORY_FILTERS_COLLAPSED_KEY = "historyFiltersCollapsed";
 
 const pluralize = (value, [one, few, many]) => {
   const n = Math.abs(Number(value)) || 0;
@@ -165,7 +146,9 @@ function syncDownloadsHistoryButton(count = latestHistoryCount ?? 0) {
     downloadsHistoryNewRoot = document.getElementById("downloads-history-new");
   }
   if (!downloadsHistoryLiveRoot?.isConnected) {
-    downloadsHistoryLiveRoot = document.getElementById("downloads-history-live");
+    downloadsHistoryLiveRoot = document.getElementById(
+      "downloads-history-live",
+    );
   }
 
   const normalizedCount = Math.max(0, Number(count) || 0);
@@ -363,15 +346,12 @@ const getHistoryActiveFiltersCount = () => {
     historySourceFilterSelect?.value ?? state.historySourceFilter ?? "";
   const statusValue =
     historyStatusFilterSelect?.value ?? state.historyStatusFilter ?? "all";
-  const sortKeyValue =
-    historySortKeySelect?.value ?? state.currentSortKey ?? "date";
   const sortModeValue =
     historySortModeSelect?.value ?? state.currentSortMode ?? "mixed";
 
   let count = 0;
   if (sourceValue !== HISTORY_FILTER_DEFAULTS.source) count += 1;
   if (statusValue !== HISTORY_FILTER_DEFAULTS.status) count += 1;
-  if (sortKeyValue !== HISTORY_FILTER_DEFAULTS.sortKey) count += 1;
   if (sortModeValue !== HISTORY_FILTER_DEFAULTS.sortMode) count += 1;
   return count;
 };
@@ -388,9 +368,7 @@ const updateHistoryActiveFiltersUi = () => {
     historyActiveFiltersCount.classList.add("hidden");
     return;
   }
-  historyActiveFiltersCount.textContent = t("history.filters.activeCount", {
-    count,
-  });
+  historyActiveFiltersCount.textContent = String(count);
   historyActiveFiltersCount.classList.remove("hidden");
 };
 
@@ -411,16 +389,12 @@ const resetHistoryFilters = () => {
     historyStatusFilterSelect,
     HISTORY_FILTER_DEFAULTS.status,
   );
-  const sortKeyChanged = applySelectValue(
-    historySortKeySelect,
-    HISTORY_FILTER_DEFAULTS.sortKey,
-  );
   const sortModeChanged = applySelectValue(
     historySortModeSelect,
     HISTORY_FILTER_DEFAULTS.sortMode,
   );
 
-  if (!sourceChanged && !statusChanged && !sortKeyChanged && !sortModeChanged) {
+  if (!sourceChanged && !statusChanged && !sortModeChanged) {
     updateHistoryActiveFiltersUi();
   }
 };
@@ -428,27 +402,22 @@ const resetHistoryFilters = () => {
 const syncHistorySelectValues = () => {
   if (historySourceFilterSelect) {
     historySourceFilterSelect.value = state.historySourceFilter || "";
-    historySelectUIs.source?.updateLabel?.();
   }
   if (historyStatusFilterSelect) {
     historyStatusFilterSelect.value = state.historyStatusFilter || "all";
-    historySelectUIs.status?.updateLabel?.();
   }
   if (paginationSize) {
     paginationSize.value = String(
       state.historyPageSize || HISTORY_PAGE_SIZES[0],
     );
-    historySelectUIs.pageSize?.updateLabel?.();
   }
   if (historySortKeySelect) {
     historySortKeySelect.value =
       state.currentSortKey || HISTORY_FILTER_DEFAULTS.sortKey;
-    historySelectUIs.sortKey?.updateLabel?.();
   }
   if (historySortModeSelect) {
     historySortModeSelect.value =
       state.currentSortMode || HISTORY_FILTER_DEFAULTS.sortMode;
-    historySelectUIs.sortMode?.updateLabel?.();
   }
   updateHistoryActiveFiltersUi();
 };
@@ -526,7 +495,9 @@ async function focusHistoryEntryFromSidebar(id) {
 
   const activeTab = document.querySelector(".group-menu .menu-item.active");
   if (activeTab?.dataset?.menu !== "download") {
-    document.querySelector('.group-menu .menu-item[data-menu="download"]')?.click();
+    document
+      .querySelector('.group-menu .menu-item[data-menu="download"]')
+      ?.click();
   }
 
   if (!state.historyVisible) {
@@ -558,13 +529,11 @@ async function focusHistoryEntryFromSidebar(id) {
   if (historySortModeSelect) {
     historySortModeSelect.value = HISTORY_FILTER_DEFAULTS.sortMode;
   }
-  historySelectUIs.source?.updateLabel?.();
-  historySelectUIs.status?.updateLabel?.();
-  historySelectUIs.sortMode?.updateLabel?.();
   try {
     localStorage.removeItem("lastSearch");
     localStorage.removeItem("historySourceFilter");
     localStorage.removeItem("historyStatusFilter");
+    state.historyPage = 1;
     localStorage.setItem("currentSortMode", HISTORY_FILTER_DEFAULTS.sortMode);
   } catch {}
   updateSearchClearButtonVisibility();
@@ -629,10 +598,6 @@ function ensurePaginationElements() {
   paginationNextFast = paginationRoot.querySelector("#history-page-next-fast");
   paginationInfo = paginationRoot.querySelector("#history-page-info");
   paginationSize = paginationRoot.querySelector("#history-page-size");
-  if (!historySelectUIs.pageSize) {
-    historySelectUIs.pageSize = enhanceSelect(paginationSize);
-  }
-
   if (paginationRoot.dataset.bound !== "true") {
     paginationPrev?.addEventListener("click", () =>
       goToPage(state.historyPage - 1),
@@ -705,8 +670,6 @@ function updatePaginationControls(meta) {
   }
   if (paginationSize) {
     paginationSize.value = String(meta.pageSize);
-    historySelectUIs.pageSize?.rebuild?.();
-    historySelectUIs.pageSize?.updateLabel?.();
   }
 
   if (paginationRoot) {
@@ -718,156 +681,6 @@ function ensureHistoryEmptyElement() {
   if (!historyEmptyRoot || !historyEmptyRoot.isConnected) {
     historyEmptyRoot = document.getElementById("history-empty");
   }
-}
-
-// Универсальный кастомный селект (общий стиль с Backup)
-function enhanceSelect(selectEl) {
-  if (!selectEl || selectEl.dataset.enhanced === "true") return null;
-  selectEl.dataset.enhanced = "true";
-
-  const wrapper = document.createElement("div");
-  wrapper.className = "bk-select-wrapper";
-
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "bk-select-trigger";
-  const labelEl = document.createElement("span");
-  labelEl.className = "bk-select-label";
-  let labelIcon = document.createElement("i");
-  labelIcon.className = "bk-select-label-icon";
-  const labelText = document.createElement("span");
-  labelText.className = "bk-select-label-text";
-  labelEl.append(labelIcon, labelText);
-  const icon = document.createElement("i");
-  icon.setAttribute("data-lucide", "chevron-down");
-  trigger.append(labelEl, icon);
-
-  const menu = document.createElement("div");
-  menu.className = "bk-select-menu";
-  menu.hidden = true;
-
-  const applyIcon = (iconEl, iconValue = "") => {
-    let node = iconEl;
-    if (!node || node.tagName?.toLowerCase() !== "i") {
-      const replacement = document.createElement("i");
-      replacement.className = "bk-select-option-icon";
-      if (node?.parentNode) {
-        node.parentNode.replaceChild(replacement, node);
-      } else {
-        labelEl.insertBefore(replacement, labelText);
-      }
-      node = replacement;
-    }
-    node.className = "bk-select-option-icon";
-    node.style.display = "none";
-    node.textContent = "";
-    node.removeAttribute("data-lucide");
-
-    if (!iconValue) return node;
-
-    if (iconValue.startsWith("lucide:")) {
-      const lucideIcon = iconValue.slice("lucide:".length).trim();
-      if (!lucideIcon) return node;
-      node.setAttribute("data-lucide", lucideIcon);
-      node.style.display = "";
-      return node;
-    }
-
-    node.className = `bk-select-option-icon ${iconValue}`;
-    node.style.display = "";
-    return node;
-  };
-
-  const updateLabel = () => {
-    const opt =
-      selectEl.selectedOptions && selectEl.selectedOptions[0]
-        ? selectEl.selectedOptions[0]
-        : selectEl.options[selectEl.selectedIndex];
-    const currentIconNode =
-      labelEl.querySelector(".bk-select-label-icon") ||
-      labelEl.firstElementChild;
-    labelIcon = applyIcon(currentIconNode, opt?.dataset?.icon || "");
-    labelIcon.classList.add("bk-select-label-icon");
-    labelText.textContent = opt ? opt.textContent : "";
-    menu
-      .querySelectorAll(".bk-select-option")
-      .forEach((item) =>
-        item.classList.toggle(
-          "is-active",
-          item.dataset.value === selectEl.value,
-        ),
-      );
-    refreshHistoryLucideIcons();
-  };
-
-  const rebuild = () => {
-    menu.innerHTML = "";
-    Array.from(selectEl.options).forEach((opt) => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.className = "bk-select-option";
-      item.dataset.value = opt.value;
-      const itemIcon = document.createElement("i");
-      applyIcon(itemIcon, opt.dataset.icon || "");
-      const itemText = document.createElement("span");
-      itemText.className = "bk-select-option-text";
-      itemText.textContent = opt.textContent;
-      item.append(itemIcon, itemText);
-      item.addEventListener("click", () => {
-        if (selectEl.value !== opt.value) {
-          selectEl.value = opt.value;
-          selectEl.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        updateLabel();
-        menu.hidden = true;
-        wrapper.classList.remove("is-open");
-      });
-      menu.appendChild(item);
-    });
-    updateLabel();
-    refreshHistoryLucideIcons();
-  };
-
-  const closeAll = (e) => {
-    if (e && wrapper.contains(e.target)) return;
-    menu.hidden = true;
-    wrapper.classList.remove("is-open");
-  };
-
-  trigger.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = menu.hidden;
-    document
-      .querySelectorAll(".bk-select-wrapper.is-open .bk-select-menu")
-      .forEach((m) => {
-        m.hidden = true;
-        m.parentElement?.classList.remove("is-open");
-      });
-    if (willOpen) {
-      menu.hidden = false;
-      wrapper.classList.add("is-open");
-    } else {
-      closeAll();
-    }
-  });
-
-  document.addEventListener("mousedown", closeAll);
-  document.addEventListener("focusin", closeAll);
-  trigger.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAll();
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      menu.hidden = false;
-      wrapper.classList.add("is-open");
-    }
-  });
-
-  selectEl.classList.add("bk-select-hidden");
-  selectEl.parentNode.insertBefore(wrapper, selectEl);
-  wrapper.append(trigger, selectEl, menu);
-  rebuild();
-
-  return { rebuild, updateLabel };
 }
 
 function ensureHistoryControlElements() {
@@ -959,18 +772,6 @@ function ensureHistoryControlElements() {
     historyFiltersBody = document.getElementById("history-filters-body");
   }
 
-  if (!historySelectUIs.source) {
-    historySelectUIs.source = enhanceSelect(historySourceFilterSelect);
-  }
-  if (!historySelectUIs.status) {
-    historySelectUIs.status = enhanceSelect(historyStatusFilterSelect);
-  }
-  if (!historySelectUIs.sortKey) {
-    historySelectUIs.sortKey = enhanceSelect(historySortKeySelect);
-  }
-  if (!historySelectUIs.sortMode) {
-    historySelectUIs.sortMode = enhanceSelect(historySortModeSelect);
-  }
   updateHistoryActiveFiltersUi();
 }
 
@@ -990,39 +791,27 @@ function bindHistorySearchClearVisibility() {
   updateSearchClearButtonVisibility();
 }
 
-function applyHistoryFiltersState() {
-  const card = document.getElementById("history-filters-card");
-  const toggleIcon = historyFiltersToggleButton?.querySelector("[data-lucide]");
-  if (!historyFiltersBody || !historyFiltersToggleButton || !card) return;
-
-  historyFiltersBody.hidden = historyFiltersCollapsed;
-  historyFiltersToggleButton.setAttribute(
-    "aria-expanded",
-    historyFiltersCollapsed ? "false" : "true",
-  );
-  card.classList.toggle("is-collapsed", historyFiltersCollapsed);
-  if (toggleIcon) {
-    toggleIcon.setAttribute(
-      "data-lucide",
-      historyFiltersCollapsed ? "chevron-down" : "chevron-up",
-    );
-  }
-  refreshHistoryLucideIcons();
-}
-
 function bindHistoryFiltersToggle() {
-  if (!historyFiltersToggleButton) return;
-  if (historyFiltersToggleButton.dataset.bound === "1") return;
-  historyFiltersToggleButton.dataset.bound = "1";
-  historyFiltersToggleButton.addEventListener("click", () => {
-    historyFiltersCollapsed = !historyFiltersCollapsed;
-    try {
-      localStorage.setItem(
-        HISTORY_FILTERS_COLLAPSED_KEY,
-        historyFiltersCollapsed ? "1" : "0",
-      );
-    } catch {}
-    applyHistoryFiltersState();
+  const button = historyFiltersToggleButton;
+  const panel = historyFiltersBody;
+  if (!button || !panel || button.dataset.bound) return;
+  button.dataset.bound = "1";
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  };
+  setOpen(false);
+  button.addEventListener("click", () => setOpen(panel.hidden));
+  const dismiss = ({ target }) => {
+    if (!panel.contains(target) && !button.contains(target)) setOpen(false);
+  };
+  document.addEventListener("pointerdown", dismiss, true);
+  document.addEventListener("focusin", dismiss);
+  historyContainer?.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || panel.hidden) return;
+    event.preventDefault();
+    setOpen(false);
+    button.focus();
   });
 }
 
@@ -1137,12 +926,11 @@ function buildFilterOptions(entries = []) {
 
   const applyOptions = (select, values, placeholder) => {
     if (!select) return;
-    const current = select.value;
+    const current = state.historySourceFilter || select.value;
     select.innerHTML = "";
     const base = document.createElement("option");
     base.value = "";
     base.textContent = placeholder;
-    base.dataset.icon = "lucide:globe";
     select.appendChild(base);
     Array.from(values)
       .sort((a, b) => a.localeCompare(b))
@@ -1150,26 +938,15 @@ function buildFilterOptions(entries = []) {
         const opt = document.createElement("option");
         opt.value = value;
         opt.textContent = value;
-        opt.dataset.icon = `lucide:${getSourceIconClass(`https://${value}`) || "globe"}`;
         select.appendChild(opt);
       });
     if (current && !values.has(current)) {
       const opt = document.createElement("option");
       opt.value = current;
       opt.textContent = current;
-      opt.dataset.icon = `lucide:${getSourceIconClass(`https://${current}`) || "globe"}`;
       select.appendChild(opt);
     }
     select.value = current || "";
-
-    const ui =
-      select === historySourceFilterSelect
-        ? historySelectUIs.source
-        : select === paginationSize
-          ? historySelectUIs.pageSize
-          : null;
-    ui?.rebuild?.();
-    ui?.updateLabel?.();
   };
 
   applyOptions(
@@ -1279,19 +1056,10 @@ function createHistoryGroupElement(entry, groupKey = "unknown", count = 0) {
   const left = `<span class="history-group__title">${escapeHtml(getDayLabel(entryDate))}</span>`;
   const countLabel =
     count > 0 ? `<span class="history-group__count">${count}</span>` : "";
-  const sourceLabel = formatSourceLabel(entry.sourceUrl);
-  const sourceIcon = getSourceIconClass(entry.sourceUrl);
-  const source =
-    state.currentSortKey === "source"
-      ? `<span class="history-group__source">${
-          sourceIcon ? `<i data-lucide="${sourceIcon}"></i>` : ""
-        }${escapeHtml(sourceLabel)}</span>`
-      : "";
   group.innerHTML = `
     <div class="history-group__left">
       ${left}
       ${countLabel}
-      ${source}
     </div>
     <span class="history-group__line" aria-hidden="true"></span>
     <button
@@ -1460,17 +1228,8 @@ function toggleAllHistoryDetails(forceState = null) {
 
   rows.forEach((row) => {
     const details = row.querySelector(".history-row__details");
-    const toggle = row.querySelector(".history-row__toggle");
-    if (!details || !toggle) return;
     row.classList.toggle("is-open", shouldOpen);
-    details.classList.toggle("is-open", shouldOpen);
-    toggle.classList.toggle("is-open", shouldOpen);
-    toggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-    const label = shouldOpen
-      ? t("history.details.collapse")
-      : t("history.details.expand");
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
+    details?.classList.toggle("is-open", shouldOpen);
   });
 
   if (toggleAllDetailsButton) {
@@ -1486,16 +1245,6 @@ function toggleAllHistoryDetails(forceState = null) {
   try {
     localStorage.setItem("historyDetailsExpanded", String(shouldOpen));
   } catch {}
-}
-
-function updateTitleTruncation() {
-  const rows = document.querySelectorAll(".history-row");
-  rows.forEach((row) => {
-    const name = row.querySelector(".history-row__name");
-    if (!name) return;
-    const isTruncated = name.scrollWidth > name.clientWidth + 1;
-    row.classList.toggle("is-title-truncated", isTruncated);
-  });
 }
 
 function updateToggleAllButtonState() {
@@ -1517,26 +1266,6 @@ function updateToggleAllButtonState() {
   toggleAllDetailsButton.setAttribute("aria-label", label);
   toggleAllDetailsButton.setAttribute("data-hint", label);
   toggleAllDetailsButton.title = label;
-  state.historyDetailsExpanded = allOpen;
-  try {
-    localStorage.setItem("historyDetailsExpanded", String(allOpen));
-  } catch {}
-}
-
-function closeAllHistoryMenus(except = null) {
-  document.querySelectorAll(".history-row__menu.is-open").forEach((menu) => {
-    if (except && menu === except) return;
-    menu.classList.remove("is-open");
-    menu.classList.remove("is-open-up");
-    const trigger = menu.querySelector(".history-row__menu-button");
-    if (trigger) trigger.setAttribute("aria-expanded", "false");
-    const menuList = menu.querySelector(".history-row__menu-list");
-    if (menuList) {
-      menuList.style.visibility = "";
-    }
-    const row = menu.closest(".history-row");
-    if (row) row.classList.remove("is-menu-open");
-  });
 }
 
 function closeHistoryMoreMenu() {
@@ -1595,18 +1324,6 @@ function bindHistoryMoreMenu() {
   });
 }
 
-function bindHistoryMenuClose() {
-  if (historyMenuBound) return;
-  historyMenuBound = true;
-  document.addEventListener("click", (event) => {
-    if (event.target.closest(".history-row__menu")) return;
-    closeAllHistoryMenus();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeAllHistoryMenus();
-  });
-}
-
 const detectHost = (url = "") => {
   if (!url) return "";
   try {
@@ -1635,28 +1352,6 @@ const formatSourceLabel = (url = "") => {
   if (map.has(host)) return map.get(host);
   const main = host.split(".")[0] || host;
   return main.charAt(0).toUpperCase() + main.slice(1);
-};
-
-const getSourceIconClass = (url = "") => {
-  const host = detectHost(url);
-  if (!host) return "";
-  if (
-    host === "youtube.com" ||
-    host === "youtu.be" ||
-    host === "music.youtube.com"
-  ) {
-    return "play-circle";
-  }
-  if (host === "twitch.tv") return "tv";
-  if (host === "vkvideo.ru" || host === "vk.com") return "badge-russian-ruble";
-  if (
-    host === "reddit.com" ||
-    host === "old.reddit.com" ||
-    host === "redd.it"
-  ) {
-    return "message-circle";
-  }
-  return "";
 };
 
 const isAudioEntry = (entry) => {
@@ -2085,31 +1780,6 @@ async function inspectHistoryCardFile(
   await historyInspector.inspect(entry, { root, trigger, ensureVisible });
 }
 
-function retryHistoryCardDownload(entry) {
-  if (!entry?.sourceUrl || !urlInput || !downloadButton) {
-    showToast(t("history.toast.retryUnavailable"), "warning");
-    return;
-  }
-  urlInput.value = entry.sourceUrl;
-  try {
-    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
-    urlInput.dispatchEvent(
-      new CustomEvent("force-preview", {
-        detail: { autoOpenQuality: true },
-      }),
-    );
-  } catch (_) {}
-  updateButtonState();
-  downloadButton.classList.add("active");
-  focusUrlInputAfterRetry();
-  showToast(
-    t("history.toast.retryStart", {
-      name: entry.fileName || entry.sourceUrl,
-    }),
-    "info",
-  );
-}
-
 function markEntryMissing(entry) {
   if (!entry) return;
   const id = entry.id?.toString?.() || "";
@@ -2147,9 +1817,7 @@ function markEntryMissing(entry) {
       currentRow,
       entry: updatedEntry,
       createRow: createLogEntry,
-      afterReplace: (replacement) => {
-        attachDeleteListeners(replacement);
-        updateTitleTruncation();
+      afterReplace: () => {
         updateToggleAllButtonState();
         updateGroupSelectionLabels();
         refreshHistoryLucideIcons();
@@ -2205,52 +1873,39 @@ function createLogEntry(entry, groupKey = "unknown") {
 
   const checkboxId = `history-select-${entry.id || ""}`;
 
-  const selectWrap = document.createElement("label");
-  selectWrap.className = "history-row__select";
-  selectWrap.setAttribute("for", checkboxId);
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.className = "history-row__checkbox";
   checkbox.id = checkboxId;
-  checkbox.dataset.id = entry.id || "";
-  checkbox.dataset.groupKey = groupKey;
-  const isSelected = state.selectedEntries.includes(entry.id?.toString() || "");
+  checkbox.setAttribute(
+    "aria-label",
+    entry.fileName || t("history.file.untitled"),
+  );
+  checkbox.dataset.id = String(entry.id);
+  const isSelected = state.selectedEntries.includes(String(entry.id));
   checkbox.checked = isSelected;
-  const checkboxUi = document.createElement("span");
-  checkboxUi.className = "history-row__checkbox-ui";
-  selectWrap.append(checkbox, checkboxUi);
 
   const main = document.createElement("div");
   main.className = "history-row__main";
 
-  const thumb = document.createElement("button");
-  thumb.type = "button";
-  thumb.className = `history-row__thumb${hasPreview ? "" : " is-placeholder"}`;
-  thumb.setAttribute("aria-label", t("history.preview.zoom"));
-  thumb.setAttribute("data-i18n-aria", "history.preview.zoom");
-  thumb.setAttribute("data-bs-toggle", "tooltip");
-  thumb.setAttribute("data-bs-placement", "top");
-  thumb.title = t("history.preview.zoom");
-  if (thumbSrc) {
+  const thumb = document.createElement("span");
+  thumb.className = "history-row__thumb";
+  if (hasPreview) {
     const img = document.createElement("img");
-    img.src = thumbSrc;
-    img.alt = entry.fileName || t("preview.alt");
+    img.alt = "";
     img.loading = "lazy";
+    img.src = thumbSrc;
     attachPlaceholderOnError(img, HISTORY_IMAGE_PLACEHOLDER, thumb);
     thumb.appendChild(img);
   } else {
     const icon = document.createElement("i");
-    icon.setAttribute("data-lucide", "image");
+    icon.dataset.lucide = isAudio
+      ? "audio-lines"
+      : isSubtitle
+        ? "captions"
+        : "film";
     thumb.appendChild(icon);
   }
-  thumb.addEventListener("click", (event) => {
-    event.stopPropagation();
-    openHistoryCardPreview(
-      thumbSrc,
-      entry.fileName || entry.sourceUrl || t("preview.alt"),
-      entry,
-    );
-  });
 
   const titleRow = document.createElement("div");
   titleRow.className = "history-row__title";
@@ -2265,27 +1920,19 @@ function createLogEntry(entry, groupKey = "unknown") {
   name.setAttribute("data-bs-toggle", "tooltip");
   name.setAttribute("data-bs-placement", "top");
 
-  const sourceChipLabel =
-    state.currentSortKey === "source" ? formatSourceLabel(entry.sourceUrl) : "";
-  const sourceChip = document.createElement("span");
-  sourceChip.className =
-    "history-badge history-badge--host history-row__source-chip";
-  sourceChip.textContent = sourceChipLabel || "";
-  if (!sourceChipLabel) sourceChip.classList.add("hidden");
-
   const badges = document.createElement("div");
   badges.className = "history-row__badges";
-  badges.appendChild(sourceChip);
-  if (host && !sourceChipLabel) {
-    const hostBadge = document.createElement("span");
-    hostBadge.className = "history-badge history-badge--host";
-    hostBadge.textContent = host;
-    badges.appendChild(hostBadge);
+  if (host) {
+    const source = document.createElement("span");
+    source.className = "history-badge history-badge--host";
+    source.textContent = formatSourceLabel(entry.sourceUrl);
+    badges.appendChild(source);
   }
   const mediaBadgeParts = [];
   if (isSubtitle) {
     const rawQuality = String(entry.quality || entry.resolution || "");
-    const subtitleLanguage = rawQuality.match(/^subtitle\s*:\s*(.+)$/i)?.[1]?.trim() || "";
+    const subtitleLanguage =
+      rawQuality.match(/^subtitle\s*:\s*(.+)$/i)?.[1]?.trim() || "";
     const subtitleBadge = document.createElement("span");
     subtitleBadge.className = "history-badge history-badge--subtitle";
     subtitleBadge.title = subtitleLanguage
@@ -2333,20 +1980,24 @@ function createLogEntry(entry, groupKey = "unknown") {
   }
   const statusCluster = document.createElement("div");
   statusCluster.className = "history-row__status";
-  if (entry.isMissing) {
-    const missingBadge = document.createElement("span");
-    missingBadge.className = "history-badge history-badge--missing";
-    missingBadge.textContent = t("history.deleted.badge");
-    statusCluster.appendChild(missingBadge);
-    el.classList.add("history-row--deleted");
-  }
-  if (isFailedHistoryEntry(entry)) {
-    const failedBadge = document.createElement("span");
-    failedBadge.className = "history-badge history-badge--error";
-    failedBadge.textContent = t("history.failed.badge");
-    statusCluster.appendChild(failedBadge);
+  const failed = isFailedHistoryEntry(entry);
+  const status = failed ? "error" : entry.isMissing ? "missing" : "ready";
+  const badge = document.createElement("span");
+  badge.className = "history-badge history-badge--" + status;
+  const symbol = document.createElement("i");
+  symbol.dataset.lucide = failed
+    ? "circle-alert"
+    : entry.isMissing
+      ? "circle-minus"
+      : "circle-check";
+  badge.append(
+    symbol,
+    t(failed ? "history.failed.badge" : "history.table." + status),
+  );
+  statusCluster.appendChild(badge);
+  if (entry.isMissing && !failed) el.classList.add("history-row--deleted");
+  if (failed) {
     el.classList.add("history-row--error");
-
     const successfulRetry = getSuccessfulRetryForHistoryEntry(entry);
     if (successfulRetry?.filePath) {
       const retrySucceededButton = document.createElement("button");
@@ -2375,96 +2026,40 @@ function createLogEntry(entry, groupKey = "unknown") {
 
   titleRow.append(name);
 
-  const sizeLabel = formatSizeLabel(entry);
-  const summary = document.createElement("div");
-  summary.className = "history-row__summary";
-  summary.appendChild(badges);
-  if (statusCluster.childElementCount > 0) {
-    summary.appendChild(statusCluster);
-  }
-
-  const meta = document.createElement("div");
-  meta.className = "history-row__meta";
-  if (entry.dateText) {
-    const date = document.createElement("span");
-    date.className = "history-row__meta-item";
-    date.textContent = entry.dateText;
-    meta.appendChild(date);
-  }
-  if (sizeLabel) {
-    const size = document.createElement("span");
-    size.className = "history-row__size";
-    size.innerHTML = `<i data-lucide=\"hard-drive\"></i><span>${sizeLabel}</span>`;
-    meta.appendChild(size);
-  }
-
-  main.append(titleRow, summary, meta);
-
-  const actions = document.createElement("div");
-  actions.className = "history-row__actions";
-  const primaryActions = document.createElement("div");
-  primaryActions.className = "history-row__actions-primary";
-  const secondaryActions = document.createElement("div");
-  secondaryActions.className = "history-row__actions-secondary";
-
-  const openBtn = document.createElement("button");
-  openBtn.type = "button";
-  openBtn.className = "history-row__action";
-  openBtn.dataset.action = "open-file";
-  openBtn.setAttribute("data-bs-toggle", "tooltip");
-  openBtn.setAttribute("data-bs-placement", "top");
-  openBtn.title = t("history.action.openFile");
-  openBtn.setAttribute("data-i18n-title", "history.action.openFile");
-  openBtn.innerHTML = '<i data-lucide="play"></i>';
-  openBtn.disabled = !isHistoryCommandAvailable("open-file", entry);
-  openBtn.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    await openHistoryCardFile(entry);
+  const extension = (entry.filePath || entry.fileName || "").match(
+    /\.([a-z0-9]{2,6})$/i,
+  )?.[1];
+  const format = document.createElement("span");
+  format.className = "history-format";
+  format.textContent = (extension || entry.format || "—").toUpperCase();
+  const date = document.createElement("span");
+  date.className = "history-row__date";
+  const instant = normalizeEntryDate(entry);
+  const time = instant?.toLocaleTimeString(getLanguage(), {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
-
-  const openFolderBtn = document.createElement("button");
-  openFolderBtn.type = "button";
-  openFolderBtn.className = "history-row__action";
-  openFolderBtn.dataset.action = "open-folder";
-  openFolderBtn.setAttribute("data-bs-toggle", "tooltip");
-  openFolderBtn.setAttribute("data-bs-placement", "top");
-  openFolderBtn.title = t("history.action.openFolderShort");
-  openFolderBtn.setAttribute(
-    "data-i18n-title",
-    "history.action.openFolderShort",
-  );
-  openFolderBtn.innerHTML = '<i data-lucide="folder-open"></i>';
-  openFolderBtn.disabled = !isHistoryCommandAvailable("open-folder", entry);
-  openFolderBtn.addEventListener("click", async (e) => {
-    e.stopPropagation();
-    await openHistoryCardFolder(entry);
-  });
-
-  const menuItem = (label, icon, options = {}) => {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = `history-row__menu-item${options.className || ""}`;
-    if (options.action) item.dataset.action = options.action;
-    item.setAttribute("role", "menuitem");
-    if (options.disabled) item.disabled = true;
-    item.innerHTML = `
-      <span class="history-row__menu-icon" aria-hidden="true">
-        <i data-lucide="${icon}"></i>
-      </span>
-      <span class="history-row__menu-label">${label}</span>
-    `;
-    if (options.onClick) {
-      item.addEventListener("click", (e) => {
-        e.stopPropagation();
-        closeAllHistoryMenus();
-        options.onClick();
-      });
-    }
-    return item;
-  };
-
-  const menu = document.createElement("div");
-  menu.className = "history-row__menu";
+  date.textContent = instant
+    ? instant.toLocaleDateString(getLanguage(), {
+        day: "numeric",
+        month: "short",
+      }) +
+      " " +
+      time
+    : entry.dateText || "—";
+  date.title = entry.dateText || "";
+  const compact = document.createElement("span");
+  compact.className = "history-row__compact";
+  compact.textContent =
+    format.textContent +
+    " · " +
+    (state.currentSortKey === "date" && time ? time : date.textContent);
+  const size = document.createElement("span");
+  size.className = "history-row__size";
+  size.textContent = entry.formattedSize || "—";
+  main.append(thumb, titleRow);
+  titleRow.append(badges, compact);
 
   const menuButton = document.createElement("button");
   menuButton.type = "button";
@@ -2479,88 +2074,9 @@ function createLogEntry(entry, groupKey = "unknown") {
   menuButton.setAttribute("data-i18n-title", "history.action.more");
   menuButton.innerHTML = '<i data-lucide="ellipsis"></i>';
 
-  const menuList = document.createElement("div");
-  menuList.className = "history-row__menu-list";
-  menuList.setAttribute("role", "menu");
-
-  const commandMenuItem = (commandId, options = {}) => {
-    const command = getHistoryCommand(commandId);
-    return menuItem(t(command.labelKey), command.icon, {
-      ...options,
-      action: commandId,
-      disabled: !isHistoryCommandAvailable(commandId, entry),
-    });
-  };
-
-  const openSourceItem = commandMenuItem("open-source", {
-    onClick: () => openHistorySourceLink(entry.sourceUrl),
-  });
-  const retryItem = commandMenuItem("retry", {
-    onClick: () => retryHistoryCardDownload(entry),
-  });
-  const inspectItem = commandMenuItem("inspect", {
-    onClick: () => openInspectorFromRow(),
-  });
-  const deleteItem = commandMenuItem("delete-entry", {
-    className: " history-row__delete history-row__menu-item--danger",
-  });
-
-  menuList.append(openSourceItem, retryItem, inspectItem, deleteItem);
-  menu.append(menuButton, menuList);
-
-  menuButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    const willOpen = !menu.classList.contains("is-open");
-    closeAllHistoryMenus(willOpen ? menu : null);
-    menu.classList.toggle("is-open", willOpen);
-    el.classList.toggle("is-menu-open", willOpen);
-    menuButton.setAttribute("aria-expanded", willOpen ? "true" : "false");
-    if (willOpen) {
-      if (!menuButton.dataset.tooltipTitle) {
-        menuButton.dataset.tooltipTitle =
-          menuButton.getAttribute("title") || "";
-      }
-      menuButton.removeAttribute("title");
-      menuButton.setAttribute("data-bs-original-title", "");
-      menuList.style.visibility = "hidden";
-      const menuRect = menuList.getBoundingClientRect();
-      const pagination = document.getElementById("history-pagination");
-      const paginationRect = pagination?.getBoundingClientRect();
-      const gap = 8;
-      const viewportHeight =
-        window.innerHeight || document.documentElement.clientHeight;
-      const lowerBound = paginationRect
-        ? paginationRect.top - gap
-        : viewportHeight - gap;
-      const openUp = menuRect.bottom + gap > lowerBound;
-      menu.classList.toggle("is-open-up", openUp);
-      menuList.style.visibility = "";
-    } else {
-      const title = menuButton.dataset.tooltipTitle || t("history.action.more");
-      menuButton.setAttribute("title", title);
-      menuButton.setAttribute("data-bs-original-title", title);
-    }
-  });
-
-  primaryActions.append(openBtn, openFolderBtn);
-  secondaryActions.append(menu);
-
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "history-row__toggle";
-  toggle.dataset.action = "details";
+  menuButton.setAttribute("aria-haspopup", "menu");
+  menuButton.setAttribute("aria-controls", "context-menu");
   const initialDetailsOpen = state.historyDetailsExpanded === true;
-  toggle.classList.toggle("is-open", initialDetailsOpen);
-  toggle.setAttribute("aria-expanded", initialDetailsOpen ? "true" : "false");
-  const initialToggleLabel = initialDetailsOpen
-    ? t("history.details.collapse")
-    : t("history.details.expand");
-  toggle.setAttribute("aria-label", initialToggleLabel);
-  toggle.title = initialToggleLabel;
-  toggle.innerHTML = '<i data-lucide="chevron-down"></i>';
-  secondaryActions.append(toggle);
-  actions.append(primaryActions, secondaryActions);
-
   const details = document.createElement("div");
   details.className = "history-row__details";
   if (initialDetailsOpen) {
@@ -2619,7 +2135,8 @@ function createLogEntry(entry, groupKey = "unknown") {
   previewOverlay.setAttribute("data-bs-toggle", "tooltip");
   previewOverlay.setAttribute("data-bs-placement", "top");
   previewOverlay.title = t("history.action.openFile");
-  previewOverlay.disabled = entry.isMissing || !entry.filePath;
+  previewOverlay.disabled =
+    failed || !isHistoryCommandAvailable("open-file", entry);
   previewOverlay.innerHTML = '<i data-lucide="play"></i>';
   previewOverlay.addEventListener("click", async (event) => {
     event.preventDefault();
@@ -2725,7 +2242,7 @@ function createLogEntry(entry, groupKey = "unknown") {
     actionIcon: "folder-open",
     actionLabel: t("history.action.openFolderShort"),
     actionName: "open-folder",
-    actionDisabled: entry.isMissing || !entry.filePath,
+    actionDisabled: failed || !isHistoryCommandAvailable("open-folder", entry),
     onAction: () => openHistoryCardFolder(entry),
   });
   if (isFailedHistoryEntry(entry)) {
@@ -2795,29 +2312,38 @@ function createLogEntry(entry, groupKey = "unknown") {
     }
     details.classList.toggle("is-open", isOpen);
     el.classList.toggle("is-open", isOpen);
-    toggle.classList.toggle("is-open", isOpen);
-    toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    const label = isOpen
-      ? t("history.details.collapse")
-      : t("history.details.expand");
-    toggle.setAttribute("aria-label", label);
-    toggle.title = label;
     updateToggleAllButtonState();
   };
 
-  const toggleDetails = (event = null) =>
-    setDetailsOpen(!details.classList.contains("is-open"), event);
-
-  toggle.addEventListener("click", (event) => toggleDetails(event));
-
+  el.addEventListener("history:details", () =>
+    setDetailsOpen(!details.classList.contains("is-open")),
+  );
   el.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (
-      event.target.closest("button, a, input, label, .history-row__details")
-    ) {
+    if (event.target.closest("button, a, input, label, .history-row__details"))
       return;
+    const id = String(entry.id);
+    const ids = lastRenderedPageEntries.map((item) => String(item.id));
+    if (event.shiftKey && ids.includes(selectionAnchor)) {
+      const first = ids.indexOf(selectionAnchor);
+      const last = ids.indexOf(id);
+      state.selectedEntries = ids.slice(
+        Math.min(first, last),
+        Math.max(first, last) + 1,
+      );
+    } else {
+      selectionAnchor = id;
+      if (event.metaKey || event.ctrlKey) {
+        checkbox.click();
+        return;
+      }
+      state.selectedEntries = [id];
     }
-    toggleDetails();
+    syncRenderedSelectionUi();
+  });
+  el.addEventListener("dblclick", (event) => {
+    if (event.target.closest("button, a, input, .history-row__details")) return;
+    if (!failed && isHistoryCommandAvailable("open-file", entry))
+      void openHistoryCardFile(entry);
   });
 
   const openInspectorFromRow = () =>
@@ -2839,24 +2365,12 @@ function createLogEntry(entry, groupKey = "unknown") {
     delete entry._highlight;
   }
 
-  el.append(selectWrap, thumb, main, actions);
+  el.addEventListener("history:inspect", openInspectorFromRow);
+  el.append(checkbox, main, format, size, date, statusCluster, menuButton);
   el.appendChild(details);
   if (isSelected) el.classList.add("selected");
 
   return { el };
-}
-
-function attachDeleteListeners(root = document) {
-  const deleteButtons = root.querySelectorAll(".history-row__delete");
-  deleteButtons.forEach((btn) => {
-    btn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeAllHistoryMenus();
-      const logEntry = btn.closest(".log-entry");
-      if (logEntry) await handleDeleteEntry(logEntry);
-    });
-  });
 }
 
 document
@@ -3136,7 +2650,7 @@ function renderHistory(entries, meta = {}) {
   const isEmpty = totalEntries === 0;
   lastRenderedFiltered = fullEntries;
   lastRenderedPageEntries = pageEntries;
-  buildFilterOptions(fullEntries);
+  buildFilterOptions(meta.paged ? getHistoryData() : fullEntries);
   updateRestoreButton();
   ensureHistoryEmptyElement();
   updateHistoryHeaderStats({
@@ -3146,12 +2660,28 @@ function renderHistory(entries, meta = {}) {
 
   const container = document.getElementById("history");
   applyHistoryDensity();
-  bindHistoryMenuClose();
   closeHistoryMoreMenu();
   hideActiveHistoryInspector();
 
   disposeAllTooltips(); // очистка старых тултипов перед новой инициализацией
 
+  const headings = document.querySelector(".history-columns");
+  if (headings) {
+    headings.hidden = isEmpty;
+    headings.querySelectorAll("button").forEach((button) => {
+      button.dataset.order =
+        state.currentSortKey === button.dataset.historySort
+          ? state.currentSortOrder
+          : "";
+      const label = t("history.detail." + button.dataset.historySort);
+      button.setAttribute(
+        "aria-label",
+        button.dataset.order
+          ? label + ", " + t("history.sort." + button.dataset.order)
+          : label,
+      );
+    });
+  }
   clearHistoryContainer(container);
   syncSelectedEntriesWith(getHistoryData());
   updateDeleteSelectedButton();
@@ -3174,9 +2704,6 @@ function renderHistory(entries, meta = {}) {
 
     const actions = document.querySelector(".history-controls");
     if (actions) actions.classList.toggle("hidden", shouldHideControls);
-
-    const filtersRow = document.querySelector(".history-filters-row");
-    if (filtersRow) filtersRow.classList.toggle("hidden", shouldHideControls);
 
     if (historyEmptyRoot) {
       const message = historyEmptyRoot.querySelector("#history-empty-message");
@@ -3223,15 +2750,15 @@ function renderHistory(entries, meta = {}) {
   const actions = document.querySelector(".history-controls");
   if (actions) actions.classList.remove("hidden");
 
-  const filtersRow = document.querySelector(".history-filters-row");
-  if (filtersRow) filtersRow.classList.remove("hidden");
-
   let lastGroupKey = null;
   const groupCounts = getHistoryGroupCounts(pageEntries);
   pageEntries.forEach((entry) => {
     const entryDate = normalizeEntryDate(entry);
     const groupKey = getDayKey(entryDate);
-    if (groupKey !== lastGroupKey) {
+    if (
+      (state.currentSortKey || "date") === "date" &&
+      groupKey !== lastGroupKey
+    ) {
       lastGroupKey = groupKey;
       container.appendChild(
         createHistoryGroupElement(
@@ -3246,12 +2773,10 @@ function renderHistory(entries, meta = {}) {
     container.appendChild(el);
   });
   requestAnimationFrame(() => {
-    updateTitleTruncation();
     initTooltips();
     updateGroupSelectionLabels();
     refreshHistoryLucideIcons();
   });
-  attachDeleteListeners();
 
   const highlighted = container.querySelector(".new-entry");
   if (highlighted) {
@@ -3276,7 +2801,6 @@ async function initHistoryState() {
     ensureHistoryControlElements();
     bindHistorySearchClearVisibility();
     syncHistorySelectValues();
-    applyHistoryFiltersState();
     await refreshHistoryFromDisk();
 
     setFilterInputValue(state.currentSearchQuery || "");
@@ -3295,14 +2819,7 @@ async function initHistoryState() {
 function initHistory() {
   ensureHistoryControlElements();
   bindHistorySearchClearVisibility();
-  try {
-    historyFiltersCollapsed =
-      localStorage.getItem(HISTORY_FILTERS_COLLAPSED_KEY) === "1";
-  } catch {
-    historyFiltersCollapsed = false;
-  }
   bindHistoryFiltersToggle();
-  applyHistoryFiltersState();
   syncHistorySelectValues();
   bindHistoryMoreMenu();
   applyHistoryDensity();
@@ -3320,7 +2837,6 @@ function initHistory() {
     state.historySourceFilter = e.target.value || "";
     localStorage.setItem("historySourceFilter", state.historySourceFilter);
     state.historyPage = 1;
-    historySelectUIs.source?.updateLabel?.();
     updateHistoryActiveFiltersUi();
     filterAndSortHistory(
       state.currentSearchQuery,
@@ -3333,7 +2849,6 @@ function initHistory() {
       e.target.value || HISTORY_FILTER_DEFAULTS.status;
     localStorage.setItem("historyStatusFilter", state.historyStatusFilter);
     state.historyPage = 1;
-    historySelectUIs.status?.updateLabel?.();
     updateHistoryActiveFiltersUi();
     filterAndSortHistory(
       state.currentSearchQuery,
@@ -3341,10 +2856,22 @@ function initHistory() {
       true,
     );
   });
+  document.querySelectorAll("[data-history-sort]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.dataset.historySort === state.currentSortKey) {
+        document.getElementById("sort-button")?.click();
+      } else {
+        historySortKeySelect.value = button.dataset.historySort;
+        historySortKeySelect.dispatchEvent(
+          new Event("change", { bubbles: true }),
+        );
+      }
+    });
+  });
   historySortKeySelect?.addEventListener("change", (e) => {
     state.currentSortKey = e.target.value || HISTORY_FILTER_DEFAULTS.sortKey;
+    state.historyPage = 1;
     localStorage.setItem("currentSortKey", state.currentSortKey);
-    historySelectUIs.sortKey?.updateLabel?.();
     updateHistoryActiveFiltersUi();
     filterAndSortHistory(
       state.currentSearchQuery,
@@ -3354,8 +2881,8 @@ function initHistory() {
   });
   historySortModeSelect?.addEventListener("change", (e) => {
     state.currentSortMode = e.target.value || HISTORY_FILTER_DEFAULTS.sortMode;
+    state.historyPage = 1;
     localStorage.setItem("currentSortMode", state.currentSortMode);
-    historySelectUIs.sortMode?.updateLabel?.();
     updateHistoryActiveFiltersUi();
     filterAndSortHistory(
       state.currentSearchQuery,
@@ -3436,9 +2963,14 @@ function initHistory() {
     const withinHistory = historyContainer?.contains(focused);
     selectHistory(Boolean(wide.matches || withinHistory));
     if (focused === dismiss && (wide.matches || compact.matches)) {
-      historyContainer.querySelector("input, button:not(#pulse-close)")?.focus();
+      historyContainer
+        .querySelector("input, button:not(#pulse-close)")
+        ?.focus();
     } else if (focused === queueTab && !compact.matches) {
-      (wide.matches ? document.getElementById("url") : openHistoryButton)?.focus();
+      (wide.matches
+        ? document.getElementById("url")
+        : openHistoryButton
+      )?.focus();
     }
   }
   openHistoryButton.addEventListener("click", () => {
@@ -3455,7 +2987,13 @@ function initHistory() {
     };
     dismiss?.addEventListener("click", closeDrawer);
     historyContainer?.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.defaultPrevented && !wide.matches && !compact.matches) closeDrawer();
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !wide.matches &&
+        !compact.matches
+      )
+        closeDrawer();
     });
     wide.addEventListener?.("change", adaptHistory);
     compact.addEventListener?.("change", adaptHistory);
@@ -3463,17 +3001,6 @@ function initHistory() {
   }
   setHistoryPanelVisible(state.historyVisible, { animate: false });
   refreshHistoryLucideIcons();
-
-  if (!historyTruncationBound) {
-    historyTruncationBound = true;
-    window.addEventListener("resize", () => {
-      if (historyTruncationResizeTimer) return;
-      historyTruncationResizeTimer = setTimeout(() => {
-        historyTruncationResizeTimer = null;
-        requestAnimationFrame(updateTitleTruncation);
-      }, 120);
-    });
-  }
 }
 
 const sortHistory = (order = "desc") => {
