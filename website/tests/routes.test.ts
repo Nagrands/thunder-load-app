@@ -14,15 +14,21 @@ describe("robots.txt endpoint", () => {
     const body = await response.text();
 
     expect(body).toContain("User-agent: *");
-    expect(body).toContain("Sitemap: https://nagrands.github.io/thunder-load-app/sitemap-index.xml");
+    expect(body).toContain(
+      "Sitemap: https://nagrands.github.io/thunder-load-app/sitemap-index.xml",
+    );
   });
 
   it("uses a root sitemap when deployed on a custom domain", async () => {
     vi.stubEnv("BASE_URL", "/");
 
-    const response = getRobots({ site: new URL("https://thunder.example.com") });
+    const response = getRobots({
+      site: new URL("https://thunder.example.com"),
+    });
 
-    expect(await response.text()).toContain("Sitemap: https://thunder.example.com/sitemap-index.xml");
+    expect(await response.text()).toContain(
+      "Sitemap: https://thunder.example.com/sitemap-index.xml",
+    );
   });
 });
 
@@ -36,7 +42,7 @@ describe("web app manifest endpoint", () => {
     expect(manifest.scope).toBe("/thunder-load-app/");
     expect(manifest.icons.map((icon: { src: string }) => icon.src)).toEqual([
       "/thunder-load-app/icons/app-icon-256.png",
-      "/thunder-load-app/icons/app-icon-512.png"
+      "/thunder-load-app/icons/app-icon-512.png",
     ]);
   });
 

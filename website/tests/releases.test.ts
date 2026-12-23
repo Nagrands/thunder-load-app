@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { classifyAsset, downloadableAssets, localizedReleaseNotes, normalizeReleases, preferredAsset, type GitHubRelease } from "@/lib/releases";
+import {
+  classifyAsset,
+  downloadableAssets,
+  localizedReleaseNotes,
+  normalizeReleases,
+  preferredAsset,
+  type GitHubRelease,
+} from "@/lib/releases";
 
 const baseRelease: GitHubRelease = {
   id: 1,
@@ -71,7 +78,9 @@ describe("release assets", () => {
 
     expect(releases).toHaveLength(1);
     expect(releases[0].assets).toHaveLength(2);
-    expect(preferredAsset(releases[0], "windows")?.url).toBe("https://example.com/new.exe");
+    expect(preferredAsset(releases[0], "windows")?.url).toBe(
+      "https://example.com/new.exe",
+    );
   });
 
   it("filters drafts but preserves prerelease metadata", () => {
@@ -108,12 +117,23 @@ describe("release assets", () => {
       },
     ]);
 
-    expect(downloadableAssets(releases[0]).map((asset) => asset.platform)).toEqual(["windows"]);
+    expect(
+      downloadableAssets(releases[0]).map((asset) => asset.platform),
+    ).toEqual(["windows"]);
   });
 });
 
 describe("localized release notes", () => {
-  const bilingualBody = ["## Русский", "<!-- release-notes:ru -->", "Русские заметки", "<!-- /release-notes:ru -->", "## English", "<!-- release-notes:en -->", "English notes", "<!-- /release-notes:en -->"].join("\n");
+  const bilingualBody = [
+    "## Русский",
+    "<!-- release-notes:ru -->",
+    "Русские заметки",
+    "<!-- /release-notes:ru -->",
+    "## English",
+    "<!-- release-notes:en -->",
+    "English notes",
+    "<!-- /release-notes:en -->",
+  ].join("\n");
 
   it("extracts the requested language from a bilingual body", () => {
     expect(localizedReleaseNotes(bilingualBody, "ru")).toBe("Русские заметки");
@@ -121,11 +141,18 @@ describe("localized release notes", () => {
   });
 
   it("keeps legacy release bodies unchanged", () => {
-    expect(localizedReleaseNotes("# Legacy notes", "ru")).toBe("# Legacy notes");
+    expect(localizedReleaseNotes("# Legacy notes", "ru")).toBe(
+      "# Legacy notes",
+    );
   });
 
   it("returns no content for an empty or incomplete localized body", () => {
     expect(localizedReleaseNotes("", "en")).toBe("");
-    expect(localizedReleaseNotes("<!-- release-notes:ru -->RU<!-- /release-notes:ru -->", "en")).toBe("");
+    expect(
+      localizedReleaseNotes(
+        "<!-- release-notes:ru -->RU<!-- /release-notes:ru -->",
+        "en",
+      ),
+    ).toBe("");
   });
 });

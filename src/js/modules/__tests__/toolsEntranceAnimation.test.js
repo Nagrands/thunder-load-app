@@ -200,7 +200,10 @@ describe("createToolsEntranceAnimation", () => {
   });
 
   test.each([
-    ["system reduced motion", () => (window.matchMedia = () => ({ matches: true }))],
+    [
+      "system reduced motion",
+      () => (window.matchMedia = () => ({ matches: true })),
+    ],
     ["body low effects", () => document.body.classList.add("low-effects")],
     [
       "document low effects",

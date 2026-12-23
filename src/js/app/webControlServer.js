@@ -228,12 +228,7 @@ function createWebControlServer({ appPath, store, diagnosticsLogger = null }) {
   function rejectPendingRequests(code, message) {
     for (const [requestId, pending] of pendingRequests) {
       clearTimeout(pending.timeout);
-      cancelRendererRequest(
-        requestId,
-        pending.command,
-        pending.payload,
-        code,
-      );
+      cancelRendererRequest(requestId, pending.command, pending.payload, code);
       const error = Object.assign(new Error(message), {
         code,
         correlationId: requestId,
@@ -394,12 +389,18 @@ function createWebControlServer({ appPath, store, diagnosticsLogger = null }) {
         return;
       }
       if (req.method !== "GET") {
-        createErrorResponse(res, 405, "METHOD_NOT_ALLOWED", "Method not allowed");
+        createErrorResponse(
+          res,
+          405,
+          "METHOD_NOT_ALLOWED",
+          "Method not allowed",
+        );
         return;
       }
       await serveStatic(reqUrl, res);
     } catch (error) {
-      const correlationId = error?.correlationId || `web-${Date.now().toString(36)}`;
+      const correlationId =
+        error?.correlationId || `web-${Date.now().toString(36)}`;
       webLog?.error("request-failed", {
         correlationId,
         method: req.method,
@@ -512,10 +513,14 @@ function createWebControlServer({ appPath, store, diagnosticsLogger = null }) {
     if (typeof webContents?.once === "function") {
       const onDestroyed = () => {
         if (mainWindow === nextMainWindow) mainWindow = null;
-        rejectPendingRequests("RENDERER_UNAVAILABLE", "Renderer window was closed");
+        rejectPendingRequests(
+          "RENDERER_UNAVAILABLE",
+          "Renderer window was closed",
+        );
       };
       webContents.once("destroyed", onDestroyed);
-      windowDestroyedCleanup = () => webContents.removeListener?.("destroyed", onDestroyed);
+      windowDestroyedCleanup = () =>
+        webContents.removeListener?.("destroyed", onDestroyed);
     }
   }
 

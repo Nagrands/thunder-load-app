@@ -25,7 +25,8 @@ function resolveText(key, fallback = "", vars = {}) {
 
 function normalizeProgress(progress) {
   if (!progress) return null;
-  const mode = progress.mode === "determinate" ? "determinate" : "indeterminate";
+  const mode =
+    progress.mode === "determinate" ? "determinate" : "indeterminate";
   if (mode === "indeterminate") return { mode };
   const max = Math.max(1, Number(progress.max) || 100);
   const value = Math.max(0, Math.min(max, Number(progress.value) || 0));
@@ -40,9 +41,7 @@ function normalizeProgress(progress) {
 }
 
 function normalizeState(nextState = {}) {
-  const kind = UI_STATE_KIND_SET.has(nextState.kind)
-    ? nextState.kind
-    : "idle";
+  const kind = UI_STATE_KIND_SET.has(nextState.kind) ? nextState.kind : "idle";
   return {
     kind,
     titleKey: nextState.titleKey || "",
@@ -121,7 +120,8 @@ function createUiStateController({
     throw new TypeError("createUiStateController requires an HTMLElement root");
   }
   const element = stateElement || createStateElement();
-  if (!element.isConnected && !root.contains(element)) root.appendChild(element);
+  if (!element.isConnected && !root.contains(element))
+    root.appendChild(element);
   element.setAttribute("role", "status");
   element.setAttribute("aria-live", "polite");
   element.setAttribute("aria-atomic", "true");

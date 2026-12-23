@@ -161,7 +161,7 @@ describe("context menu UI", () => {
     const { initContextMenu } = await import("../contextMenu.js");
     initContextMenu();
     const row = document.querySelector(".log-entry");
-    row.classList.add("selected","missing");
+    row.classList.add("selected", "missing");
     const trigger = row.querySelector(".history-row__menu-button");
     trigger.click();
     await flush();

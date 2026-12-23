@@ -7,7 +7,9 @@
   --sidebar-safe-space: calc(var(--app-sidebar-compact-height, 74px) + 28px);
   padding-top: var(--topbar-safe-space); // Высота top-bar + запас
   padding-bottom: var(--sidebar-safe-space);
-  min-height: calc(100vh - var(--topbar-safe-space) - var(--sidebar-safe-space));
+  min-height: calc(
+    100vh - var(--topbar-safe-space) - var(--sidebar-safe-space)
+  );
   box-sizing: border-box;
 }
 
@@ -28,7 +30,9 @@
   --sidebar-safe-space: calc(var(--app-sidebar-compact-height, 74px) + 28px);
   padding-top: var(--topbar-safe-space);
   padding-bottom: var(--sidebar-safe-space);
-  min-height: calc(100vh - var(--topbar-safe-space) - var(--sidebar-safe-space));
+  min-height: calc(
+    100vh - var(--topbar-safe-space) - var(--sidebar-safe-space)
+  );
   box-sizing: border-box;
 }
 

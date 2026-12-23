@@ -14,17 +14,17 @@ export function GET() {
       {
         src: withBase("icons/app-icon-256.png"),
         sizes: "256x256",
-        type: "image/png"
+        type: "image/png",
       },
       {
         src: withBase("icons/app-icon-512.png"),
         sizes: "512x512",
-        type: "image/png"
-      }
-    ]
+        type: "image/png",
+      },
+    ],
   };
 
   return new Response(JSON.stringify(manifest, null, 2), {
-    headers: { "Content-Type": "application/manifest+json" }
+    headers: { "Content-Type": "application/manifest+json" },
   });
 }

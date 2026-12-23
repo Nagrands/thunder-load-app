@@ -47,8 +47,7 @@ export const toolsTranslations = {
     "tools.launcher.open.downloaderTools": "Менеджер зависимостей",
     "tools.launcher.desc.wg": "Восстановление WireGuard.",
     "tools.launcher.desc.hash": "Сравнение контрольных сумм файлов.",
-    "tools.launcher.desc.backup":
-      "Резервное копирование и журнал операций.",
+    "tools.launcher.desc.backup": "Резервное копирование и журнал операций.",
     "tools.launcher.desc.mediaInspector":
       "Проверка контейнера, дорожек локального медиафайла.",
     "tools.launcher.desc.mediaConverter":
@@ -441,15 +440,16 @@ export const toolsTranslations = {
     "tools.loading": "Загружаем сведения о зависимостях…",
     "tools.title": "Инструменты",
     "tools.sidebar.aria": "Навигация по инструментам",
-    "tools.sidebar.description":
-      "Быстрые действия для задач с файлами и сетью",
+    "tools.sidebar.description": "Быстрые действия для задач с файлами и сетью",
     "tools.sidebar.toggle": "Показать или скрыть список инструментов",
     "tools.sidebar.all": "Все инструменты",
     "tools.dependencies.title": "Менеджер зависимостей",
     "tools.notNewer": "Новая версия не установлена. Сохранена текущая.",
-    "tools.restoreFailed": "Не удалось восстановить исходные файлы. Проверьте резервные копии в папке компонентов.",
+    "tools.restoreFailed":
+      "Не удалось восстановить исходные файлы. Проверьте резервные копии в папке компонентов.",
     "tools.autoPaused": "Автообновление компонента выключено",
-    "tools.autoPauseConfirm": "При откате автоматическое обновление этого компонента отключится.",
+    "tools.autoPauseConfirm":
+      "При откате автоматическое обновление этого компонента отключится.",
     "tools.summary.availableFor": "Обновить {items}",
     "tools.summary.attention": "Проверьте {items}",
     "tools.phase.retry": "Попытка {attempt} через {seconds} с",
@@ -469,23 +469,28 @@ export const toolsTranslations = {
     "tools.background": "Проверять обновления в фоне раз в сутки",
     "tools.autoUpdate": "Обновлять автоматически",
     "tools.backgroundDone": "Обновлены компоненты: {items}",
-    "tools.maintenance": "Thunder обновляет компоненты. Повторите после завершения операции.",
-    "tools.inUse": "Компоненты заняты. Повторите после завершения загрузки или обработки медиа.",
+    "tools.maintenance":
+      "Thunder обновляет компоненты. Повторите после завершения операции.",
+    "tools.inUse":
+      "Компоненты заняты. Повторите после завершения загрузки или обработки медиа.",
     "tools.source.title": "Источник компонента",
     "tools.source.paired": "Источник и версия выбираются вместе с FFmpeg.",
-    "tools.source.unavailable": "Не удалось выбрать источник. Проверьте доступность компонентов в PATH.",
+    "tools.source.unavailable":
+      "Не удалось выбрать источник. Проверьте доступность компонентов в PATH.",
     "tools.mode.auto": "Автоматически",
     "tools.mode.managed": "Папка Thunder",
     "tools.mode.system": "Системный PATH",
     "tools.menu.rollback": "Откатить",
     "tools.restoreVersion": "Вернуть версию {version}",
-    "tools.restoreMessage": "Заменить {tool} сохранённой копией? После замены Thunder проверит запуск.",
+    "tools.restoreMessage":
+      "Заменить {tool} сохранённой копией? После замены Thunder проверит запуск.",
     "tools.restored": "Предыдущая версия восстановлена",
     "tools.history": "История операций",
     "tools.history.success": "Успешно",
     "tools.history.failed": "Ошибка",
     "tools.history.cancelled": "Отменено",
-    "tools.autoCheck": "Проверять обновления при открытии менеджера раз в сутки",
+    "tools.autoCheck":
+      "Проверять обновления при открытии менеджера раз в сутки",
     "tools.report": "Копировать диагностику",
     "tools.reportCopied": "Диагностика скопирована",
     "tools.copyFailed": "Не удалось скопировать диагностику",
@@ -502,18 +507,22 @@ export const toolsTranslations = {
     "tools.count": "Готово {count} из {total}",
     "tools.limited": "Некоторые функции ограничены",
     "tools.limitedDescription": "Проверьте компоненты ниже",
-    "tools.checkFailed": "Не удалось получить все версии обновлений. Попробуйте позже.",
+    "tools.checkFailed":
+      "Не удалось получить все версии обновлений. Попробуйте позже.",
     "tools.progress": "Обработка компонента {index} из {total}",
     "tools.purpose.ytDlp": "Загрузка видео и аудио",
     "tools.purpose.ffmpeg": "Загрузка, конвертация и объединение потоков",
-    "tools.purpose.ffprobe": "Анализ медиафайлов · устанавливается вместе с FFmpeg",
+    "tools.purpose.ffprobe":
+      "Анализ медиафайлов · устанавливается вместе с FFmpeg",
     "tools.purpose.deno": "Выполнение JavaScript для отдельных сайтов",
     "tools.source.preferred": "Папка компонентов",
     "tools.source.default": "Стандартная папка",
     "tools.source.path": "Системный PATH",
-    "tools.reason.launch-failed": "Не удалось запустить компонент или определить версию",
+    "tools.reason.launch-failed":
+      "Не удалось запустить компонент или определить версию",
     "tools.reason.not-executable": "Нет прав на выполнение",
-    "tools.reason.python-backed-yt-dlp": "На macOS нужна автономная версия yt-dlp",
+    "tools.reason.python-backed-yt-dlp":
+      "На macOS нужна автономная версия yt-dlp",
     "tools.dependencies.description":
       "Компоненты для загрузки, конвертации и анализа медиа",
     "tools.dependencies.installedTitle": "Компоненты",
@@ -539,8 +548,7 @@ export const toolsTranslations = {
     "tools.summary.checkingTitle": "Проверяем инструменты",
     "tools.summary.checkingDescription":
       "Получаем фактические версии и состояние файлов",
-    "tools.summary.readyDescription":
-      "Компоненты работают корректно",
+    "tools.summary.readyDescription": "Компоненты работают корректно",
     "tools.summary.updatesTitle": "Доступны обновления",
     "tools.summary.updatesDescription":
       "Один или несколько инструментов можно обновить",
@@ -1097,10 +1105,13 @@ export const toolsTranslations = {
     "tools.sidebar.toggle": "Show or hide the tools list",
     "tools.sidebar.all": "All tools",
     "tools.dependencies.title": "Dependency Manager",
-    "tools.notNewer": "No newer version was installed. The current version was kept.",
-    "tools.restoreFailed": "Could not restore the original files. Check the backups in the components folder.",
+    "tools.notNewer":
+      "No newer version was installed. The current version was kept.",
+    "tools.restoreFailed":
+      "Could not restore the original files. Check the backups in the components folder.",
     "tools.autoPaused": "Automatic updates for this component are off",
-    "tools.autoPauseConfirm": "Rolling back will turn off automatic updates for this component.",
+    "tools.autoPauseConfirm":
+      "Rolling back will turn off automatic updates for this component.",
     "tools.summary.availableFor": "Update {items}",
     "tools.summary.attention": "Check {items}",
     "tools.phase.retry": "Attempt {attempt} in {seconds} s",
@@ -1120,17 +1131,21 @@ export const toolsTranslations = {
     "tools.background": "Check for updates in the background once a day",
     "tools.autoUpdate": "Update automatically",
     "tools.backgroundDone": "Updated components: {items}",
-    "tools.maintenance": "Thunder is updating components. Try again when the operation finishes.",
-    "tools.inUse": "Components are in use. Try again after downloads or media processing finish.",
+    "tools.maintenance":
+      "Thunder is updating components. Try again when the operation finishes.",
+    "tools.inUse":
+      "Components are in use. Try again after downloads or media processing finish.",
     "tools.source.title": "Component source",
     "tools.source.paired": "Source and version follow FFmpeg.",
-    "tools.source.unavailable": "Could not select source. Check component availability in PATH.",
+    "tools.source.unavailable":
+      "Could not select source. Check component availability in PATH.",
     "tools.mode.auto": "Automatic",
     "tools.mode.managed": "Thunder folder",
     "tools.mode.system": "System PATH",
     "tools.menu.rollback": "Roll back",
     "tools.restoreVersion": "Restore version {version}",
-    "tools.restoreMessage": "Replace {tool} with the saved copy? Thunder will verify it after replacement.",
+    "tools.restoreMessage":
+      "Replace {tool} with the saved copy? Thunder will verify it after replacement.",
     "tools.restored": "Previous version restored",
     "tools.history": "Operation history",
     "tools.history.success": "Success",
@@ -1153,7 +1168,8 @@ export const toolsTranslations = {
     "tools.count": "{count} of {total} ready",
     "tools.limited": "Some features are unavailable",
     "tools.limitedDescription": "Check the components below",
-    "tools.checkFailed": "Could not retrieve all update versions. Try again later.",
+    "tools.checkFailed":
+      "Could not retrieve all update versions. Try again later.",
     "tools.progress": "Processing component {index} of {total}",
     "tools.purpose.ytDlp": "Video and audio downloads",
     "tools.purpose.ffmpeg": "Downloads, conversion and stream merging",
@@ -1164,7 +1180,8 @@ export const toolsTranslations = {
     "tools.source.path": "System PATH",
     "tools.reason.launch-failed": "Could not start component or read version",
     "tools.reason.not-executable": "Missing execute permission",
-    "tools.reason.python-backed-yt-dlp": "macOS requires a standalone yt-dlp binary",
+    "tools.reason.python-backed-yt-dlp":
+      "macOS requires a standalone yt-dlp binary",
     "tools.dependencies.description":
       "Components for downloading, converting and inspecting media",
     "tools.dependencies.installedTitle": "Components",
@@ -1191,14 +1208,12 @@ export const toolsTranslations = {
       "Reading actual versions and file availability",
     "tools.summary.readyDescription": "Components are working correctly",
     "tools.summary.updatesTitle": "Updates are available",
-    "tools.summary.updatesDescription":
-      "One or more tools can be updated",
+    "tools.summary.updatesDescription": "One or more tools can be updated",
     "tools.summary.missingTitle": "Installation required",
     "tools.summary.missingDescription":
       "One or more required tools are missing",
     "tools.summary.errorTitle": "Tools check failed",
-    "tools.summary.errorDescription":
-      "Review the affected rows and try again",
+    "tools.summary.errorDescription": "Review the affected rows and try again",
     "tools.summary.offlineTitle": "No network connection",
     "tools.summary.offlineDescription":
       "Local versions are available, but update checks are unavailable",

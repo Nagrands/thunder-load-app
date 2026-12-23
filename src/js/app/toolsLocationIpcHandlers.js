@@ -71,21 +71,24 @@ function registerToolsLocationIpcHandlers({
     }
   });
 
-  ipcMain.handle(CHANNELS.TOOLS_SET_LOCATION, changeTools(async (_evt, newDir) => {
-    try {
-      const previousDir = getEffectiveToolsDir(store);
-      const dir = await ensureToolsDir(newDir);
-      const migrated = await migrateExistingTools({
-        fromDir: previousDir,
-        toDir: dir,
-      });
-      store.set("tools.dir", dir);
-      return { success: true, path: dir, migrated };
-    } catch (e) {
-      log.error("tools:setLocation error:", e);
-      return { success: false, error: e.message };
-    }
-  }));
+  ipcMain.handle(
+    CHANNELS.TOOLS_SET_LOCATION,
+    changeTools(async (_evt, newDir) => {
+      try {
+        const previousDir = getEffectiveToolsDir(store);
+        const dir = await ensureToolsDir(newDir);
+        const migrated = await migrateExistingTools({
+          fromDir: previousDir,
+          toDir: dir,
+        });
+        store.set("tools.dir", dir);
+        return { success: true, path: dir, migrated };
+      } catch (e) {
+        log.error("tools:setLocation error:", e);
+        return { success: false, error: e.message };
+      }
+    }),
+  );
 
   ipcMain.handle(CHANNELS.TOOLS_OPEN_LOCATION, async () => {
     try {
@@ -99,32 +102,38 @@ function registerToolsLocationIpcHandlers({
     }
   });
 
-  ipcMain.handle(CHANNELS.TOOLS_RESET_LOCATION, changeTools(async () => {
-    try {
-      const def = getDefaultToolsDir();
-      await ensureToolsDir(def);
+  ipcMain.handle(
+    CHANNELS.TOOLS_RESET_LOCATION,
+    changeTools(async () => {
       try {
-        store.delete && store.delete("tools.dir");
-      } catch {
-        store.set("tools.dir", def);
+        const def = getDefaultToolsDir();
+        await ensureToolsDir(def);
+        try {
+          store.delete && store.delete("tools.dir");
+        } catch {
+          store.set("tools.dir", def);
+        }
+        return { success: true, path: def };
+      } catch (e) {
+        log.error("tools:resetLocation error:", e);
+        return { success: false, error: e.message };
       }
-      return { success: true, path: def };
-    } catch (e) {
-      log.error("tools:resetLocation error:", e);
-      return { success: false, error: e.message };
-    }
-  }));
+    }),
+  );
 
-  ipcMain.handle(CHANNELS.TOOLS_MIGRATE_OLD, changeTools(async (_evt, opts) => {
-    try {
-      const dir = getEffectiveToolsDir(store);
-      const result = await migrateLegacy(dir, opts || {});
-      return { success: true, ...result };
-    } catch (e) {
-      log.error("tools:migrateOld error:", e);
-      return { success: false, error: e.message };
-    }
-  }));
+  ipcMain.handle(
+    CHANNELS.TOOLS_MIGRATE_OLD,
+    changeTools(async (_evt, opts) => {
+      try {
+        const dir = getEffectiveToolsDir(store);
+        const result = await migrateLegacy(dir, opts || {});
+        return { success: true, ...result };
+      } catch (e) {
+        log.error("tools:migrateOld error:", e);
+        return { success: false, error: e.message };
+      }
+    }),
+  );
 
   ipcMain.handle(CHANNELS.TOOLS_DETECT_LEGACY, async () => {
     try {

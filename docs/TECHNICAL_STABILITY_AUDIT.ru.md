@@ -10,15 +10,15 @@
 
 ## Карта владения ресурсами
 
-| Область | Ресурс | Единственный владелец | Создание | Завершение |
-| --- | --- | --- | --- | --- |
-| Main | IPC runtime | application runtime | после создания окна | tracked `dispose()` перед новым окном и при shutdown |
-| Downloader | job token, HTTP и yt-dlp/FFmpeg | конкретный download job | после принятия `jobId` | cancel job, completion или shutdown |
-| Tools | Converter/Inspector/Backup child process | конкретный tool request | после валидации payload | cancel/timeout/view disposal/shutdown |
-| Tools UI | listeners/timers/IPC subscriptions | tool cleanup registry | при render вкладки | при `onHide`/повторном render |
-| Settings | диагностические handlers | Settings runtime | один раз при renderer bootstrap | renderer runtime disposal |
-| Web Control | HTTP server, SSE clients и pending IPC | `WebControlServer` | только при включённой настройке | сериализованный `stop()`/`dispose()` |
-| Background | clipboard polling | `ClipboardMonitor` | только если настройка включена | toggle off или shutdown |
+| Область     | Ресурс                                   | Единственный владелец   | Создание                        | Завершение                                           |
+| ----------- | ---------------------------------------- | ----------------------- | ------------------------------- | ---------------------------------------------------- |
+| Main        | IPC runtime                              | application runtime     | после создания окна             | tracked `dispose()` перед новым окном и при shutdown |
+| Downloader  | job token, HTTP и yt-dlp/FFmpeg          | конкретный download job | после принятия `jobId`          | cancel job, completion или shutdown                  |
+| Tools       | Converter/Inspector/Backup child process | конкретный tool request | после валидации payload         | cancel/timeout/view disposal/shutdown                |
+| Tools UI    | listeners/timers/IPC subscriptions       | tool cleanup registry   | при render вкладки              | при `onHide`/повторном render                        |
+| Settings    | диагностические handlers                 | Settings runtime        | один раз при renderer bootstrap | renderer runtime disposal                            |
+| Web Control | HTTP server, SSE clients и pending IPC   | `WebControlServer`      | только при включённой настройке | сериализованный `stop()`/`dispose()`                 |
+| Background  | clipboard polling                        | `ClipboardMonitor`      | только если настройка включена  | toggle off или shutdown                              |
 
 ## Найденные первопричины и исправления
 

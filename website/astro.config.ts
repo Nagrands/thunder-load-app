@@ -15,15 +15,15 @@ export default defineConfig({
       filter: (page) => !page.includes("/404/"),
       i18n: {
         defaultLocale: "ru",
-        locales: { ru: "ru-RU", en: "en-US" }
-      }
-    })
+        locales: { ru: "ru-RU", en: "en-US" },
+      },
+    }),
   ],
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
   },
   image: {
     responsiveStyles: true,
-    layout: "constrained"
-  }
+    layout: "constrained",
+  },
 });

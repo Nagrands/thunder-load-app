@@ -37,7 +37,9 @@ describe("downloadActions", () => {
 
   async function loadModule() {
     jest.doMock("../domElements.js", () => ({
-      openFolderButton: document.querySelector('[data-ui="download-destination"]'),
+      openFolderButton: document.querySelector(
+        '[data-ui="download-destination"]',
+      ),
       openLastVideoButton: document.getElementById("open-last-video"),
       selectFolderButton: document.getElementById("select-folder"),
     }));
@@ -112,9 +114,13 @@ describe("downloadActions", () => {
     document.getElementById("select-folder").click();
     await Promise.resolve();
 
-    expect(window.electron.invoke).toHaveBeenCalledWith("select-download-folder");
+    expect(window.electron.invoke).toHaveBeenCalledWith(
+      "select-download-folder",
+    );
     expect(
-      window.electron.invoke.mock.calls.some(([channel]) => channel === "open-download-folder"),
+      window.electron.invoke.mock.calls.some(
+        ([channel]) => channel === "open-download-folder",
+      ),
     ).toBe(false);
   });
 

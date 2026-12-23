@@ -29,7 +29,11 @@ function initDownloadProgress() {
   };
 
   const showDownloadTabIndicator = (progress) => {
-    if (document.getElementById("pulse-progress") && getActiveDownloadJobs(state).length) return;
+    if (
+      document.getElementById("pulse-progress") &&
+      getActiveDownloadJobs(state).length
+    )
+      return;
     const normalized = Math.max(0, Math.min(100, progress));
     updateDownloadTabProgress(normalized, {
       active: true,

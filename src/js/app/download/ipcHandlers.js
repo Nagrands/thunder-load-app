@@ -38,14 +38,8 @@ function isValidCookiesFilePath(filePath, isValidFilePath) {
 }
 
 function registerDownloadPreferencesIpcHandlers(options) {
-  const {
-    dialog,
-    ipcMain,
-    isValidFilePath,
-    mainWindow,
-    preferences,
-    runtime,
-  } = options;
+  const { dialog, ipcMain, isValidFilePath, mainWindow, preferences, runtime } =
+    options;
   ipcMain.handle(CHANNELS.SELECT_DOWNLOAD_FOLDER, async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ["openDirectory"],

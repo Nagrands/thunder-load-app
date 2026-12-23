@@ -18,7 +18,10 @@ function initDeveloperModeSidebarVisibility() {
     "tools:developer-unlock-changed",
     applyDeveloperModeSidebarVisibility,
   );
-  window.addEventListener("tabs:activated", applyDeveloperModeSidebarVisibility);
+  window.addEventListener(
+    "tabs:activated",
+    applyDeveloperModeSidebarVisibility,
+  );
   window.addEventListener("i18n:changed", applyDeveloperModeSidebarVisibility);
 }
 

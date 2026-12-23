@@ -39,9 +39,8 @@ describe("userDataPath", () => {
 
     expect(configureLegacyUserDataPath(app, fsModule, logger)).toBeNull();
     expect(app.setPath).not.toHaveBeenCalled();
-    expect(logger.error).toHaveBeenCalledWith(
-      "legacy-user-data-path-failed",
-      { error: expect.any(Error) },
-    );
+    expect(logger.error).toHaveBeenCalledWith("legacy-user-data-path-failed", {
+      error: expect.any(Error),
+    });
   });
 });

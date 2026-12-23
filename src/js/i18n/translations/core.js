@@ -35,7 +35,8 @@ export const coreTranslations = {
     "input.url.label": "URL",
     "input.url.actions": "Действия поля URL",
     "input.url.openSource": "Открыть источник",
-    "input.url.helper": "Вставьте ссылку или список — список откроется для проверки",
+    "input.url.helper":
+      "Вставьте ссылку или список — список откроется для проверки",
     "input.url.helper.ytDlpMissing":
       "Установите yt-dlp, чтобы вставлять ссылки и запускать загрузки.",
     "input.url.helper.loading": "Получаем превью и проверяем ссылку…",

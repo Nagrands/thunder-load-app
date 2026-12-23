@@ -9,19 +9,23 @@ const port = 4322;
 const origin = `http://127.0.0.1:${port}`;
 const lighthouseTimeoutMs = parsePositiveInteger(
   process.env.LIGHTHOUSE_TIMEOUT_MS ?? "120000",
-  "LIGHTHOUSE_TIMEOUT_MS"
+  "LIGHTHOUSE_TIMEOUT_MS",
 );
 const processShutdownTimeoutMs = 5000;
 const urls = [
   `${origin}${basePath}/ru/`,
   `${origin}${basePath}/ru/download/`,
-  `${origin}${basePath}/en/docs/`
+  `${origin}${basePath}/en/docs/`,
 ];
 
-const server = spawn("npm", ["run", "preview", "--", "--host", "127.0.0.1", "--port", String(port)], {
-  detached: process.platform !== "win32",
-  stdio: "inherit"
-});
+const server = spawn(
+  "npm",
+  ["run", "preview", "--", "--host", "127.0.0.1", "--port", String(port)],
+  {
+    detached: process.platform !== "win32",
+    stdio: "inherit",
+  },
+);
 
 function parsePositiveInteger(value, name) {
   const parsed = Number(value);
@@ -70,7 +74,8 @@ function signalProcessTree(child, signal) {
 
   try {
     if (process.platform === "win32") {
-      if (child.exitCode === null && child.signalCode === null) child.kill(signal);
+      if (child.exitCode === null && child.signalCode === null)
+        child.kill(signal);
     } else {
       process.kill(-child.pid, signal);
     }
@@ -130,7 +135,7 @@ mkdirSync(resultsDir, { recursive: true });
 try {
   await waitForServer();
   const chrome = await chromeLauncher.launch({
-    chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"]
+    chromeFlags: ["--headless", "--no-sandbox", "--disable-gpu"],
   });
 
   try {
@@ -146,28 +151,32 @@ try {
             width: 390,
             height: 844,
             deviceScaleFactor: 3,
-            disabled: false
-          }
+            disabled: false,
+          },
         }),
         lighthouseTimeoutMs,
-        `Lighthouse audit for ${url}`
+        `Lighthouse audit for ${url}`,
       );
       if (!result) throw new Error(`Lighthouse returned no result for ${url}`);
       const { lhr } = result;
-      const slug = new URL(url).pathname.replace(/^\/|\/$/g, "").replaceAll("/", "-");
+      const slug = new URL(url).pathname
+        .replace(/^\/|\/$/g, "")
+        .replaceAll("/", "-");
       writeFileSync(`${resultsDir}/${slug}.json`, JSON.stringify(lhr, null, 2));
 
       const scores = {
         performance: lhr.categories.performance.score ?? 0,
         accessibility: lhr.categories.accessibility.score ?? 0,
         bestPractices: lhr.categories["best-practices"].score ?? 0,
-        seo: lhr.categories.seo.score ?? 0
+        seo: lhr.categories.seo.score ?? 0,
       };
-      const lcp = lhr.audits["largest-contentful-paint"].numericValue ?? Infinity;
-      const cls = lhr.audits["cumulative-layout-shift"].numericValue ?? Infinity;
+      const lcp =
+        lhr.audits["largest-contentful-paint"].numericValue ?? Infinity;
+      const cls =
+        lhr.audits["cumulative-layout-shift"].numericValue ?? Infinity;
 
       console.log(
-        `${url} performance=${Math.round(scores.performance * 100)} accessibility=${Math.round(scores.accessibility * 100)} best-practices=${Math.round(scores.bestPractices * 100)} seo=${Math.round(scores.seo * 100)} LCP=${Math.round(lcp)}ms CLS=${cls.toFixed(3)}`
+        `${url} performance=${Math.round(scores.performance * 100)} accessibility=${Math.round(scores.accessibility * 100)} best-practices=${Math.round(scores.bestPractices * 100)} seo=${Math.round(scores.seo * 100)} LCP=${Math.round(lcp)}ms CLS=${cls.toFixed(3)}`,
       );
 
       const evaluation = evaluateLighthouseBudgets({ url, scores, lcp, cls });
@@ -175,7 +184,11 @@ try {
       warnings.push(...evaluation.warnings);
     }
   } finally {
-    await withTimeout(chrome.kill(), processShutdownTimeoutMs, "Chrome shutdown");
+    await withTimeout(
+      chrome.kill(),
+      processShutdownTimeoutMs,
+      "Chrome shutdown",
+    );
   }
 } finally {
   await stopProcessTree(server);

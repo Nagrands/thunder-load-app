@@ -22424,7 +22424,11 @@ video {
   display: none;
 }
 
-.queue-header, .queue-header-left, .queue-actions, .queue-action-group, .queue-section__header {
+.queue-header,
+.queue-header-left,
+.queue-actions,
+.queue-action-group,
+.queue-section__header {
   display: flex;
   align-items: center;
 }
@@ -22485,7 +22489,8 @@ video {
   background: rgba(170, 198, 236, 0.18);
 }
 
-.queue-actions .queue-action-button, .queue-toggle-button {
+.queue-actions .queue-action-button,
+.queue-toggle-button {
   min-height: 36px;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -22501,18 +22506,21 @@ video {
   white-space: nowrap;
   transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
-.queue-actions .queue-action-button svg, .queue-toggle-button svg {
+.queue-actions .queue-action-button svg,
+.queue-toggle-button svg {
   width: 16px;
   height: 16px;
   flex: 0 0 auto;
 }
-.queue-actions .queue-action-button:disabled, .queue-toggle-button:disabled {
+.queue-actions .queue-action-button:disabled,
+.queue-toggle-button:disabled {
   opacity: 0.42;
   cursor: default;
   box-shadow: none;
   transform: none;
 }
-.queue-actions .queue-action-button:focus-visible, .queue-toggle-button:focus-visible {
+.queue-actions .queue-action-button:focus-visible,
+.queue-toggle-button:focus-visible {
   outline: 2px solid rgba(var(--color-accent-rgb), 0.88);
   outline-offset: 2px;
 }
@@ -22560,7 +22568,8 @@ video {
   background: rgba(255, 90, 103, 0.07);
 }
 
-.queue-actions .queue-action-group--secondary .queue-action-button--danger:hover:not(:disabled), .queue-actions .queue-action-group--secondary .queue-action-button--clear:hover:not(:disabled) {
+.queue-actions .queue-action-group--secondary .queue-action-button--danger:hover:not(:disabled),
+.queue-actions .queue-action-group--secondary .queue-action-button--clear:hover:not(:disabled) {
   border-color: rgba(255, 117, 128, 0.48);
   color: #ffc0c5;
   background: rgba(255, 90, 103, 0.14);
@@ -22678,7 +22687,9 @@ video {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .queue-actions .queue-action-button, .queue-toggle-button, .queue-toggle-button svg {
+  .queue-actions .queue-action-button,
+  .queue-toggle-button,
+  .queue-toggle-button svg {
     transition: none;
   }
 }
@@ -22740,7 +22751,8 @@ video {
   text-align: center;
 }
 
-.queue-empty-title, .queue-empty-hint {
+.queue-empty-title,
+.queue-empty-hint {
   margin: 0;
 }
 
@@ -31739,7 +31751,8 @@ button,
   -webkit-text-fill-color: currentColor;
 }
 html:root[data-mode=light] :is(.settings-layout, .downloader-view) :is(input,
-button:not([data-key], :where(.link-actions button, .preview-live-play, .preview-save)),
+button:not([data-key],
+:where(.link-actions button, .preview-live-play, .preview-save)),
 .queue-card,
 .download-destination,
 .downloader-job-summary,

@@ -105,13 +105,7 @@ function renderEditor(row, item, t) {
   row.appendChild(panel);
 }
 
-function renderBatchReviewItems({
-  container,
-  items,
-  selected,
-  emptyKey,
-  t,
-}) {
+function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
   container.replaceChildren();
   if (!items.length) {
     const empty = document.createElement("p");
@@ -134,9 +128,12 @@ function renderBatchReviewItems({
     checkbox.checked = selected.has(item.id);
     checkbox.disabled = !item.available;
     checkbox.dataset.itemId = item.id;
-    checkbox.setAttribute("aria-label", t("batchReview.selectItem", {
-      title: item.title || item.url,
-    }));
+    checkbox.setAttribute(
+      "aria-label",
+      t("batchReview.selectItem", {
+        title: item.title || item.url,
+      }),
+    );
 
     const thumb = document.createElement("span");
     thumb.className = "batch-review-item__thumb";
@@ -197,10 +194,7 @@ function renderBatchReviewItems({
     settings.dataset.action = "batch-review-edit-quality";
     settings.dataset.itemId = item.id;
     settings.disabled = !item.available;
-    settings.setAttribute(
-      "aria-expanded",
-      String(Boolean(item.profileEditor)),
-    );
+    settings.setAttribute("aria-expanded", String(Boolean(item.profileEditor)));
     settings.setAttribute(
       "aria-label",
       t("batchReview.editor.open", { title: item.title || item.url }),

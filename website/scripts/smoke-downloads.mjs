@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const downloadPages = ["dist/ru/download/index.html", "dist/en/download/index.html"];
+const downloadPages = [
+  "dist/ru/download/index.html",
+  "dist/en/download/index.html",
+];
 const assetPattern =
   /https:\/\/github\.com\/[^"' ]+\/releases\/download\/[^"' <]+/g;
 const assetUrls = new Set();
@@ -14,7 +17,9 @@ for (const page of downloadPages) {
 }
 
 if (assetUrls.size === 0) {
-  throw new Error("No direct GitHub release asset links found in download pages.");
+  throw new Error(
+    "No direct GitHub release asset links found in download pages.",
+  );
 }
 
 const headers = { "user-agent": "thunder-website-smoke" };
@@ -30,7 +35,9 @@ for (const url of assetUrls) {
     });
     if (!response.ok) failures.push(`${response.status} ${url}`);
   } catch (error) {
-    failures.push(`${error instanceof Error ? error.message : String(error)} ${url}`);
+    failures.push(
+      `${error instanceof Error ? error.message : String(error)} ${url}`,
+    );
   }
 }
 

@@ -39,7 +39,11 @@ function redactString(value) {
 }
 
 function sanitizeValue(value, depth = 0, seen = new WeakSet()) {
-  if (value == null || typeof value === "boolean" || typeof value === "number") {
+  if (
+    value == null ||
+    typeof value === "boolean" ||
+    typeof value === "number"
+  ) {
     return value;
   }
   if (typeof value === "string") return redactString(value);
@@ -56,7 +60,9 @@ function sanitizeValue(value, depth = 0, seen = new WeakSet()) {
   if (seen.has(value)) return "[CIRCULAR]";
   seen.add(value);
   if (Array.isArray(value)) {
-    return value.slice(0, 100).map((entry) => sanitizeValue(entry, depth + 1, seen));
+    return value
+      .slice(0, 100)
+      .map((entry) => sanitizeValue(entry, depth + 1, seen));
   }
   const output = {};
   Object.entries(value)
@@ -70,9 +76,10 @@ function sanitizeValue(value, depth = 0, seen = new WeakSet()) {
 }
 
 function createCorrelationId(prefix = "op") {
-  const safePrefix = String(prefix || "op")
-    .replace(/[^a-z0-9-]/gi, "")
-    .slice(0, 20) || "op";
+  const safePrefix =
+    String(prefix || "op")
+      .replace(/[^a-z0-9-]/gi, "")
+      .slice(0, 20) || "op";
   return `${safePrefix}-${Date.now().toString(36)}-${Math.random()
     .toString(16)
     .slice(2, 10)}`;
@@ -109,7 +116,8 @@ function configureDiagnosticsLogger({ app, store, log = electronLog } = {}) {
     const normalized = normalizeLevel(level);
     log.transports.file.level = normalized === "warning" ? "warn" : normalized;
     if (log.transports.console) {
-      log.transports.console.level = normalized === "warning" ? "warn" : normalized;
+      log.transports.console.level =
+        normalized === "warning" ? "warn" : normalized;
     }
     return normalized;
   };
@@ -119,7 +127,10 @@ function configureDiagnosticsLogger({ app, store, log = electronLog } = {}) {
   const write = (scope, requestedLevel, event, context = {}) => {
     const normalizedScope = LOG_SCOPES.includes(scope) ? scope : "Main";
     const normalizedRequestedLevel = normalizeLevel(requestedLevel);
-    const method = normalizedRequestedLevel === "warning" ? "warn" : normalizedRequestedLevel;
+    const method =
+      normalizedRequestedLevel === "warning"
+        ? "warn"
+        : normalizedRequestedLevel;
     const payload = {
       timestamp: new Date().toISOString(),
       scope: normalizedScope,

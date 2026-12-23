@@ -34,22 +34,22 @@
 - Electron, Node.js, pnpm.
 - Автокеровані бінарники: yt-dlp, ffmpeg, Deno.
 
-| Команда                                     | Призначення                                     |
-| ------------------------------------------- | ----------------------------------------------- |
-| `pnpm start`                                 | Збирання генерованих файлів і запуск застосунку |
-| `pnpm run dev`                               | Dev-режим з `--dev`                             |
-| `pnpm run dev:watch`                         | Dev-режим + автозбирання whats-new              |
-| `pnpm run build`                             | Збирання дистрибутива                           |
+| Команда                                       | Призначення                                     |
+| --------------------------------------------- | ----------------------------------------------- |
+| `pnpm start`                                  | Збирання генерованих файлів і запуск застосунку |
+| `pnpm run dev`                                | Dev-режим з `--dev`                             |
+| `pnpm run dev:watch`                          | Dev-режим + автозбирання whats-new              |
+| `pnpm run build`                              | Збирання дистрибутива                           |
 | `pnpm run build-mac` / `pnpm run build-linux` | Збирання під конкретну ОС                       |
-| `pnpm test`                                  | Тести Jest                                      |
-| `pnpm run check`                             | Лінт + тести                 |
-| `pnpm run css:build`                         | Збирання CSS зі SCSS                            |
-| `pnpm run css:watch`                         | Автозбирання SCSS                               |
-| `pnpm run templates:build`                   | Регенерація HTML із Nunjucks                    |
-| `pnpm run templates:watch`                   | Автозбирання шаблонів при змінах                |
-| `pnpm run whats-new:build`                   | Збирання релізних нотаток                       |
-| `pnpm run whats-new:watch`                   | Автозбирання релізних нотаток                   |
-| `pnpm run format`                            | Форматування Prettier                           |
+| `pnpm test`                                   | Тести Jest                                      |
+| `pnpm run check`                              | Лінт + тести                                    |
+| `pnpm run css:build`                          | Збирання CSS зі SCSS                            |
+| `pnpm run css:watch`                          | Автозбирання SCSS                               |
+| `pnpm run templates:build`                    | Регенерація HTML із Nunjucks                    |
+| `pnpm run templates:watch`                    | Автозбирання шаблонів при змінах                |
+| `pnpm run whats-new:build`                    | Збирання релізних нотаток                       |
+| `pnpm run whats-new:watch`                    | Автозбирання релізних нотаток                   |
+| `pnpm run format`                             | Форматування Prettier                           |
 
 ## Конфігурація
 

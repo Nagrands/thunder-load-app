@@ -43,11 +43,14 @@ describe("preload dependency tools API", () => {
     ]);
   });
 
-  test("offers storage checks and scoped cleanup without renderer paths",async()=>{
-    const api=mockExposeInMainWorld.mock.calls[0][1].tools;
+  test("offers storage checks and scoped cleanup without renderer paths", async () => {
+    const api = mockExposeInMainWorld.mock.calls[0][1].tools;
     await api.storage();
     await api.cleanCache("/tmp/unrelated");
-    expect(mockInvoke.mock.calls).toEqual([["tools:storage"],["tools:cleanCache"]]);
+    expect(mockInvoke.mock.calls).toEqual([
+      ["tools:storage"],
+      ["tools:cleanCache"],
+    ]);
   });
 
   test("preserves legacy dependency methods", async () => {

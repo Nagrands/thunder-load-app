@@ -441,7 +441,9 @@ function showLoading(
 function setNotificationActions(record, actions = []) {
   record.toast.querySelector(".toast-actions")?.remove();
   const normalized = Array.isArray(actions)
-    ? actions.filter((action) => action?.id && typeof action.onClick === "function")
+    ? actions.filter(
+        (action) => action?.id && typeof action.onClick === "function",
+      )
     : [];
   if (!normalized.length) return;
   const actionsElement = document.createElement("div");
@@ -562,9 +564,9 @@ function notify(config = {}) {
   notificationRecords.set(id, record);
   toastContainer?.appendChild(toast);
   updateNotificationPresentation(record, record.config);
-  toast.querySelector(".toast-close")?.addEventListener("click", () =>
-    closeToast(toast),
-  );
+  toast
+    .querySelector(".toast-close")
+    ?.addEventListener("click", () => closeToast(toast));
   toast.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeToast(toast);
   });

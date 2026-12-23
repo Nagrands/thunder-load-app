@@ -3,10 +3,16 @@ import { createQueueActionMenu } from "../features/queue/actionMenu.js";
 
 describe("action menu", () => {
   test("supports dynamic state, keyboard navigation and focus restoration", () => {
-    document.body.innerHTML = '<main id="root"><button id="trigger">Menu</button></main>';
+    document.body.innerHTML =
+      '<main id="root"><button id="trigger">Menu</button></main>';
     const root = document.getElementById("root");
     const trigger = document.getElementById("trigger");
-    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    root.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 500,
+      height: 400,
+    });
     const onAction = jest.fn();
     const controller = createActionMenu({
       root,
@@ -21,7 +27,9 @@ describe("action menu", () => {
     });
 
     controller.open({ available: false }, trigger, { x: 20, y: 20 });
-    expect(controller.element.querySelector('[data-action="open"]').disabled).toBe(true);
+    expect(
+      controller.element.querySelector('[data-action="open"]').disabled,
+    ).toBe(true);
     expect(document.activeElement.dataset.action).toBe("delete");
     controller.element.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
@@ -32,9 +40,15 @@ describe("action menu", () => {
   });
 
   test("hides unavailable items and skips them when dispatching actions", () => {
-    document.body.innerHTML = '<main id="root"><button id="trigger">Menu</button></main>';
+    document.body.innerHTML =
+      '<main id="root"><button id="trigger">Menu</button></main>';
     const root = document.getElementById("root");
-    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    root.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 500,
+      height: 400,
+    });
     const onAction = jest.fn();
     const controller = createActionMenu({
       root,
@@ -59,9 +73,15 @@ describe("action menu", () => {
   });
 
   test("hides queue moves that cannot change the current position", () => {
-    document.body.innerHTML = '<main id="root"><button id="trigger">Menu</button></main>';
+    document.body.innerHTML =
+      '<main id="root"><button id="trigger">Menu</button></main>';
     const root = document.getElementById("root");
-    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    root.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 500,
+      height: 400,
+    });
     const controller = createQueueActionMenu({ root, onAction: jest.fn() });
 
     controller.open(
@@ -69,7 +89,8 @@ describe("action menu", () => {
       document.getElementById("trigger"),
     );
     expect(
-      controller.element.querySelector(".action-menu__header-label").textContent,
+      controller.element.querySelector(".action-menu__header-label")
+        .textContent,
     ).toBe("Example video");
     expect(
       controller.element.querySelector('[data-action="move-top"]').hidden,
@@ -83,7 +104,8 @@ describe("action menu", () => {
       document.getElementById("trigger"),
     );
     expect(
-      controller.element.querySelector(".action-menu__header-label").textContent,
+      controller.element.querySelector(".action-menu__header-label")
+        .textContent,
     ).toBe("Second video");
     expect(
       controller.element.querySelector('[data-action="move-top"]').hidden,
@@ -116,9 +138,15 @@ describe("action menu", () => {
   });
 
   test("dispatches an enabled action", () => {
-    document.body.innerHTML = '<main id="root"><button id="trigger">Menu</button></main>';
+    document.body.innerHTML =
+      '<main id="root"><button id="trigger">Menu</button></main>';
     const root = document.getElementById("root");
-    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    root.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 500,
+      height: 400,
+    });
     const onAction = jest.fn();
     const controller = createActionMenu({
       root,
@@ -134,9 +162,15 @@ describe("action menu", () => {
   });
 
   test("does not close when the opening click icon is replaced during bubbling", () => {
-    document.body.innerHTML = '<main id="root"><button id="trigger"><span id="icon">Menu</span></button></main>';
+    document.body.innerHTML =
+      '<main id="root"><button id="trigger"><span id="icon">Menu</span></button></main>';
     const root = document.getElementById("root");
-    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 400 });
+    root.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 500,
+      height: 400,
+    });
     const controller = createActionMenu({
       root,
       items: [{ id: "open", label: "Open" }],
@@ -148,9 +182,11 @@ describe("action menu", () => {
       () => trigger.replaceChildren(document.createElement("svg")),
       { once: true },
     );
-    document.getElementById("icon").dispatchEvent(
-      new MouseEvent("click", { bubbles: true, composed: true }),
-    );
+    document
+      .getElementById("icon")
+      .dispatchEvent(
+        new MouseEvent("click", { bubbles: true, composed: true }),
+      );
     expect(controller.element.hidden).toBe(false);
     controller.dispose();
   });

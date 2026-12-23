@@ -183,7 +183,9 @@
     background: rgba(4, 10, 20, 0.24);
     box-shadow: none;
     cursor: pointer;
-    transition: border-color 150ms ease, background-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
 
     &:hover,
     &:focus-visible {

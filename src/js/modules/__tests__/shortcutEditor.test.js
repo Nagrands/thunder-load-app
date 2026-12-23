@@ -103,16 +103,18 @@ describe("shortcutEditor", () => {
   });
 
   test("renders catalog metadata and filters actions", async () => {
-    const { initShortcutEditor } = require("../features/settings/shortcutEditor.js");
+    const {
+      initShortcutEditor,
+    } = require("../features/settings/shortcutEditor.js");
     await initShortcutEditor();
 
     expect(document.querySelectorAll("[data-action-id]")).toHaveLength(2);
     expect(document.querySelectorAll("[data-shortcut-category]")).toHaveLength(
       2,
     );
-    expect(document.querySelectorAll(".shortcut-editor__group-count")).toHaveLength(
-      2,
-    );
+    expect(
+      document.querySelectorAll(".shortcut-editor__group-count"),
+    ).toHaveLength(2);
     expect(document.querySelector(".shortcut-editor__name").textContent).toBe(
       "action.download",
     );
@@ -139,7 +141,9 @@ describe("shortcutEditor", () => {
   });
 
   test("records a shortcut immediately and Escape cancels recording", async () => {
-    const { initShortcutEditor } = require("../features/settings/shortcutEditor.js");
+    const {
+      initShortcutEditor,
+    } = require("../features/settings/shortcutEditor.js");
     await initShortcutEditor();
 
     document.querySelector("[data-shortcut-edit]").click();
@@ -192,7 +196,9 @@ describe("shortcutEditor", () => {
       }
       return { success: true };
     });
-    const { initShortcutEditor } = require("../features/settings/shortcutEditor.js");
+    const {
+      initShortcutEditor,
+    } = require("../features/settings/shortcutEditor.js");
     await initShortcutEditor();
 
     document.querySelector("[data-shortcut-edit]").click();
@@ -216,7 +222,9 @@ describe("shortcutEditor", () => {
   });
 
   test("requires inline confirmation before reset", async () => {
-    const { initShortcutEditor } = require("../features/settings/shortcutEditor.js");
+    const {
+      initShortcutEditor,
+    } = require("../features/settings/shortcutEditor.js");
     await initShortcutEditor();
     const confirmation = document.getElementById("shortcuts-reset-confirm");
 
@@ -227,5 +235,4 @@ describe("shortcutEditor", () => {
     expect(window.electron.invoke).toHaveBeenCalledWith("shortcuts:reset");
     expect(confirmation.hidden).toBe(true);
   });
-
 });

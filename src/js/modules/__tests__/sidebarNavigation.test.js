@@ -68,11 +68,21 @@ describe("sidebarNavigation", () => {
     await Promise.resolve();
 
     expect(window.electron.invoke).toHaveBeenCalledWith("get-version");
-    expect(document.getElementById("sidebar-app-version").textContent).toBe("v1.4.4");
-    expect(document.querySelector("#sidebar-tab-nav .group-menu")).not.toBeNull();
+    expect(document.getElementById("sidebar-app-version").textContent).toBe(
+      "v1.4.4",
+    );
+    expect(
+      document.querySelector("#sidebar-tab-nav .group-menu"),
+    ).not.toBeNull();
     expect(document.querySelector(".center-menu .group-menu")).toBeNull();
-    expect(document.querySelector("#sidebar-tab-nav .group-menu").getAttribute("role")).toBe("tablist");
-    expect(document.getElementById("sidebar-tab-nav").getAttribute("aria-hidden")).toBe("false");
+    expect(
+      document
+        .querySelector("#sidebar-tab-nav .group-menu")
+        .getAttribute("role"),
+    ).toBe("tablist");
+    expect(
+      document.getElementById("sidebar-tab-nav").getAttribute("aria-hidden"),
+    ).toBe("false");
     expect(initTooltipsMock).toHaveBeenCalled();
   });
 
@@ -80,7 +90,9 @@ describe("sidebarNavigation", () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
     window.dispatchEvent(new Event("scroll"));
-    expect(document.querySelector("#sidebar-tab-nav .group-menu")).not.toBeNull();
+    expect(
+      document.querySelector("#sidebar-tab-nav .group-menu"),
+    ).not.toBeNull();
   });
 
   test("renders recent history with status and time, without preview images", async () => {
@@ -106,12 +118,18 @@ describe("sidebarNavigation", () => {
     expect(list.textContent).toContain("Completed");
     expect(list.textContent).toContain("Failed");
     expect(list.textContent).not.toContain("data:image/png");
-    expect(document.getElementById("app-sidebar-history-count").textContent).toBe("15");
+    expect(
+      document.getElementById("app-sidebar-history-count").textContent,
+    ).toBe("15");
   });
 
   test("keeps the total history count and requests focus for a selected recent entry", async () => {
     getHistoryDataMock.mockReturnValue([
-      { id: "entry-1", fileName: "Recent file.mp4", timestamp: "2026-11-16T10:30:00.000Z" },
+      {
+        id: "entry-1",
+        fileName: "Recent file.mp4",
+        timestamp: "2026-11-16T10:30:00.000Z",
+      },
     ]);
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
@@ -128,7 +146,9 @@ describe("sidebarNavigation", () => {
     window.dispatchEvent(
       new CustomEvent("history:total-count-changed", { detail: { count: 21 } }),
     );
-    expect(document.getElementById("app-sidebar-history-count").textContent).toBe("21");
+    expect(
+      document.getElementById("app-sidebar-history-count").textContent,
+    ).toBe("21");
   });
 
   test("honors the hidden sidebar-history preference", async () => {
@@ -141,16 +161,28 @@ describe("sidebarNavigation", () => {
   test("updates the active section and hides download tools on another tab", async () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    window.dispatchEvent(new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }));
+    window.dispatchEvent(
+      new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }),
+    );
 
-    expect(document.getElementById("sidebar-tools-status").classList.contains("is-context-hidden")).toBe(true);
-    expect(document.getElementById("dl-tools-action").classList.contains("is-context-hidden")).toBe(true);
+    expect(
+      document
+        .getElementById("sidebar-tools-status")
+        .classList.contains("is-context-hidden"),
+    ).toBe(true);
+    expect(
+      document
+        .getElementById("dl-tools-action")
+        .classList.contains("is-context-hidden"),
+    ).toBe(true);
   });
 
   test("keeps footer labels hidden on the Downloader tab", async () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    window.dispatchEvent(new CustomEvent("tabs:activated", { detail: { id: "download" } }));
+    window.dispatchEvent(
+      new CustomEvent("tabs:activated", { detail: { id: "download" } }),
+    );
     expect(document.getElementById("footer-active-section")).toBeNull();
     expect(document.getElementById("footer-status-meta")).toBeNull();
   });
@@ -158,10 +190,22 @@ describe("sidebarNavigation", () => {
   test("honors the tools visibility preference event", async () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    window.dispatchEvent(new CustomEvent("tools:visibility", { detail: { hidden: true } }));
-    expect(document.getElementById("sidebar-tools-status").classList.contains("is-context-hidden")).toBe(true);
-    window.dispatchEvent(new CustomEvent("tools:visibility", { detail: { hidden: false } }));
-    expect(document.getElementById("sidebar-tools-status").classList.contains("is-context-hidden")).toBe(false);
+    window.dispatchEvent(
+      new CustomEvent("tools:visibility", { detail: { hidden: true } }),
+    );
+    expect(
+      document
+        .getElementById("sidebar-tools-status")
+        .classList.contains("is-context-hidden"),
+    ).toBe(true);
+    window.dispatchEvent(
+      new CustomEvent("tools:visibility", { detail: { hidden: false } }),
+    );
+    expect(
+      document
+        .getElementById("sidebar-tools-status")
+        .classList.contains("is-context-hidden"),
+    ).toBe(false);
   });
 
   test("keeps the existing footer actions available", async () => {
@@ -175,7 +219,9 @@ describe("sidebarNavigation", () => {
     localStorage.setItem("appSidebarCollapsed", "1");
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(false);
+    expect(document.body.classList.contains("app-sidebar-collapsed")).toBe(
+      false,
+    );
     expect(document.querySelector("#sidebar-tab-nav .group-menu")).toBeTruthy();
   });
 });

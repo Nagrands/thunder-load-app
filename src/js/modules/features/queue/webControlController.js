@@ -29,8 +29,7 @@ function createQueueWebControlController({
       controller
         .getSnapshot()
         .jobs.find(
-          (job) =>
-            job.jobId === id || job.id === id || job.signature === id,
+          (job) => job.jobId === id || job.id === id || job.signature === id,
         ) || null
     );
   };
@@ -89,7 +88,9 @@ function createQueueWebControlController({
   }
 
   function clear(payload = {}) {
-    const target = String(payload.target || "all").trim().toLowerCase();
+    const target = String(payload.target || "all")
+      .trim()
+      .toLowerCase();
     const pausedBeforeRemoval = controller.getSnapshot().paused;
     const removed = controller.clear(target);
     const restorePauseState = target === "all" || target === "pending";

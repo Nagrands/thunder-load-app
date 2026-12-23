@@ -2,12 +2,13 @@ export const SITE = {
   name: "Thunder",
   releaseName: "Thunder Spark",
   repository: "https://github.com/Nagrands/thunder-load-app",
-  releasesApi: "https://api.github.com/repos/Nagrands/thunder-load-app/releases?per_page=50",
+  releasesApi:
+    "https://api.github.com/repos/Nagrands/thunder-load-app/releases?per_page=50",
   author: "NGR Software",
   social: {
     github: "https://github.com/Nagrands/thunder-load-app",
-    telegram: null
-  }
+    telegram: null,
+  },
 } as const;
 
 export const supportedServices = [
@@ -18,7 +19,11 @@ export const supportedServices = [
   { id: "tiktok", name: "TikTok", url: "https://www.tiktok.com/" },
   { id: "vimeo", name: "Vimeo", url: "https://vimeo.com/" },
   { id: "soundcloud", name: "SoundCloud", url: "https://soundcloud.com/" },
-  { id: "dailymotion", name: "Dailymotion", url: "https://www.dailymotion.com/" }
+  {
+    id: "dailymotion",
+    name: "Dailymotion",
+    url: "https://www.dailymotion.com/",
+  },
 ] as const;
 
 export const platforms = [
@@ -26,27 +31,27 @@ export const platforms = [
     id: "windows",
     name: "Windows",
     requirements: "Windows 10/11",
-    architectures: ["x64"]
+    architectures: ["x64"],
   },
   {
     id: "macos",
     name: "macOS",
     requirements: "macOS 12+",
-    architectures: ["Apple silicon", "Intel"]
-  }
+    architectures: ["Apple silicon", "Intel"],
+  },
 ] as const;
 
 export const mediaGallery = [
   {
     id: "downloader",
     image: "thunder-download.png",
-    labels: { ru: "Загрузчик", en: "Downloader" }
+    labels: { ru: "Загрузчик", en: "Downloader" },
   },
   {
     id: "tools",
     image: "thunder-tools.png",
-    labels: { ru: "Инструменты", en: "Tools" }
-  }
+    labels: { ru: "Инструменты", en: "Tools" },
+  },
 ] as const;
 
 export type Locale = "ru" | "en";

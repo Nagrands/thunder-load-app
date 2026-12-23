@@ -62,7 +62,9 @@ const SIGNATURE_EXTENSIONS = /(\.(sig|asc|sha256|sha256sum)|checksums?\.txt)$/i;
 const RELEASE_NOTES_MARKER = /<!--\s*release-notes:(ru|en)\s*-->/i;
 
 function releaseNotesVersion(markdown: string) {
-  return markdown.match(/<!--\s*version:\s*([0-9A-Za-z._-]+)\s*-->/i)?.[1] ?? "";
+  return (
+    markdown.match(/<!--\s*version:\s*([0-9A-Za-z._-]+)\s*-->/i)?.[1] ?? ""
+  );
 }
 
 function prepareReleaseNotes(markdown: string) {
@@ -78,33 +80,76 @@ function bundledReleaseNotes() {
   if (!ruVersion || ruVersion !== enVersion) return { tag: "", body: "" };
   return {
     tag: `v${ruVersion}`,
-    body: ["## Русский", "<!-- release-notes:ru -->", prepareReleaseNotes(whatsNewRu), "<!-- /release-notes:ru -->", "", "## English", "<!-- release-notes:en -->", prepareReleaseNotes(whatsNewEn), "<!-- /release-notes:en -->"].join("\n"),
+    body: [
+      "## Русский",
+      "<!-- release-notes:ru -->",
+      prepareReleaseNotes(whatsNewRu),
+      "<!-- /release-notes:ru -->",
+      "",
+      "## English",
+      "<!-- release-notes:en -->",
+      prepareReleaseNotes(whatsNewEn),
+      "<!-- /release-notes:en -->",
+    ].join("\n"),
   };
 }
 
 function withBundledReleaseNotes(source: GitHubRelease[]) {
   const notes = bundledReleaseNotes();
-  return source.map((release) => (release.tag_name === notes.tag ? { ...release, body: notes.body } : release));
+  return source.map((release) =>
+    release.tag_name === notes.tag ? { ...release, body: notes.body } : release,
+  );
 }
 
 export function localizedReleaseNotes(body: string, locale: "ru" | "en") {
   const source = String(body || "");
-  const match = source.match(new RegExp(`<!--\\s*release-notes:${locale}\\s*-->([\\s\\S]*?)<!--\\s*\\/release-notes:${locale}\\s*-->`, "i"));
+  const match = source.match(
+    new RegExp(
+      `<!--\\s*release-notes:${locale}\\s*-->([\\s\\S]*?)<!--\\s*\\/release-notes:${locale}\\s*-->`,
+      "i",
+    ),
+  );
   if (match) return match[1].trim();
   return RELEASE_NOTES_MARKER.test(source) ? "" : source.trim();
 }
 
-export function classifyAsset(name: string): Pick<ReleaseAsset, "platform" | "architecture" | "kind"> {
+export function classifyAsset(
+  name: string,
+): Pick<ReleaseAsset, "platform" | "architecture" | "kind"> {
   const lower = name.toLowerCase();
-  const platform: ReleasePlatform = lower.endsWith(".exe") || lower.endsWith(".msi") ? "windows" : lower.endsWith(".dmg") || lower.endsWith(".pkg") ? "macos" : lower.endsWith(".appimage") ? "linux" : "other";
-  const architecture: ReleaseArch = lower.includes("arm64") || lower.includes("aarch64") ? "arm64" : lower.includes("x64") || lower.includes("x86_64") ? "x64" : lower.includes("universal") ? "universal" : "unknown";
-  const kind = SIGNATURE_EXTENSIONS.test(lower) ? "signature" : INSTALLER_EXTENSIONS.test(lower) ? "installer" : ARCHIVE_EXTENSIONS.test(lower) ? "archive" : METADATA_EXTENSIONS.test(lower) ? "metadata" : "metadata";
+  const platform: ReleasePlatform =
+    lower.endsWith(".exe") || lower.endsWith(".msi")
+      ? "windows"
+      : lower.endsWith(".dmg") || lower.endsWith(".pkg")
+        ? "macos"
+        : lower.endsWith(".appimage")
+          ? "linux"
+          : "other";
+  const architecture: ReleaseArch =
+    lower.includes("arm64") || lower.includes("aarch64")
+      ? "arm64"
+      : lower.includes("x64") || lower.includes("x86_64")
+        ? "x64"
+        : lower.includes("universal")
+          ? "universal"
+          : "unknown";
+  const kind = SIGNATURE_EXTENSIONS.test(lower)
+    ? "signature"
+    : INSTALLER_EXTENSIONS.test(lower)
+      ? "installer"
+      : ARCHIVE_EXTENSIONS.test(lower)
+        ? "archive"
+        : METADATA_EXTENSIONS.test(lower)
+          ? "metadata"
+          : "metadata";
   return { platform, architecture, kind };
 }
 
 export function normalizeReleases(source: GitHubRelease[]): Release[] {
   const merged = new Map<string, GitHubRelease>();
-  for (const release of source.filter((item) => !item.draft && item.published_at)) {
+  for (const release of source.filter(
+    (item) => !item.draft && item.published_at,
+  )) {
     const current = merged.get(release.tag_name);
     if (!current) {
       merged.set(release.tag_name, { ...release, assets: [...release.assets] });
@@ -113,11 +158,17 @@ export function normalizeReleases(source: GitHubRelease[]): Release[] {
     const assets = new Map<string, GitHubAsset>();
     for (const asset of [...current.assets, ...release.assets]) {
       const existing = assets.get(asset.name);
-      if (!existing || new Date(asset.updated_at) > new Date(existing.updated_at)) {
+      if (
+        !existing ||
+        new Date(asset.updated_at) > new Date(existing.updated_at)
+      ) {
         assets.set(asset.name, asset);
       }
     }
-    const newer = new Date(release.published_at ?? 0) > new Date(current.published_at ?? 0) ? release : current;
+    const newer =
+      new Date(release.published_at ?? 0) > new Date(current.published_at ?? 0)
+        ? release
+        : current;
     merged.set(release.tag_name, {
       ...current,
       ...newer,
@@ -143,7 +194,9 @@ export function normalizeReleases(source: GitHubRelease[]): Release[] {
         size: asset.size,
         contentType: asset.content_type,
         updatedAt: asset.updated_at,
-        digest: asset.digest?.startsWith("sha256:") ? asset.digest.slice(7) : undefined,
+        digest: asset.digest?.startsWith("sha256:")
+          ? asset.digest.slice(7)
+          : undefined,
         ...classifyAsset(asset.name),
       })),
     }))
@@ -152,7 +205,9 @@ export function normalizeReleases(source: GitHubRelease[]): Release[] {
 
 async function fetchReleases(): Promise<Release[]> {
   if (import.meta.env.MODE === "test") {
-    return normalizeReleases(withBundledReleaseNotes(fallbackReleases as GitHubRelease[]));
+    return normalizeReleases(
+      withBundledReleaseNotes(fallbackReleases as GitHubRelease[]),
+    );
   }
 
   try {
@@ -163,11 +218,14 @@ async function fetchReleases(): Promise<Release[]> {
     const token = process.env.GITHUB_TOKEN;
     if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(SITE.releasesApi, { headers });
-    if (!response.ok) throw new Error(`GitHub Releases responded with ${response.status}`);
+    if (!response.ok)
+      throw new Error(`GitHub Releases responded with ${response.status}`);
     return normalizeReleases((await response.json()) as GitHubRelease[]);
   } catch (error) {
     console.warn("Using bundled release fallback:", error);
-    return normalizeReleases(withBundledReleaseNotes(fallbackReleases as GitHubRelease[]));
+    return normalizeReleases(
+      withBundledReleaseNotes(fallbackReleases as GitHubRelease[]),
+    );
   }
 }
 
@@ -177,11 +235,22 @@ export function getReleases(): Promise<Release[]> {
 }
 
 export function downloadableAssets(release: Release) {
-  return release.assets.filter((asset) => asset.kind === "installer" && (asset.platform === "windows" || asset.platform === "macos"));
+  return release.assets.filter(
+    (asset) =>
+      asset.kind === "installer" &&
+      (asset.platform === "windows" || asset.platform === "macos"),
+  );
 }
 
-export function preferredAsset(release: Release, platform: ReleasePlatform, arch?: ReleaseArch) {
-  const assets = downloadableAssets(release).filter((asset) => asset.platform === platform);
-  if (arch) return assets.find((asset) => asset.architecture === arch) ?? assets[0];
+export function preferredAsset(
+  release: Release,
+  platform: ReleasePlatform,
+  arch?: ReleaseArch,
+) {
+  const assets = downloadableAssets(release).filter(
+    (asset) => asset.platform === platform,
+  );
+  if (arch)
+    return assets.find((asset) => asset.architecture === arch) ?? assets[0];
   return assets[0];
 }

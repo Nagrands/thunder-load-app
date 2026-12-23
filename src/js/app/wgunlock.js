@@ -16,10 +16,7 @@ const confPath = path.join(app.getPath("userData"), "wireguard.conf");
 async function handlePortInUse(lPort) {
   try {
     const win = BrowserWindow.getAllWindows()[0];
-    win?.webContents.send(
-      "toast",
-      `Порт ${lPort} уже используется.`,
-    );
+    win?.webContents.send("toast", `Порт ${lPort} уже используется.`);
   } catch (e) {
     log.warn("Ошибка при обработке занятого порта:", e);
   }

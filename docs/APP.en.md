@@ -19,13 +19,13 @@ The downloader uses managed `yt-dlp`, `ffmpeg`, `ffprobe`, and Deno tools. Sourc
 
 The Tools launcher contains:
 
-| Tool             | Purpose                                                                                      | Platform notes                                                 |
-| ---------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| WG Unlock        | Apply and inspect WireGuard-related recovery settings                                        | Windows and macOS flows differ                                 |
-| Hash Check       | Calculate hashes, compare files, and reuse recent results                                    | Cross-platform                                                 |
-| Media Inspector  | Read container, stream, codec, bitrate, HDR, and subtitle data through `ffprobe`             | Requires `ffprobe`                                             |
-| Format Converter | Convert one local audio or video file through `ffmpeg`                                       | Requires `ffmpeg`                                              |
-| Backup           | Run reusable source-to-destination archive profiles with filters, logs, and preflight checks | Cross-platform behavior uses platform archive tools            |
+| Tool             | Purpose                                                                                      | Platform notes                                      |
+| ---------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| WG Unlock        | Apply and inspect WireGuard-related recovery settings                                        | Windows and macOS flows differ                      |
+| Hash Check       | Calculate hashes, compare files, and reuse recent results                                    | Cross-platform                                      |
+| Media Inspector  | Read container, stream, codec, bitrate, HDR, and subtitle data through `ffprobe`             | Requires `ffprobe`                                  |
+| Format Converter | Convert one local audio or video file through `ffmpeg`                                       | Requires `ffmpeg`                                   |
+| Backup           | Run reusable source-to-destination archive profiles with filters, logs, and preflight checks | Cross-platform behavior uses platform archive tools |
 
 Tools and Backup are always available. Backup remains inside this section, not
 a top-level tab.
@@ -112,7 +112,6 @@ Thunder, Last video, Downloads folder, Settings, and Quit actions. The panel
 follows the system theme and closes after an action, on blur, or when `Esc` is
 pressed. `Up`/`Down`, `Home`/`End`, and `Enter`/`Space` provide complete keyboard
 navigation; Thunder falls back to the native menu if the panel cannot load.
-
 
 On Linux, `ffmpeg` and `ffprobe` may need to be installed through the system package manager. Compatible runtime tools can also be resolved from `PATH`. Individual Tools features may have narrower platform support as listed above.
 

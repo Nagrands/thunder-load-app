@@ -75,7 +75,7 @@ related tools (yt-dlp, ffmpeg, Deno).
 - `pnpm run build` — build for the current platform.
 - `pnpm run build-mac` / `pnpm run build-linux` — platform builds.
 - - Tray-panel changes require packaged Windows smoke for both system themes,
-  DPI, taskbar placement, multiple monitors, blur/Escape, and keyboard control.
+    DPI, taskbar placement, multiple monitors, blur/Escape, and keyboard control.
 
 ## What’s New (WhatsNew)
 

@@ -1,4 +1,6 @@
-.tab-view .container { animation: none !important; }
+.tab-view .container {
+  animation: none !important;
+}
 
 .tab-view {
   display: none;
@@ -9,11 +11,28 @@
   box-sizing: border-box;
   max-width: 100%;
 
-  &.tab-show { display: flex; flex-direction: column; width: 100%; opacity: 1; padding-bottom: var(--sidebar-safe-space, 102px); }
-  &.container { animation: none !important; transform: none !important; }
-  &.tab-hide { opacity: 0; }
+  &.tab-show {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    opacity: 1;
+    padding-bottom: var(--sidebar-safe-space, 102px);
+  }
+  &.container {
+    animation: none !important;
+    transform: none !important;
+  }
+  &.tab-hide {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-view::after { background: linear-gradient(180deg, rgba(6, 8, 16, 0.94), rgba(10, 14, 24, 0.94)) !important; }
+  .tab-view::after {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 8, 16, 0.94),
+      rgba(10, 14, 24, 0.94)
+    ) !important;
+  }
 }

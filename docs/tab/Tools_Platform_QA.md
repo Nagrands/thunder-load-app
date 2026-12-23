@@ -86,7 +86,7 @@ alias: Проверка Tools на Windows и macOS
 | Feature                                       | Windows (actual) | Windows (status) | macOS (actual) | macOS (status) | Notes / screenshot |
 | --------------------------------------------- | ---------------- | ---------------- | -------------- | -------------- | ------------------ |
 | Tools launcher + счетчик                      |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
-| Tools navigation / back                    |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
+| Tools navigation / back                       |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | `#tools-info` compact summary + quick actions |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Check updates / update / install flow         |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Tools location flow                           |                  | PASS/FAIL        |                | PASS/FAIL      |                    |

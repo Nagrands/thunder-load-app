@@ -408,9 +408,7 @@ describe("subtitle download helpers", () => {
     const outputPath = path.join(dir, "subs_key.zh-Hans.vtt");
     fs.writeFileSync(outputPath, "WEBVTT\n\n00:00.000 --> 00:01.000\nText");
 
-    expect(findSubtitleOutputPath(dir, "subs_key", "zh-Hans")).toBe(
-      outputPath,
-    );
+    expect(findSubtitleOutputPath(dir, "subs_key", "zh-Hans")).toBe(outputPath);
   });
 
   it("finds yt-dlp automatic caption artifacts before conversion", () => {

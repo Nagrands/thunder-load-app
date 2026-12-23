@@ -8,7 +8,7 @@ const commonSchema = z.object({
   locale: z.enum(["ru", "en"]),
   order: z.number().int().nonnegative().default(0),
   draft: z.boolean().default(false),
-  updatedAt: z.coerce.date().optional()
+  updatedAt: z.coerce.date().optional(),
 });
 
 const docs = defineCollection({
@@ -19,9 +19,9 @@ const docs = defineCollection({
       "downloader",
       "tools",
       "settings",
-      "support"
-    ])
-  })
+      "support",
+    ]),
+  }),
 });
 
 const blog = defineCollection({
@@ -29,8 +29,8 @@ const blog = defineCollection({
   schema: commonSchema.extend({
     publishedAt: z.coerce.date(),
     category: z.enum(["release", "guide", "tip"]),
-    image: z.string().optional()
-  })
+    image: z.string().optional(),
+  }),
 });
 
 export const collections = { docs, blog };

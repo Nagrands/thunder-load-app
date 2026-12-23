@@ -24,13 +24,7 @@ import { requestToolsView } from "./toolsNavigation.js";
 import { closeAllModals } from "./modalManager.js";
 
 const THEME_ORDER = ["dark", "midnight", "emerald", "sunset", "violet"];
-const MODIFIER_KEYS = new Set([
-  "Alt",
-  "AltGraph",
-  "Control",
-  "Meta",
-  "Shift",
-]);
+const MODIFIER_KEYS = new Set(["Alt", "AltGraph", "Control", "Meta", "Shift"]);
 const modals = [whatsNewModal, confirmationModal, settingsModal];
 
 let assignments = {};
@@ -182,9 +176,7 @@ function normalizeAccelerator(accelerator) {
     : value
         .replace(/\b(Ctrl|Control)\b/gi, "CommandOrControl")
         .replace(/\b(Cmd|Meta)\b/gi, "Command");
-  return value
-    .replace(/\s*\+\s*/g, "+")
-    .toLowerCase();
+  return value.replace(/\s*\+\s*/g, "+").toLowerCase();
 }
 
 function resolveGetPayload(payload) {

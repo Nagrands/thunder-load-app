@@ -40,7 +40,10 @@ describe("settings template structure", () => {
     const previewHtml = html.slice(previewStart, livePlayerStart);
     const thumbStart = previewHtml.indexOf('class="preview-thumb-wrap"');
     const actionsStart = previewHtml.indexOf('class="preview-card__controls"');
-    const thumbHtml = previewHtml.slice(thumbStart, previewHtml.indexOf("</div>", thumbStart));
+    const thumbHtml = previewHtml.slice(
+      thumbStart,
+      previewHtml.indexOf("</div>", thumbStart),
+    );
     const actionsHtml = previewHtml.slice(actionsStart);
 
     expect(previewHtml).toContain('id="preview-duration"');
@@ -78,15 +81,28 @@ describe("settings template structure", () => {
     expect(html).toContain('id="settings-diagnostics-debug-toggle"');
     expect(html).toContain('id="settings-diagnostics-export"');
     const developerStart = html.indexOf('data-settings-search-id="developer"');
-    const diagnosticsStart = html.indexOf('data-settings-search-id="diagnostics"');
-    const configurationStart = html.indexOf('data-settings-search-id="configuration"');
-    const diagnosticsSectionStart = html.lastIndexOf("<section", diagnosticsStart);
-    const diagnosticsSectionEnd = html.indexOf("</section>", diagnosticsStart) + 10;
-    const diagnosticsHtml = html.slice(diagnosticsSectionStart, diagnosticsSectionEnd);
+    const diagnosticsStart = html.indexOf(
+      'data-settings-search-id="diagnostics"',
+    );
+    const configurationStart = html.indexOf(
+      'data-settings-search-id="configuration"',
+    );
+    const diagnosticsSectionStart = html.lastIndexOf(
+      "<section",
+      diagnosticsStart,
+    );
+    const diagnosticsSectionEnd =
+      html.indexOf("</section>", diagnosticsStart) + 10;
+    const diagnosticsHtml = html.slice(
+      diagnosticsSectionStart,
+      diagnosticsSectionEnd,
+    );
 
     expect(developerStart).toBeLessThan(diagnosticsStart);
     expect(diagnosticsStart).toBeLessThan(configurationStart);
-    expect(diagnosticsHtml).toContain('class="settings-card settings-card--diagnostics"');
+    expect(diagnosticsHtml).toContain(
+      'class="settings-card settings-card--diagnostics"',
+    );
     expect(diagnosticsHtml).not.toContain("settings-card--stacked");
     expect(diagnosticsHtml).toContain('class="settings-control"');
     expect(diagnosticsHtml).toContain('class="settings-control__meta"');
@@ -241,7 +257,10 @@ describe("settings template structure", () => {
     const html = fs.readFileSync(indexPath, "utf8");
     const downloaderPaneStart = html.indexOf('id="window-settings"');
     const appearancePaneStart = html.indexOf('id="appearance-settings"');
-    const downloaderPaneHtml = html.slice(downloaderPaneStart, appearancePaneStart);
+    const downloaderPaneHtml = html.slice(
+      downloaderPaneStart,
+      appearancePaneStart,
+    );
 
     expect(html).not.toContain('id="player-settings"');
     expect(html).not.toContain('id="settings-section-tab-player"');

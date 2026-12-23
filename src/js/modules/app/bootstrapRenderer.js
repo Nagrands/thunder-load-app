@@ -7,7 +7,7 @@ import { initContextMenu } from "../contextMenu.js";
 import { initWhatsNewModal } from "../whatsNewModal.js";
 import { initSettings } from "../settings.js";
 import { initUrlInputHandler } from "../urlInputHandler.js";
-import {startUpdateScheduler} from "../dependencies/updateScheduler.js";
+import { startUpdateScheduler } from "../dependencies/updateScheduler.js";
 import { initDownloaderAvailability } from "../downloaderAvailability.js";
 import { initDownloaderSelectionCard } from "../downloaderSelectionCard.js";
 import { initBatchReviewController } from "../features/batchReview/controller.js";

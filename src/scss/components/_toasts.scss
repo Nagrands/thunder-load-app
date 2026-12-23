@@ -196,7 +196,8 @@
   font-size: 0.76rem;
   font-weight: 700;
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--toast-tone) 32%, var(--toast-border));
+  border: 1px solid
+    color-mix(in srgb, var(--toast-tone) 32%, var(--toast-border));
   border-radius: 7px;
   cursor: pointer;
 

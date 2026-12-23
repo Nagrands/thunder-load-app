@@ -182,7 +182,9 @@ function createBatchReviewController() {
       if (intent?.profileMode === "video-only") {
         audio = groups.audioOptions.find((option) => option.kind === "none");
       } else if (video?.source === "muxed") {
-        audio = groups.audioOptions.find((option) => option.kind === "included");
+        audio = groups.audioOptions.find(
+          (option) => option.kind === "included",
+        );
       } else {
         audio =
           (intent?.audioOutput === "mp3" &&
@@ -271,8 +273,9 @@ function createBatchReviewController() {
       editor.selected.audioId = firstAudio?.id || noAudio.id;
     } else if (
       video?.source !== "muxed" &&
-      editor.rawOptions.audio.find((option) => option.id === editor.selected.audioId)
-        ?.kind === "included"
+      editor.rawOptions.audio.find(
+        (option) => option.id === editor.selected.audioId,
+      )?.kind === "included"
     ) {
       editor.selected.audioId =
         noAudio?.id || firstAudio?.id || editor.selected.audioId;
@@ -295,10 +298,18 @@ function createBatchReviewController() {
     render();
     try {
       const info = await getVideoInfo(item.url);
-      if (!state.isOpen || revision !== state.revision || state.editingItemId !== itemId) {
+      if (
+        !state.isOpen ||
+        revision !== state.revision ||
+        state.editingItemId !== itemId
+      ) {
         return;
       }
-      if (!info?.success || !Array.isArray(info.formats) || !info.formats.length) {
+      if (
+        !info?.success ||
+        !Array.isArray(info.formats) ||
+        !info.formats.length
+      ) {
         item.profileEditor = { status: "error" };
       } else {
         item.profileEditor = buildEditorData(info, item);
@@ -315,7 +326,9 @@ function createBatchReviewController() {
                   (option) =>
                     option.payload?.videoFormatId === payload.videoFormatId,
                 )
-              : editor.rawOptions.video.find((option) => option.kind === "none");
+              : editor.rawOptions.video.find(
+                  (option) => option.kind === "none",
+                );
             const audio = payload.audioFormatId
               ? editor.rawOptions.audio.find(
                   (option) =>
@@ -349,7 +362,11 @@ function createBatchReviewController() {
         }
       }
     } catch {
-      if (state.isOpen && revision === state.revision && state.editingItemId === itemId) {
+      if (
+        state.isOpen &&
+        revision === state.revision &&
+        state.editingItemId === itemId
+      ) {
         item.profileEditor = { status: "error" };
       }
     }
@@ -426,7 +443,9 @@ function createBatchReviewController() {
           state.editingItemId === item.id ? item.profileEditor : null,
       })),
       selected: state.selected,
-      emptyKey: state.items.length ? "batchReview.noMatches" : "batchReview.empty",
+      emptyKey: state.items.length
+        ? "batchReview.noMatches"
+        : "batchReview.empty",
       t,
     });
     elements.list.scrollTop = resetScroll ? 0 : previousScrollTop;
@@ -439,7 +458,9 @@ function createBatchReviewController() {
       duplicates: state.duplicates.length,
       unsupported: state.unsupported.length,
     });
-    const quality = document.getElementById("downloader-output-summary")?.textContent;
+    const quality = document.getElementById(
+      "downloader-output-summary",
+    )?.textContent;
     elements.quality.textContent = quality
       ? t("batchReview.sharedQuality", { quality })
       : "";
@@ -501,12 +522,16 @@ function createBatchReviewController() {
       item.metadataFailed = false;
     });
     const previousUrls = new Set(
-      state.items.filter((item) => state.selected.has(item.id)).map((item) => item.url),
+      state.items
+        .filter((item) => state.selected.has(item.id))
+        .map((item) => item.url),
     );
     state.sourceText = String(text || "");
-    state.items = [...parsed.valid, ...parsed.duplicates, ...parsed.unsupported].sort(
-      (left, right) => left.index - right.index,
-    );
+    state.items = [
+      ...parsed.valid,
+      ...parsed.duplicates,
+      ...parsed.unsupported,
+    ].sort((left, right) => left.index - right.index);
     state.items.forEach((item) => {
       item.profileEditor = null;
       item.profileOverride = Boolean(getItemOverride(item));
@@ -618,8 +643,10 @@ function createBatchReviewController() {
     }
     openRegisteredModal(modal);
     acquireBodyScrollLock(SCROLL_LOCK_OWNER);
-    window.setTimeout(() =>
-      (mode === "batch" ? elements.input : elements.search).focus(), 0);
+    window.setTimeout(
+      () => (mode === "batch" ? elements.input : elements.search).focus(),
+      0,
+    );
     return new Promise((resolve) => {
       state.resolver = resolve;
     });
@@ -723,9 +750,11 @@ function createBatchReviewController() {
       return;
     }
     if (event.key !== "Tab") return;
-    const focusable = [...modal.querySelectorAll(
-      'button:not([disabled]), input:not([disabled]), textarea:not([disabled])',
-    )].filter((element) => !element.closest("[hidden]"));
+    const focusable = [
+      ...modal.querySelectorAll(
+        "button:not([disabled]), input:not([disabled]), textarea:not([disabled])",
+      ),
+    ].filter((element) => !element.closest("[hidden]"));
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -787,13 +816,17 @@ function initBatchReviewController() {
   return runtime;
 }
 
-const openBatchReview = (options) => runtime?.openBatch(options) || Promise.resolve(null);
-const openPlaylistReview = (options) => runtime?.openPlaylist(options) || Promise.resolve(null);
+const openBatchReview = (options) =>
+  runtime?.openBatch(options) || Promise.resolve(null);
+const openPlaylistReview = (options) =>
+  runtime?.openPlaylist(options) || Promise.resolve(null);
 const getBatchReviewDraft = () => cloneDraft(committedDraft);
 function resetBatchReview(reason = "reset") {
   committedDraft = null;
   runtime?.cancel?.();
-  window.dispatchEvent(new CustomEvent("downloader:batch-reset", { detail: { reason } }));
+  window.dispatchEvent(
+    new CustomEvent("downloader:batch-reset", { detail: { reason } }),
+  );
 }
 
 export {

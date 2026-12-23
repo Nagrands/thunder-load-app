@@ -133,7 +133,9 @@ function renderSettingsIcons(root = settingsModal) {
 }
 
 function formatMajorVersion(value) {
-  const normalized = String(value || "").trim().replace(/^v/i, "");
+  const normalized = String(value || "")
+    .trim()
+    .replace(/^v/i, "");
   if (!normalized) return "—";
   return normalized.split(".")[0] || normalized;
 }
@@ -149,7 +151,9 @@ async function populateAboutSection() {
       const el = document.getElementById(id);
       if (!el) return;
       const normalized = String(value || "").trim();
-      const displayValue = majorOnly ? formatMajorVersion(normalized) : normalized;
+      const displayValue = majorOnly
+        ? formatMajorVersion(normalized)
+        : normalized;
       el.textContent = displayValue
         ? `${prefixV ? "v" : ""}${displayValue}`
         : "—";
@@ -471,9 +475,8 @@ export function initSettingsModal() {
 
     settingsSearchController = initSettingsSearch({
       root: settingsModal,
-      activateCategory: (tabId) => activateTab(
-        tabLinks.find((tab) => tab.dataset.tab === tabId),
-      ),
+      activateCategory: (tabId) =>
+        activateTab(tabLinks.find((tab) => tab.dataset.tab === tabId)),
       renderIcons: renderSettingsIcons,
     });
   }

@@ -37,7 +37,10 @@ const { registerToolsHashIpcHandlers } = require("./toolsHashIpcHandlers");
 const {
   registerToolsVersionsIpcHandlers,
 } = require("./toolsVersionsIpcHandlers");
-const { createDependencyActions, DEPENDENCY_IDS } = require("./dependencyActions");
+const {
+  createDependencyActions,
+  DEPENDENCY_IDS,
+} = require("./dependencyActions");
 const { registerDiagnosticsIpcHandlers } = require("./diagnosticsIpcHandlers");
 const { createTrackedIpcMain } = require("./ipcRuntime");
 const {
@@ -48,16 +51,22 @@ const { processSupervisor } = require("./processSupervisor");
 const execFileAsync = (command, args = [], options = {}) =>
   processSupervisor.execFile(command, args, options, {
     owner: "Tools",
-    tool: String(command || "").toLowerCase().includes("yt-dlp")
+    tool: String(command || "")
+      .toLowerCase()
+      .includes("yt-dlp")
       ? "yt-dlp"
-      : String(command || "").toLowerCase().includes("ff")
+      : String(command || "")
+            .toLowerCase()
+            .includes("ff")
         ? "FFmpeg"
         : "process",
   });
 const spawn = (command, args, options) =>
   processSupervisor.spawn(command, args, options, {
     owner: "Tools",
-    tool: String(command || "").toLowerCase().includes("ffmpeg")
+    tool: String(command || "")
+      .toLowerCase()
+      .includes("ffmpeg")
       ? "FFmpeg"
       : "process",
   });
@@ -81,7 +90,9 @@ const {
   getRuntimeFfprobePath,
   prepareBinaryForExecution,
 } = require("./runtimeTools");
-const { selectYouTubeBackgroundPreview } = require("./downloaderBackgroundPreview");
+const {
+  selectYouTubeBackgroundPreview,
+} = require("./downloaderBackgroundPreview");
 let ipcMain = electronIpcMain;
 let activeIpcRuntime = null;
 
@@ -573,7 +584,7 @@ async function resolveMediaInspectorProbePath(store, installFfmpeg) {
     return ffprobePath;
   }
 
-  if (getSourceMode("ffmpeg",store) === "system") return "";
+  if (getSourceMode("ffmpeg", store) === "system") return "";
   try {
     log.info(
       "[tools:mediaInspectorAnalyze] ffprobe missing, attempting ffmpeg install",
@@ -633,10 +644,14 @@ function setupIpcHandlers(dependencies) {
   const activeConverterRuns = new Map();
   const downloadEngine = downloadRuntime.engine;
   const access = downloadRuntime.dependencyAccess;
-  const changeTools = (handler) => (...args) => access.change(() => handler(...args));
-  const useMediaTools = (handler) => (event, payload) => access.use((bootstrap) =>
-    handler(event, payload, () => bootstrap(downloadEngine.installFfmpeg)),
-  );
+  const changeTools =
+    (handler) =>
+    (...args) =>
+      access.change(() => handler(...args));
+  const useMediaTools = (handler) => (event, payload) =>
+    access.use((bootstrap) =>
+      handler(event, payload, () => bootstrap(downloadEngine.installFfmpeg)),
+    );
   const dependencyActions = createDependencyActions({
     store,
     installYtDlp: downloadEngine.installYtDlp,
@@ -644,14 +659,17 @@ function setupIpcHandlers(dependencies) {
     installDeno: downloadEngine.installDeno,
     createDownloadToken: downloadEngine.createDownloadToken,
     stopDownload: downloadEngine.stopDownload,
-    verifyAsset: async (url,file) => {
-      if (!await verifyReleaseAsset(url,file,fetchJson)) {
-        log.warn("[tools] No release digest available for",url);
+    verifyAsset: async (url, file) => {
+      if (!(await verifyReleaseAsset(url, file, fetchJson))) {
+        log.warn("[tools] No release digest available for", url);
       }
     },
     onProgress: (progress) => {
       if (mainWindow?.webContents && !mainWindow.webContents.isDestroyed?.()) {
-        mainWindow.webContents.send(CHANNELS.TOOLS_DEPENDENCY_PROGRESS, progress);
+        mainWindow.webContents.send(
+          CHANNELS.TOOLS_DEPENDENCY_PROGRESS,
+          progress,
+        );
       }
     },
     getToolsVersions,
@@ -1047,7 +1065,10 @@ function setupIpcHandlers(dependencies) {
 
         ffmpegPath = getRuntimeFfmpegPath(store);
         await prepareBinaryForExecution(ffmpegPath);
-        if ((!ffmpegPath || !fs.existsSync(ffmpegPath)) && getSourceMode("ffmpeg",store) !== "system") {
+        if (
+          (!ffmpegPath || !fs.existsSync(ffmpegPath)) &&
+          getSourceMode("ffmpeg", store) !== "system"
+        ) {
           try {
             await installMissing();
           } catch (error) {
@@ -1196,119 +1217,152 @@ function setupIpcHandlers(dependencies) {
   const checkUpdates = createUpdateChecker({
     readLocal: (ids) => access.use(() => getToolsVersions(store, ids)),
   });
-  ipcMain.handle(CHANNELS.TOOLS_CHECKUPDATES, (_event, opts) => checkUpdates(opts));
+  ipcMain.handle(CHANNELS.TOOLS_CHECKUPDATES, (_event, opts) =>
+    checkUpdates(opts),
+  );
 
   ipcMain.handle(CHANNELS.TOOLS_STORAGE, async () => {
     try {
       return await measureStorage(store);
     } catch (error) {
-      return {success:false,error:error.message};
+      return { success: false, error: error.message };
     }
   });
-  ipcMain.handle(CHANNELS.TOOLS_CLEAN_CACHE, changeTools(async () => {
-    try {
-      return {success:true,bytes:await expiredScratch(true)};
-    } catch (error) {
-      return {success:false,error:error.message};
-    }
-  }));
-
-  ipcMain.handle(CHANNELS.TOOLS_SET_SOURCE, changeTools(async (_event, payload) => {
-    const {id,mode} = payload || {};
-    if (!DEPENDENCY_IDS.includes(id) || !["auto","managed","system"].includes(mode)) {
-      return {success:false,error:"Invalid source"};
-    }
-    const key = "tools.sources."+id;
-    try {
-      if (dependencyActions.busy()) return {success:false,error:"busy"};
-      if (mode === "system") {
-        const tools = await getToolsVersions(name => name === key ? mode : store.get(name));
-        if (!tools[id]?.ok || (id === "ffmpeg" && (!tools.ffprobe?.ok ||
-          path.dirname(tools.ffprobe.path)!==path.dirname(tools.ffmpeg.path)))) {
-          return {success:false,error:"unavailable"};
-        }
+  ipcMain.handle(
+    CHANNELS.TOOLS_CLEAN_CACHE,
+    changeTools(async () => {
+      try {
+        return { success: true, bytes: await expiredScratch(true) };
+      } catch (error) {
+        return { success: false, error: error.message };
       }
-      if (dependencyActions.busy()) return {success:false,error:"busy"};
-      store.set(key,mode);
-      downloadEngine.resetYtDlpBinaryCache?.();
-      return {success:true};
-    } catch (error) {
-      return {success:false,error:error.message};
-    }
-  }));
-  ipcMain.handle(CHANNELS.TOOLS_CANCEL_DEPENDENCY, (_event,id) => dependencyActions.cancel(id));
-  ipcMain.handle(CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION, changeTools(async (_event, payload) => {
-    const result = await dependencyActions.run(payload);
-    if (result.success && result.toolId === "ytDlp") downloadEngine.resetYtDlpBinaryCache?.();
-    return result;
-  }));
+    }),
+  );
+
+  ipcMain.handle(
+    CHANNELS.TOOLS_SET_SOURCE,
+    changeTools(async (_event, payload) => {
+      const { id, mode } = payload || {};
+      if (
+        !DEPENDENCY_IDS.includes(id) ||
+        !["auto", "managed", "system"].includes(mode)
+      ) {
+        return { success: false, error: "Invalid source" };
+      }
+      const key = "tools.sources." + id;
+      try {
+        if (dependencyActions.busy()) return { success: false, error: "busy" };
+        if (mode === "system") {
+          const tools = await getToolsVersions((name) =>
+            name === key ? mode : store.get(name),
+          );
+          if (
+            !tools[id]?.ok ||
+            (id === "ffmpeg" &&
+              (!tools.ffprobe?.ok ||
+                path.dirname(tools.ffprobe.path) !==
+                  path.dirname(tools.ffmpeg.path)))
+          ) {
+            return { success: false, error: "unavailable" };
+          }
+        }
+        if (dependencyActions.busy()) return { success: false, error: "busy" };
+        store.set(key, mode);
+        downloadEngine.resetYtDlpBinaryCache?.();
+        return { success: true };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    }),
+  );
+  ipcMain.handle(CHANNELS.TOOLS_CANCEL_DEPENDENCY, (_event, id) =>
+    dependencyActions.cancel(id),
+  );
+  ipcMain.handle(
+    CHANNELS.TOOLS_RUN_DEPENDENCY_ACTION,
+    changeTools(async (_event, payload) => {
+      const result = await dependencyActions.run(payload);
+      if (result.success && result.toolId === "ytDlp")
+        downloadEngine.resetYtDlpBinaryCache?.();
+      return result;
+    }),
+  );
 
   // Ручная установка зависимостей по запросу из UI.
-  ipcMain.handle(CHANNELS.TOOLS_INSTALLALL, changeTools(async () => {
-    try {
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send("status-message", "Скачиваю Deno…");
-      }
-      const denoResult = await dependencyActions.run({
-        id: "deno",
-        action: "reinstall",
-      });
-      if (!denoResult.success) throw new Error(denoResult.error);
+  ipcMain.handle(
+    CHANNELS.TOOLS_INSTALLALL,
+    changeTools(async () => {
+      try {
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send("status-message", "Скачиваю Deno…");
+        }
+        const denoResult = await dependencyActions.run({
+          id: "deno",
+          action: "reinstall",
+        });
+        if (!denoResult.success) throw new Error(denoResult.error);
 
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send("status-message", "Скачиваю yt-dlp…");
-      }
-      const ytDlpResult = await dependencyActions.run({
-        id: "ytDlp",
-        action: "reinstall",
-      });
-      if (!ytDlpResult.success) throw new Error(ytDlpResult.error);
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send("status-message", "Скачиваю yt-dlp…");
+        }
+        const ytDlpResult = await dependencyActions.run({
+          id: "ytDlp",
+          action: "reinstall",
+        });
+        if (!ytDlpResult.success) throw new Error(ytDlpResult.error);
 
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send("status-message", "Скачиваю ffmpeg…");
-      }
-      const ffmpegResult = await dependencyActions.run({
-        id: "ffmpeg",
-        action: "reinstall",
-      });
-      if (!ffmpegResult.success) throw new Error(ffmpegResult.error);
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send("status-message", "Скачиваю ffmpeg…");
+        }
+        const ffmpegResult = await dependencyActions.run({
+          id: "ffmpeg",
+          action: "reinstall",
+        });
+        if (!ffmpegResult.success) throw new Error(ffmpegResult.error);
 
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send(
-          "status-message",
-          "Зависимости установлены.",
-        );
-        mainWindow.webContents.send(
-          "toast",
-          "Зависимости (Deno, yt-dlp, ffmpeg) установлены",
-          "success",
-        );
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send(
+            "status-message",
+            "Зависимости установлены.",
+          );
+          mainWindow.webContents.send(
+            "toast",
+            "Зависимости (Deno, yt-dlp, ffmpeg) установлены",
+            "success",
+          );
+        }
+        return { success: true };
+      } catch (e) {
+        log.error("tools:installAll error:", e);
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send(
+            "status-message",
+            `Ошибка при установке зависимостей: ${e.message}`,
+          );
+          mainWindow.webContents.send(
+            "toast",
+            `Не удалось установить зависимости: ${e.message}`,
+            "error",
+          );
+        }
+        return { success: false, error: e.message };
       }
-      return { success: true };
-    } catch (e) {
-      log.error("tools:installAll error:", e);
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send(
-          "status-message",
-          `Ошибка при установке зависимостей: ${e.message}`,
-        );
-        mainWindow.webContents.send(
-          "toast",
-          `Не удалось установить зависимости: ${e.message}`,
-          "error",
-        );
-      }
-      return { success: false, error: e.message };
-    }
-  }));
+    }),
+  );
 
-  ipcMain.handle(CHANNELS.TOOLS_UPDATEYTDLP, changeTools(async () => {
-    return dependencyActions.run({ id: "ytDlp", action: "update" });
-  }));
+  ipcMain.handle(
+    CHANNELS.TOOLS_UPDATEYTDLP,
+    changeTools(async () => {
+      return dependencyActions.run({ id: "ytDlp", action: "update" });
+    }),
+  );
 
-  ipcMain.handle(CHANNELS.TOOLS_UPDATEFFMPEG, changeTools(async () => {
-    return dependencyActions.run({ id: "ffmpeg", action: "update" });
-  }));
+  ipcMain.handle(
+    CHANNELS.TOOLS_UPDATEFFMPEG,
+    changeTools(async () => {
+      return dependencyActions.run({ id: "ffmpeg", action: "update" });
+    }),
+  );
 
   registerBackupIpcHandlers({
     ipcMain,

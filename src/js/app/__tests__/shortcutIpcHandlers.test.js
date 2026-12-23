@@ -15,7 +15,11 @@ describe("shortcutIpcHandlers", () => {
     };
     const mainWindow = { webContents: { send: jest.fn() } };
     const shortcutService = {
-      getState: jest.fn(() => ({ success: true, actions: [], assignments: {} })),
+      getState: jest.fn(() => ({
+        success: true,
+        actions: [],
+        assignments: {},
+      })),
       setShortcut: jest.fn(() => ({
         success: true,
         assignments: { "theme.toggle": "Alt+T" },

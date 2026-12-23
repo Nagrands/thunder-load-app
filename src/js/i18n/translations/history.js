@@ -99,11 +99,14 @@ export const historyTranslations = {
     "history.badge.subtitles": "Субтитры",
     "history.failed.badge": "Ошибка",
     "history.failed.reason.networkTimeout": "Сбой сети",
-    "history.failed.reason.subtitleTrackUnavailable": "Дорожка субтитров недоступна",
+    "history.failed.reason.subtitleTrackUnavailable":
+      "Дорожка субтитров недоступна",
     "history.failed.reason.subtitleNotSaved": "Файл субтитров не создан",
-    "history.failed.reason.subtitleConversionFailed": "Ошибка преобразования субтитров",
+    "history.failed.reason.subtitleConversionFailed":
+      "Ошибка преобразования субтитров",
     "history.failed.retrySucceeded": "Повторена",
-    "history.failed.retrySucceededHint": "Повторная загрузка успешна · открыть файл",
+    "history.failed.retrySucceededHint":
+      "Повторная загрузка успешна · открыть файл",
     "history.failed.reason.authRequired": "Нужна авторизация",
     "history.failed.reason.geoBlocked": "Недоступно в регионе",
     "history.failed.reason.unavailable": "Видео недоступно",
@@ -287,11 +290,14 @@ export const historyTranslations = {
     "history.badge.subtitles": "Subtitles",
     "history.failed.badge": "Failed",
     "history.failed.reason.networkTimeout": "Network timeout",
-    "history.failed.reason.subtitleTrackUnavailable": "Subtitle track unavailable",
+    "history.failed.reason.subtitleTrackUnavailable":
+      "Subtitle track unavailable",
     "history.failed.reason.subtitleNotSaved": "Subtitle file not created",
-    "history.failed.reason.subtitleConversionFailed": "Subtitle conversion failed",
+    "history.failed.reason.subtitleConversionFailed":
+      "Subtitle conversion failed",
     "history.failed.retrySucceeded": "Retried",
-    "history.failed.retrySucceededHint": "Retry succeeded · open downloaded file",
+    "history.failed.retrySucceededHint":
+      "Retry succeeded · open downloaded file",
     "history.failed.reason.authRequired": "Authorization required",
     "history.failed.reason.geoBlocked": "Region blocked",
     "history.failed.reason.unavailable": "Video unavailable",

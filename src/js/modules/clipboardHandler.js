@@ -43,7 +43,6 @@ async function isOpenOnCopyUrlEnabled() {
 
 function initClipboardHandler() {
   window.electron.onWindowFocused(async (clipboardContent) => {
-
     const openOnCopyUrlEnabled = await isOpenOnCopyUrlEnabled();
     if (!openOnCopyUrlEnabled) return;
     if (!isDownloaderAvailable()) return;

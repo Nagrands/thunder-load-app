@@ -44,15 +44,30 @@ class ProcessSupervisor {
   spawn(command, args = [], options = {}, metadata = {}) {
     const tool = metadata.tool || inferTool(command);
     const owner = metadata.owner || "Main";
-    const correlationId = metadata.correlationId || createCorrelationId(tool.toLowerCase());
+    const correlationId =
+      metadata.correlationId || createCorrelationId(tool.toLowerCase());
     const startedAt = Date.now();
     const child = this.spawnImpl(command, args, options);
-    const entry = { child, command, tool, owner, correlationId, startedAt, timeout: null, abortCleanup: null };
+    const entry = {
+      child,
+      command,
+      tool,
+      owner,
+      correlationId,
+      startedAt,
+      timeout: null,
+      abortCleanup: null,
+    };
     const processLogger = this.logger?.createScope?.(
       ["FFmpeg", "yt-dlp"].includes(tool) ? tool : owner,
     );
     this.entries.set(child, entry);
-    processLogger?.info("child-process-started", { owner, tool, correlationId, pid: child.pid });
+    processLogger?.info("child-process-started", {
+      owner,
+      tool,
+      correlationId,
+      pid: child.pid,
+    });
 
     const cleanup = (code, signal) => {
       if (!this.entries.delete(child)) return;
@@ -70,12 +85,22 @@ class ProcessSupervisor {
     };
     child.once?.("close", cleanup);
     child.once?.("error", (error) => {
-      processLogger?.error("child-process-error", { owner, tool, correlationId, error });
+      processLogger?.error("child-process-error", {
+        owner,
+        tool,
+        correlationId,
+        error,
+      });
     });
 
     if (Number.isFinite(metadata.timeoutMs) && metadata.timeoutMs > 0) {
       entry.timeout = setTimeout(() => {
-        processLogger?.warning("child-process-timeout", { owner, tool, correlationId, pid: child.pid });
+        processLogger?.warning("child-process-timeout", {
+          owner,
+          tool,
+          correlationId,
+          pid: child.pid,
+        });
         void this.terminate(child, { reason: "timeout" });
       }, metadata.timeoutMs);
       entry.timeout.unref?.();
@@ -84,7 +109,8 @@ class ProcessSupervisor {
       const onAbort = () => void this.terminate(child, { reason: "aborted" });
       if (metadata.signal.aborted) onAbort();
       else metadata.signal.addEventListener("abort", onAbort, { once: true });
-      entry.abortCleanup = () => metadata.signal.removeEventListener("abort", onAbort);
+      entry.abortCleanup = () =>
+        metadata.signal.removeEventListener("abort", onAbort);
     }
     return child;
   }
@@ -112,9 +138,12 @@ class ProcessSupervisor {
         const buffer = Buffer.from(chunk);
         totalBytes += buffer.length;
         if (totalBytes > maxBuffer) {
-          const error = Object.assign(new Error("Process output exceeded maxBuffer"), {
-            code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER",
-          });
+          const error = Object.assign(
+            new Error("Process output exceeded maxBuffer"),
+            {
+              code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER",
+            },
+          );
           void this.terminate(child, { reason: "max-buffer" });
           finish(reject, error);
           return;
@@ -143,15 +172,19 @@ class ProcessSupervisor {
   async terminate(child, { reason = "shutdown" } = {}) {
     const entry = this.entries.get(child);
     if (!child || child.exitCode !== null) return false;
-    this.logger?.createScope?.(
-      ["FFmpeg", "yt-dlp"].includes(entry?.tool) ? entry.tool : entry?.owner || "Main",
-    )?.info("child-process-stopping", {
-      owner: entry?.owner,
-      tool: entry?.tool,
-      correlationId: entry?.correlationId,
-      pid: child.pid,
-      reason,
-    });
+    this.logger
+      ?.createScope?.(
+        ["FFmpeg", "yt-dlp"].includes(entry?.tool)
+          ? entry.tool
+          : entry?.owner || "Main",
+      )
+      ?.info("child-process-stopping", {
+        owner: entry?.owner,
+        tool: entry?.tool,
+        correlationId: entry?.correlationId,
+        pid: child.pid,
+        reason,
+      });
     await this.killTree(child, "SIGTERM");
     if (child.exitCode !== null) return true;
     await new Promise((resolve) => {
@@ -176,7 +209,9 @@ class ProcessSupervisor {
 
   async terminateAll(reason = "shutdown") {
     const children = [...this.entries.keys()];
-    await Promise.all(children.map((child) => this.terminate(child, { reason })));
+    await Promise.all(
+      children.map((child) => this.terminate(child, { reason })),
+    );
     return children.length;
   }
 

@@ -5,7 +5,7 @@ const perfectScores = {
   performance: 1,
   accessibility: 1,
   bestPractices: 1,
-  seo: 1
+  seo: 1,
 };
 
 describe("Lighthouse budget policy", () => {
@@ -14,13 +14,13 @@ describe("Lighthouse budget policy", () => {
       url: "https://example.test/",
       scores: { ...perfectScores, performance: 0.89 },
       lcp: 2733,
-      cls: 0
+      cls: 0,
     });
 
     expect(result.failures).toEqual([]);
     expect(result.warnings).toEqual([
       "https://example.test/: performance 89 < 90",
-      "https://example.test/: LCP 2733ms > 2500ms"
+      "https://example.test/: LCP 2733ms > 2500ms",
     ]);
   });
 
@@ -29,7 +29,7 @@ describe("Lighthouse budget policy", () => {
       url: "https://example.test/",
       scores: { ...perfectScores, performance: 0.74, accessibility: 0.94 },
       lcp: 4001,
-      cls: 0.251
+      cls: 0.251,
     });
 
     expect(result.warnings).toEqual([]);
@@ -37,7 +37,7 @@ describe("Lighthouse budget policy", () => {
       "https://example.test/: performance 74 < 75",
       "https://example.test/: accessibility 94 < 95",
       "https://example.test/: LCP 4001ms > 4000ms",
-      "https://example.test/: CLS 0.251 > 0.25"
+      "https://example.test/: CLS 0.251 > 0.25",
     ]);
   });
 
@@ -47,8 +47,8 @@ describe("Lighthouse budget policy", () => {
         url: "https://example.test/",
         scores: perfectScores,
         lcp: 2400,
-        cls: 0.05
-      })
+        cls: 0.05,
+      }),
     ).toEqual({ failures: [], warnings: [] });
   });
 });

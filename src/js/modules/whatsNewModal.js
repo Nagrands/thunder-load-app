@@ -374,11 +374,7 @@ function initWhatsNewModal() {
   if (versionContainer) {
     versionContainer.addEventListener("click", async () => {
       const currentVersion = await window.electron.invoke("get-version");
-      closeAllModals([
-        whatsNewModal,
-        confirmationModal,
-        settingsModal,
-      ]);
+      closeAllModals([whatsNewModal, confirmationModal, settingsModal]);
       showWhatsNew(currentVersion);
     });
   }
@@ -397,11 +393,7 @@ function initWhatsNewModal() {
   window.addEventListener("keydown", handleKeydown);
 
   window.electron.onShowWhatsNew((version) => {
-    closeAllModals([
-      whatsNewModal,
-      confirmationModal,
-      settingsModal,
-    ]);
+    closeAllModals([whatsNewModal, confirmationModal, settingsModal]);
     showWhatsNew(version);
   });
 

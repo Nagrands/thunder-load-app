@@ -11,13 +11,17 @@ function markDarwinFfmpegSkipUpdates(tools) {
   return tools;
 }
 
-function registerToolsVersionsIpcHandlers({ ipcMain, store, dependencyActions }) {
+function registerToolsVersionsIpcHandlers({
+  ipcMain,
+  store,
+  dependencyActions,
+}) {
   ipcMain.handle(CHANNELS.TOOLS_GETVERSIONS, async () => {
     try {
       const tools = markDarwinFfmpegSkipUpdates(await getToolsVersions(store));
 
       if (dependencyActions) {
-        for (const [id,tool] of Object.entries(tools)) {
+        for (const [id, tool] of Object.entries(tools)) {
           if (tool.sourceMode === "system") tool.skipUpdates = true;
           else tool.previousVersion = dependencyActions.previousVersion(id);
         }

@@ -12,7 +12,10 @@ const createHarness = () => {
       return removed;
     }),
     enqueueMany: jest.fn(),
-    getSnapshot: jest.fn(() => ({ jobs: jobs.map((job) => ({ ...job })), paused: false })),
+    getSnapshot: jest.fn(() => ({
+      jobs: jobs.map((job) => ({ ...job })),
+      paused: false,
+    })),
     pump: jest.fn(),
     remove: jest.fn((id) => {
       jobs = jobs.filter((job) => job.jobId !== id);

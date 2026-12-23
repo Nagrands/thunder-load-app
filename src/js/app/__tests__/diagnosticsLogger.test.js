@@ -31,11 +31,17 @@ describe("diagnosticsLogger", () => {
     expect(
       sanitizeValue({
         token: "secret-token",
-        nested: { authorization: "Bearer abc", url: "https://a.test/?token=abc" },
+        nested: {
+          authorization: "Bearer abc",
+          url: "https://a.test/?token=abc",
+        },
       }),
     ).toEqual({
       token: "[REDACTED]",
-      nested: { authorization: "[REDACTED]", url: "https://a.test/?token=[REDACTED]" },
+      nested: {
+        authorization: "[REDACTED]",
+        url: "https://a.test/?token=[REDACTED]",
+      },
     });
   });
 

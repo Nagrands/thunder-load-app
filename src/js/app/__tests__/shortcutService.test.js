@@ -75,12 +75,11 @@ describe("shortcutService", () => {
       mac.find(({ id }) => id === "site.youtube.open").defaultAccelerator,
     ).toBe("Alt+1");
     expect(
-      windows.find(({ id }) => id === "site.youtube.open")
-        .defaultAccelerator,
+      windows.find(({ id }) => id === "site.youtube.open").defaultAccelerator,
     ).toBe("CommandOrControl+Shift+1");
-    expect(mac.find(({ id }) => id === "settings.open").defaultAccelerator).toBe(
-      "CommandOrControl+,",
-    );
+    expect(
+      mac.find(({ id }) => id === "settings.open").defaultAccelerator,
+    ).toBe("CommandOrControl+,");
   });
 
   test("normalizes aliases and rejects unsafe combinations", () => {
@@ -148,10 +147,7 @@ describe("shortcutService", () => {
 
   test("reports conflicts and swaps assignments atomically", () => {
     const { service } = createService();
-    const conflict = service.setShortcut(
-      "theme.toggle",
-      "CommandOrControl+P",
-    );
+    const conflict = service.setShortcut("theme.toggle", "CommandOrControl+P");
 
     expect(conflict).toEqual(
       expect.objectContaining({
@@ -161,11 +157,9 @@ describe("shortcutService", () => {
       }),
     );
 
-    const swapped = service.setShortcut(
-      "theme.toggle",
-      "CommandOrControl+P",
-      { strategy: "swap" },
-    );
+    const swapped = service.setShortcut("theme.toggle", "CommandOrControl+P", {
+      strategy: "swap",
+    });
     expect(swapped.success).toBe(true);
     expect(swapped.assignments["theme.toggle"]).toBe("CommandOrControl+P");
     expect(swapped.assignments["settings.shortcuts.open"]).toBe(

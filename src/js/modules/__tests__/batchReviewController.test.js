@@ -109,9 +109,9 @@ describe("batch review controller", () => {
     });
 
     expect(document.querySelectorAll(".batch-review-item")).toHaveLength(3);
-    expect(document.querySelectorAll(".batch-review-item.is-unavailable")).toHaveLength(
-      2,
-    );
+    expect(
+      document.querySelectorAll(".batch-review-item.is-unavailable"),
+    ).toHaveLength(2);
     expect(
       document.querySelector('[data-ui="batch-review-issues"]').textContent,
     ).toContain('"duplicates":1');
@@ -272,9 +272,7 @@ describe("batch review controller", () => {
     const audio = document.querySelector('[data-profile-part="audio"]');
     audio.value = "audio-140";
     audio.dispatchEvent(new Event("change", { bubbles: true }));
-    const subtitles = document.querySelector(
-      '[data-profile-part="subtitles"]',
-    );
+    const subtitles = document.querySelector('[data-profile-part="subtitles"]');
     subtitles.value = "subtitle-manual-ru";
     subtitles.dispatchEvent(new Event("change", { bubbles: true }));
 
@@ -320,9 +318,9 @@ describe("batch review controller", () => {
     controller.reset("url-changed");
 
     await expect(pending).resolves.toBeNull();
-    expect(document.getElementById("batch-review-modal").getAttribute("aria-hidden")).toBe(
-      "true",
-    );
+    expect(
+      document.getElementById("batch-review-modal").getAttribute("aria-hidden"),
+    ).toBe("true");
     expect(controller.getDraft()).toBeNull();
   });
 });

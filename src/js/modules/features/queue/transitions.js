@@ -28,8 +28,4 @@ function transitionDownloadJob(job, nextStatus, patch = {}) {
   });
 }
 
-export {
-  ALLOWED_TRANSITIONS,
-  canTransitionDownloadJob,
-  transitionDownloadJob,
-};
+export { ALLOWED_TRANSITIONS, canTransitionDownloadJob, transitionDownloadJob };

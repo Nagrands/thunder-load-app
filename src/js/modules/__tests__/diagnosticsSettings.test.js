@@ -13,7 +13,9 @@ describe("diagnosticsSettings", () => {
       diagnostics: {
         getLevel: jest.fn().mockResolvedValue("info"),
         setLevel: jest.fn().mockResolvedValue("debug"),
-        export: jest.fn().mockResolvedValue({ ok: true, data: { filePath: "/tmp/logs.zip" } }),
+        export: jest
+          .fn()
+          .mockResolvedValue({ ok: true, data: { filePath: "/tmp/logs.zip" } }),
       },
     };
   });

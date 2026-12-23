@@ -46,7 +46,8 @@ function canonicalizeBatchUrl(value) {
 function extractBatchUrls(text) {
   const source = String(text || "");
   const matches = source.match(URL_PATTERN) || [];
-  if (matches.length) return matches.map((value) => value.replace(/[,;]+$/, ""));
+  if (matches.length)
+    return matches.map((value) => value.replace(/[,;]+$/, ""));
   return source
     .split(/[\s,;]+/)
     .map((value) => value.trim())

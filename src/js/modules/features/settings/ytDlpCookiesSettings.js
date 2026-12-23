@@ -20,8 +20,7 @@ const YTDLP_COOKIES_BROWSERS = [
   "opera",
 ];
 const CONTROLLERS = new WeakMap();
-const YOUTUBE_COOKIES_GUIDE_URL =
-  "https://nagrands.github.io/thunder-load-app";
+const YOUTUBE_COOKIES_GUIDE_URL = "https://nagrands.github.io/thunder-load-app";
 
 function getYouTubeCookiesGuideUrl() {
   const locale = getLanguage() === "en" ? "en" : "ru";
@@ -209,9 +208,7 @@ export function initYtDlpCookiesSettings() {
   const summaryState = document.getElementById(
     "settings-ytdlp-cookies-summary-state",
   );
-  const guideButton = document.getElementById(
-    "settings-ytdlp-cookies-guide",
-  );
+  const guideButton = document.getElementById("settings-ytdlp-cookies-guide");
   if (!modeSelect || !browserSelect || !fileButton || !fileLabel) return;
 
   const existingController = CONTROLLERS.get(modeSelect);

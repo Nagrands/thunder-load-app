@@ -43,12 +43,12 @@ describe("incremental queue renderer", () => {
     expect(
       container.querySelector(".queue-sections").getAttribute("aria-live"),
     ).toBe("off");
-    expect(container.querySelector(".queue-section__header").textContent).toContain(
-      "Active",
-    );
-    expect(firstNode.querySelector("[data-queue-metrics]").textContent).toContain(
-      "1 MB / 2 MB",
-    );
+    expect(
+      container.querySelector(".queue-section__header").textContent,
+    ).toContain("Active");
+    expect(
+      firstNode.querySelector("[data-queue-metrics]").textContent,
+    ).toContain("1 MB / 2 MB");
   });
 
   test("replaces a row when its structural content changes", () => {

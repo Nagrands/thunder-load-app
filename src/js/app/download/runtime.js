@@ -1,6 +1,9 @@
 const log = require("electron-log");
 
-const { classifyDownloadError, formatMissingDownloadToolsMessage } = require("../notifications");
+const {
+  classifyDownloadError,
+  formatMissingDownloadToolsMessage,
+} = require("../notifications");
 const { createDependencyAccess } = require("../dependencyAccess");
 const { getToolsVersions } = require("../toolsVersions");
 const { isValidUrl, normalizeUrl } = require("../utils");
@@ -106,8 +109,11 @@ function createDownloadRuntime(options = {}) {
 
   async function runDownload(event, normalizedUrl, quality, token, jobId) {
     const previous = recovery.lookup(jobId);
-    const saved = previous?.url === normalizedUrl &&
-      JSON.stringify(previous.quality) === JSON.stringify(quality) ? previous : null;
+    const saved =
+      previous?.url === normalizedUrl &&
+      JSON.stringify(previous.quality) === JSON.stringify(quality)
+        ? previous
+        : null;
     const downloadPath = saved?.downloadPath || getDownloadPath();
     const record = { url: normalizedUrl, quality, downloadPath };
     if (!saved) recovery.save(jobId, record);
@@ -130,11 +136,13 @@ function createDownloadRuntime(options = {}) {
     const info = await engine.getVideoInfo(normalizedUrl, token, {
       forceRefresh: isSubtitle,
     });
-    if (token.cancelled) throw new Error(token.cancelReason || "Download cancelled");
+    if (token.cancelled)
+      throw new Error(token.cancelReason || "Download cancelled");
     if (isSubtitle) {
-      const source = quality.subtitleSource === "automatic"
-        ? "automatic_captions"
-        : "subtitles";
+      const source =
+        quality.subtitleSource === "automatic"
+          ? "automatic_captions"
+          : "subtitles";
       const language = String(quality.subtitleLang || "").trim();
       const tracks = info?.[source];
       if (
@@ -143,7 +151,8 @@ function createDownloadRuntime(options = {}) {
         typeof tracks !== "object" ||
         !Object.prototype.hasOwnProperty.call(tracks, language)
       ) {
-        const alternateSource = source === "subtitles" ? "automatic_captions" : "subtitles";
+        const alternateSource =
+          source === "subtitles" ? "automatic_captions" : "subtitles";
         const error = new Error(
           `ERR_SUBTITLE_TRACK_UNAVAILABLE: Выбранная дорожка «${language || "?"}» (${quality.subtitleSource === "automatic" ? "автоматические" : "ручные"}) больше недоступна.`,
         );
@@ -161,8 +170,10 @@ function createDownloadRuntime(options = {}) {
         throw error;
       }
     }
-    const title = saved?.title ?? String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
-    const formats = saved?.formats || engine.selectFormatsByQuality(info.formats, quality);
+    const title =
+      saved?.title ?? String(info.title || "").replace(/[\\/:*?"<>|]/g, "");
+    const formats =
+      saved?.formats || engine.selectFormatsByQuality(info.formats, quality);
     const actualQuality = isSubtitle
       ? `subtitle: ${quality.subtitleLang || "unknown"}`
       : formats.videoFormat === null
@@ -173,7 +184,8 @@ function createDownloadRuntime(options = {}) {
     const filePath = await engine.downloadMedia({
       event,
       downloadPath,
-      onResumeTarget: (target) => recovery.save(jobId, { ...record, title, formats, target }),
+      onResumeTarget: (target) =>
+        recovery.save(jobId, { ...record, title, formats, target }),
       url: normalizedUrl,
       videoFormat: formats.videoFormat,
       audioFormat: formats.audioFormat,
@@ -213,17 +225,27 @@ function createDownloadRuntime(options = {}) {
     }
     const normalizedUrl = normalizeUrl(url);
     if (!isValidUrl(normalizedUrl) || !hasValidHttpHost(normalizedUrl)) {
-      throw new Error("Invalid URL: host is incomplete. Example: https://example.com");
+      throw new Error(
+        "Invalid URL: host is incomplete. Example: https://example.com",
+      );
     }
     const jobId =
-      requestedJobId || `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+      requestedJobId ||
+      `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
     const token = engine.createDownloadToken();
     activeDownloads.set(jobId, { token, url: normalizedUrl, quality });
     try {
-      const result = await runDownload(event, normalizedUrl, quality, token, jobId);
+      const result = await runDownload(
+        event,
+        normalizedUrl,
+        quality,
+        token,
+        jobId,
+      );
       return { success: true, ...result, sourceUrl: normalizedUrl, jobId };
     } catch (error) {
-      if (error.message === "Download cancelled") return { cancelled: true, jobId };
+      if (error.message === "Download cancelled")
+        return { cancelled: true, jobId };
       if (error.subtitleTrackUnavailable) {
         return {
           success: false,
@@ -257,21 +279,33 @@ function createDownloadRuntime(options = {}) {
 
   async function cancel(jobId) {
     if (typeof jobId !== "string" || !jobId.trim()) {
-      return { success: false, errorCode: "INVALID_JOB_ID", error: "jobId must be a non-empty string" };
+      return {
+        success: false,
+        errorCode: "INVALID_JOB_ID",
+        error: "jobId must be a non-empty string",
+      };
     }
     const entry = activeDownloads.get(jobId);
-    if (!entry?.token) return { success: true, jobId, cancelled: false, reason: "not-active" };
+    if (!entry?.token)
+      return { success: true, jobId, cancelled: false, reason: "not-active" };
     try {
       const count = await engine.stopDownload(entry.token);
       return { success: true, jobId, cancelled: Number(count) > 0 };
     } catch (error) {
-      return { success: false, jobId, errorCode: "CANCEL_FAILED", error: error.message };
+      return {
+        success: false,
+        jobId,
+        errorCode: "CANCEL_FAILED",
+        error: error.message,
+      };
     }
   }
 
   async function cancelAll() {
     try {
-      const tokens = [...activeDownloads.values()].map((entry) => entry.token).filter(Boolean);
+      const tokens = [...activeDownloads.values()]
+        .map((entry) => entry.token)
+        .filter(Boolean);
       const cancelled = await engine.stopDownload(tokens);
       return { success: true, cancelled };
     } catch (error) {
@@ -301,8 +335,14 @@ function createDownloadRuntime(options = {}) {
     dependencyAccess,
     getActiveCount: () => activeDownloads.size,
     getParallelLimit,
-    getVideoInfo: (url, options) => dependencyAccess.use(() => requestMetadata(url, { ...options, previewOnly: false })),
-    getVideoPreview: (url, options) => dependencyAccess.use(() => requestMetadata(url, { ...options, previewOnly: true })),
+    getVideoInfo: (url, options) =>
+      dependencyAccess.use(() =>
+        requestMetadata(url, { ...options, previewOnly: false }),
+      ),
+    getVideoPreview: (url, options) =>
+      dependencyAccess.use(() =>
+        requestMetadata(url, { ...options, previewOnly: true }),
+      ),
     isBusy: () => activeDownloads.size > 0,
     setParallelLimit,
     start: (params) => dependencyAccess.use(() => start(params)),

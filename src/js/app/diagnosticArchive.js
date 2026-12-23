@@ -23,7 +23,10 @@ function getDosDateTime(date = new Date()) {
   const year = Math.max(1980, date.getFullYear());
   return {
     date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
-    time: (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1),
+    time:
+      (date.getHours() << 11) |
+      (date.getMinutes() << 5) |
+      (date.getSeconds() >> 1),
   };
 }
 
@@ -33,7 +36,9 @@ function createZip(entries) {
   let offset = 0;
   entries.forEach(({ name, data, modifiedAt = new Date() }) => {
     const fileName = Buffer.from(String(name).replace(/\\/g, "/"), "utf8");
-    const content = Buffer.isBuffer(data) ? data : Buffer.from(String(data), "utf8");
+    const content = Buffer.isBuffer(data)
+      ? data
+      : Buffer.from(String(data), "utf8");
     const checksum = crc32(content);
     const dos = getDosDateTime(modifiedAt);
     const local = Buffer.alloc(30);
@@ -93,7 +98,11 @@ async function collectLogEntries(logDirectory) {
         fs.promises.stat(filePath),
       ]);
       const data = redactString(rawData);
-      return { name: `logs/${path.basename(name)}`, data, modifiedAt: stat.mtime };
+      return {
+        name: `logs/${path.basename(name)}`,
+        data,
+        modifiedAt: stat.mtime,
+      };
     }),
   );
 }
@@ -119,4 +128,9 @@ async function buildDiagnosticArchive({ app, logger }) {
   ]);
 }
 
-module.exports = { buildDiagnosticArchive, collectLogEntries, createZip, crc32 };
+module.exports = {
+  buildDiagnosticArchive,
+  collectLogEntries,
+  createZip,
+  crc32,
+};

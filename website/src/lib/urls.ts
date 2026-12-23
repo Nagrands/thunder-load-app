@@ -13,7 +13,9 @@ export function localizedUrl(locale: Locale, path = "") {
 
 export function switchLocalePath(pathname: string, locale: Locale) {
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-  const relative = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  const relative = pathname.startsWith(base)
+    ? pathname.slice(base.length)
+    : pathname;
   const replaced = relative.replace(/^\/(ru|en)(?=\/|$)/, `/${locale}`);
   return `${base}${replaced || `/${locale}/`}`;
 }

@@ -4,8 +4,12 @@ import { contentSlug } from "@/i18n";
 import { localizedUrl } from "@/lib/urls";
 
 export async function GET(context: { site?: URL }) {
-  const posts = (await getCollection("blog", ({ data }) => data.locale === "ru" && !data.draft))
-    .sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
+  const posts = (
+    await getCollection(
+      "blog",
+      ({ data }) => data.locale === "ru" && !data.draft,
+    )
+  ).sort((a, b) => +b.data.publishedAt - +a.data.publishedAt);
   return rss({
     title: "Блог Thunder",
     description: "Новости, руководства и советы Thunder.",
@@ -14,7 +18,7 @@ export async function GET(context: { site?: URL }) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishedAt,
-      link: localizedUrl("ru", `blog/${contentSlug(post.id)}`)
-    }))
+      link: localizedUrl("ru", `blog/${contentSlug(post.id)}`),
+    })),
   });
 }

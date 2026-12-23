@@ -12,10 +12,7 @@ function getBackupManager() {
   return backupManager;
 }
 
-function registerBackupIpcHandlers({
-  ipcMain,
-  mainWindow,
-}) {
+function registerBackupIpcHandlers({ ipcMain, mainWindow }) {
   ipcMain.handle(CHANNELS.BACKUP_GET_PROGRAMS, async () => {
     try {
       const programs = await getBackupManager().readPrograms();
@@ -108,7 +105,6 @@ function registerBackupIpcHandlers({
       return { success: false, error: e.message };
     }
   });
-
 }
 
 module.exports = {

@@ -9,7 +9,12 @@ function createQueueMetadataEnricher({
   async function enrich(job) {
     const identity = String(job?.jobId || job?.id || job?.signature || "");
     const url = String(job?.url || "").trim();
-    if (!identity || !url || disposed || typeof resolveMetadata !== "function") {
+    if (
+      !identity ||
+      !url ||
+      disposed ||
+      typeof resolveMetadata !== "function"
+    ) {
       return null;
     }
     if (inFlight.has(identity)) return inFlight.get(identity);

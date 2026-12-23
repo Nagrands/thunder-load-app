@@ -11,13 +11,7 @@ const SELECTORS = {
   reset: "#shortcuts-reset, #settings-shortcuts-reset",
   resetConfirm: "#shortcuts-reset-confirm, #settings-shortcuts-reset-confirm",
 };
-const MODIFIER_KEYS = new Set([
-  "Alt",
-  "AltGraph",
-  "Control",
-  "Meta",
-  "Shift",
-]);
+const MODIFIER_KEYS = new Set(["Alt", "AltGraph", "Control", "Meta", "Shift"]);
 const CATEGORY_ICONS = Object.freeze({
   settings: "fa-sliders",
   navigation: "fa-compass",
@@ -54,7 +48,9 @@ function getActionText(action, kind) {
 }
 
 function formatAccelerator(accelerator) {
-  const parts = String(accelerator || "").split("+").filter(Boolean);
+  const parts = String(accelerator || "")
+    .split("+")
+    .filter(Boolean);
   const labels = parts.map((part) => {
     if (part === "CommandOrControl") return isMac ? "⌘" : "Ctrl";
     if (part === "Command") return isMac ? "⌘" : "Cmd";
@@ -105,12 +101,7 @@ function createText(tagName, className, value) {
   return element;
 }
 
-function createIconButton({
-  className,
-  icon,
-  label,
-  dataAttribute,
-}) {
+function createIconButton({ className, icon, label, dataAttribute }) {
   const button = document.createElement("button");
   button.className = className;
   button.type = "button";
@@ -165,10 +156,7 @@ function createRow(action) {
   row.className = "shortcut-editor__row";
   row.dataset.actionId = actionId;
   row.classList.toggle("is-recording", recordingActionId === actionId);
-  row.classList.toggle(
-    "has-conflict",
-    pendingConflict?.actionId === actionId,
-  );
+  row.classList.toggle("has-conflict", pendingConflict?.actionId === actionId);
 
   const copy = document.createElement("div");
   copy.className = "shortcut-editor__copy";
@@ -206,7 +194,7 @@ function createRow(action) {
     recordingActionId === actionId
       ? t("settings.shortcuts.recording")
       : formatAccelerator(assignments[actionId]) ||
-        t("settings.shortcuts.unassigned"),
+          t("settings.shortcuts.unassigned"),
   );
   value.dataset.shortcutValue = "";
   const editLabel =
@@ -329,9 +317,7 @@ function applyConflict(actionId, accelerator, conflictingActionId) {
   recordingActionId = "";
   pendingConflict = { actionId, accelerator, conflictingActionId };
   render();
-  getRow(actionId)
-    ?.querySelector("[data-shortcut-swap]")
-    ?.focus();
+  getRow(actionId)?.querySelector("[data-shortcut-swap]")?.focus();
   const owner = actionById(conflictingActionId);
   announce(
     t("settings.shortcuts.conflict", {
@@ -354,9 +340,7 @@ function stopRecording({ restoreFocus = false } = {}) {
   recordingActionId = "";
   render();
   if (restoreFocus && actionId) {
-    getRow(actionId)
-      ?.querySelector("[data-shortcut-edit]")
-      ?.focus();
+    getRow(actionId)?.querySelector("[data-shortcut-edit]")?.focus();
   }
 }
 
@@ -498,9 +482,7 @@ async function swapConflict(actionId) {
   pendingConflict = null;
   applyPayload(result.payload);
   render();
-  getRow(actionId)
-    ?.querySelector("[data-shortcut-edit]")
-    ?.focus();
+  getRow(actionId)?.querySelector("[data-shortcut-edit]")?.focus();
 }
 
 function cancelConflict() {
@@ -508,9 +490,7 @@ function cancelConflict() {
   pendingConflict = null;
   render();
   if (actionId) {
-    getRow(actionId)
-      ?.querySelector("[data-shortcut-edit]")
-      ?.focus();
+    getRow(actionId)?.querySelector("[data-shortcut-edit]")?.focus();
   }
 }
 

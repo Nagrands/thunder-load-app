@@ -3,7 +3,8 @@ const LIVE_PREVIEW_STATE_EVENT = "downloader:live-preview-state";
 const DOWNLOADER_TAB_ID = "download";
 const CROSSFADE_DELAY_MS = 40;
 const CROSSFADE_SETTLE_MS = 320;
-const BACKGROUND_PREVIEW_SETTING_KEY = "downloaderYouTubeBackgroundPreviewDisabled";
+const BACKGROUND_PREVIEW_SETTING_KEY =
+  "downloaderYouTubeBackgroundPreviewDisabled";
 
 let layerEl = null;
 let videoEls = [];
@@ -77,9 +78,7 @@ function isLayerAllowedToPlay() {
 }
 
 function initDownloaderBackgroundPreviewSetting() {
-  const toggle = document.getElementById(
-    "settings-youtube-background-preview",
-  );
+  const toggle = document.getElementById("settings-youtube-background-preview");
   if (!toggle || toggle.dataset.initialized === "true") return;
   toggle.dataset.initialized = "true";
   toggle.checked = isBackgroundPreviewEnabled();

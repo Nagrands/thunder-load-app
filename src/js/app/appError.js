@@ -7,10 +7,14 @@ function serializeError(error, defaults = {}) {
   return {
     code: String(source.code || defaults.code || "UNEXPECTED_ERROR"),
     category: String(source.category || defaults.category || "internal"),
-    message: String(source.message || error || defaults.message || "Unexpected error"),
+    message: String(
+      source.message || error || defaults.message || "Unexpected error",
+    ),
     retryable: Boolean(source.retryable ?? defaults.retryable),
     correlationId: String(
-      source.correlationId || defaults.correlationId || createCorrelationId("error"),
+      source.correlationId ||
+        defaults.correlationId ||
+        createCorrelationId("error"),
     ),
     ...(source.details || defaults.details
       ? { details: sanitizeValue(source.details || defaults.details) }

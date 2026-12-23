@@ -1,6 +1,13 @@
-const { createDownloadRuntime, normalizeParallelLimit } = require("../download/runtime");
+const {
+  createDownloadRuntime,
+  normalizeParallelLimit,
+} = require("../download/runtime");
 
-jest.mock("electron-log", () => ({ info: jest.fn(), warn: jest.fn(), error: jest.fn() }));
+jest.mock("electron-log", () => ({
+  info: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn(),
+}));
 jest.mock("../toolsVersions", () => ({
   getToolsVersions: jest.fn().mockResolvedValue({
     ytDlp: { ok: true },
@@ -54,34 +61,44 @@ function createFixture({ parallelLimit = 2 } = {}) {
 
 describe("download runtime", () => {
   test("holds the dependency guard through concurrent metadata and download requests", async () => {
-    const {runtime,engine} = createFixture();
+    const { runtime, engine } = createFixture();
     const media = deferred();
     const preview = deferred();
     engine.downloadMedia.mockReturnValueOnce(media.promise);
     engine.getVideoPreview.mockReturnValueOnce(preview.promise);
-    const job = runtime.start({event:{},url:"https://example.com/a",quality:"Source"});
+    const job = runtime.start({
+      event: {},
+      url: "https://example.com/a",
+      quality: "Source",
+    });
     const info = runtime.getVideoPreview("https://example.com/a");
     const replace = jest.fn().mockResolvedValue("done");
-    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({code:"dependenciesBusy"});
-    media.resolve({filePath:"/tmp/a.mp4",actualQuality:"Source"});
+    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({
+      code: "dependenciesBusy",
+    });
+    media.resolve({ filePath: "/tmp/a.mp4", actualQuality: "Source" });
     await job;
-    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({code:"dependenciesBusy"});
+    expect(await runtime.dependencyAccess.change(replace)).toMatchObject({
+      code: "dependenciesBusy",
+    });
     expect(replace).not.toHaveBeenCalled();
     preview.reject(new Error("failed"));
     await info;
     expect(await runtime.dependencyAccess.change(replace)).toBe("done");
   });
 
-  test("prevents new jobs during replacement and releases after failure",async()=>{
-    const {runtime,engine}=createFixture();
-    const update=deferred();
-    const work=runtime.dependencyAccess.change(()=>update.promise);
-    const args={event:{},url:"https://example.com/a",quality:"Source"};
-    expect(await runtime.start(args)).toMatchObject({code:"dependenciesBusy"});
+  test("prevents new jobs during replacement and releases after failure", async () => {
+    const { runtime, engine } = createFixture();
+    const update = deferred();
+    const work = runtime.dependencyAccess.change(() => update.promise);
+    const args = { event: {}, url: "https://example.com/a", quality: "Source" };
+    expect(await runtime.start(args)).toMatchObject({
+      code: "dependenciesBusy",
+    });
     expect(engine.createDownloadToken).not.toHaveBeenCalled();
     update.reject(new Error("failed"));
     await expect(work).rejects.toThrow("failed");
-    expect(await runtime.dependencyAccess.use(()=>42)).toBe(42);
+    expect(await runtime.dependencyAccess.use(() => 42)).toBe(42);
   });
 
   test("normalizes and persists the supported parallel range", () => {
@@ -243,7 +260,11 @@ describe("download runtime", () => {
     media.resolve("/tmp/a.mp4");
     await pending;
     await expect(
-      runtime.start({ event: {}, url: "https://example.com/b", quality: "Source" }),
+      runtime.start({
+        event: {},
+        url: "https://example.com/b",
+        quality: "Source",
+      }),
     ).rejects.toThrow("disposed");
   });
 });
@@ -251,39 +272,59 @@ describe("download runtime", () => {
 test("restart finds the exact partial and retains the original directory, name and formats", async () => {
   const fs = require("node:fs/promises");
   const path = require("node:path");
-  const dir = await fs.mkdtemp(path.join(require("node:os").tmpdir(),"thunder-resume-"));
-  const {engine,store} = createFixture();
-  const args = {event:{},url:"https://example.com/test",quality:{videoFormatId:"137"},jobId:"job-check"};
-  const target = path.join(dir,"combined_Fixture__key.mkv");
-  const partial = path.join(dir,"combined_Fixture__key.fbestvideo.mp4.part");
+  const dir = await fs.mkdtemp(
+    path.join(require("node:os").tmpdir(), "thunder-resume-"),
+  );
+  const { engine, store } = createFixture();
+  const args = {
+    event: {},
+    url: "https://example.com/test",
+    quality: { videoFormatId: "137" },
+    jobId: "job-check",
+  };
+  const target = path.join(dir, "combined_Fixture__key.mkv");
+  const partial = path.join(dir, "combined_Fixture__key.fbestvideo.mp4.part");
   const entered = deferred();
   const active = deferred();
-  engine.downloadMedia.mockImplementationOnce(({onResumeTarget})=>{
+  engine.downloadMedia.mockImplementationOnce(({ onResumeTarget }) => {
     onResumeTarget(target);
     entered.resolve();
     return active.promise;
   });
-  const first = createDownloadRuntime({engine,store,getDownloadPath:()=>dir});
+  const first = createDownloadRuntime({
+    engine,
+    store,
+    getDownloadPath: () => dir,
+  });
   const work = first.start(args);
   await entered.promise;
   try {
-    const next = createDownloadRuntime({engine,store,getDownloadPath:()=>"/changed"});
-    await fs.writeFile(target+".json","{}");
+    const next = createDownloadRuntime({
+      engine,
+      store,
+      getDownloadPath: () => "/changed",
+    });
+    await fs.writeFile(target + ".json", "{}");
     expect(await next.hasPartial(args.jobId)).toBe(false);
-    await fs.writeFile(partial,"partial content");
+    await fs.writeFile(partial, "partial content");
     expect(await next.hasPartial(args.jobId)).toBe(true);
     await fs.unlink(partial);
     expect(await next.hasPartial(args.jobId)).toBe(false);
-    engine.getVideoInfo.mockResolvedValue({title:"Renamed"});
+    engine.getVideoInfo.mockResolvedValue({ title: "Renamed" });
     engine.downloadMedia.mockResolvedValue(target);
     await next.start(args);
-    expect(engine.downloadMedia).toHaveBeenLastCalledWith(expect.objectContaining({
-      downloadPath:dir,outputFilename:"Fixture",videoFormat:"bestvideo",audioFormat:"bestaudio",
-    }));
+    expect(engine.downloadMedia).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        downloadPath: dir,
+        outputFilename: "Fixture",
+        videoFormat: "bestvideo",
+        audioFormat: "bestaudio",
+      }),
+    );
     expect(engine.selectFormatsByQuality).toHaveBeenCalledTimes(1);
   } finally {
     active.resolve(target);
     await work;
-    await fs.rm(dir,{recursive:true});
+    await fs.rm(dir, { recursive: true });
   }
 });

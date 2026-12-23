@@ -28,14 +28,25 @@ class ShutdownCoordinator {
           const startedAt = Date.now();
           try {
             await task();
-            this.logger?.info("shutdown-task-completed", { name, duration: Date.now() - startedAt });
+            this.logger?.info("shutdown-task-completed", {
+              name,
+              duration: Date.now() - startedAt,
+            });
           } catch (error) {
-            this.logger?.error("shutdown-task-failed", { name, error, duration: Date.now() - startedAt });
+            this.logger?.error("shutdown-task-failed", {
+              name,
+              error,
+              duration: Date.now() - startedAt,
+            });
           }
         }),
       );
-      const outcome = await Promise.race([cleanup.then(() => "completed"), timeout]);
-      if (outcome === "timeout") this.logger?.warning("shutdown-timeout", { timeoutMs: this.timeoutMs });
+      const outcome = await Promise.race([
+        cleanup.then(() => "completed"),
+        timeout,
+      ]);
+      if (outcome === "timeout")
+        this.logger?.warning("shutdown-timeout", { timeoutMs: this.timeoutMs });
       this.state = "stopped";
       return outcome;
     })();

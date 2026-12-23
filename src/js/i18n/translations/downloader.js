@@ -225,8 +225,7 @@ export const downloaderTranslations = {
     "downloader.tools.checking": "Проверяем инструменты…",
     "downloader.tools.hideTitle": "Скрыть статус",
     "downloader.tools.hideAria": "Скрыть статус инструментов",
-    "downloader.tools.installTitle":
-      "Установить недостающие компоненты",
+    "downloader.tools.installTitle": "Установить недостающие компоненты",
     "downloader.tools.updateTitle": "Обновить инструменты (yt-dlp, ffmpeg)",
     "queue.label": "В очереди:",
     "queue.active.label": "Активно:",
@@ -624,7 +623,8 @@ export const downloaderTranslations = {
     "batchReview.batchTitle": "Review links",
     "batchReview.playlistTitle": "Choose playlist items",
     "batchReview.selected": "Selected: {selected} of {total}",
-    "batchReview.issues": "Duplicates: {duplicates} · Unavailable: {unsupported}",
+    "batchReview.issues":
+      "Duplicates: {duplicates} · Unavailable: {unsupported}",
     "batchReview.sharedQuality": "Shared profile: {quality}",
     "batchReview.subtitleNotice":
       "The shared profile applies to all items. You can customize the format and subtitles for each link.",
@@ -671,8 +671,7 @@ export const downloaderTranslations = {
     "downloader.tools.checking": "Checking tools…",
     "downloader.tools.hideTitle": "Hide status",
     "downloader.tools.hideAria": "Hide tools status",
-    "downloader.tools.installTitle":
-      "Install missing components",
+    "downloader.tools.installTitle": "Install missing components",
     "downloader.tools.updateTitle": "Update tools (yt-dlp, ffmpeg)",
     "queue.label": "In queue:",
     "queue.active.label": "Active:",
@@ -733,7 +732,8 @@ export const downloaderTranslations = {
     "download.error.subtitleConversionFailed":
       "The subtitles downloaded, but could not be converted to SRT. Try another track.",
     "download.subtitleFallback.title": "Another subtitle track is available",
-    "download.subtitleFallback.subtitle": "The selected track is no longer available",
+    "download.subtitleFallback.subtitle":
+      "The selected track is no longer available",
     "download.subtitleFallback.message":
       "Another {source} track is available for {lang}. Download it instead?",
     "download.subtitleFallback.confirm": "Download this track",

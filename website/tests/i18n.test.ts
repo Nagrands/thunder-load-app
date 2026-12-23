@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { alternateLocale, contentSlug, localeFromId, useTranslations } from "@/i18n";
+import {
+  alternateLocale,
+  contentSlug,
+  localeFromId,
+  useTranslations,
+} from "@/i18n";
 
 describe("localization helpers", () => {
   it("maps content identifiers and alternate locales", () => {

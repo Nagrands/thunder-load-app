@@ -5,16 +5,19 @@ jest.mock("electron", () => ({
   },
 }));
 
-jest.mock("electron-log", () => ({ info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() }));
+jest.mock("electron-log", () => ({
+  info: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn(),
+  debug: jest.fn(),
+}));
 
 const { parseDownloadProgress } = require("../../app/download/progress");
 
 describe("yt-dlp progress parser", () => {
   test("parses exact byte metrics", () => {
     expect(
-      parseDownloadProgress(
-        "THUNDER_PROGRESS:45.5%|1000|2000|NA|250|8",
-      ),
+      parseDownloadProgress("THUNDER_PROGRESS:45.5%|1000|2000|NA|250|8"),
     ).toEqual({
       progress: 45.5,
       downloadedBytes: 1000,

@@ -7,7 +7,7 @@ async function loadConfig() {
 
 const original = {
   SITE_URL: process.env.SITE_URL,
-  BASE_PATH: process.env.BASE_PATH
+  BASE_PATH: process.env.BASE_PATH,
 };
 
 afterEach(() => {

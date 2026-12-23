@@ -347,7 +347,10 @@ async function ensureQueueTitle(url, opts = {}) {
       if (!title) return "";
       if (jobId) {
         const active = findActiveDownload(jobId);
-        if (active && (!active.title || (!active.thumbnail && info.thumbnail))) {
+        if (
+          active &&
+          (!active.title || (!active.thumbnail && info.thumbnail))
+        ) {
           getQueueController().patch(
             jobId,
             {
@@ -582,7 +585,10 @@ function formatBytes(value) {
   const bytes = Number(value);
   if (!Number.isFinite(bytes) || bytes <= 0) return "";
   const units = ["B", "KB", "MB", "GB", "TB"];
-  const power = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const power = Math.min(
+    units.length - 1,
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+  );
   const amount = bytes / 1024 ** power;
   return `${amount >= 100 || power === 0 ? amount.toFixed(0) : amount.toFixed(1)} ${units[power]}`;
 }
@@ -592,7 +598,9 @@ function formatQueueMetrics(item = {}) {
   const downloaded = formatBytes(item.downloadedBytes);
   const total = formatBytes(item.totalBytes);
   if (downloaded && total) {
-    parts.push(`${downloaded} / ${item.totalBytesApproximate ? "≈ " : ""}${total}`);
+    parts.push(
+      `${downloaded} / ${item.totalBytesApproximate ? "≈ " : ""}${total}`,
+    );
   } else if (downloaded) {
     parts.push(downloaded);
   }
@@ -602,7 +610,11 @@ function formatQueueMetrics(item = {}) {
   if (Number.isFinite(eta) && eta >= 0) {
     const minutes = Math.floor(eta / 60);
     const seconds = Math.floor(eta % 60);
-    parts.push(t("queue.meta.eta", { time: `${minutes}:${String(seconds).padStart(2, "0")}` }));
+    parts.push(
+      t("queue.meta.eta", {
+        time: `${minutes}:${String(seconds).padStart(2, "0")}`,
+      }),
+    );
   }
   return parts.join(" · ");
 }
@@ -781,9 +793,11 @@ function showQueueRemovalUndo(removedJobs, messageKey, options = {}) {
 
 function loadQueueFromStorage() {
   getQueueController();
-  const restored = queueRepository.hydrate().jobs.filter((job) =>
-    [JOB_STATUS.pending, JOB_STATUS.paused].includes(job.status),
-  );
+  const restored = queueRepository
+    .hydrate()
+    .jobs.filter((job) =>
+      [JOB_STATUS.pending, JOB_STATUS.paused].includes(job.status),
+    );
   console.log(QUEUE_LOG_TAG, "restore", {
     restored: restored.length,
   });
@@ -897,24 +911,28 @@ function getUnresolvedFailedHistoryEntryId(url, downloadKind) {
     const timestamp = new Date(value).getTime();
     return Number.isFinite(timestamp) ? timestamp : 0;
   };
-  return entries
-    .filter((entry) => {
-      const failed =
-        entry?.downloadStatus === "failed" ||
-        entry?.status === "failed" ||
-        entry?.status === "error" ||
-        entry?.error === true ||
-        (entry?.error && typeof entry.error === "object");
-      const entryId = String(entry?.id || "");
-      return (
-        failed &&
-        entryId &&
-        !resolvedFailureIds.has(entryId) &&
-        normalizeUrl(entry?.sourceUrl || entry?.url || "") === normalizedUrl &&
-        resolveDownloadKind(entry) === downloadKind
-      );
-    })
-    .sort((left, right) => timestampOf(right) - timestampOf(left))[0]?.id || "";
+  return (
+    entries
+      .filter((entry) => {
+        const failed =
+          entry?.downloadStatus === "failed" ||
+          entry?.status === "failed" ||
+          entry?.status === "error" ||
+          entry?.error === true ||
+          (entry?.error && typeof entry.error === "object");
+        const entryId = String(entry?.id || "");
+        return (
+          failed &&
+          entryId &&
+          !resolvedFailureIds.has(entryId) &&
+          normalizeUrl(entry?.sourceUrl || entry?.url || "") ===
+            normalizedUrl &&
+          resolveDownloadKind(entry) === downloadKind
+        );
+      })
+      .sort((left, right) => timestampOf(right) - timestampOf(left))[0]?.id ||
+    ""
+  );
 }
 
 async function filterHistoryEntriesWithExistingFiles(entries = []) {
@@ -1202,10 +1220,7 @@ function updateQueueDisplay() {
   }
 
   if (queueList) {
-    queueList.classList.toggle(
-      "hidden",
-      Boolean(state.queueCollapsed),
-    );
+    queueList.classList.toggle("hidden", Boolean(state.queueCollapsed));
   }
   if (queueToggleButton) {
     queueToggleButton.classList.toggle(
@@ -1239,8 +1254,11 @@ function updateQueueDisplay() {
         ? t(`queue.stage.${item.stage}`)
         : "";
     const interrupted = item.errorCode === "INTERRUPTED";
-    const reasonLabel = interrupted ? t("queue.interrupted") :
-      item.status === "error" ? getQueueReasonLabel(item) : "";
+    const reasonLabel = interrupted
+      ? t("queue.interrupted")
+      : item.status === "error"
+        ? getQueueReasonLabel(item)
+        : "";
     const qualityLabel = getQueueQualityLabel(item.quality);
     const kindLabel =
       item.type === "audio"
@@ -1253,8 +1271,15 @@ function updateQueueDisplay() {
     const isHistoryRecovery =
       item.errorCode === HISTORY_SAVE_ERROR_CODE && hasFilePath;
     const itemIdentity = getQueueItemIdentity(item);
-    const isAuth = ["AUTH_REQUIRED", "CAPTCHA_REQUIRED"].includes(item.errorCode);
-    const isUnavailable = ["NOT_FOUND", "PRIVATE_CONTENT", "UNAVAILABLE", "GEO_BLOCKED"].includes(item.errorCode);
+    const isAuth = ["AUTH_REQUIRED", "CAPTCHA_REQUIRED"].includes(
+      item.errorCode,
+    );
+    const isUnavailable = [
+      "NOT_FOUND",
+      "PRIVATE_CONTENT",
+      "UNAVAILABLE",
+      "GEO_BLOCKED",
+    ].includes(item.errorCode);
     const secondaryAction = isHistoryRecovery
       ? { id: "reveal-recovery", label: t("queue.item.reveal.title") }
       : isAuth
@@ -1284,11 +1309,19 @@ function updateQueueDisplay() {
       pausedLabel: item.status === "paused" ? t("queue.status.paused") : "",
       pendingLabel: t("queue.status.pending"),
       reasonLabel,
-      errorMessage: interrupted ? "" : item.errorMessage || item.reason || reasonLabel,
+      errorMessage: interrupted
+        ? ""
+        : item.errorMessage || item.reason || reasonLabel,
       retryable: item.retryable || isHistoryRecovery,
-      retryLabel: interrupted ? t(resumableJobs.has(item.jobId) ? "queue.continue" : "queue.restart") : isHistoryRecovery
-        ? t("queue.item.archiveRetry.title")
-        : t(item.retryable ? "queue.action.retry" : "queue.retryState.needsAction"),
+      retryLabel: interrupted
+        ? t(resumableJobs.has(item.jobId) ? "queue.continue" : "queue.restart")
+        : isHistoryRecovery
+          ? t("queue.item.archiveRetry.title")
+          : t(
+              item.retryable
+                ? "queue.action.retry"
+                : "queue.retryState.needsAction",
+            ),
       retryDelay: item.retryAfterMinutes
         ? t("queue.retryAfter", { minutes: item.retryAfterMinutes })
         : "",
@@ -1660,7 +1693,12 @@ const downloadVideo = async (url, quality, options = {}) => {
       if (response?.code === "dependenciesBusy") {
         const message = t("tools.maintenance");
         showToast(message, "warning");
-        return { error: true, message, errorCode: "DEPENDENCIES_BUSY", retryable: true };
+        return {
+          error: true,
+          message,
+          errorCode: "DEPENDENCIES_BUSY",
+          retryable: true,
+        };
       }
       if (response?.subtitleFallbackQuality) {
         const fallbackSource =
@@ -1873,7 +1911,9 @@ const initiateDownload = async (url, quality, options = {}) => {
     progressBarContainer.classList.add("is-active");
   }
 
-  const jobId = options.jobId || `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const jobId =
+    options.jobId ||
+    `job-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   addActiveDownload(
     normalizeQueueItem({
       id: jobId,
@@ -1913,8 +1953,7 @@ const initiateDownload = async (url, quality, options = {}) => {
           fileName:
             resolvedTitle || makeQueueTitle(url) || makeQueueUrlLabel(url),
           filePath: "",
-          quality:
-            getQueueQualityLabel(quality),
+          quality: getQueueQualityLabel(quality),
           downloadKind: resolveDownloadKind(quality),
           sourceUrl: url,
           dateTime: new Date().toLocaleString("ru-RU", { hour12: false }),
@@ -1963,13 +2002,29 @@ const initiateDownload = async (url, quality, options = {}) => {
       });
     }
 
-    if (activeEntry && result?.ok && result.historyRecorded && result.filePath) {
+    if (
+      activeEntry &&
+      result?.ok &&
+      result.historyRecorded &&
+      result.filePath
+    ) {
       notify({
-        id: "saved-" + jobId, type: "success", duration: 5500,
-        title: t("download.complete.title"), message: resolvedTitle || result.filePath,
+        id: "saved-" + jobId,
+        type: "success",
+        duration: 5500,
+        title: t("download.complete.title"),
+        message: resolvedTitle || result.filePath,
         actions: [
-          { id: "open", label: t("pulse.open"), onClick: () => openCompletedDownload(result) },
-          { id: "folder", label: t("pulse.folder"), onClick: () => revealCompletedDownload(result) },
+          {
+            id: "open",
+            label: t("pulse.open"),
+            onClick: () => openCompletedDownload(result),
+          },
+          {
+            id: "folder",
+            label: t("pulse.folder"),
+            onClick: () => revealCompletedDownload(result),
+          },
         ],
       });
     }
@@ -2018,8 +2073,7 @@ async function submitBatchUrls(
     showToast(t("quality.quick.batchMediaRequired"), "warning");
     return null;
   }
-  const downloadedMap =
-    context.downloadedMap || (await getDownloadedUrlMap());
+  const downloadedMap = context.downloadedMap || (await getDownloadedUrlMap());
   const sharedProfile = buildQualityIntent(payload);
   const profileByUrl = new Map(
     (Array.isArray(itemProfiles) ? itemProfiles : []).map((item) => [
@@ -2109,8 +2163,8 @@ async function submitBatchUrls(
     const jobsBySignature = new Map(
       controller
         .getSnapshot()
-        .jobs.filter(
-          (job) => addedSignatures.has(getQueueSignature(job.url, job.quality)),
+        .jobs.filter((job) =>
+          addedSignatures.has(getQueueSignature(job.url, job.quality)),
         )
         .map((job) => [getQueueSignature(job.url, job.quality), job]),
     );
@@ -2140,10 +2194,15 @@ async function submitBatchUrls(
 const handleDownloadButtonClick = async (options = {}) => {
   const reviewed = getBatchReviewDraft();
   if (reviewed?.confirmed && reviewed.urls.length > 1) {
-    await submitBatchUrls(reviewed.urls, {
-      ...options,
-      enqueueOnly: Boolean(options.enqueueOnly),
-    }, {}, reviewed.items);
+    await submitBatchUrls(
+      reviewed.urls,
+      {
+        ...options,
+        enqueueOnly: Boolean(options.enqueueOnly),
+      },
+      {},
+      reviewed.items,
+    );
     return;
   }
   const raw = urlInput.value.trim();
@@ -2273,7 +2332,6 @@ function clearQueueJobs(target) {
 }
 
 function initDownloadButton() {
-
   downloadButton.addEventListener("pointerenter", warmupDownloadIntentInfo);
   downloadButton.addEventListener("focus", warmupDownloadIntentInfo);
 
@@ -2472,7 +2530,10 @@ function initDownloadButton() {
             isLast: index === total - 1,
           },
           actionButton,
-          { x: actionButton.getBoundingClientRect().right, y: actionButton.getBoundingClientRect().bottom },
+          {
+            x: actionButton.getBoundingClientRect().right,
+            y: actionButton.getBoundingClientRect().bottom,
+          },
         );
         applyLucideIcons();
         return;
@@ -2480,13 +2541,16 @@ function initDownloadButton() {
       if (action === "configure-cookies") {
         openSettings();
         requestAnimationFrame(() =>
-          document.getElementById("settings-ytdlp-cookies-mode-trigger")?.focus(),
+          document
+            .getElementById("settings-ytdlp-cookies-mode-trigger")
+            ?.focus(),
         );
         return;
       }
       if (action === "open-source") {
         const task = findDownloadJob(state, actionJobId);
-        if (task?.url) void window.electron.invoke("open-external-link", task.url);
+        if (task?.url)
+          void window.electron.invoke("open-external-link", task.url);
         return;
       }
       if (action === "reveal-recovery") {
@@ -2649,12 +2713,13 @@ function initDownloadButton() {
   for (const job of getFailedDownloadJobs(state)) {
     if (job.errorCode !== "INTERRUPTED") continue;
     void Promise.resolve(window.electron.invoke("download-partial", job.jobId))
-      .then(found => {
+      .then((found) => {
         if (found === true) {
           resumableJobs.add(job.jobId);
           updateQueueDisplay();
         }
-      }).catch(() => {});
+      })
+      .catch(() => {});
   }
   void migrateLegacyCompletedJobs();
   ensureDownloadJobsState(state);
@@ -2676,9 +2741,14 @@ function initDownloadButton() {
   }
   window[BATCH_REVIEW_HANDLER_KEY] = (event) => {
     const urls = Array.isArray(event.detail?.urls) ? event.detail.urls : [];
-    void submitBatchUrls(urls, {
-      enqueueOnly: event.detail?.action === "enqueue",
-    }, {}, event.detail?.items || []);
+    void submitBatchUrls(
+      urls,
+      {
+        enqueueOnly: event.detail?.action === "enqueue",
+      },
+      {},
+      event.detail?.items || [],
+    );
   };
   window.addEventListener(
     "downloader:batch-reviewed",

@@ -182,7 +182,8 @@ export function initSettingsSearch({
     entry.node.closest("details")?.setAttribute("open", "");
     requestAnimationFrame(() => {
       entry.node.scrollIntoView?.({
-        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
+          .matches
           ? "auto"
           : "smooth",
         block: "center",

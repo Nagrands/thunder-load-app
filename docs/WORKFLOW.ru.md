@@ -76,7 +76,7 @@ Thunder — Electron‑приложение для загрузки и восп�
 - `pnpm run build` — сборка под текущую платформу.
 - `pnpm run build-mac` / `pnpm run build-linux` — платформенные сборки.
 - - Изменения tray-панели требуют packaged Windows smoke для светлой/тёмной темы,
-  DPI, разных положений taskbar, нескольких мониторов, blur/Escape и клавиатуры.
+    DPI, разных положений taskbar, нескольких мониторов, blur/Escape и клавиатуры.
 
 ## Что нового (WhatsNew)
 

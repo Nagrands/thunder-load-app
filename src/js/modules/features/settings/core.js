@@ -432,25 +432,30 @@ async function initSettings() {
 
   // Обработчик изменения состояния "Отключить глобальные Горячие клавиши на открытие сайтов"
   if (settingsDisableGlobalShortcutsToggle) {
-    settingsDisableGlobalShortcutsToggle.addEventListener("change", async () => {
-      const enable = settingsDisableGlobalShortcutsToggle.checked;
-      try {
-        const result = await window.electron.invoke(
-          "set-disable-global-shortcuts-status",
-          enable,
-        );
-        if (result?.success === false) {
-          throw new Error(result.error || "Unable to update global shortcuts");
+    settingsDisableGlobalShortcutsToggle.addEventListener(
+      "change",
+      async () => {
+        const enable = settingsDisableGlobalShortcutsToggle.checked;
+        try {
+          const result = await window.electron.invoke(
+            "set-disable-global-shortcuts-status",
+            enable,
+          );
+          if (result?.success === false) {
+            throw new Error(
+              result.error || "Unable to update global shortcuts",
+            );
+          }
+          logRendererEvent("Settings", "info", "global-shortcuts-changed", {
+            disabled: enable,
+          });
+        } catch (error) {
+          settingsDisableGlobalShortcutsToggle.checked = !enable;
+          logRendererError("Settings", "global-shortcuts-change-failed", error);
+          showToast(t("settings.shortcuts.error"), "error");
         }
-        logRendererEvent("Settings", "info", "global-shortcuts-changed", {
-          disabled: enable,
-        });
-      } catch (error) {
-        settingsDisableGlobalShortcutsToggle.checked = !enable;
-        logRendererError("Settings", "global-shortcuts-change-failed", error);
-        showToast(t("settings.shortcuts.error"), "error");
-      }
-    });
+      },
+    );
   }
 
   // Получаем текущее состояние опции "Разворачивать окно при копировании URL"
@@ -864,10 +869,7 @@ async function applyConfig(config, options = {}) {
   const disableGlobalShortcuts = !!cfg.shortcuts.disableGlobalShortcuts;
   if (disableGlobalShortcuts) {
     assertShortcutResult(
-      await window.electron.invoke(
-        "set-disable-global-shortcuts-status",
-        true,
-      ),
+      await window.electron.invoke("set-disable-global-shortcuts-status", true),
     );
   }
 

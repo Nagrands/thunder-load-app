@@ -67,7 +67,11 @@ function normalizeCompletedJob(job) {
         ? value.trim()
         : value;
   });
-  if (normalized.status !== JOB_STATUS.done || !normalized.url || !normalized.filePath) {
+  if (
+    normalized.status !== JOB_STATUS.done ||
+    !normalized.url ||
+    !normalized.filePath
+  ) {
     return null;
   }
   return normalized;
@@ -83,15 +87,17 @@ function normalizeCompletedJobs(jobs) {
         Number(left.updatedAt || left.createdAt),
     );
   const seen = new Set();
-  return sorted.filter((job) => {
-    const identities = [
-      job.signature ? `signature:${job.signature}` : "",
-      job.jobId || job.id ? `job:${job.jobId || job.id}` : "",
-    ].filter(Boolean);
-    if (identities.some((identity) => seen.has(identity))) return false;
-    identities.forEach((identity) => seen.add(identity));
-    return true;
-  }).slice(0, COMPLETED_RETENTION_LIMIT);
+  return sorted
+    .filter((job) => {
+      const identities = [
+        job.signature ? `signature:${job.signature}` : "",
+        job.jobId || job.id ? `job:${job.jobId || job.id}` : "",
+      ].filter(Boolean);
+      if (identities.some((identity) => seen.has(identity))) return false;
+      identities.forEach((identity) => seen.add(identity));
+      return true;
+    })
+    .slice(0, COMPLETED_RETENTION_LIMIT);
 }
 
 function loadCompletedJobs(storage = window.localStorage) {
@@ -137,12 +143,12 @@ function createQueueRepository({
       maxJobs + 2, // Up to two interrupted downloads alongside legacy failures.
     );
     const interrupted = new Set(
-      failed.filter(job => job.errorCode === "INTERRUPTED").map(getSignature),
+      failed.filter((job) => job.errorCode === "INTERRUPTED").map(getSignature),
     );
     const pending = normalizeCollection(
       readJsonArray(storage, STORAGE_KEYS.pending),
       paused ? JOB_STATUS.paused : JOB_STATUS.pending,
-    ).filter(job => !interrupted.has(getSignature(job)));
+    ).filter((job) => !interrupted.has(getSignature(job)));
     return {
       jobs: [...pending, ...failed],
       paused,
@@ -160,16 +166,17 @@ function createQueueRepository({
         [JOB_STATUS.pending, JOB_STATUS.paused].includes(job.status),
       ),
     );
-    writeJobs(
-      storage,
-      STORAGE_KEYS.failed,
-      [
-        ...jobs.filter(job => job.status === JOB_STATUS.running).map(job => ({
-          ...job, status: JOB_STATUS.failed, errorCode: "INTERRUPTED", retryable: true,
+    writeJobs(storage, STORAGE_KEYS.failed, [
+      ...jobs
+        .filter((job) => job.status === JOB_STATUS.running)
+        .map((job) => ({
+          ...job,
+          status: JOB_STATUS.failed,
+          errorCode: "INTERRUPTED",
+          retryable: true,
         })),
-        ...jobs.filter((job) => job.status === JOB_STATUS.failed),
-      ],
-    );
+      ...jobs.filter((job) => job.status === JOB_STATUS.failed),
+    ]);
     try {
       if (snapshot?.paused) storage.setItem(STORAGE_KEYS.paused, "1");
       else storage.removeItem(STORAGE_KEYS.paused);

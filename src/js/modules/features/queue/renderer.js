@@ -21,7 +21,8 @@ const patchProgress = (row, data) => {
   }
   if (etaLabel) etaLabel.textContent = data.etaLabel || "";
   if (progressBar) progressBar.style.width = `${progress}%`;
-  if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(progress));
+  if (progressTrack)
+    progressTrack.setAttribute("aria-valuenow", String(progress));
   if (metrics) {
     metrics.textContent = data.metricsLabel || "";
     metrics.classList.toggle("hidden", !data.metricsLabel);
@@ -64,7 +65,9 @@ function createIncrementalQueueRenderer(container) {
       }
       patchProgress(row, rowData);
       const section = rowData.section || "pending";
-      let sectionList = list.querySelector(`[data-queue-section-list="${section}"]`);
+      let sectionList = list.querySelector(
+        `[data-queue-section-list="${section}"]`,
+      );
       if (!sectionList) {
         const wrapper = document.createElement("section");
         wrapper.className = `queue-section queue-section--${section}`;

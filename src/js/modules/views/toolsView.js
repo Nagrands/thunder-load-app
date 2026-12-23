@@ -101,9 +101,12 @@ export default function renderToolsView() {
     ["backup", "fa-box-archive", "tools.nav.current.backup"],
   ];
   const renderToolNavigation = (className) => {
-    return toolNavigationItems.map(
-      ([tool, icon, labelKey]) => `<button type="button" class="${className}" data-tool-nav="${tool}" data-i18n-title="${labelKey}" title="${t(labelKey)}" aria-label="${t(labelKey)}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span data-i18n="${labelKey}">${t(labelKey)}</span></button>`,
-    ).join("");
+    return toolNavigationItems
+      .map(
+        ([tool, icon, labelKey]) =>
+          `<button type="button" class="${className}" data-tool-nav="${tool}" data-i18n-title="${labelKey}" title="${t(labelKey)}" aria-label="${t(labelKey)}"><i class="fa-solid ${icon}" aria-hidden="true"></i><span data-i18n="${labelKey}">${t(labelKey)}</span></button>`,
+      )
+      .join("");
   };
   const logController = createLogController({ view, getEl, t });
   const log = logController.log;
@@ -616,11 +619,14 @@ export default function renderToolsView() {
       const activeView = view.querySelector(
         `.tools-view[data-tool-view="${targetView}"]`,
       );
-      const lowEffects = document.body?.classList.contains("low-effects") ||
+      const lowEffects =
+        document.body?.classList.contains("low-effects") ||
         document.documentElement?.classList.contains("low-effects");
       let reduceMotion = lowEffects;
       try {
-        reduceMotion ||= window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        reduceMotion ||= window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        )?.matches;
       } catch {}
       if (!reduceMotion && typeof activeView?.animate === "function") {
         const animation = activeView.animate(
@@ -639,8 +645,7 @@ export default function renderToolsView() {
 
     [...view.querySelectorAll("[data-tool-nav]")].forEach((button) => {
       const toolView = button.dataset.toolNav;
-      const available =
-        toolView === "launcher" || isToolAvailable(toolView);
+      const available = toolView === "launcher" || isToolAvailable(toolView);
       button.classList.toggle("hidden", !available);
       button.classList.toggle("is-active", toolView === targetView);
       if (toolView === targetView) {
@@ -738,7 +743,6 @@ export default function renderToolsView() {
           log(t("wg.log.system.debugInit"));
         }, 100);
       }
-
     } catch (err) {
       toast(t("wg.toast.loadConfigError"), false);
       console.error(err);
@@ -955,7 +959,6 @@ export default function renderToolsView() {
       const modal = getEl("wg-howto-modal", view);
       return !!modal && !modal.classList.contains("hidden");
     };
-
 
     cleanup.onWindowEvent("tools:developer-unlock-changed", (event) => {
       const enabled = !!event?.detail?.enabled;

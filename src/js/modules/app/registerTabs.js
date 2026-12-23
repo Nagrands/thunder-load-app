@@ -176,8 +176,7 @@ export async function registerTabs(mainView) {
   return {
     tabs,
     wrappers,
-    dispose() {
-    },
+    dispose() {},
   };
 }
 

@@ -289,7 +289,9 @@ button:disabled {
   border-radius: 8px;
   background: transparent;
   color: var(--color-text-main);
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .sidebar-history__item:hover {
@@ -342,7 +344,9 @@ button:disabled {
   white-space: nowrap;
 }
 
-.sidebar-history__status-label.is-failed { color: #ff9298; }
+.sidebar-history__status-label.is-failed {
+  color: #ff9298;
+}
 
 .sidebar-history__title {
   display: -webkit-box;

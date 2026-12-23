@@ -11,7 +11,9 @@ function normalizeSubtitleTracks(tracks, { source = "manual" } = {}) {
       if (!/^[a-z0-9._-]{1,24}$/i.test(normalizedLang)) return null;
       const formats = (Array.isArray(entries) ? entries : [])
         .map((entry) => ({
-          ext: String(entry?.ext || "").trim().toLowerCase(),
+          ext: String(entry?.ext || "")
+            .trim()
+            .toLowerCase(),
           name: String(entry?.name || entry?.format || "").trim(),
         }))
         .filter((entry) => entry.ext);
@@ -23,9 +25,8 @@ function normalizeSubtitleTracks(tracks, { source = "manual" } = {}) {
 function selectThumbnail(info) {
   if (Array.isArray(info?.thumbnails) && info.thumbnails.length) {
     return (
-      info.thumbnails
-        .slice()
-        .sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || null
+      info.thumbnails.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0]
+        ?.url || null
     );
   }
   return info?.thumbnail || null;
@@ -38,7 +39,8 @@ function getPlaylistMetadata(info) {
       const youtubeId = String(entry?.id || "").trim();
       const url = /^https?:\/\//i.test(rawUrl)
         ? rawUrl
-        : youtubeId && /youtube/i.test(entry?.extractor || info?.extractor || "")
+        : youtubeId &&
+            /youtube/i.test(entry?.extractor || info?.extractor || "")
           ? `https://www.youtube.com/watch?v=${youtubeId}`
           : "";
       const unavailableStates = new Set([

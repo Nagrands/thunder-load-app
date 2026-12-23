@@ -14,14 +14,17 @@ describe("queue transitions", () => {
     [JOB_STATUS.failed, JOB_STATUS.pending],
   ])("allows %s -> %s", (from, to) => {
     expect(canTransitionDownloadJob({ status: from }, to)).toBe(true);
-    expect(transitionDownloadJob({ status: from, url: "https://example.com" }, to))
-      .toMatchObject({ status: to });
+    expect(
+      transitionDownloadJob({ status: from, url: "https://example.com" }, to),
+    ).toMatchObject({ status: to });
   });
 
   test("rejects unknown and terminal transitions", () => {
-    expect(transitionDownloadJob({ status: JOB_STATUS.done }, JOB_STATUS.pending))
-      .toBeNull();
-    expect(transitionDownloadJob({ status: JOB_STATUS.pending }, "mystery"))
-      .toBeNull();
+    expect(
+      transitionDownloadJob({ status: JOB_STATUS.done }, JOB_STATUS.pending),
+    ).toBeNull();
+    expect(
+      transitionDownloadJob({ status: JOB_STATUS.pending }, "mystery"),
+    ).toBeNull();
   });
 });

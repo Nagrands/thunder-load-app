@@ -327,10 +327,7 @@ describe("settingsModal mobile sections navigation", () => {
       expect.objectContaining({ tone: "danger" }),
     );
     expect(resetConfigToDefaults).toHaveBeenCalledTimes(1);
-    expect(showToast).toHaveBeenCalledWith(
-      "settings.reset.success",
-      "success",
-    );
+    expect(showToast).toHaveBeenCalledWith("settings.reset.success", "success");
   });
 
   test("external theme updates synchronize aria-selected", () => {
@@ -491,5 +488,4 @@ describe("settingsModal mobile sections navigation", () => {
 
     expect(clickSpy).toHaveBeenCalledTimes(1);
   });
-
 });

@@ -276,7 +276,8 @@ function createQueueController({
 
   function patch(jobId, values, options = {}) {
     const updated = patchDownloadJob(state, jobId, values);
-    if (updated) commit(options.reason || "patch", { persist: options.persist !== false });
+    if (updated)
+      commit(options.reason || "patch", { persist: options.persist !== false });
     return updated;
   }
 
@@ -347,8 +348,4 @@ function createQueueController({
   };
 }
 
-export {
-  createQueueController,
-  getClearableQueueStatuses,
-  getQueueCounts,
-};
+export { createQueueController, getClearableQueueStatuses, getQueueCounts };

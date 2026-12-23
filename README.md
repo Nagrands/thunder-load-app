@@ -25,7 +25,6 @@
 - Current macOS and Windows artifacts are unsigned.
 - Windows uses a per-machine NSIS installer with elevation.
 
-
 ## Features
 
 - Video and audio downloads powered by `yt-dlp`, with `ffmpeg` processing.
@@ -60,23 +59,22 @@ See the [application guide](docs/APP.en.md) for section details and platform lim
 
 ### Scripts
 
-| Command                                     | Purpose                                  |
-| ------------------------------------------- | ---------------------------------------- |
-| `pnpm start`                                | Build generated assets and run the app   |
-| `pnpm run dev`                              | Run in dev mode with `--dev` flag        |
-| `pnpm run dev:watch`                        | Run development mode with file watchers  |
-| `pnpm run build`                            | Package the app for your platform        |
+| Command                                       | Purpose                                  |
+| --------------------------------------------- | ---------------------------------------- |
+| `pnpm start`                                  | Build generated assets and run the app   |
+| `pnpm run dev`                                | Run in dev mode with `--dev` flag        |
+| `pnpm run dev:watch`                          | Run development mode with file watchers  |
+| `pnpm run build`                              | Package the app for your platform        |
 | `pnpm run build-mac` / `pnpm run build-linux` | Platform-specific builds                 |
-| `pnpm test`                                 | Run Jest tests                           |
-| `pnpm run check`                            | Lint + tests          |
-| `pnpm run css:build`                        | Build CSS from SCSS                      |
-| `pnpm run css:watch`                        | Watch & rebuild SCSS                     |
-| `pnpm run templates:build`                  | Rebuild HTML from Nunjucks templates     |
-| `pnpm run templates:watch`                  | Watch & rebuild templates on change      |
-| `pnpm run whats-new:build`                  | Build release notes from `whats-new*.md` |
-| `pnpm run whats-new:watch`                  | Watch & rebuild release notes            |
-| `pnpm run format`                           | Format sources with Prettier             |
-
+| `pnpm test`                                   | Run Jest tests                           |
+| `pnpm run check`                              | Lint + tests                             |
+| `pnpm run css:build`                          | Build CSS from SCSS                      |
+| `pnpm run css:watch`                          | Watch & rebuild SCSS                     |
+| `pnpm run templates:build`                    | Rebuild HTML from Nunjucks templates     |
+| `pnpm run templates:watch`                    | Watch & rebuild templates on change      |
+| `pnpm run whats-new:build`                    | Build release notes from `whats-new*.md` |
+| `pnpm run whats-new:watch`                    | Watch & rebuild release notes            |
+| `pnpm run format`                             | Format sources with Prettier             |
 
 ## Development
 

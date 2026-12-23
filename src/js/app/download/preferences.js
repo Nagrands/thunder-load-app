@@ -46,7 +46,10 @@ function createDownloadPreferences(options = {}) {
   async function cleanupResumeState(oldPath, newPath) {
     if (!oldPath || path.resolve(oldPath) === path.resolve(newPath)) return;
     if (isBusy()) {
-      log.info("Skipping resume state cleanup while downloads are active:", oldPath);
+      log.info(
+        "Skipping resume state cleanup while downloads are active:",
+        oldPath,
+      );
       return;
     }
     const resumeDir = path.join(path.resolve(oldPath), RESUME_STATE_DIR_NAME);
@@ -54,7 +57,10 @@ function createDownloadPreferences(options = {}) {
     try {
       await fs.promises.rm(resumeDir, { recursive: true, force: true });
     } catch (error) {
-      log.warn("Failed to remove resume state directory:", error?.message || error);
+      log.warn(
+        "Failed to remove resume state directory:",
+        error?.message || error,
+      );
     }
   }
 

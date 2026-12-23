@@ -322,10 +322,16 @@ describe("toolsView quick actions", () => {
     const el = await renderView();
     el.querySelector('[data-tool-nav="hash"]').click();
     await nextTick();
-    expect(el.querySelector('[data-tool-nav="hash"]').getAttribute("aria-current")).toBe("page");
+    expect(
+      el.querySelector('[data-tool-nav="hash"]').getAttribute("aria-current"),
+    ).toBe("page");
     el.querySelector('[data-tool-nav="launcher"]').click();
     await nextTick();
-    expect(el.querySelector('[data-tool-nav="launcher"]').getAttribute("aria-current")).toBe("page");
+    expect(
+      el
+        .querySelector('[data-tool-nav="launcher"]')
+        .getAttribute("aria-current"),
+    ).toBe("page");
   });
 
   test("uses localized launcher strings in initial markup", async () => {
@@ -339,9 +345,9 @@ describe("toolsView quick actions", () => {
         .querySelector(".tools-launcher-unavailable-title")
         ?.textContent?.trim(),
     ).toBe("tools.launcher.unavailableTitle");
-    expect(
-      el.querySelector(".tools-sidebar")?.getAttribute("aria-label"),
-    ).toBe("tools.sidebar.aria");
+    expect(el.querySelector(".tools-sidebar")?.getAttribute("aria-label")).toBe(
+      "tools.sidebar.aria",
+    );
     expect(
       el.querySelector("#tools-sidebar-toggle")?.getAttribute("aria-expanded"),
     ).toBe("false");
@@ -1215,9 +1221,7 @@ describe("toolsView quick actions", () => {
       el.querySelector('[data-tool-view="wg"]')?.classList.contains("hidden"),
     ).toBe(false);
     expect(
-      el
-        .querySelector('[data-tool-nav="wg"]')
-        ?.getAttribute("aria-current"),
+      el.querySelector('[data-tool-nav="wg"]')?.getAttribute("aria-current"),
     ).toBe("page");
   });
 
@@ -2225,5 +2229,4 @@ describe("toolsView quick actions", () => {
     expect(comparePanel?.classList.contains("hidden")).toBe(false);
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
   });
-
 });

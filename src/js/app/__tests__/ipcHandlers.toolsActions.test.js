@@ -272,7 +272,12 @@ describe("ipcHandlers tools quick actions", () => {
       dispatchPendingWhatsNew: jest.fn(),
       clearPendingWhatsNewVersion: jest.fn(),
     });
-    return { mainWindow, store, setDownloadPath, runtime: downloadDependencies.downloadRuntime };
+    return {
+      mainWindow,
+      store,
+      setDownloadPath,
+      runtime: downloadDependencies.downloadRuntime,
+    };
   }
 
   test("set-open-on-copy-url-status toggles clipboard monitor and persists state", async () => {
@@ -290,31 +295,60 @@ describe("ipcHandlers tools quick actions", () => {
     expect(clipboardMonitor.stop).toHaveBeenCalledTimes(1);
   });
 
-  test("validates source choices and refuses unavailable system tools",async()=>{
-    const {CHANNELS}=require("../../ipc/channels");
-    const {store}=initHandlers();
-    const set=payload=>handlers[CHANNELS.TOOLS_SET_SOURCE](null,payload);
-    expect(await set({id:"deno",mode:"managed"})).toEqual({success:true});
-    expect(store.set).toHaveBeenCalledWith("tools.sources.deno","managed");
-    expect(await set({id:"ffprobe",mode:"system"})).toMatchObject({success:false});
-    expect(await set({id:"deno",mode:"/tmp/file"})).toMatchObject({success:false});
-    require("../toolsVersions").getToolsVersions.mockResolvedValueOnce({deno:{ok:false}});
-    expect(await set({id:"deno",mode:"system"})).toMatchObject({success:false});
-    expect(store.set).not.toHaveBeenCalledWith("tools.sources.deno","system");
+  test("validates source choices and refuses unavailable system tools", async () => {
+    const { CHANNELS } = require("../../ipc/channels");
+    const { store } = initHandlers();
+    const set = (payload) => handlers[CHANNELS.TOOLS_SET_SOURCE](null, payload);
+    expect(await set({ id: "deno", mode: "managed" })).toEqual({
+      success: true,
+    });
+    expect(store.set).toHaveBeenCalledWith("tools.sources.deno", "managed");
+    expect(await set({ id: "ffprobe", mode: "system" })).toMatchObject({
+      success: false,
+    });
+    expect(await set({ id: "deno", mode: "/tmp/file" })).toMatchObject({
+      success: false,
+    });
+    require("../toolsVersions").getToolsVersions.mockResolvedValueOnce({
+      deno: { ok: false },
+    });
+    expect(await set({ id: "deno", mode: "system" })).toMatchObject({
+      success: false,
+    });
+    expect(store.set).not.toHaveBeenCalledWith("tools.sources.deno", "system");
   });
 
-  test("blocks all dependency mutations while a download is using components",async()=>{
-    const {CHANNELS}=require("../../ipc/channels");
-    const {runtime,store}=initHandlers();
-    await runtime.dependencyAccess.use(async()=>{
-      for(const name of ["TOOLS_SET_SOURCE","TOOLS_SET_LOCATION","TOOLS_RESET_LOCATION","TOOLS_MIGRATE_OLD","TOOLS_RUN_DEPENDENCY_ACTION","TOOLS_INSTALLALL","TOOLS_UPDATEFFMPEG","TOOLS_UPDATEYTDLP"]){
-        expect(await handlers[CHANNELS[name]](null,{id:"deno",action:"rollback"})).toMatchObject({code:"dependenciesBusy",success:false});
+  test("blocks all dependency mutations while a download is using components", async () => {
+    const { CHANNELS } = require("../../ipc/channels");
+    const { runtime, store } = initHandlers();
+    await runtime.dependencyAccess.use(async () => {
+      for (const name of [
+        "TOOLS_SET_SOURCE",
+        "TOOLS_SET_LOCATION",
+        "TOOLS_RESET_LOCATION",
+        "TOOLS_MIGRATE_OLD",
+        "TOOLS_RUN_DEPENDENCY_ACTION",
+        "TOOLS_INSTALLALL",
+        "TOOLS_UPDATEFFMPEG",
+        "TOOLS_UPDATEYTDLP",
+      ]) {
+        expect(
+          await handlers[CHANNELS[name]](null, {
+            id: "deno",
+            action: "rollback",
+          }),
+        ).toMatchObject({ code: "dependenciesBusy", success: false });
       }
     });
-    expect(store.set).not.toHaveBeenCalledWith("tools.dir",expect.anything());
-    await runtime.dependencyAccess.change(async()=>{
-      for(const name of ["TOOLS_MEDIA_INSPECTOR_ANALYZE","TOOLS_CONVERTER_CONVERT"]){
-        expect(await handlers[CHANNELS[name]](null,{})).toMatchObject({code:"dependenciesBusy"});
+    expect(store.set).not.toHaveBeenCalledWith("tools.dir", expect.anything());
+    await runtime.dependencyAccess.change(async () => {
+      for (const name of [
+        "TOOLS_MEDIA_INSPECTOR_ANALYZE",
+        "TOOLS_CONVERTER_CONVERT",
+      ]) {
+        expect(await handlers[CHANNELS[name]](null, {})).toMatchObject({
+          code: "dependenciesBusy",
+        });
       }
     });
   });
@@ -1518,11 +1552,13 @@ describe("ipcHandlers tools quick actions", () => {
     initHandlers();
     const existingPath = path.join(toolsDir, "yt-dlp");
     fs.writeFileSync(existingPath, "old-binary", "utf8");
-    toolsVersions.getToolsVersions.mockResolvedValueOnce({
-      ytDlp: { ok: true, path: existingPath, version: "2026.06.01" },
-    }).mockResolvedValueOnce({
-      ytDlp: { ok: true, path: existingPath, version: "2026.07.29" },
-    });
+    toolsVersions.getToolsVersions
+      .mockResolvedValueOnce({
+        ytDlp: { ok: true, path: existingPath, version: "2026.06.01" },
+      })
+      .mockResolvedValueOnce({
+        ytDlp: { ok: true, path: existingPath, version: "2026.07.29" },
+      });
     download.installYtDlp.mockImplementationOnce(async ({ targetPath }) => {
       fs.writeFileSync(targetPath, "new-binary", "utf8");
     });
@@ -1568,8 +1604,9 @@ describe("ipcHandlers tools quick actions", () => {
       deno: { ok: true, version: "deno 2.3.0" },
     });
     const requestedUrls = [];
-    const getSpy = jest.spyOn(https, "get").mockImplementation(
-      (url, _options, callback) => {
+    const getSpy = jest
+      .spyOn(https, "get")
+      .mockImplementation((url, _options, callback) => {
         requestedUrls.push(String(url));
         const request = new EventEmitter();
         request.setTimeout = jest.fn();
@@ -1586,8 +1623,7 @@ describe("ipcHandlers tools quick actions", () => {
           response.emit("end");
         });
         return request;
-      },
-    );
+      });
 
     try {
       initHandlers();
@@ -1613,7 +1649,10 @@ describe("ipcHandlers tools quick actions", () => {
       getToolsVersions
         .mockResolvedValueOnce({ deno })
         .mockResolvedValueOnce({ deno });
-      const [single, concurrent] = await Promise.all([checkDeno(), checkDeno()]);
+      const [single, concurrent] = await Promise.all([
+        checkDeno(),
+        checkDeno(),
+      ]);
       expect(Object.keys(single)).toEqual(["deno"]);
       expect(single.deno.current).toBe("2.3.0");
       expect(concurrent).toEqual(single);
@@ -1714,7 +1753,6 @@ describe("ipcHandlers tools quick actions", () => {
     });
   });
 
-
   test("tools:setLocation migrates existing binaries from previous directory", async () => {
     const { CHANNELS } = require("../../ipc/channels");
     const toolsPaths = require("../toolsPaths");
@@ -1751,7 +1789,6 @@ describe("ipcHandlers tools quick actions", () => {
     fs.rmSync(oldDir, { recursive: true, force: true });
     fs.rmSync(newDir, { recursive: true, force: true });
   });
-
 });
 
 describe("subtitle metadata normalization", () => {
@@ -1794,10 +1831,7 @@ describe("ipcHandlers download pool", () => {
     jest.clearAllMocks();
   });
 
-  function initHandlers({
-    storeValues = {},
-    downloadPath = "/tmp",
-  } = {}) {
+  function initHandlers({ storeValues = {}, downloadPath = "/tmp" } = {}) {
     const { setupIpcHandlers } = require("../ipcHandlers");
     const mainWindow = {
       webContents: {

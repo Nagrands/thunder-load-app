@@ -411,7 +411,8 @@ function initUrlInputHandler() {
         if (
           preview !== currentLivePreview ||
           normalizeUrlInput(urlInput.value).trim() !== requestedUrl
-        ) return;
+        )
+          return;
         if (!fullInfo?.success || !fullInfo.livePreview?.src) {
           showToast(t("input.url.preview.audioUnavailable"), "warning");
           return;
@@ -567,7 +568,8 @@ function initUrlInputHandler() {
       ? data.livePreview
       : data.backgroundPreview;
     // A lightweight lookup can return just a poster. Resolve the stream on play.
-    const canPreview = playablePreview?.src || (hasPreviewContent && count <= 1);
+    const canPreview =
+      playablePreview?.src || (hasPreviewContent && count <= 1);
     needsPreviewStream = Boolean(canPreview && !data.livePreview?.src);
     currentLivePreview = canPreview
       ? {

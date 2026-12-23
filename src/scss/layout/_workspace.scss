@@ -58,7 +58,10 @@ html:root[data-mode="light"] {
   :is(.settings-layout, .downloader-view)
     :is(
       input,
-      button:not([data-key], :where(.link-actions button, .preview-live-play, .preview-save)),
+      button:not(
+        [data-key],
+        :where(.link-actions button, .preview-live-play, .preview-save)
+      ),
       .queue-card,
       .download-destination,
       .downloader-job-summary,
@@ -110,7 +113,9 @@ html:root[data-mode="light"] {
     margin: 0;
     border-radius: 11px 0 0 11px;
     box-shadow: none;
-    transition: background-color 150ms ease, color 150ms ease;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
     height: 46px;
     padding: 0;
     background: none;

@@ -32,7 +32,11 @@ function createWebRouter({
       const decision = canLeave();
       const finish = (allowed) => {
         if (!allowed) {
-          window.history.pushState({ settingsFromApp: true }, "", SETTINGS_PATH);
+          window.history.pushState(
+            { settingsFromApp: true },
+            "",
+            SETTINGS_PATH,
+          );
           return false;
         }
         apply();

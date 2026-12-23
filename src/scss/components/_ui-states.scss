@@ -7,7 +7,8 @@
   padding: 16px;
   color: var(--color-text-main);
   background: color-mix(in srgb, var(--ui-state-tone) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ui-state-tone) 24%, var(--color-border));
+  border: 1px solid
+    color-mix(in srgb, var(--ui-state-tone) 24%, var(--color-border));
   border-radius: var(--thunder-radius-md);
   animation: ui-state-enter var(--motion-normal, 180ms)
     var(--motion-easing, ease-out);

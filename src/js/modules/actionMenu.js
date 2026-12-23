@@ -168,11 +168,7 @@ function createActionMenu({
     const clickedTrigger =
       Boolean(trigger) &&
       (eventPath.includes(trigger) || trigger.contains?.(event.target));
-    if (
-      !menu.hidden &&
-      !menu.contains(event.target) &&
-      !clickedTrigger
-    ) {
+    if (!menu.hidden && !menu.contains(event.target) && !clickedTrigger) {
       close();
     }
   }
@@ -194,7 +190,9 @@ function createActionMenu({
         ? 0
         : event.key === "End"
           ? available.length - 1
-          : (current + (event.key === "ArrowDown" ? 1 : -1) + available.length) %
+          : (current +
+              (event.key === "ArrowDown" ? 1 : -1) +
+              available.length) %
             available.length;
     available[index]?.focus();
   }

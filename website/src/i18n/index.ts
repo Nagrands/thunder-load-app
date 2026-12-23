@@ -12,7 +12,7 @@ const translations = {
       download: "Скачать",
       releases: "Что нового",
       docs: "Документация",
-      blog: "Блог"
+      blog: "Блог",
     },
     common: {
       github: "GitHub",
@@ -28,14 +28,14 @@ const translations = {
       supported: "Поддерживается",
       requirements: "Требования",
       architectures: "Архитектуры",
-      noAssets: "Для этой версии нет подходящих установочных файлов."
+      noAssets: "Для этой версии нет подходящих установочных файлов.",
     },
     footer: {
       product: "Продукт",
       resources: "Ресурсы",
       privacy: "Конфиденциальность",
-      note: "Создан для быстрой и удобной работы с медиа."
-    }
+      note: "Создан для быстрой и удобной работы с медиа.",
+    },
   },
   en: {
     localeName: "English",
@@ -45,7 +45,7 @@ const translations = {
       download: "Download",
       releases: "What’s new",
       docs: "Documentation",
-      blog: "Blog"
+      blog: "Blog",
     },
     common: {
       github: "GitHub",
@@ -61,15 +61,15 @@ const translations = {
       supported: "Supported",
       requirements: "Requirements",
       architectures: "Architectures",
-      noAssets: "No suitable installers are available for this release."
+      noAssets: "No suitable installers are available for this release.",
     },
     footer: {
       product: "Product",
       resources: "Resources",
       privacy: "Privacy",
-      note: "Built for fast, effortless media workflows."
-    }
-  }
+      note: "Built for fast, effortless media workflows.",
+    },
+  },
 } as const;
 
 export function useTranslations(locale: Locale) {

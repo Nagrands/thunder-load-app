@@ -2,9 +2,16 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const { createDownloadPreferences, normalizeCookies } = require("../download/preferences");
+const {
+  createDownloadPreferences,
+  normalizeCookies,
+} = require("../download/preferences");
 
-jest.mock("electron-log", () => ({ info: jest.fn(), warn: jest.fn(), error: jest.fn() }));
+jest.mock("electron-log", () => ({
+  info: jest.fn(),
+  warn: jest.fn(),
+  error: jest.fn(),
+}));
 
 describe("download preferences", () => {
   let root;

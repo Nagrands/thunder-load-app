@@ -2,9 +2,7 @@ jest.mock("electron", () => ({
   app: { getPath: jest.fn(() => "/tmp/thunder-tests") },
 }));
 
-const {
-  createDownloadEngine,
-} = require("../download/engine");
+const { createDownloadEngine } = require("../download/engine");
 const {
   buildSubtitleDownloadArgs,
   isYtDlpTransientNetworkError,
@@ -33,10 +31,12 @@ describe("subtitle download resilience", () => {
     const serverError = new Error("ERR_YTDLP_NETWORK_TIMEOUT: HTTP Error 503");
     const rateLimitError = new Error("ERR_YTDLP_RATE_LIMIT: HTTP 429");
 
-    expect(isYtDlpTransientNetworkError("HTTP Error 503: Service Unavailable"))
-      .toBe(true);
-    expect(isYtDlpTransientNetworkError("HTTP Error 429: Too Many Requests"))
-      .toBe(false);
+    expect(
+      isYtDlpTransientNetworkError("HTTP Error 503: Service Unavailable"),
+    ).toBe(true);
+    expect(
+      isYtDlpTransientNetworkError("HTTP Error 429: Too Many Requests"),
+    ).toBe(false);
     expect(
       shouldRetryYtDlpDownload("https://example.com/video", networkError, 1),
     ).toBe(false);

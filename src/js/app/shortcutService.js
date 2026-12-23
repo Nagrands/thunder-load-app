@@ -28,8 +28,7 @@ function createAction({
 }
 
 function createShortcutCatalog(platform = process.platform) {
-  const siteModifier =
-    platform === "darwin" ? "Alt" : "CommandOrControl+Shift";
+  const siteModifier = platform === "darwin" ? "Alt" : "CommandOrControl+Shift";
   return Object.freeze([
     createAction({
       id: "settings.shortcuts.open",
@@ -231,7 +230,9 @@ function buildAssignments(
   const assignments = {};
   const ownerByAccelerator = new Map();
   const input =
-    source && typeof source === "object" && !Array.isArray(source) ? source : {};
+    source && typeof source === "object" && !Array.isArray(source)
+      ? source
+      : {};
 
   for (const action of catalog) {
     if (!Object.prototype.hasOwnProperty.call(input, action.id)) continue;
@@ -266,14 +267,8 @@ function buildAssignments(
 
   for (const action of catalog) {
     if (Object.prototype.hasOwnProperty.call(assignments, action.id)) continue;
-    const validation = validateAccelerator(
-      action.defaultAccelerator,
-      platform,
-    );
-    if (
-      !validation.valid ||
-      ownerByAccelerator.has(validation.accelerator)
-    ) {
+    const validation = validateAccelerator(action.defaultAccelerator, platform);
+    if (!validation.valid || ownerByAccelerator.has(validation.accelerator)) {
       assignments[action.id] = null;
       continue;
     }
@@ -335,10 +330,7 @@ class ShortcutService {
       success: true,
       actions: this.catalog.map((action) => ({ ...action })),
       assignments: { ...this.assignments },
-      disableGlobalShortcuts: this.store.get(
-        "disableGlobalShortcuts",
-        false,
-      ),
+      disableGlobalShortcuts: this.store.get("disableGlobalShortcuts", false),
     };
   }
 
@@ -363,9 +355,7 @@ class ShortcutService {
     if (!input || typeof input !== "object" || Array.isArray(input)) {
       return { success: false, error: "invalidAssignments" };
     }
-    const source = fillDefaults
-      ? input
-      : { ...this.assignments, ...input };
+    const source = fillDefaults ? input : { ...this.assignments, ...input };
     return buildAssignments(this.catalog, source, this.platform, {
       rejectInvalid: true,
     });

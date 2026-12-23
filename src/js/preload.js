@@ -412,8 +412,9 @@ try {
       storage: () => safeInvoke("tools:storage"),
       cleanCache: () => safeInvoke("tools:cleanCache"),
       setSource: (payload) => safeInvoke("tools:setSource", payload),
-      onDependencyProgress: (callback) => safeOn("tools:dependencyProgress",callback),
-      cancelDependency: (id) => safeInvoke("tools:cancelDependency",id),
+      onDependencyProgress: (callback) =>
+        safeOn("tools:dependencyProgress", callback),
+      cancelDependency: (id) => safeInvoke("tools:cancelDependency", id),
       runDependencyAction: (payload) =>
         safeInvoke("tools:runDependencyAction", payload),
       checkUpdates: (opts) => safeInvoke("tools:checkUpdates", opts),

@@ -5,6 +5,6 @@ export function GET({ site }: { site?: URL }) {
   const body = `User-agent: *\nAllow: /\n\nSitemap: ${sitemap}\n`;
 
   return new Response(body, {
-    headers: { "Content-Type": "text/plain; charset=utf-8" }
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 }

@@ -994,7 +994,9 @@ describe("urlInputHandler", () => {
 
     expect(previewCard.textContent).not.toContain("Открыть live preview");
     expect(playButton?.closest(".preview-thumb-wrap")).not.toBeNull();
-    expect(previewCard.querySelector(".preview-save").classList).not.toContain("hidden");
+    expect(previewCard.querySelector(".preview-save").classList).not.toContain(
+      "hidden",
+    );
     expect(playButton?.textContent.trim()).toBe("");
     expect(playButton?.querySelector(".fa-play")).not.toBeNull();
     expect(playButton?.classList).not.toContain("hidden");
@@ -1010,7 +1012,10 @@ describe("urlInputHandler", () => {
     getVideoInfoMock.mockImplementation(async (channel) =>
       channel === "get-video-preview"
         ? { success: true, thumbnail: "https://example.com/image.jpg" }
-        : { success: true, livePreview: { src: "https://example.com/live.mp4" } },
+        : {
+            success: true,
+            livePreview: { src: "https://example.com/live.mp4" },
+          },
     );
     input.value = "https://www.youtube.com/watch?v=demo";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1021,7 +1026,9 @@ describe("urlInputHandler", () => {
     expect(play.classList).not.toContain("hidden");
     play.click();
     await flushPromises();
-    expect(listener.mock.calls[0][0].detail.preview.src).toBe("https://example.com/live.mp4");
+    expect(listener.mock.calls[0][0].detail.preview.src).toBe(
+      "https://example.com/live.mp4",
+    );
     window.removeEventListener("downloader:live-preview-open", listener);
   });
 

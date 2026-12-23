@@ -1,7 +1,10 @@
 const { performance } = require("perf_hooks");
 const electronLog = require("electron-log");
 
-function createStartupMetrics(log = electronLog, { prefix = "[Startup]" } = {}) {
+function createStartupMetrics(
+  log = electronLog,
+  { prefix = "[Startup]" } = {},
+) {
   const startedAt = performance.now();
 
   function formatDuration(durationMs) {

@@ -40,8 +40,7 @@ function isVisible(element, boundary, windowRef) {
 function createToolsEntranceAnimation(view, options = {}) {
   const windowRef = options.windowRef || window;
   const fallbackMs = options.fallbackMs ?? DEFAULT_FALLBACK_MS;
-  const maxStaggerIndex =
-    options.maxStaggerIndex ?? DEFAULT_MAX_STAGGER_INDEX;
+  const maxStaggerIndex = options.maxStaggerIndex ?? DEFAULT_MAX_STAGGER_INDEX;
   const documentRef = view?.ownerDocument || document;
 
   let root = null;
@@ -58,9 +57,8 @@ function createToolsEntranceAnimation(view, options = {}) {
       documentRef.documentElement?.classList.contains("low-effects");
     if (lowEffects) return true;
     try {
-      return !!windowRef.matchMedia?.(
-        "(prefers-reduced-motion: reduce)",
-      )?.matches;
+      return !!windowRef.matchMedia?.("(prefers-reduced-motion: reduce)")
+        ?.matches;
     } catch {
       return false;
     }

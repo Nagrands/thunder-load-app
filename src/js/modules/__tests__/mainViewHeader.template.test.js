@@ -50,18 +50,10 @@ describe("main view header template", () => {
     );
     expect(template).not.toContain('popovertarget="quick-appearance"');
     expect(template).toContain('id="enqueue-button"');
-    expect(template).toContain(
-      'class="downloader-selection-card__footer"',
-    );
-    expect(template).toContain(
-      'downloader-quality-field__icon--video',
-    );
-    expect(template).toContain(
-      'downloader-quality-field__icon--audio',
-    );
-    expect(template).toContain(
-      'downloader-quality-field__icon--subs',
-    );
+    expect(template).toContain('class="downloader-selection-card__footer"');
+    expect(template).toContain("downloader-quality-field__icon--video");
+    expect(template).toContain("downloader-quality-field__icon--audio");
+    expect(template).toContain("downloader-quality-field__icon--subs");
     const footerStart = template.indexOf(
       'class="downloader-selection-card__footer"',
     );

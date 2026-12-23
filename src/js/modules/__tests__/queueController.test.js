@@ -9,7 +9,12 @@ const createController = (overrides = {}) => {
     queueCollapsed: false,
   };
   const repository = {
-    hydrate: jest.fn(() => ({ jobs: [], paused: false, collapsed: false, completed: [] })),
+    hydrate: jest.fn(() => ({
+      jobs: [],
+      paused: false,
+      collapsed: false,
+      completed: [],
+    })),
     persist: jest.fn(),
   };
   const controller = createQueueController({
@@ -17,7 +22,10 @@ const createController = (overrides = {}) => {
     repository,
     normalizeItem: (job) => ({
       ...job,
-      jobId: job.jobId || job.signature || `${job.url}:${JSON.stringify(job.quality)}`,
+      jobId:
+        job.jobId ||
+        job.signature ||
+        `${job.url}:${JSON.stringify(job.quality)}`,
       signature: job.signature || `${job.url}:${JSON.stringify(job.quality)}`,
       retryable: job.retryable !== false,
     }),
@@ -32,10 +40,12 @@ const createController = (overrides = {}) => {
 describe("queue controller", () => {
   test("owns enqueue, duplicate detection, move and non-active removal", () => {
     const { controller, state } = createController();
-    expect(controller.enqueueMany(["bad", "https://example.com/a"], "Source"))
-      .toMatchObject({ added: 1, invalid: 1 });
-    expect(controller.enqueueMany(["https://example.com/a"], "Source").duplicates)
-      .toBe(1);
+    expect(
+      controller.enqueueMany(["bad", "https://example.com/a"], "Source"),
+    ).toMatchObject({ added: 1, invalid: 1 });
+    expect(
+      controller.enqueueMany(["https://example.com/a"], "Source").duplicates,
+    ).toBe(1);
     controller.enqueueMany(["https://example.com/b"], "Source");
     expect(controller.move(state.downloadJobs[1].jobId, "top")).toBe(true);
     expect(state.downloadJobs[0].url).toContain("/b");
