@@ -14916,6 +14916,7 @@ html[data-mode=light] #history-container {
 .history-row {
   display: grid;
   grid-template-columns: var(--columns);
+  padding-right: 6px;
   align-items: center;
   column-gap: 8px;
   border-bottom: 1px solid var(--history-line);
@@ -15024,6 +15025,7 @@ html[data-mode=light] #history-container {
   padding-block: 6px;
 }
 .history-row__thumb {
+  position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -15047,6 +15049,7 @@ html[data-mode=light] #history-container {
 .history-row.selected .history-row__thumb::after {
   position: absolute;
   left: 2px;
+  bottom: 2px;
   content: "✓";
   background: var(--color-accent);
   color: var(--color-bg-secondary);
@@ -32186,19 +32189,26 @@ body #main-view {
   background: rgba(var(--color-accent-rgb), 0.14);
 }
 #downloader-view #preview-card:not([hidden]) .preview-live-play {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 50%;
-  background: rgba(var(--color-accent-rgb), 0.14);
-  color: var(--color-accent);
-  font-size: 16px;
+  background: rgba(8, 13, 22, 0.78);
+  color: #fff;
+  font-size: 13px;
 }
 #downloader-view #preview-card:not([hidden]) .preview-live-play:hover {
-  background: rgba(var(--color-accent-rgb), 0.26);
+  background: #080d16;
+  border-color: var(--color-accent);
+}
+#downloader-view #preview-card:not([hidden]) .preview-live-play:disabled {
+  cursor: progress;
 }
 #downloader-view #preview-card:not([hidden]) .preview-kicker {
   display: none;

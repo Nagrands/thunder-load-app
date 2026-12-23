@@ -85,8 +85,7 @@ export const coreTranslations = {
     "input.url.preview.audio": "Аудио",
     "input.url.preview.size": "Размер",
     "input.url.preview.durationShort": "Длительность",
-    "input.url.preview.save": "Сохранить превью",
-    "input.url.preview.saveWithTitle": 'Сохранить: "{title}"',
+    "input.url.preview.save": "Скачать превью (изображение)",
     "input.url.preview.duration": "Длительность: {duration}",
     "input.url.preview.openLiveTitle":
       "Открыть встроенный preview-плеер со звуком",
@@ -291,8 +290,7 @@ export const coreTranslations = {
     "input.url.preview.audio": "Audio",
     "input.url.preview.size": "Size",
     "input.url.preview.durationShort": "Duration",
-    "input.url.preview.save": "Save preview",
-    "input.url.preview.saveWithTitle": 'Save: "{title}"',
+    "input.url.preview.save": "Download thumbnail image",
     "input.url.preview.duration": "Duration: {duration}",
     "input.url.preview.openLiveTitle":
       "Open the embedded live preview player with sound",

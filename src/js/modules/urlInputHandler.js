@@ -144,7 +144,7 @@ function initUrlInputHandler() {
   let backgroundRecoveryInFlight = false;
   let livePreviewButton = null;
   let currentLivePreview = null;
-  let currentLivePreviewNeedsAudioResolve = false;
+  let needsPreviewStream = false;
   let livePreviewOpen = false;
   let fullInfoWarmupTimer = null;
   let fullInfoWarmupUrl = "";
@@ -398,17 +398,20 @@ function initUrlInputHandler() {
   };
 
   const openCurrentLivePreview = async () => {
-    if (!currentLivePreview?.src) return;
+    if (!currentLivePreview) return;
     let preview = currentLivePreview;
 
-    if (currentLivePreviewNeedsAudioResolve) {
+    if (needsPreviewStream) {
       const requestedUrl = normalizeUrlInput(urlInput.value).trim();
       if (!requestedUrl) return;
       livePreviewButton.disabled = true;
       livePreviewButton.setAttribute("aria-busy", "true");
       try {
         const fullInfo = await getVideoInfo(requestedUrl);
-        if (normalizeUrlInput(urlInput.value).trim() !== requestedUrl) return;
+        if (
+          preview !== currentLivePreview ||
+          normalizeUrlInput(urlInput.value).trim() !== requestedUrl
+        ) return;
         if (!fullInfo?.success || !fullInfo.livePreview?.src) {
           showToast(t("input.url.preview.audioUnavailable"), "warning");
           return;
@@ -425,7 +428,7 @@ function initUrlInputHandler() {
             : currentLivePreview.duration || "",
         };
         currentLivePreview = preview;
-        currentLivePreviewNeedsAudioResolve = false;
+        needsPreviewStream = false;
       } catch {
         showToast(t("input.url.preview.audioUnavailable"), "warning");
         return;
@@ -443,7 +446,7 @@ function initUrlInputHandler() {
       livePreviewButton = document.getElementById("preview-open-live");
     }
     if (!livePreviewButton) return;
-    if (!currentLivePreview?.src) {
+    if (!currentLivePreview) {
       livePreviewButton.classList.add("hidden");
       livePreviewButton.classList.remove("is-active");
       livePreviewButton.setAttribute("aria-pressed", "false");
@@ -499,7 +502,7 @@ function initUrlInputHandler() {
     livePreviewButton = document.getElementById("preview-open-live");
     if (!data || !data.success) {
       currentLivePreview = null;
-      currentLivePreviewNeedsAudioResolve = false;
+      needsPreviewStream = false;
       livePreviewOpen = false;
       card.style.display = "none";
       card.hidden = true;
@@ -559,11 +562,14 @@ function initUrlInputHandler() {
     card.classList.toggle("visible", hasPreviewContent);
     setStateClass("has-preview", hasPreviewContent);
     updatePreviewDetails({ ...data, thumbnail: thumbnailSrc });
-    const playablePreview = data.livePreview || data.backgroundPreview;
-    currentLivePreviewNeedsAudioResolve = Boolean(
-      !data.livePreview && data.backgroundPreview?.src,
-    );
-    currentLivePreview = playablePreview
+    const count = Number(data.playlistCount || data.entries?.length || 0) || 0;
+    const playablePreview = data.livePreview?.src
+      ? data.livePreview
+      : data.backgroundPreview;
+    // A lightweight lookup can return just a poster. Resolve the stream on play.
+    const canPreview = playablePreview?.src || (hasPreviewContent && count <= 1);
+    needsPreviewStream = Boolean(canPreview && !data.livePreview?.src);
+    currentLivePreview = canPreview
       ? {
           ...playablePreview,
           pageUrl:
@@ -590,7 +596,6 @@ function initUrlInputHandler() {
       }
     } catch (_) {}
 
-    const count = Number(data.playlistCount || data.entries?.length || 0) || 0;
     const playlistDuration = Number(data.playlistDuration || 0) || 0;
     if (!playlistMetaEl) {
       playlistMetaEl = document.createElement("div");
@@ -733,7 +738,7 @@ function initUrlInputHandler() {
       closeBtn.dataset.bound = "1";
       closeBtn.addEventListener("click", () => {
         currentLivePreview = null;
-        currentLivePreviewNeedsAudioResolve = false;
+        needsPreviewStream = false;
         livePreviewOpen = false;
         card.style.display = "none";
         card.hidden = true;
@@ -745,8 +750,7 @@ function initUrlInputHandler() {
       });
     }
 
-    const controls = card.querySelector(".preview-card__controls");
-    let saveBtn = controls?.querySelector(".preview-save");
+    const saveBtn = card.querySelector(".preview-save");
     const sanitizeFilename = (s) => {
       try {
         const base = String(s || "")
@@ -776,10 +780,8 @@ function initUrlInputHandler() {
     const ensureSaveHandler = (btn, src, title) => {
       btn.onclick = async (e) => {
         e.stopPropagation();
-        const useSrc = src || btn.dataset.src || data.thumbnail;
-        if (!src) return;
         try {
-          const resp = await fetch(useSrc, { cache: "no-cache" });
+          const resp = await fetch(src, { cache: "no-cache" });
           const blob = await resp.blob();
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
@@ -787,7 +789,7 @@ function initUrlInputHandler() {
           const safe = sanitizeFilename(
             title || previewTitleEl.textContent || "preview",
           );
-          const ext = pickExt(blob, useSrc);
+          const ext = pickExt(blob, src);
           a.download = `${safe}.${ext}`;
           document.body.appendChild(a);
           a.click();
@@ -800,23 +802,13 @@ function initUrlInputHandler() {
         }
       };
     };
-    if (controls && !img.hidden && data.thumbnail) {
-      if (!saveBtn) {
-        saveBtn = document.createElement("button");
-        saveBtn.className = "preview-save";
-        saveBtn.innerHTML =
-          '<i class="fa-solid fa-download" aria-hidden="true"></i>';
-        saveBtn.type = "button";
-        controls.prepend(saveBtn);
+    if (saveBtn) {
+      saveBtn.classList.toggle("hidden", !thumbnailSrc);
+      if (thumbnailSrc) {
+        ensureSaveHandler(saveBtn, thumbnailSrc, data.title?.trim());
+      } else {
+        saveBtn.onclick = null;
       }
-      saveBtn.dataset.src = data.thumbnail;
-      const ttl = (data.title || "").trim();
-      saveBtn.title = ttl
-        ? t("input.url.preview.saveWithTitle", { title: ttl })
-        : t("input.url.preview.save");
-      ensureSaveHandler(saveBtn, data.thumbnail, ttl);
-    } else if (saveBtn) {
-      saveBtn.remove();
     }
   };
 
@@ -960,7 +952,7 @@ function initUrlInputHandler() {
       const playablePreview = data?.livePreview;
       if (!data?.success || !playablePreview?.src) {
         currentLivePreview = null;
-        currentLivePreviewNeedsAudioResolve = false;
+        needsPreviewStream = false;
         livePreviewOpen = false;
         hideDownloaderLivePreview();
         syncLivePreviewButton();
@@ -974,7 +966,7 @@ function initUrlInputHandler() {
         source: detectPreviewHost(data),
         duration: data.duration ? durationToStr(data.duration) : "",
       };
-      currentLivePreviewNeedsAudioResolve = false;
+      needsPreviewStream = false;
       livePreviewOpen = true;
       syncLivePreviewButton();
       window.dispatchEvent(
@@ -989,7 +981,7 @@ function initUrlInputHandler() {
       );
     } catch {
       currentLivePreview = null;
-      currentLivePreviewNeedsAudioResolve = false;
+      needsPreviewStream = false;
       livePreviewOpen = false;
       hideDownloaderLivePreview();
       syncLivePreviewButton();

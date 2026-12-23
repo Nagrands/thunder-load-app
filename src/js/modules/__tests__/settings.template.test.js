@@ -32,7 +32,7 @@ describe("settings template structure", () => {
     expect(html).toContain('id="queue-list"');
   });
 
-  test("keeps preview live player trigger outside the thumbnail", () => {
+  test("places playback on the thumbnail and labels the image download", () => {
     const indexPath = path.resolve(process.cwd(), "src/index.html");
     const html = fs.readFileSync(indexPath, "utf8");
     const previewStart = html.indexOf('<section id="preview-card"');
@@ -40,13 +40,16 @@ describe("settings template structure", () => {
     const previewHtml = html.slice(previewStart, livePlayerStart);
     const thumbStart = previewHtml.indexOf('class="preview-thumb-wrap"');
     const actionsStart = previewHtml.indexOf('class="preview-card__controls"');
-    const thumbHtml = previewHtml.slice(thumbStart, actionsStart);
+    const thumbHtml = previewHtml.slice(thumbStart, previewHtml.indexOf("</div>", thumbStart));
     const actionsHtml = previewHtml.slice(actionsStart);
 
     expect(previewHtml).toContain('id="preview-duration"');
-    expect(thumbHtml).not.toContain('id="preview-open-live"');
-    expect(actionsHtml).toContain('id="preview-open-live"');
-    expect(actionsHtml).toContain('class="fa-solid fa-play"');
+    expect(thumbHtml).toContain('id="preview-open-live"');
+    expect(actionsHtml).toContain('class="preview-save hidden"');
+    expect(actionsHtml).toContain('data-bs-toggle="tooltip"');
+    expect(actionsHtml).toContain('data-i18n-title="input.url.preview.save"');
+    expect(actionsHtml).toContain('data-i18n-aria="input.url.preview.save"');
+    expect(thumbHtml).toContain('class="fa-solid fa-play"');
     expect(previewHtml).not.toContain('id="downloader-video-meta"');
     expect(previewHtml).not.toContain('id="downloader-audio-meta"');
     expect(previewHtml).not.toContain('id="downloader-subtitle-meta"');

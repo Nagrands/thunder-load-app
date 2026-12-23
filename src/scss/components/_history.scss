@@ -367,6 +367,7 @@
 .history-row {
   display: grid;
   grid-template-columns: var(--columns);
+  padding-right: 6px;
   align-items: center;
   column-gap: 8px;
   border-bottom: 1px solid var(--history-line);
@@ -465,6 +466,7 @@
     padding-block: 6px;
   }
   &__thumb {
+    position: relative;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -488,6 +490,7 @@
   &.selected &__thumb::after {
     position: absolute;
     left: 2px;
+    bottom: 2px;
     content: "✓";
     background: var(--color-accent);
     color: var(--color-bg-secondary);

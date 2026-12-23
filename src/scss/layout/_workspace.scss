@@ -494,18 +494,25 @@ body #main-view {
       }
     }
     .preview-live-play {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
       display: grid;
       place-items: center;
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
       padding: 0;
-      border: 0;
+      border: 1px solid rgba(255, 255, 255, 0.4);
       border-radius: 50%;
-      background: rgba(var(--color-accent-rgb), 0.14);
-      color: var(--color-accent);
-      font-size: 16px;
+      background: rgba(8, 13, 22, 0.78);
+      color: #fff;
+      font-size: 13px;
       &:hover {
-        background: rgba(var(--color-accent-rgb), 0.26);
+        background: #080d16;
+        border-color: var(--color-accent);
+      }
+      &:disabled {
+        cursor: progress;
       }
     }
     .preview-kicker {

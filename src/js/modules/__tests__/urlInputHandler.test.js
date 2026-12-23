@@ -48,6 +48,9 @@ const buildDom = () => {
         <div class="preview-card__thumb preview-media">
           <div class="preview-thumb-wrap">
             <img id="preview-thumb" style="display:none;" />
+            <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-pressed="false">
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
         <div class="preview-card__body preview-meta">
@@ -61,13 +64,9 @@ const buildDom = () => {
           </div>
           <div id="preview-details" class="preview-details hidden"></div>
         </div>
-        <div class="preview-card__controls">
-          <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-pressed="false">
-            <i class="fa-solid fa-play" aria-hidden="true"></i>
-          </button>
-        </div>
         <div id="preview-actions" class="preview-card__actions preview-actions"></div>
         <div class="preview-card__controls">
+          <button class="preview-save hidden" type="button"></button>
           <button class="preview-close" type="button"></button>
         </div>
         <div id="preview-live-player" class="hidden">
@@ -234,12 +233,6 @@ describe("urlInputHandler", () => {
           }
           if (key === "input.url.preview.close") {
             return "Закрыть предпросмотр";
-          }
-          if (key === "input.url.preview.save") {
-            return "Сохранить превью";
-          }
-          if (key === "input.url.preview.saveWithTitle") {
-            return `Сохранить: "${vars.title}"`;
           }
           return key;
         },
@@ -978,7 +971,7 @@ describe("urlInputHandler", () => {
     );
   });
 
-  test("shows live preview button only when livePreview is available", async () => {
+  test("shows the play icon on the thumbnail for a live preview", async () => {
     const { input, previewCard } = getState();
     const playButton = document.getElementById("preview-open-live");
     expect(playButton?.classList).toContain("hidden");
@@ -1000,15 +993,36 @@ describe("urlInputHandler", () => {
     await flushPromises();
 
     expect(previewCard.textContent).not.toContain("Открыть live preview");
-    expect(playButton?.closest(".preview-card__controls")).not.toBeNull();
-    expect(previewCard.querySelector(".preview-thumb-wrap button")).toBeNull();
-    expect(previewCard.querySelector(".preview-card__controls .preview-save")).not.toBeNull();
+    expect(playButton?.closest(".preview-thumb-wrap")).not.toBeNull();
+    expect(previewCard.querySelector(".preview-save").classList).not.toContain("hidden");
     expect(playButton?.textContent.trim()).toBe("");
     expect(playButton?.querySelector(".fa-play")).not.toBeNull();
     expect(playButton?.classList).not.toContain("hidden");
     expect(playButton?.getAttribute("aria-label")).toBe(
       "Открыть встроенный preview-плеер со звуком",
     );
+  });
+
+  test("resolves playback on demand for a thumbnail-only response", async () => {
+    const { input } = getState();
+    const listener = jest.fn();
+    window.addEventListener("downloader:live-preview-open", listener);
+    getVideoInfoMock.mockImplementation(async (channel) =>
+      channel === "get-video-preview"
+        ? { success: true, thumbnail: "https://example.com/image.jpg" }
+        : { success: true, livePreview: { src: "https://example.com/live.mp4" } },
+    );
+    input.value = "https://www.youtube.com/watch?v=demo";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    jest.advanceTimersByTime(600);
+    await flushPromises();
+
+    const play = document.getElementById("preview-open-live");
+    expect(play.classList).not.toContain("hidden");
+    play.click();
+    await flushPromises();
+    expect(listener.mock.calls[0][0].detail.preview.src).toBe("https://example.com/live.mp4");
+    window.removeEventListener("downloader:live-preview-open", listener);
   });
 
   test("offers the live preview for background-only preview streams", async () => {
