@@ -48,10 +48,6 @@ const buildDom = () => {
         <div class="preview-card__thumb preview-media">
           <div class="preview-thumb-wrap">
             <img id="preview-thumb" style="display:none;" />
-            <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-pressed="false">
-              <i class="fa-solid fa-play" aria-hidden="true"></i>
-            </button>
-            <span id="preview-duration-overlay" class="preview-duration-overlay hidden"></span>
           </div>
         </div>
         <div class="preview-card__body preview-meta">
@@ -64,6 +60,11 @@ const buildDom = () => {
             <span id="preview-ready" class="preview-chip preview-chip--ready hidden"></span>
           </div>
           <div id="preview-details" class="preview-details hidden"></div>
+        </div>
+        <div class="preview-card__controls">
+          <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-pressed="false">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+          </button>
         </div>
         <div id="preview-actions" class="preview-card__actions preview-actions"></div>
         <div class="preview-card__controls">
@@ -211,9 +212,6 @@ describe("urlInputHandler", () => {
             return "Закрыть встроенный preview-плеер со звуком";
           }
           if (key === "input.url.preview.kicker") {
-            return "Предпросмотр";
-          }
-          if (key === "input.url.preview.buttonLabel") {
             return "Предпросмотр";
           }
           if (key === "batchReview.chooseItems") {
@@ -980,7 +978,7 @@ describe("urlInputHandler", () => {
     );
   });
 
-  test("shows live preview overlay only when livePreview is available", async () => {
+  test("shows live preview button only when livePreview is available", async () => {
     const { input, previewCard } = getState();
     const playButton = document.getElementById("preview-open-live");
     expect(playButton?.classList).toContain("hidden");
@@ -1002,8 +1000,11 @@ describe("urlInputHandler", () => {
     await flushPromises();
 
     expect(previewCard.textContent).not.toContain("Открыть live preview");
-    expect(playButton?.closest(".preview-thumb-wrap")).not.toBeNull();
-    expect(playButton?.textContent.trim()).toBe("Предпросмотр");
+    expect(playButton?.closest(".preview-card__controls")).not.toBeNull();
+    expect(previewCard.querySelector(".preview-thumb-wrap button")).toBeNull();
+    expect(previewCard.querySelector(".preview-card__controls .preview-save")).not.toBeNull();
+    expect(playButton?.textContent.trim()).toBe("");
+    expect(playButton?.querySelector(".fa-play")).not.toBeNull();
     expect(playButton?.classList).not.toContain("hidden");
     expect(playButton?.getAttribute("aria-label")).toBe(
       "Открыть встроенный preview-плеер со звуком",

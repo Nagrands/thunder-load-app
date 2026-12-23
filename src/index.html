@@ -182,11 +182,6 @@
       <div class="preview-card__thumb preview-media">
         <div class="preview-thumb-wrap">
           <img id="preview-thumb" alt="Превью" data-i18n-alt="preview.alt" loading="lazy" hidden />
-          <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-label="Открыть предпросмотр" data-i18n-aria="input.url.preview.openLiveTitle" title="Открыть предпросмотр" data-i18n-title="input.url.preview.openLiveTitle">
-            <i class="fa-solid fa-play" aria-hidden="true"></i>
-            <span class="preview-live-play__label" data-i18n="input.url.preview.buttonLabel">Предпросмотр</span>
-          </button>
-          <span id="preview-duration-overlay" class="preview-duration-overlay hidden"></span>
         </div>
       </div>
 
@@ -231,6 +226,9 @@
       </div>
 
       <div class="preview-card__controls">
+        <button id="preview-open-live" class="preview-live-play hidden" type="button" aria-label="Открыть предпросмотр" data-i18n-aria="input.url.preview.openLiveTitle" title="Открыть предпросмотр" data-i18n-title="input.url.preview.openLiveTitle">
+          <i class="fa-solid fa-play" aria-hidden="true"></i>
+        </button>
         <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Формат</span></button>
         <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
@@ -260,18 +258,13 @@
           </div>
         </div>
 
+        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
+          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
+        </button>
         <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
           <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
           <button id="open-batch-review" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></button>
         </div>
-        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
-              <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
-            </button>
-        </div>
-        <div class="quick-presets">
-          <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
-          <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
-          <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
         </div>
         <div class="url-input-secondary">
           <div class="url-input-service-row">
@@ -285,6 +278,12 @@
               <span class="url-input-statusline__dot" aria-hidden="true"></span>
               <span id="url-helper-text" class="url-helper-text" data-i18n="input.url.helper">Вставьте ссылку или перетащите её сюда</span>
             </div>
+          </div>
+
+          <div class="quick-presets">
+            <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
+            <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
+            <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
           </div>
 
           <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
@@ -301,8 +300,6 @@
 
         <footer class="storage-footer">
           <span id="download-free"></span>
-          <button type="button" popovertarget="quick-appearance" aria-label="Оформление" title="Оформление" data-i18n-title="settings.tabs.appearance" data-i18n-aria="settings.tabs.appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
-          <div popover id="quick-appearance" data-appearance></div>
         </footer>
         <label class="url-drop-zone" for="url">
           <span class="url-drop-zone__icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-down"></i></span>
@@ -1577,6 +1574,8 @@
 
 </div>
 
+  <button type="button" class="appearance-toggle" popovertarget="quick-appearance" aria-label="Оформление" title="Оформление" data-i18n-title="settings.tabs.appearance" data-i18n-aria="settings.tabs.appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+  <div popover id="quick-appearance" data-appearance></div>
         <!-- Confirmation Modal -->
       <div
         id="confirmation-modal"

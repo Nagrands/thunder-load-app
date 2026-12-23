@@ -32,25 +32,24 @@ describe("settings template structure", () => {
     expect(html).toContain('id="queue-list"');
   });
 
-  test("keeps preview live player trigger on the thumbnail", () => {
+  test("keeps preview live player trigger outside the thumbnail", () => {
     const indexPath = path.resolve(process.cwd(), "src/index.html");
     const html = fs.readFileSync(indexPath, "utf8");
     const previewStart = html.indexOf('<section id="preview-card"');
-    const livePlayerStart = html.indexOf('<div\n  id="preview-live-player"');
+    const livePlayerStart = html.indexOf("</section>", previewStart);
     const previewHtml = html.slice(previewStart, livePlayerStart);
     const thumbStart = previewHtml.indexOf('class="preview-thumb-wrap"');
-    const actionsStart = previewHtml.indexOf('id="preview-actions"');
+    const actionsStart = previewHtml.indexOf('class="preview-card__controls"');
     const thumbHtml = previewHtml.slice(thumbStart, actionsStart);
     const actionsHtml = previewHtml.slice(actionsStart);
 
-    expect(previewHtml).toContain('id="preview-duration-overlay"');
-    expect(thumbHtml).toContain('id="preview-open-live"');
-    expect(thumbHtml).toContain('class="preview-live-play hidden"');
-    expect(thumbHtml).toContain('class="preview-live-play__label"');
+    expect(previewHtml).toContain('id="preview-duration"');
+    expect(thumbHtml).not.toContain('id="preview-open-live"');
+    expect(actionsHtml).toContain('id="preview-open-live"');
+    expect(actionsHtml).toContain('class="fa-solid fa-play"');
     expect(previewHtml).not.toContain('id="downloader-video-meta"');
     expect(previewHtml).not.toContain('id="downloader-audio-meta"');
     expect(previewHtml).not.toContain('id="downloader-subtitle-meta"');
-    expect(actionsHtml).not.toContain('id="preview-open-live"');
     expect(actionsHtml).not.toContain("Открыть live preview");
   });
 

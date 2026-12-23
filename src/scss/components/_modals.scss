@@ -553,18 +553,15 @@
 
   .confirm-button,
   .cancel-button {
-    @include mixins.button-base;
+    @include mixins.button-base(44px);
     margin-left: 0;
     width: 140px;
-    height: 44px;
-    cursor: pointer;
     transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     backdrop-filter: blur(12px);
     border-radius: 12px;
     border: 1px solid;
 
     i {
-      // padding-right: 5px;
       margin: 0 5px;
       border-radius: var(--border-radius);
     }
@@ -638,7 +635,7 @@
 .history-preview-dialog {
   position: relative;
   width: min(92vw, 1200px);
-  // height: min(86vh, 820px);
+
   min-width: 0;
   min-height: 0;
   border-radius: 16px;
@@ -681,9 +678,6 @@
   color: var(--color-highlight);
   background: rgba(8, 10, 20, 0.7);
   backdrop-filter: blur(6px);
-  // color: rgba(255, 255, 255, 0.75);
-  // font-size: 0.9rem;
-  // text-align: center;
 }
 
 .history-preview-close {
@@ -776,33 +770,6 @@
   .modal-content {
     max-width: 520px;
     width: 100%;
-    // border-radius: 24px;
-    // overflow: hidden;
-    // border: 1px solid rgba(255, 255, 255, 0.12);
-    // background:
-    //   radial-gradient(
-    //     90% 70% at 0% 0%,
-    //     rgba(var(--color-accent-rgb), 0.14) 0%,
-    //     rgba(var(--color-accent-rgb), 0.04) 28%,
-    //     transparent 62%
-    //   ),
-    //   radial-gradient(
-    //     70% 60% at 100% 0%,
-    //     rgba(255, 255, 255, 0.06) 0%,
-    //     transparent 56%
-    //   ),
-    //   linear-gradient(
-    //     180deg,
-    //     rgba(255, 255, 255, 0.045),
-    //     rgba(255, 255, 255, 0.015)
-    //   ),
-    //   var(--color-bg-secondary);
-    // box-shadow:
-    //   0 28px 64px rgba(0, 0, 0, 0.46),
-    //   0 10px 24px rgba(0, 0, 0, 0.24),
-    //   inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    // backdrop-filter: blur(14px);
-    // -webkit-backdrop-filter: blur(14px);
   }
 
   .confirmation-header {

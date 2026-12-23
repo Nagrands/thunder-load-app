@@ -21,7 +21,6 @@ body {
     Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
   background-color: var(--color-bg-main);
   color: var(--color-text-main);
-  height: 100vh;
   position: relative;
   user-select: none;
   --app-bg-alpha: var(--app-bg-opacity, 1);
@@ -58,10 +57,6 @@ body[data-page-mode="tools"] {
 
 body.modal-scroll-lock {
   overflow: hidden;
-}
-
-.scrollbars-visible {
-  scrollbar-color: var(--color-highlight) transparent;
 }
 
 /* **** Стили для ссылок **** */
@@ -156,13 +151,6 @@ strong {
 @media (max-width: variables.$breakpoint-mobile) {
   header {
     grid-gap: var(--spacing-small);
-  }
-}
-
-/* **** Дополнительные медиазапросы для адаптивности **** */
-@media (max-width: variables.$breakpoint-tablet) {
-  :root {
-    --app-sidebar-compact-height: 98px;
   }
 }
 

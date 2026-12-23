@@ -26,24 +26,14 @@ dd {
 
 /* Основные настройки тела документа */
 body {
-  min-height: 100vh;
   scroll-behavior: smooth;
   text-rendering: optimizeSpeed;
-  line-height: 1.5;
-  background-color: var(--color-bg-main);
-  color: var(--color-text-main);
 }
 
 /* Удаление стилей списка для ul и ol */
 ul,
 ol {
   list-style: none;
-}
-
-/* Удаление стандартных стилей ссылок */
-a {
-  text-decoration: none;
-  color: inherit;
 }
 
 /* Адаптивные изображения */
@@ -100,15 +90,7 @@ blockquote::before,
 blockquote::after,
 q::before,
 q::after {
-  content: "";
   content: none;
-}
-
-/* Удаление стандартных стилей hr */
-hr {
-  border: none;
-  border-top: 1px solid #e0e0e0;
-  margin: 1em 0;
 }
 
 /* Удаление возможности изменения размера textarea */

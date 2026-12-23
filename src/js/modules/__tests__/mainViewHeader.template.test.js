@@ -19,7 +19,9 @@ describe("main view header template", () => {
     expect(rowStart).toBeGreaterThan(-1);
     expect(rowStart).toBeGreaterThan(inputStart);
     expect(dropZoneStart).toBeGreaterThan(rowStart);
-    expect(destinationStart).toBeGreaterThan(rowStart);
+    const presetsStart = template.indexOf('class="quick-presets"');
+    expect(presetsStart).toBeGreaterThan(rowStart);
+    expect(destinationStart).toBeGreaterThan(presetsStart);
     expect(cardStart).toBeGreaterThan(-1);
     expect(cardStart).toBeLessThan(urlShellStart);
 
@@ -43,6 +45,10 @@ describe("main view header template", () => {
     expect(template).toContain('id="downloader-audio-quality"');
     expect(template).toContain('id="downloader-subtitle-quality"');
     expect(template).toContain('id="downloader-advanced-formats"');
+    expect(template.indexOf('id="download-button"')).toBeLessThan(
+      template.indexOf('class="link-actions"'),
+    );
+    expect(template).not.toContain('popovertarget="quick-appearance"');
     expect(template).toContain('id="enqueue-button"');
     expect(template).toContain(
       'class="downloader-selection-card__footer"',

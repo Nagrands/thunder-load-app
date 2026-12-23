@@ -27,30 +27,16 @@
 
 .window-controls {
   -webkit-app-region: no-drag;
-  display: inline-flex;
   align-items: center;
-  gap: 8px;
 
   button {
-    width: var(--topbar-control-size);
-    height: var(--topbar-control-size);
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.02);
-    color: var(--color-highlight);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition:
-      color 0.2s ease,
-      border-color 0.2s ease,
-      background-color 0.2s ease;
 
     &:hover {
       color: var(--color-accent);
       border-color: rgba(var(--color-accent-rgb), 0.4);
-      background: rgba(var(--color-accent-rgb), 0.08);
     }
 
     &.btn-close:hover {

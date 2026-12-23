@@ -99,10 +99,6 @@ body {
 }
 
 @media (max-width: variables.$breakpoint-app-dense) {
-  :root {
-    --app-sidebar-compact-height: 116px;
-  }
-
   #main-view {
     --topbar-safe-space: max(64px, var(--topbar-current-height, 64px));
     --sidebar-safe-space: calc(var(--app-sidebar-compact-height, 116px) + 20px);
@@ -113,23 +109,6 @@ body {
   .top-bar {
     --topbar-control-size: 40px;
     --topbar-padding-x: 10px;
-  }
-
-  .tab-hero {
-    min-height: 124px;
-    border-radius: 20px;
-  }
-
-  .tab-hero__content {
-    width: 72%;
-    gap: 10px;
-    padding: 16px;
-  }
-
-  .tab-hero__icon {
-    flex-basis: 54px;
-    width: 54px;
-    height: 54px;
   }
 
   .url-input-wrapper--downloader .url-drop-zone {
@@ -168,21 +147,6 @@ body {
 
   .top-bar__right {
     gap: 4px;
-  }
-
-
-
-  .tab-hero {
-    min-height: 104px;
-  }
-
-  .tab-hero__content {
-    width: 100%;
-  }
-
-  .tab-hero .title-content .subtitle,
-  .tab-hero__art {
-    display: none;
   }
 
   .url-input-main {
@@ -265,21 +229,6 @@ body {
     padding-top: var(--topbar-safe-space);
   }
 
-  .tab-hero {
-    min-height: 96px;
-  }
-
-  .tab-hero__content {
-    padding-block: 12px;
-  }
-
-  .tab-hero__icon {
-    flex-basis: 48px;
-    width: 48px;
-    height: 48px;
-  }
-
-  .tab-hero .title-content .subtitle,
   .url-drop-zone__hint {
     display: none;
   }
@@ -306,14 +255,6 @@ body {
   }
 }
 
-@media (max-height: variables.$breakpoint-app-low-height) {
-  // At the supported minimum height, section identity already lives in the
-  // active navigation tab; decorative heroes yield space to primary actions.
-  .tab-hero {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
   #main-view {
     // #main-view already starts below the native top bar; reserve the compact
@@ -324,11 +265,8 @@ body {
     padding-bottom: var(--sidebar-safe-space);
   }
 
-
-
   .downloader-view .url-input-wrapper--downloader {
     gap: 8px;
-    padding: 10px;
     border-radius: 16px;
   }
 
@@ -370,32 +308,20 @@ body {
   }
 
   .downloader-view .url-input-secondary {
-    flex-wrap: wrap;
     gap: 4px 10px;
     padding: 2px 2px 0;
   }
 
-  .downloader-view .url-input-service-row {
-    flex: 1 1 180px;
-  }
-
   .downloader-view .download-destination {
-    flex: 0 1 auto;
-    max-width: 100%;
-    min-width: 0;
     gap: 6px;
     padding: 4px 6px;
   }
 
   .downloader-view .download-destination__path {
     max-width: min(32vw, 240px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
-  .downloader-view .download-destination__change,
-  .downloader-view .url-input-service-row__batch {
+  .downloader-view .download-destination__change {
     min-height: 30px;
   }
 
@@ -429,23 +355,9 @@ body {
     padding-inline: 10px;
   }
 
-  .downloader-view .url-input-secondary {
-    align-items: flex-start;
-  }
-
-  .downloader-view .url-input-service-row {
-    flex-basis: 100%;
-  }
-
-  .downloader-view .download-destination {
-    flex: 1 1 100%;
-    justify-content: space-between;
-  }
-
   .downloader-view .download-destination__path {
     max-width: none;
   }
-
 }
 
 @media (max-height: 620px) and (max-width: 900px) {

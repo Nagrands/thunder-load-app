@@ -4,7 +4,9 @@
 
 | What changed          | What’s new                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
-| History | Sort downloads by column header and filter next to search. Double-click to open a file, or right-click or use the ellipsis button for available actions. |
+| Downloads | Link status, presets and the download folder now share one row. When the preview appears, presets stay centered and the folder stays on the right. |
+| Interface | Preview now sits beside Format, and Download comes right after the URL. The appearance palette is also available in Tools. |
+| History | Open Folder now matches the other context menu items. Sort downloads by column header and filter next to search. Double-click to open a file, or right-click or use the ellipsis button for available actions. |
 | Thunder Pulse | Downloads and Tools are now at the top. Queue and history adapt to the window width. |
 | Appearance | Choose a theme and accent in Settings or next to free disk space. |
 | Interrupted downloads | After restarting, resume in the original folder or start the download again. |

@@ -58,7 +58,7 @@ html:root[data-mode="light"] {
   :is(.settings-layout, .downloader-view)
     :is(
       input,
-      button:not([data-key]),
+      button:not([data-key], :where(.link-actions button, .preview-live-play, .preview-save)),
       .queue-card,
       .download-destination,
       .downloader-job-summary,
@@ -93,7 +93,6 @@ html:root[data-mode="light"] {
 }
 .link-actions,
 .quick-presets button,
-.storage-footer button,
 [data-appearance] button,
 #tools-launcher .tools-launcher-button {
   background: var(--color-bg-secondary);
@@ -105,7 +104,13 @@ html:root[data-mode="light"] {
 .link-actions {
   gap: 0;
   button {
-    min-width: 46px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    margin: 0;
+    border-radius: 11px 0 0 11px;
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease;
     height: 46px;
     padding: 0;
     background: none;
@@ -113,7 +118,17 @@ html:root[data-mode="light"] {
     border: 0;
     font-size: 17px;
   }
+  button:enabled:hover {
+    background-color: rgba(var(--color-accent-rgb), 0.14);
+    i {
+      color: var(--color-accent);
+    }
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
   button + button {
+    border-radius: 0 11px 11px 0;
     border-left: 1px solid var(--color-border);
   }
 }
@@ -132,22 +147,53 @@ html:root[data-mode="light"] {
   border: none;
   border-radius: 12px;
   box-shadow: none;
+  transition: filter 150ms ease;
+  &:enabled:hover {
+    filter: brightness(1.08);
+    transform: none;
+    box-shadow: none;
+  }
 }
 .quick-presets {
+  grid-column: 2;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
 }
-.quick-presets button,
-.storage-footer button {
+.quick-presets button {
   font-size: 14px;
   padding: 7px 12px;
   min-height: 34px;
 }
 .storage-footer {
-  order: 99;
+  margin-top: auto;
   justify-content: flex-end;
   font-size: 14px;
-  padding-block: 10px;
+  padding: 5px 48px 5px 0;
+  min-height: 44px;
+}
+.appearance-toggle {
+  position: fixed;
+  bottom: 14px;
+  right: 3%;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: var(--color-text-main);
+  font-size: 17px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  i {
+    transition: color 150ms ease;
+  }
+  &:hover i,
+  &:focus-visible i {
+    color: var(--color-accent);
+  }
 }
 #quick-appearance {
   position: fixed;
@@ -225,14 +271,7 @@ html:root[data-mode="light"] {
   border-radius: 16px;
   padding: 20px;
 }
-:is(
-    .link-actions,
-    .quick-presets,
-    .storage-footer,
-    [data-appearance],
-    #tools-launcher
-  )
-  button {
+:is(.quick-presets, [data-appearance], #tools-launcher) button {
   &:disabled {
     opacity: 0.55;
   }
@@ -270,9 +309,6 @@ html body {
 #settings-modal .settings-shell-sidebar,
 #settings-modal .settings-card {
   background: var(--color-bg-secondary);
-}
-.storage-footer {
-  margin-top: auto;
 }
 html[data-mode="light"] {
   #settings-modal .accent-options button {
@@ -372,7 +408,6 @@ body #main-view {
     overflow: visible;
   }
   .link-row,
-  .quick-presets,
   .url-input-secondary {
     width: 100%;
   }
@@ -392,14 +427,6 @@ body #main-view {
   .link-row .url-input-main {
     min-height: 48px;
     border-radius: 12px;
-  }
-  .storage-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 5;
-    background: var(--color-bg-main);
-    padding-block: 5px;
-    border-top: 1px solid var(--color-border);
   }
   .downloads-toolbar {
     display: flex;
@@ -440,8 +467,8 @@ body #main-view {
     width: 100%;
     .preview-card__thumb {
       grid-area: 1/1;
-      width: 84px;
-      height: 56px;
+      width: 100%;
+      height: auto;
       min-height: 0;
     }
     .preview-card__body {
@@ -454,6 +481,32 @@ body #main-view {
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+    .preview-save {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      color: var(--color-text-main);
+      border-radius: 50%;
+      &:hover {
+        color: var(--color-accent);
+        background: rgba(var(--color-accent-rgb), 0.14);
+      }
+    }
+    .preview-live-play {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(var(--color-accent-rgb), 0.14);
+      color: var(--color-accent);
+      font-size: 16px;
+      &:hover {
+        background: rgba(var(--color-accent-rgb), 0.26);
+      }
     }
     .preview-kicker {
       display: none;

@@ -1,6 +1,6 @@
 #preview-card.downloader-selection-card {
   overflow: visible;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
+  grid-template-columns: clamp(112px, 12cqi, 160px) minmax(0, 1fr) auto;
   min-height: 0;
   box-shadow: none;
 
@@ -355,25 +355,11 @@
   }
 }
 
-.downloader-selection-card__actions {
-  min-width: 0;
-  flex: 0 1 auto;
-  margin-left: auto;
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
-  gap: 10px;
-}
-
-.downloader-selection-card__enqueue,
 .downloader-selection-card__download {
   min-width: 0;
   min-height: 42px;
   white-space: nowrap;
   padding-inline: clamp(12px, 1.5vw, 22px);
-}
-
-#preview-card #download-button {
-  overflow: visible;
 }
 
 .downloader-selection-card__download .button-text {
@@ -385,69 +371,15 @@
   text-overflow: clip;
 }
 
-#preview-card #download-button {
-  min-height: 48px;
-  border-color: #f5c990;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffe0b9, #f7c58c);
-  color: #24170d;
-  font-weight: 700;
-  box-shadow: 0 7px 20px rgba(12, 6, 1, 0.22);
-
-  &:hover:not(:disabled):not([aria-disabled="true"]) {
-    border-color: #ffe5c7;
-    background: linear-gradient(180deg, #ffe8cf, #ffd09d);
-    color: #1c120a;
-    box-shadow: 0 9px 24px rgba(12, 6, 1, 0.3);
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(255, 224, 185, 0.9);
-    outline-offset: 3px;
-  }
-
-  &:disabled,
-  &[aria-disabled="true"] {
-    border-color: rgba(245, 201, 144, 0.28);
-    background: rgba(245, 201, 144, 0.1);
-    color: rgba(255, 230, 202, 0.44) !important;
-  }
-}
-
-.downloader-selection-card__footer.is-downloading
-  .downloader-selection-card__enqueue {
-  display: none;
-}
-
 .downloader-selection-card__footer.is-downloading {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px 10px;
 }
 
-.downloader-selection-card__footer.is-downloading
-  .downloader-selection-card__actions {
-  display: contents;
-}
-
-.downloader-selection-card__footer.is-downloading
-  .downloader-selection-card__download {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  width: 100%;
-}
-
 .downloader-selection-card__footer.is-downloading .downloader-advanced-formats {
   grid-column: 1;
   grid-row: 2;
-}
-
-.downloader-selection-card__enqueue {
-  min-height: 48px;
-  border-radius: 14px;
-  border-color: rgba(var(--thunder-blue-rgb), 0.56);
-  background: rgba(10, 17, 29, 0.32);
-  color: color-mix(in srgb, var(--color-highlight) 78%, #70adff 22%);
 }
 
 .queue-action-button--danger {

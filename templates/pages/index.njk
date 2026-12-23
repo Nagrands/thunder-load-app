@@ -5,6 +5,8 @@
   {% include "partials/top-bar.njk" %}
   {% include "partials/preloader.njk" %}
   {% include "partials/main-view.njk" %}
+  <button type="button" class="appearance-toggle" popovertarget="quick-appearance" aria-label="Оформление" title="Оформление" data-i18n-title="settings.tabs.appearance" data-i18n-aria="settings.tabs.appearance"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+  <div popover id="quick-appearance" data-appearance></div>
   {% include "partials/modals/confirmation.njk" %}
   {% include "partials/modals/settings.njk" %}
   {% include "partials/modals/first-run.njk" %}

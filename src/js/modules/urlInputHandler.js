@@ -454,7 +454,7 @@ function initUrlInputHandler() {
     livePreviewButton.classList.remove("hidden");
     if (livePreviewOpen) {
       livePreviewButton.innerHTML =
-        '<span class="preview-live-play__icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span>';
+        '<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>';
       livePreviewButton.classList.add("is-active");
       livePreviewButton.setAttribute("aria-pressed", "true");
       livePreviewButton.setAttribute(
@@ -472,8 +472,7 @@ function initUrlInputHandler() {
     }
 
     livePreviewButton.innerHTML =
-      '<span class="preview-live-play__icon"><i class="fa-solid fa-play" aria-hidden="true"></i></span>' +
-      `<span class="preview-live-play__label">${t("input.url.preview.buttonLabel")}</span>`;
+      '<i class="fa-solid fa-play" aria-hidden="true"></i>';
     livePreviewButton.classList.remove("is-active");
     livePreviewButton.setAttribute("aria-pressed", "false");
     livePreviewButton.setAttribute(
@@ -491,9 +490,6 @@ function initUrlInputHandler() {
     const card = document.getElementById("preview-card");
     const previewTitleEl = document.getElementById("preview-title");
     const previewDurationEl = document.getElementById("preview-duration");
-    const previewDurationOverlayEl = document.getElementById(
-      "preview-duration-overlay",
-    );
     const img = document.getElementById("preview-thumb");
     let playlistMetaEl = document.getElementById("preview-playlist-meta");
     let previewActionsEl = document.getElementById("preview-actions");
@@ -546,10 +542,6 @@ function initUrlInputHandler() {
     if (previewDurationEl) {
       previewDurationEl.textContent = durationLabel;
       previewDurationEl.classList.toggle("hidden", !durationLabel);
-    }
-    if (previewDurationOverlayEl) {
-      previewDurationOverlayEl.textContent = durationLabel;
-      previewDurationOverlayEl.classList.toggle("hidden", !durationLabel);
     }
     previewTitleEl.setAttribute("title", data.title || "");
     if (thumbnailSrc) {
@@ -753,15 +745,8 @@ function initUrlInputHandler() {
       });
     }
 
-    let wrap = img?.closest(".preview-thumb-wrap");
-    if (!wrap && img) {
-      wrap = document.createElement("div");
-      wrap.className = "preview-thumb-wrap";
-      img.parentNode.insertBefore(wrap, img);
-      wrap.appendChild(img);
-    }
-
-    let saveBtn = wrap ? wrap.querySelector(".preview-save") : null;
+    const controls = card.querySelector(".preview-card__controls");
+    let saveBtn = controls?.querySelector(".preview-save");
     const sanitizeFilename = (s) => {
       try {
         const base = String(s || "")
@@ -815,13 +800,14 @@ function initUrlInputHandler() {
         }
       };
     };
-    if (wrap && img && img.style.display !== "none" && data.thumbnail) {
+    if (controls && !img.hidden && data.thumbnail) {
       if (!saveBtn) {
         saveBtn = document.createElement("button");
         saveBtn.className = "preview-save";
         saveBtn.innerHTML =
           '<i class="fa-solid fa-download" aria-hidden="true"></i>';
-        wrap.appendChild(saveBtn);
+        saveBtn.type = "button";
+        controls.prepend(saveBtn);
       }
       saveBtn.dataset.src = data.thumbnail;
       const ttl = (data.title || "").trim();

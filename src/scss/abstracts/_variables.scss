@@ -17,7 +17,6 @@ $breakpoint-app-short: 620px;
 $breakpoint-app-low-height: 540px;
 
 $modal-padding: 14px;
-$modal-border-radius: 24px;
 $modal-max-width: 600px;
 $animation-duration: 0.1s;
 
@@ -114,7 +113,6 @@ $themes: (
     button-disabled: #d7e0ee,
     button-download: linear-gradient(180deg, #4aa8ff, #0d5ea8),
     button-enabled: #f4f8ff,
-    button-open-folder: linear-gradient(180deg, #c56767, #1b2634),
     button-open-history: linear-gradient(180deg, #3ed17d, #1b2634),
     button-openlast-video: linear-gradient(180deg, #2d9cff, #1b2634),
     sidebar-background: #0e1724cc,
@@ -208,7 +206,6 @@ $themes: (
     button-disabled: #f5c6b3,
     button-download: linear-gradient(180deg, #f97316, #be185d),
     button-enabled: #ffe9df,
-    button-open-folder: linear-gradient(180deg, #fb923c, #7c2d12),
     button-open-history: linear-gradient(180deg, #f472b6, #6d1f36),
     button-openlast-video: linear-gradient(180deg, #facc15, #9d174d),
     sidebar-background: #1a0d18cc,
@@ -286,7 +283,6 @@ $themes: (
     button-disabled: #c6daf8,
     button-download: linear-gradient(180deg, #2a72bf, #0b4f96),
     button-enabled: #ebf3ff,
-    button-open-folder: linear-gradient(180deg, #b86464, #10223a),
     button-open-history: linear-gradient(180deg, #2394ff, #10223a),
     button-openlast-video: linear-gradient(180deg, #2394ff, #10223a),
     sidebar-background: #0a1a30cc,
@@ -364,7 +360,6 @@ $themes: (
     button-disabled: #d9f6ea,
     button-download: linear-gradient(180deg, #2dcf88, #147d5a),
     button-enabled: #f2fff9,
-    button-open-folder: linear-gradient(180deg, #4fd1c5, #13423b),
     button-open-history: linear-gradient(180deg, #35c7a2, #12342b),
     button-openlast-video: linear-gradient(180deg, #2fcf8f, #12342b),
     sidebar-background: #0b1d18cc,
@@ -443,7 +438,6 @@ $themes: (
     button-disabled: #d9ccf3,
     button-download: linear-gradient(180deg, #b987ff, #6d28d9),
     button-enabled: #fff8ff,
-    button-open-folder: linear-gradient(180deg, #d08cff, #3a1f55),
     button-open-history: linear-gradient(180deg, #a78bfa, #2d1742),
     button-openlast-video: linear-gradient(180deg, #8b5cf6, #2f1a45),
     sidebar-background: #130b1fcc,
