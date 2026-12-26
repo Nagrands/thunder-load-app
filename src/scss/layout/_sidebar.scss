@@ -175,13 +175,6 @@ body.is-mac .top-bar {
     font: 740 19px/1 system-ui;
     letter-spacing: -0.04em;
   }
-  .pulse-brand__logo {
-    width: 32px;
-    height: 32px;
-    flex: none;
-    border-radius: 29%;
-    filter: drop-shadow(0 5px 12px rgba(var(--color-accent-rgb), 0.22));
-  }
   .pulse-brand__name {
     font-family: var(--font-brand);
     letter-spacing: 0.07em;
