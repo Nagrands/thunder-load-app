@@ -53,21 +53,6 @@ function registerDownloadPreferencesIpcHandlers(options) {
       ? { success: true }
       : { success: false, error: result.error };
   });
-  ipcMain.handle(CHANNELS.DOWNLOAD_FREE, async () => {
-    // A first download may still need to create the destination directory.
-    let folder = preferences.getPath();
-    while (folder) {
-      try {
-        const stats = await require("node:fs/promises").statfs(folder);
-        return stats.bavail * stats.bsize;
-      } catch (error) {
-        const parent = path.dirname(folder);
-        if (error.code !== "ENOENT" || parent === folder) return null;
-        folder = parent;
-      }
-    }
-    return null;
-  });
   ipcMain.handle(CHANNELS.GET_DOWNLOAD_PATH, () => preferences.getPath());
   ipcMain.handle(CHANNELS.SET_DOWNLOAD_PARALLEL_LIMIT, (_event, value) => ({
     success: true,

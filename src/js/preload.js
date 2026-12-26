@@ -45,7 +45,6 @@ try {
     "delete-file",
     "download-update",
     "download-partial",
-    "download-free",
     "download-video",
     "status-message",
     // main -> renderer events (subscribed via window.electron.on)

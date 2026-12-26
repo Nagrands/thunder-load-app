@@ -122,8 +122,6 @@ export default function renderDownloader(wrapper) {
     if (queueInfo) deck.append(queueInfo);
     if (historySection) deck.append(historySection);
     glass.append(deck);
-    const footer = glass.querySelector(".storage-footer");
-    if (footer) glass.append(footer);
 
     center.appendChild(glass);
 

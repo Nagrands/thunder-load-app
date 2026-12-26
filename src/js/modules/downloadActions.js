@@ -19,26 +19,6 @@ function syncDownloadDestination(path = "") {
     value || t("downloader.destination.unavailable");
   destinationPath.title = value;
   destinationPath.removeAttribute("data-i18n");
-  const free = document.getElementById("download-free");
-  if (free) {
-    free.textContent = "";
-    void window.electron
-      .invoke("download-free")
-      .then((bytes) => {
-        if (destinationPath.title === value && Number.isFinite(bytes)) {
-          const size = new Intl.NumberFormat(
-            document.documentElement.lang || "ru",
-            {
-              style: "unit",
-              unit: "gigabyte",
-              maximumFractionDigits: 1,
-            },
-          ).format(bytes / 1e9);
-          free.textContent = t("mode.free") + " · " + size;
-        }
-      })
-      .catch(() => {});
-  }
 }
 
 /** Открывает текущую папку назначения загрузок. */

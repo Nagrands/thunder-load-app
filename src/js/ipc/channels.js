@@ -18,7 +18,6 @@ const CHANNELS = Object.freeze({
   DELETE_FILE: "delete-file",
   DOWNLOAD_UPDATE: "download-update",
   DOWNLOAD_PARTIAL: "download-partial",
-  DOWNLOAD_FREE: "download-free",
   DOWNLOAD_VIDEO: "download-video",
   GET_AUTO_LAUNCH_STATUS: "get-auto-launch-status",
   GET_CLOSE_NOTIFICATION_STATUS: "get-close-notification-status",

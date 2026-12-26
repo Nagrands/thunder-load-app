@@ -4,6 +4,13 @@ import path from "path";
 import { settingsTranslations } from "../../i18n/translations/settings.js";
 
 describe("settings template structure", () => {
+  test("keeps appearance controls in settings only and omits the free space indicator", () => {
+    const html = fs.readFileSync(path.resolve(process.cwd(), "src/index.html"), "utf8");
+    expect(html).not.toContain('id="download-free"');
+    expect(html).not.toContain("quick-appearance");
+    expect(html.match(/data-appearance\b/g)).toHaveLength(1);
+  });
+
   test("includes the Pulse brand and app version in the top bar", () => {
     const indexPath = path.resolve(process.cwd(), "src/index.html");
     const html = fs.readFileSync(indexPath, "utf8");
