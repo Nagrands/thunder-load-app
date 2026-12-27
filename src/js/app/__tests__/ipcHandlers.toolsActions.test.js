@@ -1104,6 +1104,7 @@ describe("ipcHandlers tools quick actions", () => {
     expect(download.getVideoPreview).toHaveBeenCalledWith(
       "https://www.youtube.com/watch?v=demo",
       expect.objectContaining({ cancelled: false }),
+      { background: false },
     );
     expect(download.getVideoInfo).not.toHaveBeenCalled();
     expect(result).toMatchObject({

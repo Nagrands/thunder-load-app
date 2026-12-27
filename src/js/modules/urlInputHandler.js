@@ -5,7 +5,6 @@ import { initTooltips } from "./tooltipInitializer.js";
 import { isValidUrl, isSupportedUrl, normalizeUrlInput } from "./validation.js";
 import { setCachedVideoInfo } from "./videoInfoCache.js";
 import {
-  cancelVideoInfoRequest,
   cancelVideoPreviewRequest,
   getVideoInfo,
   getVideoPreview,
@@ -146,7 +145,7 @@ function initUrlInputHandler() {
   let needsPreviewStream = false;
   let livePreviewOpen = false;
   let fullInfoWarmupTimer = null;
-  let fullInfoWarmupUrl = "";
+  let fullInfoWarmupController;
 
   const setPreviewLoading = (isLoading) => {
     wrapperEl?.classList.toggle("is-preview-loading", isLoading);
@@ -841,20 +840,8 @@ function initUrlInputHandler() {
       clearTimeout(fullInfoWarmupTimer);
       fullInfoWarmupTimer = null;
     }
-    fullInfoWarmupUrl = "";
-  };
-
-  const cancelFullInfoWarmup = (nextUrl = "") => {
-    const warmupUrl = normalizeUrlInput(fullInfoWarmupUrl).trim();
-    const normalizedNext = normalizeUrlInput(nextUrl).trim();
-    if (!warmupUrl || warmupUrl === normalizedNext) {
-      clearFullInfoWarmup();
-      return;
-    }
-    clearFullInfoWarmup();
-    const qualityModal = document.getElementById("download-quality-modal");
-    if (qualityModal?.classList.contains("is-open")) return;
-    void cancelVideoInfoRequest(warmupUrl, { previewOnly: false });
+    fullInfoWarmupController?.abort();
+    fullInfoWarmupController = null;
   };
 
   const shouldWarmupFullInfo = (data) =>
@@ -872,14 +859,16 @@ function initUrlInputHandler() {
     if (!shouldWarmupFullInfo(data)) return;
     const normalizedUrl = normalizeUrlInput(url).trim();
     if (!normalizedUrl) return;
-    fullInfoWarmupUrl = normalizedUrl;
+    const controller = new AbortController();
+    fullInfoWarmupController = controller;
     fullInfoWarmupTimer = setTimeout(async () => {
       fullInfoWarmupTimer = null;
       try {
-        const info = await getVideoInfo(normalizedUrl);
-        if (fullInfoWarmupUrl === normalizedUrl) {
-          fullInfoWarmupUrl = "";
-        }
+        const info = await getVideoInfo(normalizedUrl, {
+          background: true,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         const currentUrl = normalizeUrlInput(urlInput.value).trim();
         if (requestId !== previewRequestId || currentUrl !== normalizedUrl) {
           return;
@@ -904,9 +893,8 @@ function initUrlInputHandler() {
           );
         }
       } finally {
-        if (fullInfoWarmupUrl === normalizedUrl) {
-          fullInfoWarmupUrl = "";
-        }
+        if (fullInfoWarmupController === controller)
+          fullInfoWarmupController = null;
       }
     }, FULL_INFO_WARMUP_DELAY_MS);
   };
@@ -992,7 +980,7 @@ function initUrlInputHandler() {
   const maybeFetchPreview = async (force = true) => {
     const url = urlInput.value.trim();
     if (!isValidUrl(url) || !isSupportedUrl(url)) {
-      cancelFullInfoWarmup(url);
+      clearFullInfoWarmup();
       setPreviewLoading(false);
       renderPreview(null);
       return;
@@ -1067,7 +1055,7 @@ function initUrlInputHandler() {
       hasInteracted = false;
       if (previewTimer) clearTimeout(previewTimer);
       cancelStalePreviewRequest("");
-      cancelFullInfoWarmup("");
+      clearFullInfoWarmup();
       lastPreviewUrl = "";
       livePreviewOpen = false;
       setPreviewLoading(false);
@@ -1082,7 +1070,7 @@ function initUrlInputHandler() {
       lastPreviewUrl = "";
       renderPreview(null);
     }
-    cancelFullInfoWarmup(val);
+    clearFullInfoWarmup();
     if (previewTimer) clearTimeout(previewTimer);
     setPreviewLoading(true);
     if (isPasteInput) {
@@ -1119,7 +1107,7 @@ function initUrlInputHandler() {
       hasInteracted = false;
       urlInput.value = "";
       lastPreviewUrl = "";
-      cancelFullInfoWarmup("");
+      clearFullInfoWarmup();
       livePreviewOpen = false;
       setPreviewLoading(false);
       renderPreview(null);
@@ -1138,7 +1126,7 @@ function initUrlInputHandler() {
     if (!validation.isValid) {
       e.preventDefault();
       lastPreviewUrl = "";
-      cancelFullInfoWarmup("");
+      clearFullInfoWarmup();
       renderPreview(null);
       return;
     }
@@ -1170,7 +1158,7 @@ function initUrlInputHandler() {
     toggleButtons();
     // Немедленно скрываем превью
     lastPreviewUrl = "";
-    cancelFullInfoWarmup("");
+    clearFullInfoWarmup();
     livePreviewOpen = false;
     setPreviewLoading(false);
     renderPreview(null);

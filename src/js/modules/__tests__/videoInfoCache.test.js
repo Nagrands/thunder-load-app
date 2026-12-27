@@ -30,4 +30,24 @@ describe("videoInfoCache", () => {
       );
     });
   });
+
+  it("bounds the renderer cache and expires live data earlier", () => {
+    const {
+      setCachedVideoInfo,
+      getCachedVideoInfo,
+    } = require("../videoInfoCache");
+    const clock = jest.spyOn(Date, "now").mockReturnValue(100);
+    try {
+      for (let i = 0; i < 51; i++)
+        setCachedVideoInfo("https://example.com/" + i, { is_live: i === 1 });
+      expect(getCachedVideoInfo("https://example.com/0")).toBeNull();
+      clock.mockReturnValue(60100);
+      expect(getCachedVideoInfo("https://example.com/1")).toBeNull();
+      expect(getCachedVideoInfo("https://example.com/2")).toBeTruthy();
+      clock.mockReturnValue(600100);
+      expect(getCachedVideoInfo("https://example.com/2")).toBeNull();
+    } finally {
+      clock.mockRestore();
+    }
+  });
 });

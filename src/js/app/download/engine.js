@@ -40,6 +40,7 @@ const treeKill = require("tree-kill");
 const log = require("electron-log");
 const { app } = require("electron");
 const { processSupervisor } = require("../processSupervisor");
+const { createMetadataQueue } = require("./metadataQueue");
 const { parseDownloadProgress, parseProgress } = require("./progress");
 const { selectFormatsByQuality } = require("./formatSelector");
 
@@ -385,22 +386,17 @@ function createDownloadEngine({ store = null } = {}) {
   const VIDEO_INFO_CACHE_TTL = 10 * 60 * 1000; // 10 минут
   const VIDEO_INFO_LIVE_CACHE_TTL = 60 * 1000; // 1 минута
   const VIDEO_INFO_CACHE_MAX = 50;
-  const videoInfoInFlight = new Map(); // url -> Promise
   const videoPreviewCache = new Map(); // url -> { timestamp, data }
-  const videoPreviewInFlight = new Map(); // url -> Promise
   const VIDEO_PREVIEW_PERSISTENT_CACHE_TTL = 24 * 60 * 60 * 1000;
   const VIDEO_PREVIEW_PERSISTENT_CACHE_MAX = 100;
   const VIDEO_PREVIEW_PERSISTENT_CACHE_FILE =
     "video-preview-metadata-cache.json";
-  const VIDEO_INFO_MAX_CONCURRENCY = 1;
-  const VIDEO_INFO_QUEUE_POLL_MS = 80;
   const YOUTUBE_RATE_LIMIT_COOLDOWN_MS = 15 * 60 * 1000;
   const YTDLP_NETWORK_RETRY_MAX_ATTEMPTS = 3;
   const YTDLP_NETWORK_RETRY_DELAY_MS = 1500;
   const YTDLP_DOWNLOAD_RETRY_MAX_ATTEMPTS = 3;
   const YTDLP_DOWNLOAD_RETRY_DELAY_MS = 2000;
   const YTDLP_ERROR_PREFIX = "ERR_YTDLP_";
-  let videoInfoRunning = 0;
   let youtubeRateLimitUntilTs = 0;
   let cachedYtDlpBinary = null;
   const TOOL_DOWNLOAD_OPTIONS = {
@@ -1337,7 +1333,7 @@ function createDownloadEngine({ store = null } = {}) {
       u.searchParams.delete("t");
       u.searchParams.delete("time_continue");
       // Для youtube-плейлистов оставляем только идентификатор самого ролика.
-      if (/youtube\.com$|youtu\.be$/i.test(u.hostname)) {
+      if (isYouTubeSingleVideoUrl(url)) {
         u.searchParams.delete("list");
         u.searchParams.delete("index");
         u.searchParams.delete("start_radio");
@@ -1727,7 +1723,19 @@ function createDownloadEngine({ store = null } = {}) {
     };
   }
 
-  async function resolveUsableYtDlpBinary(token = null) {
+  // Concurrent cold requests share the same --version probe, not the
+  // cancellation token of whichever consumer happened to arrive first.
+  let binaryProbe;
+  function resolveUsableYtDlpBinary() {
+    if (!binaryProbe) {
+      binaryProbe = probeYtDlpBinary().finally(() => {
+        binaryProbe = null;
+      });
+    }
+    return binaryProbe;
+  }
+
+  async function probeYtDlpBinary() {
     if (cachedYtDlpBinary?.path && fs.existsSync(cachedYtDlpBinary.path)) {
       try {
         const stats = fs.statSync(cachedYtDlpBinary.path);
@@ -1766,7 +1774,6 @@ function createDownloadEngine({ store = null } = {}) {
       try {
         await prepareBinaryForExecution(candidatePath);
         await runProcess(candidatePath, ["--version"], {
-          token,
           env: getYtDlpSpawnOptionsForBinary(candidatePath).env,
         });
         const stats = fs.statSync(candidatePath);
@@ -1846,8 +1853,9 @@ function createDownloadEngine({ store = null } = {}) {
       try {
         return await new Promise((resolve, reject) => {
           const ffmpegDir = resolveRuntimeFfmpegDir();
-          resolveUsableYtDlpBinary(token)
+          resolveUsableYtDlpBinary()
             .then((runtimeInfo) => {
+              if (isCancelled(token)) throw new Error("Download cancelled");
               const ytDlpPath = runtimeInfo.path;
               log.info("[download] getVideoInfo runtime tools", {
                 preferredToolsDir: getToolsDir(),
@@ -1937,7 +1945,16 @@ function createDownloadEngine({ store = null } = {}) {
         log.warn(
           `[download] getVideoInfo transient network error for ${cacheKey}; retry ${attempt}/${YTDLP_NETWORK_RETRY_MAX_ATTEMPTS} in ${retryDelay}ms.`,
         );
-        await sleep(retryDelay);
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, retryDelay);
+          token.cancelRetry = () => {
+            clearTimeout(timer);
+            resolve();
+          };
+        });
+        delete token.cancelRetry;
+        if (isCancelled(token)) throw new Error("Download cancelled");
+        checkYoutubeRateLimitCooldown(url);
       }
     }
     throw lastError || new Error("Failed to fetch video information");
@@ -1947,8 +1964,9 @@ function createDownloadEngine({ store = null } = {}) {
     const processStore = getProcessStore(token);
     return new Promise((resolve, reject) => {
       const ffmpegDir = resolveRuntimeFfmpegDir();
-      resolveUsableYtDlpBinary(token)
+      resolveUsableYtDlpBinary()
         .then((runtimeInfo) => {
+          if (isCancelled(token)) throw new Error("Download cancelled");
           const ytDlpPath = runtimeInfo.path;
           log.info("[download] getVideoPreview runtime tools", {
             preferredToolsDir: getToolsDir(),
@@ -2014,19 +2032,27 @@ function createDownloadEngine({ store = null } = {}) {
     });
   }
 
-  async function acquireVideoInfoSlot(token = null) {
-    while (videoInfoRunning >= VIDEO_INFO_MAX_CONCURRENCY) {
-      if (isCancelled(token)) {
-        throw new Error(token.cancelReason || "Download cancelled");
-      }
-      await sleep(VIDEO_INFO_QUEUE_POLL_MS);
-    }
-    videoInfoRunning += 1;
-  }
-
-  function releaseVideoInfoSlot() {
-    videoInfoRunning = Math.max(0, videoInfoRunning - 1);
-  }
+  const metadataQueue = createMetadataQueue({
+    createToken: createDownloadToken,
+    stop(worker) {
+      cancelToken(worker);
+      worker.cancelRetry?.();
+      const child = worker.activeProcesses.getVideoInfo;
+      if (child)
+        void processSupervisor
+          .terminate(child, { reason: "metadata-unused" })
+          .catch((error) => log.warn("Failed to stop metadata process", error));
+    },
+    run({ url, key, worker, preview }) {
+      checkYoutubeRateLimitCooldown(url);
+      // An older request may have populated the cache while a forced
+      // refresh was waiting. Do not serve that result during the refresh.
+      if (!preview) videoInfoCache.delete(key);
+      return preview
+        ? runYtDlpVideoPreview(url, worker, key)
+        : runYtDlpVideoInfo(url, worker, key);
+    },
+  });
 
   function checkYoutubeRateLimitCooldown(url) {
     if (!isYouTubeUrl(url)) return;
@@ -2042,7 +2068,11 @@ function createDownloadEngine({ store = null } = {}) {
     }
   }
 
-  function getVideoInfo(url, token = null, { forceRefresh = false } = {}) {
+  function getVideoInfo(
+    url,
+    token = null,
+    { forceRefresh = false, background = false } = {},
+  ) {
     log.info(`Getting video information for URL: ${url}`);
     const key = normalizeCacheKey(url);
     try {
@@ -2052,14 +2082,6 @@ function createDownloadEngine({ store = null } = {}) {
     }
     if (forceRefresh) {
       videoInfoCache.delete(key);
-      const inFlight = videoInfoInFlight.get(key);
-      if (inFlight) {
-        // Do not mistake an already-running (possibly stale) metadata request
-        // for the requested refresh. Let it settle, then make a new request.
-        return inFlight
-          .catch(() => null)
-          .then(() => getVideoInfo(url, token, { forceRefresh: true }));
-      }
     } else if (videoInfoCache.has(key)) {
       const cached = videoInfoCache.get(key);
       if (Date.now() - cached.timestamp < getVideoInfoCacheTtl(cached.data)) {
@@ -2068,32 +2090,20 @@ function createDownloadEngine({ store = null } = {}) {
       }
       videoInfoCache.delete(key);
     }
-    if (videoInfoInFlight.has(key)) {
-      log.info(`[download] Awaiting in-flight video info for ${key}`);
-      return videoInfoInFlight.get(key);
-    }
-    const promise = (async () => {
-      await acquireVideoInfoSlot(token);
-      try {
-        checkYoutubeRateLimitCooldown(url);
-        return await runYtDlpVideoInfo(url, token, key);
-      } finally {
-        releaseVideoInfoSlot();
-      }
-    })();
-    videoInfoInFlight.set(key, promise);
-    return promise.finally(() => {
-      videoInfoInFlight.delete(key);
-    });
+    return metadataQueue.request({ key, url, token, background, forceRefresh });
   }
 
-  function getVideoPreview(url, token = null) {
+  function getVideoPreview(url, token = null, { background = false } = {}) {
     log.info(`Getting video preview for URL: ${url}`);
     const key = normalizeCacheKey(url);
     try {
       checkYoutubeRateLimitCooldown(url);
     } catch (err) {
       return Promise.reject(err);
+    }
+    const full = videoInfoCache.get(key);
+    if (full && Date.now() - full.timestamp < getVideoInfoCacheTtl(full.data)) {
+      return Promise.resolve(stripPreviewOnlyInfo(full.data));
     }
     if (videoPreviewCache.has(key)) {
       const cached = videoPreviewCache.get(key);
@@ -2112,23 +2122,13 @@ function createDownloadEngine({ store = null } = {}) {
       });
       return Promise.resolve(persistentPreview);
     }
-    if (videoPreviewInFlight.has(key)) {
-      log.info(`[download] Awaiting in-flight video preview for ${key}`);
-      return videoPreviewInFlight.get(key);
-    }
-    const promise = (async () => {
-      await acquireVideoInfoSlot(token);
-      try {
-        checkYoutubeRateLimitCooldown(url);
-        return await runYtDlpVideoPreview(url, token, key);
-      } finally {
-        releaseVideoInfoSlot();
-      }
-    })();
-    videoPreviewInFlight.set(key, promise);
-    return promise.finally(() => {
-      videoPreviewInFlight.delete(key);
-    });
+    return metadataQueue
+      .request({ key, url, token, background, preview: true })
+      .then((info) =>
+        info?.formats || info?.entries?.some((entry) => entry?.formats)
+          ? stripPreviewOnlyInfo(info)
+          : info,
+      );
   }
 
   /**
@@ -2153,8 +2153,9 @@ function createDownloadEngine({ store = null } = {}) {
     const runOnce = (attempt) =>
       new Promise((resolve, reject) => {
         const ffmpegDir = resolveRuntimeFfmpegDir();
-        resolveUsableYtDlpBinary(token)
+        resolveUsableYtDlpBinary()
           .then((runtimeInfo) => {
+            if (isCancelled(token)) throw new Error("Download cancelled");
             const ytDlpPath = runtimeInfo.path;
             log.info("[download] spawnDownloadProcess runtime tools", {
               preferredToolsDir: getToolsDir(),
@@ -3085,6 +3086,7 @@ function createDownloadEngine({ store = null } = {}) {
 
     for (const token of tokens) {
       cancelToken(token);
+      metadataQueue.cancel(token);
       const controllerStore = getAbortStore(token);
       for (const controller of controllerStore.values()) {
         controller.abort();
@@ -3151,7 +3153,8 @@ function createDownloadEngine({ store = null } = {}) {
     createDownloadToken,
     getVideoInfo,
     getVideoPreview,
-    downloadMedia,
+    downloadMedia: (options) =>
+      metadataQueue.transfer(() => downloadMedia(options)),
     stopDownload,
     selectFormatsByQuality,
     ensureAllDependencies,

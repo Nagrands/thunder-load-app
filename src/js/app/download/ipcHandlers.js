@@ -9,11 +9,16 @@ function registerDownloadIpcHandlers({ ipcMain, runtime }) {
     if (typeof id !== "string" || !id.trim() || id.length > 256) return false;
     return runtime.hasPartial(id);
   });
-  ipcMain.handle(CHANNELS.GET_VIDEO_PREVIEW, (_event, url) =>
-    runtime.getVideoPreview(url),
+  const metadataOptions = (options) => ({
+    background: options?.background === true,
+    requestId:
+      typeof options?.requestId === "string" ? options.requestId : undefined,
+  });
+  ipcMain.handle(CHANNELS.GET_VIDEO_PREVIEW, (_event, url, options) =>
+    runtime.getVideoPreview(url, metadataOptions(options)),
   );
-  ipcMain.handle(CHANNELS.GET_VIDEO_INFO, (_event, url) =>
-    runtime.getVideoInfo(url),
+  ipcMain.handle(CHANNELS.GET_VIDEO_INFO, (_event, url, options) =>
+    runtime.getVideoInfo(url, metadataOptions(options)),
   );
   ipcMain.handle(CHANNELS.CANCEL_VIDEO_INFO_REQUEST, (_event, payload) =>
     runtime.cancelVideoInfo(payload),

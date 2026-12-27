@@ -482,6 +482,7 @@ describe("urlInputHandler", () => {
     expect(getVideoInfoMock).toHaveBeenCalledWith(
       "get-video-info",
       "https://youtube.com/watch?v=warm",
+      { background: true, requestId: expect.any(String) },
     );
     expect(previewListener).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -522,6 +523,7 @@ describe("urlInputHandler", () => {
 
     expect(getVideoInfoMock).toHaveBeenCalledWith("cancel-video-info-request", {
       url: "https://youtube.com/watch?v=warm-old",
+      requestId: expect.any(String),
       previewOnly: false,
     });
   });

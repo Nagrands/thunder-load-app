@@ -14,7 +14,7 @@ import {
   readQualityProfile,
   saveProfile,
 } from "./downloadProfile.js";
-import { cancelVideoInfoRequest, getVideoInfo } from "./videoInfoBroker.js";
+import { getVideoInfo } from "./videoInfoBroker.js";
 import { buildWebCompactQualityOptions } from "./downloadQualityOptions.js";
 
 const RESPONSE_CHANNEL = "web:rendererResponse";
@@ -225,10 +225,10 @@ function translateWebQuality(key, params = {}) {
   return labels[key] || key;
 }
 
-async function getWebCompactPreview(payload = {}) {
+async function getWebCompactPreview(payload = {}, signal) {
   const url = String(payload.url || "").trim();
   if (!url) throw new Error("URL is required");
-  const info = await getVideoInfo(url);
+  const info = await getVideoInfo(url, { signal });
   if (!info?.success || !Array.isArray(info.formats) || !info.formats.length) {
     throw new Error(info?.error || "Formats are unavailable");
   }
@@ -239,26 +239,33 @@ async function getWebCompactPreview(payload = {}) {
   };
 }
 
-async function handleWebControlRequest(message = {}) {
+async function handleWebControlRequest(message = {}, signal) {
   const command = String(message.command || "");
   const payload = message.payload || {};
   if (command === "snapshot") return getWebControlSnapshot();
   if (command === "history:get") return window.electron.invoke("load-history");
   if (command === "settings:get") return getWebControlSettings();
   if (command === "settings:set") return setWebControlSettings(payload);
-  if (command === "preview:get") return getWebCompactPreview(payload);
+  if (command === "preview:get") return getWebCompactPreview(payload, signal);
   return handleWebControlDownloaderAction(command, payload);
 }
 
 export function initWebControlBridge() {
   disposeActiveBridge?.();
 
+  const previews = new Map();
   const disposeRequest = window.electron?.on?.(
     REQUEST_CHANNEL,
     async (message = {}) => {
       const requestId = String(message.requestId || "");
+      const controller =
+        message.command === "preview:get" ? new AbortController() : null;
+      if (controller) previews.set(requestId, controller);
       try {
-        const result = await handleWebControlRequest(message);
+        const result = await handleWebControlRequest(
+          message,
+          controller?.signal,
+        );
         window.electron.send(RESPONSE_CHANNEL, {
           requestId,
           success: true,
@@ -270,6 +277,8 @@ export function initWebControlBridge() {
           success: false,
           error: error.message || String(error),
         });
+      } finally {
+        if (controller) previews.delete(requestId);
       }
     },
   );
@@ -277,8 +286,7 @@ export function initWebControlBridge() {
     CANCEL_CHANNEL,
     (message = {}) => {
       if (message.command !== "preview:get") return;
-      const url = String(message.payload?.url || "").trim();
-      if (url) void cancelVideoInfoRequest(url);
+      previews.get(String(message.requestId || ""))?.abort();
     },
   );
 
@@ -286,6 +294,8 @@ export function initWebControlBridge() {
   const dispose = () => {
     if (disposed) return;
     disposed = true;
+    for (const controller of previews.values()) controller.abort();
+    previews.clear();
     disposeRequest?.();
     disposeCancel?.();
     if (disposeActiveBridge === dispose) disposeActiveBridge = null;

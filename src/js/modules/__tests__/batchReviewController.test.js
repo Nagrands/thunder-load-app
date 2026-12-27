@@ -142,7 +142,10 @@ describe("batch review controller", () => {
     await new Promise((resolve) => setTimeout(resolve, 120));
 
     const row = document.querySelector(".batch-review-item");
-    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/a");
+    expect(getVideoInfoMock).toHaveBeenCalledWith(
+      "https://example.com/a",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
     expect(row.querySelector("strong").textContent).toBe("Resolved title");
     expect(row.querySelector("img")?.getAttribute("src")).toBe(
       "https://example.com/thumb.jpg",
@@ -168,7 +171,10 @@ describe("batch review controller", () => {
     await new Promise((resolve) => setTimeout(resolve, 520));
 
     expect(getVideoInfoMock).toHaveBeenCalledTimes(1);
-    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/b");
+    expect(getVideoInfoMock).toHaveBeenCalledWith(
+      "https://example.com/b",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
 
     controller.cancel();
     await expect(pending).resolves.toBeNull();
@@ -267,7 +273,10 @@ describe("batch review controller", () => {
     document.querySelector(".batch-review-item__settings").click();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/a");
+    expect(getVideoInfoMock).toHaveBeenCalledWith(
+      "https://example.com/a",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
     const audio = document.querySelector('[data-profile-part="audio"]');
     audio.value = "audio-140";
     audio.dispatchEvent(new Event("change", { bubbles: true }));
@@ -350,5 +359,40 @@ describe("batch review controller", () => {
     await expect(pending).resolves.toBeNull();
     expect(document.getElementById("batch-review-panel").hidden).toBe(true);
     expect(controller.getDraft()).toBeNull();
+  });
+
+  test("queues links beyond page one without resetting on search", async () => {
+    const text = Array.from(
+      { length: 105 },
+      (_, i) => "https://example.com/" + i,
+    ).join(" ");
+    const pending = controller.openBatch({ text });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
+    const input = document.querySelector('[data-ui="batch-review-search"]');
+    input.value = "104";
+    input.dispatchEvent(new Event("input"));
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
+    controller.cancel();
+    await pending;
+  });
+
+  test("closing a batch aborts outstanding work without starting preview fallbacks", async () => {
+    let finish;
+    getVideoInfoMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const pending = controller.openBatch({ text: "https://example.com/a" });
+    const options = getVideoInfoMock.mock.calls[0][1];
+    expect(options.background).toBe(true);
+    controller.cancel();
+    expect(options.signal.aborted).toBe(true);
+    finish({ success: false });
+    await pending;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(getVideoPreviewMock).not.toHaveBeenCalled();
   });
 });

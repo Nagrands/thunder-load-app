@@ -83,13 +83,15 @@ function createBatchReviewController() {
   };
   const host = panel.closest(".input-container");
   let metadataTimer = null;
-  let metadataDebounceActive = false;
   let renderTimer = null;
+  let editorRequest;
   const metadataLoader = createBatchMetadataLoader({
     // Fetch formats once through the same bounded loader used for thumbnails.
-    async getInfo(url) {
-      const info = await getVideoInfo(url).catch(() => null);
-      return info?.success ? info : getVideoPreview(url);
+    async getInfo(url, options) {
+      const info = await getVideoInfo(url, options).catch(() => null);
+      return info?.success || options.signal.aborted
+        ? info
+        : getVideoPreview(url, options);
     },
     onUpdate: applyMetadata,
   });
@@ -99,7 +101,6 @@ function createBatchReviewController() {
       window.clearTimeout(metadataTimer);
       metadataTimer = null;
     }
-    metadataDebounceActive = false;
   }
 
   function cancelScheduledRender() {
@@ -169,9 +170,13 @@ function createBatchReviewController() {
     item.profileEditor = { status: "loading" };
     state.editingItemId = itemId;
     render();
+    editorRequest?.abort();
+    editorRequest = new AbortController();
+    const { signal } = editorRequest;
     try {
-      const info = await getVideoInfo(item.url);
+      const info = await getVideoInfo(item.url, { signal });
       if (
+        signal.aborted ||
         !state.isOpen ||
         revision !== state.revision ||
         state.editingItemId !== itemId
@@ -190,6 +195,7 @@ function createBatchReviewController() {
       }
     } catch {
       if (
+        !signal.aborted &&
         state.isOpen &&
         revision === state.revision &&
         state.editingItemId === itemId
@@ -200,9 +206,9 @@ function createBatchReviewController() {
     render();
   }
 
-  function ensureVisibleMetadata(pageItems) {
+  function ensureBatchMetadata() {
     if (!state.isOpen || state.mode !== "batch") return;
-    const urls = pageItems
+    const urls = state.items
       .filter((item) => item.available && item.metadataPending)
       .map((item) => item.url);
     if (urls.length) metadataLoader.ensure(urls);
@@ -220,7 +226,7 @@ function createBatchReviewController() {
     });
   };
 
-  function render({ ensureMetadata = true, resetScroll = false } = {}) {
+  function render({ resetScroll = false } = {}) {
     if (!state.isOpen) return;
     const active = document.activeElement;
     const restoreFocus = elements.list.contains(active);
@@ -304,9 +310,6 @@ function createBatchReviewController() {
         count: selectedCount,
       });
     }
-    if (ensureMetadata && !metadataDebounceActive) {
-      ensureVisibleMetadata(pageItems);
-    }
   }
 
   function syncHeading() {
@@ -347,7 +350,8 @@ function createBatchReviewController() {
       ...parsed.unsupported,
     ].sort((left, right) => left.index - right.index);
     state.items.forEach((item) => {
-      item.profileEditor = previous.get(item.url)?.profileEditor || null;
+      const editor = previous.get(item.url)?.profileEditor;
+      item.profileEditor = editor?.status === "ready" ? editor : null;
       item.profileOverride = Boolean(getItemOverride(item));
     });
     state.duplicates = parsed.duplicates;
@@ -362,20 +366,20 @@ function createBatchReviewController() {
         .map((item) => item.id),
     );
     state.page = 0;
+    editorRequest?.abort();
     metadataLoader.reset();
     cancelScheduledRender();
     cancelMetadataTimer();
-    if (immediateMetadata || !parsed.valid.length) {
-      render({ resetScroll: true });
-      return;
+    render({ resetScroll: true });
+    if (!parsed.valid.length) return;
+    if (immediateMetadata) {
+      ensureBatchMetadata();
+    } else {
+      metadataTimer = window.setTimeout(() => {
+        metadataTimer = null;
+        ensureBatchMetadata();
+      }, METADATA_DEBOUNCE_MS);
     }
-    metadataDebounceActive = true;
-    metadataTimer = window.setTimeout(() => {
-      metadataTimer = null;
-      metadataDebounceActive = false;
-      render();
-    }, METADATA_DEBOUNCE_MS);
-    render({ ensureMetadata: false, resetScroll: true });
   }
 
   function close(result = null) {
@@ -384,6 +388,7 @@ function createBatchReviewController() {
     state.isOpen = false;
     cancelMetadataTimer();
     cancelScheduledRender();
+    editorRequest?.abort();
     metadataLoader.reset();
     panel.hidden = true;
     elements.list.replaceChildren();
@@ -510,6 +515,7 @@ function createBatchReviewController() {
         render();
       } else {
         if (item.profileEditor?.status === "ready") {
+          editorRequest?.abort();
           state.editingItemId = item.id;
           itemProfile(item);
           render();
@@ -528,7 +534,6 @@ function createBatchReviewController() {
     if (action === "batch-review-filter") {
       state.filter = actionElement.dataset.filter || "all";
       state.page = 0;
-      metadataLoader.reset();
       render({ resetScroll: true });
     }
     if (action === "batch-review-select-all") {
@@ -543,12 +548,10 @@ function createBatchReviewController() {
     }
     if (action === "batch-review-prev") {
       state.page -= 1;
-      metadataLoader.reset();
       render({ resetScroll: true });
     }
     if (action === "batch-review-next") {
       state.page += 1;
-      metadataLoader.reset();
       render({ resetScroll: true });
     }
   };
@@ -604,7 +607,6 @@ function createBatchReviewController() {
   const onSearch = () => {
     state.query = elements.search.value;
     state.page = 0;
-    metadataLoader.reset();
     render({ resetScroll: true });
   };
   const onLanguageChanged = () => {

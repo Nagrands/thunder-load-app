@@ -9,6 +9,7 @@ function createBatchMetadataLoader({
 } = {}) {
   const limit = Math.max(1, Number(concurrency) || DEFAULT_CONCURRENCY);
   let generation = 0;
+  let controller = new AbortController();
   let active = 0;
   let queue = [];
   let requested = new Set();
@@ -16,6 +17,9 @@ function createBatchMetadataLoader({
 
   function reset() {
     generation += 1;
+    controller.abort();
+    controller = new AbortController();
+    active = 0;
     queue = [];
     requested = new Set();
   }
@@ -32,11 +36,14 @@ function createBatchMetadataLoader({
     active += 1;
     let info = null;
     try {
-      info = await getInfo(url);
+      info = await getInfo(url, {
+        signal: controller.signal,
+        background: true,
+      });
     } catch {
       info = null;
     } finally {
-      active = Math.max(0, active - 1);
+      if (token === generation) active -= 1;
     }
     if (!disposed && token === generation) {
       onUpdate?.(url, info?.success ? info : null);

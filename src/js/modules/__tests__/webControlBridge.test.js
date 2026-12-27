@@ -93,14 +93,13 @@ describe("webControlBridge", () => {
   });
 
   it("cancels preview analysis when main stops or times out the request", () => {
-    const cancelVideoInfoRequest = jest.fn();
+    const getVideoInfo = jest.fn().mockReturnValue(new Promise(() => {}));
     jest.doMock("../downloadManager.js", () => ({
       getWebControlSnapshot: jest.fn(),
       handleWebControlDownloaderAction: jest.fn(),
     }));
     jest.doMock("../videoInfoBroker.js", () => ({
-      cancelVideoInfoRequest,
-      getVideoInfo: jest.fn(),
+      getVideoInfo,
     }));
     jest.doMock("../settingsStore.js", () => ({
       getTheme: jest.fn(),
@@ -115,6 +114,16 @@ describe("webControlBridge", () => {
 
     const { initWebControlBridge } = require("../webControlBridge.js");
     initWebControlBridge();
+    const request = window.electron.on.mock.calls.find(
+      ([channel]) => channel === "web:rendererRequest",
+    )[1];
+    for (const requestId of ["req-preview", "req-other"]) {
+      void request({
+        requestId,
+        command: "preview:get",
+        payload: { url: "https://example.com/video" },
+      });
+    }
     const cancelListener = window.electron.on.mock.calls.find(
       ([channel]) => channel === "web:rendererCancel",
     )[1];
@@ -125,9 +134,8 @@ describe("webControlBridge", () => {
       reason: "timeout",
     });
 
-    expect(cancelVideoInfoRequest).toHaveBeenCalledWith(
-      "https://example.com/video",
-    );
+    expect(getVideoInfo.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(getVideoInfo.mock.calls[1][1].signal.aborted).toBe(false);
   });
 
   it("returns serializable compact quality options for preview requests", async () => {

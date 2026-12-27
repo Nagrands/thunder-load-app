@@ -45,8 +45,12 @@ function createDownloadRuntime(options = {}) {
   const activeMetadata = new Map();
   let disposed = false;
 
-  const metadataKey = (url, previewOnly) =>
-    `${previewOnly ? "preview" : "info"}:${url}`;
+  const metadataKey = (url, previewOnly, requestId) =>
+    JSON.stringify([
+      url,
+      previewOnly,
+      typeof requestId === "string" ? requestId : "",
+    ]);
   const getParallelLimit = () =>
     normalizeParallelLimit(store.get("downloadParallelLimit", 1));
   const setParallelLimit = (value) => {
@@ -55,7 +59,12 @@ function createDownloadRuntime(options = {}) {
     return limit;
   };
 
-  async function requestMetadata(url, { previewOnly = false } = {}) {
+  async function requestMetadata(
+    url,
+    { previewOnly = false, background = false, requestId } = {},
+  ) {
+    if (disposed)
+      return { success: false, error: "Download runtime is disposed" };
     const normalizedUrl = normalizeUrl(url);
     if (!normalizedUrl) return { success: false, error: "Invalid URL" };
     if (!hasValidHttpHost(normalizedUrl)) {
@@ -64,13 +73,13 @@ function createDownloadRuntime(options = {}) {
         error: "Invalid URL: host is incomplete. Example: https://example.com",
       };
     }
-    const key = metadataKey(normalizedUrl, previewOnly);
+    const key = metadataKey(normalizedUrl, previewOnly, requestId);
     const token = activeMetadata.get(key) || engine.createDownloadToken();
     activeMetadata.set(key, token);
     try {
       const info = previewOnly
-        ? await engine.getVideoPreview(normalizedUrl, token)
-        : await engine.getVideoInfo(normalizedUrl, token);
+        ? await engine.getVideoPreview(normalizedUrl, token, { background })
+        : await engine.getVideoInfo(normalizedUrl, token, { background });
       return formatVideoInfoResponse(info, normalizedUrl, {
         includeFormats: !previewOnly,
       });
@@ -99,11 +108,11 @@ function createDownloadRuntime(options = {}) {
     if (!normalizedUrl) return { success: false, error: "Invalid URL" };
     const previewOnly =
       typeof payload === "object" ? payload?.previewOnly !== false : true;
-    const key = metadataKey(normalizedUrl, previewOnly);
+    const key = metadataKey(normalizedUrl, previewOnly, payload?.requestId);
     const token = activeMetadata.get(key);
     if (!token) return { success: true, cancelled: false };
-    await engine.stopDownload([token]);
     activeMetadata.delete(key);
+    await engine.stopDownload([token]);
     return { success: true, cancelled: true };
   }
 

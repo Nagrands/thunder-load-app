@@ -328,3 +328,27 @@ test("restart finds the exact partial and retains the original directory, name a
     await fs.rm(dir, { recursive: true });
   }
 });
+
+test("uses distinct cancellation tokens for a batch and a quality editor on the same URL", async () => {
+  const { engine, runtime } = createFixture();
+  const url = "https://example.com/selected";
+  const loaded = deferred();
+  engine.getVideoInfo.mockReturnValue(loaded.promise);
+  const batch = runtime.getVideoInfo(url, {
+    requestId: "batch",
+    background: true,
+  });
+  const editor = runtime.getVideoInfo(url, { requestId: "editor" });
+  const [, token, options] = engine.getVideoInfo.mock.calls[0];
+  expect(options.background).toBe(true);
+  expect(engine.getVideoInfo.mock.calls[1][1]).not.toBe(token);
+  await runtime.cancelVideoInfo({
+    url,
+    previewOnly: false,
+    requestId: "batch",
+  });
+  expect(engine.stopDownload.mock.calls[0][0][0]).toBe(token);
+  loaded.resolve({ title: "Selected", formats: [] });
+  await batch;
+  await expect(editor).resolves.toMatchObject({ success: true });
+});

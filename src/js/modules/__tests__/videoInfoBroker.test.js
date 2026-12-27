@@ -167,4 +167,37 @@ describe("videoInfoBroker", () => {
       });
     });
   });
+
+  it("isolates batch cancellation from a foreground subscriber and ignores stale cache writes", async () => {
+    const invoke = setupElectron();
+    const { getVideoInfo } = require("../videoInfoBroker");
+    const controller = new AbortController();
+    const url = "https://example.com/a";
+    let stale;
+    invoke
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            stale = resolve;
+          }),
+      )
+      .mockResolvedValue({ success: true, title: "new", formats: [{}] });
+    const old = getVideoInfo(url, {
+      signal: controller.signal,
+      background: true,
+    });
+    const info = getVideoInfo(url);
+    const id = invoke.mock.calls[0][2].requestId;
+    controller.abort();
+    expect(invoke).toHaveBeenCalledWith("cancel-video-info-request", {
+      url,
+      requestId: id,
+      previewOnly: false,
+    });
+    await info;
+    stale({ success: true, title: "old", formats: [{}] });
+    await old;
+    expect((await getVideoInfo(url)).title).toBe("new");
+    expect(invoke).toHaveBeenCalledTimes(3);
+  });
 });

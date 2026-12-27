@@ -52,93 +52,81 @@ const toPreviewInfo = (info) => {
 const storePreview = (key, info) => {
   if (!key || !info?.success) return;
   const state = getState();
+  state.previewCache.delete(key);
   state.previewCache.set(key, {
     info: toPreviewInfo(info),
     createdAt: Date.now(),
     ttl: getTtl(info),
   });
+  if (state.previewCache.size > 100)
+    state.previewCache.delete(state.previewCache.keys().next().value);
 };
 
-function getVideoPreview(url, options = {}) {
+// Cancellable consumers subscribe separately so the engine can promote shared
+// work and release it only when the last consumer leaves.
+let nextRequestId = 0;
+function requestMetadata(
+  url,
+  previewOnly,
+  { force = false, signal, background = false } = {},
+) {
   const key = normalize(url);
-  if (!key) return Promise.resolve(null);
-  const { force = false } = options;
+  if (!key || signal?.aborted) return Promise.resolve(null);
   const state = getState();
-
+  const requests = previewOnly ? state.previewInFlight : state.infoInFlight;
   if (!force) {
-    const fullCached = getCachedVideoInfo(key);
-    if (fullCached?.success) {
-      return toPreviewInfo(fullCached);
+    const cached = getCachedVideoInfo(key);
+    if (cached?.success && (previewOnly || hasFormats(cached))) {
+      return Promise.resolve(previewOnly ? toPreviewInfo(cached) : cached);
     }
-    const cachedPreview = state.previewCache.get(key);
-    if (isFresh(cachedPreview)) {
-      return cachedPreview.info;
-    }
-    if (state.infoInFlight.has(key)) {
-      return state.infoInFlight.get(key).then(toPreviewInfo);
-    }
-    if (state.previewInFlight.has(key)) {
-      return state.previewInFlight.get(key);
+    const preview = state.previewCache.get(key);
+    if (previewOnly && isFresh(preview)) return Promise.resolve(preview.info);
+    if (!signal && !background) {
+      if (previewOnly && state.infoInFlight.has(key))
+        return state.infoInFlight.get(key).then(toPreviewInfo);
+      if (requests.has(key)) return requests.get(key);
     }
   }
-
   const invoke = getInvoke();
-  if (typeof invoke !== "function") {
-    return Promise.resolve(null);
-  }
-
-  const request = Promise.resolve(invoke("get-video-preview", key));
+  if (typeof invoke !== "function") return Promise.resolve(null);
+  const channel = previewOnly ? "get-video-preview" : "get-video-info";
+  const requestId = signal ? String(++nextRequestId) : undefined;
+  const cancel = () => {
+    void invoke("cancel-video-info-request", {
+      url: key,
+      previewOnly,
+      requestId,
+    }).catch(() => {});
+  };
+  const shared = !signal && !background;
+  const result = shared
+    ? invoke(channel, key)
+    : invoke(channel, key, { background, requestId });
+  signal?.addEventListener("abort", cancel, { once: true });
+  const request = Promise.resolve(result);
   request
     .then((info) => {
+      if (signal?.aborted) return null;
       if (info?.success) {
+        if (!previewOnly) setCachedVideoInfo(key, info);
         storePreview(key, info);
       }
     })
     .catch(() => {})
     .finally(() => {
-      state.previewInFlight.delete(key);
+      signal?.removeEventListener("abort", cancel);
+      if (requests.get(key) === request) requests.delete(key);
     });
-
-  state.previewInFlight.set(key, request);
+  if (shared) requests.set(key, request);
   return request;
 }
 
-function getVideoInfo(url, options = {}) {
-  const key = normalize(url);
-  if (!key) return Promise.resolve(null);
-  const { force = false } = options;
-  const state = getState();
+function getVideoPreview(url, options) {
+  return requestMetadata(url, true, options);
+}
 
-  if (!force) {
-    const cached = getCachedVideoInfo(key);
-    if (cached?.success && hasFormats(cached)) {
-      return Promise.resolve(cached);
-    }
-    if (state.infoInFlight.has(key)) {
-      return state.infoInFlight.get(key);
-    }
-  }
-
-  const invoke = getInvoke();
-  if (typeof invoke !== "function") {
-    return Promise.resolve(null);
-  }
-
-  const request = Promise.resolve(invoke("get-video-info", key));
-  request
-    .then((info) => {
-      if (info?.success) {
-        setCachedVideoInfo(key, info);
-        storePreview(key, info);
-      }
-    })
-    .catch(() => {})
-    .finally(() => {
-      state.infoInFlight.delete(key);
-    });
-
-  state.infoInFlight.set(key, request);
-  return request;
+function getVideoInfo(url, options) {
+  return requestMetadata(url, false, options);
 }
 
 function clearVideoInfoBrokerCache(url = "") {
