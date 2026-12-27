@@ -18,12 +18,6 @@
   }
 }
 
-@container downloader-preview (max-width: 600px) {
-  .downloader-view .url-input-secondary {
-    grid-template-columns: minmax(0, 1fr) 32% minmax(0, 1fr);
-  }
-}
-
 @container downloader-preview (max-width: 520px) {
   .downloader-view .url-input-wrapper--downloader .downloads-toolbar__actions {
     justify-content: flex-start;

@@ -1,7 +1,7 @@
 export const downloaderTranslations = {
   ru: {
     "pulse.second": "/с",
-    "pulse.format": "Формат",
+    "pulse.format": "Изменить",
     "pulse.queue": "Очередь",
     "pulse.progress": "Прогресс загрузки",
     "pulse.active": "Активных загрузок",
@@ -237,6 +237,9 @@ export const downloaderTranslations = {
     "queue.empty.title": "Очередь пуста",
     "queue.empty.hint": "Добавьте URL выше, чтобы начать.",
     "queue.section.active": "Активные",
+    "queue.section.saved": "Сохранено",
+    "queue.error.details": "Подробнее",
+    "queue.reason.missingOutput": "Файл не сохранён или пуст",
     "queue.section.next": "Далее",
     "queue.section.attention": "Требуют внимания",
     "queue.progress.aria": "Прогресс загрузки: {title}",
@@ -445,7 +448,7 @@ export const downloaderTranslations = {
   },
   en: {
     "pulse.second": "/s",
-    "pulse.format": "Format",
+    "pulse.format": "Edit",
     "pulse.queue": "Queue",
     "pulse.progress": "Download progress",
     "pulse.active": "Active downloads",
@@ -682,6 +685,9 @@ export const downloaderTranslations = {
     "queue.empty.title": "Queue is empty",
     "queue.empty.hint": "Add a URL above to begin.",
     "queue.section.active": "Active",
+    "queue.section.saved": "Saved",
+    "queue.error.details": "Details",
+    "queue.reason.missingOutput": "The file is missing or empty",
     "queue.section.next": "Next",
     "queue.section.attention": "Needs attention",
     "queue.progress.aria": "Download progress: {title}",

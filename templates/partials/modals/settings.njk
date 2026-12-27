@@ -522,60 +522,16 @@
                           Выбор качества загрузки
                         </h4>
                         <div class="quality-profile-shell">
-                          <div
-                            class="quality-profile-segment"
-                            id="quality-profile-segment"
-                            role="radiogroup"
-                            aria-label="Профиль качества загрузки"
-                            data-i18n-aria="settings.downloader.profile.segment.aria"
-                          >
-                            <button
-                              type="button"
-                              id="quality-profile-segment-remember"
-                              class="quality-profile-segment__btn"
-                              data-value="remember"
-                              role="radio"
-                              aria-checked="true"
-                              tabindex="0"
-                              data-i18n="settings.downloader.profile.segment.remember"
-                            >
-                              Последний
-                            </button>
-                            <button
-                              type="button"
-                              id="quality-profile-segment-audio"
-                              class="quality-profile-segment__btn"
-                              data-value="audio"
-                              role="radio"
-                              aria-checked="false"
-                              tabindex="-1"
-                              data-i18n="settings.downloader.profile.segment.audio"
-                            >
-                              Аудио
-                            </button>
-                          </div>
-                          <section class="quality-profile-summary" id="quality-profile-summary" aria-live="polite">
-                            <span class="quality-profile-summary__icon" id="quality-profile-summary-icon" aria-hidden="true">
-                              <i class="fa-solid fa-rotate"></i>
-                            </span>
-                            <div class="quality-profile-summary__text">
-                              <strong
-                                class="quality-profile-summary__title"
-                                id="quality-profile-summary-title"
-                                data-i18n="settings.downloader.profile.summary.remember.title"
-                              >
-                                Последний выбор
-                              </strong>
-                              <small
-                                class="quality-profile-summary__hint"
-                                id="quality-profile-summary-hint"
-                                data-i18n="settings.downloader.profile.summary.remember.hint"
-                              >
-                                Повторяет прошлый тип потока.
-                              </small>
-                            </div>
-                          </section>
+                          <label>
+                            <span data-i18n="quality.profile.default">Профиль</span>
+                            <select id="quality-profile-select"></select>
+                          </label>
+                          <label>
+                            <span data-i18n="quality.quick.subtitles">Субтитры</span>
+                            <select id="quality-profile-subtitles"></select>
+                          </label>
                         </div>
+                        <small data-i18n="quality.profile.next">Применяется к новым ссылкам. Разовые изменения не меняют профиль.</small>
                       </div>
 
                                             <div class="settings-control-group settings-control-group--section">

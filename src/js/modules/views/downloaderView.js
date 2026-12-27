@@ -102,7 +102,10 @@ export default function renderDownloader(wrapper) {
     deck.className = "pulse-deck";
     const preview = glass.querySelector("#preview-card");
     if (preview && urlInputWrapper) {
-      urlInputWrapper.appendChild(preview);
+      urlInputWrapper.insertBefore(
+        preview,
+        urlInputWrapper.querySelector(".preview-submit"),
+      );
       const toggle = preview.querySelector("#pulse-format");
       const input = glass.querySelector("#url");
       input?.addEventListener("input", () => {

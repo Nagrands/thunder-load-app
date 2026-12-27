@@ -86,7 +86,7 @@ function createIncrementalQueueRenderer(container) {
     list.querySelectorAll("[data-queue-section]").forEach((section) => {
       if (!section.querySelector("[data-job-id]")) section.remove();
     });
-    ["active", "pending", "error"].forEach((sectionName) => {
+    ["active", "saved", "pending", "error"].forEach((sectionName) => {
       const section = list.querySelector(
         `[data-queue-section="${sectionName}"]`,
       );

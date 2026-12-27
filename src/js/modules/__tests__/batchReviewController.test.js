@@ -3,7 +3,7 @@
 function buildDom() {
   document.body.innerHTML = `
     <span id="downloader-output-summary">MP4 · H.264</span>
-    <div id="batch-review-modal" aria-hidden="true">
+    <div id="batch-review-panel" hidden>
       <div>
         <span data-ui="batch-review-eyebrow"></span>
         <h2 data-ui="batch-review-title"></h2>
@@ -14,7 +14,8 @@ function buildDom() {
         <button data-action="batch-review-filter" data-filter="problems"></button>
         <span data-ui="batch-review-count"></span>
         <span data-ui="batch-review-issues"></span>
-        <span class="batch-review-chip"><span data-ui="batch-review-quality"></span></span>
+        <select data-ui="batch-review-quality"><option>1080p</option><option>720p</option><option>mp3</option></select>
+        <select data-ui="batch-review-subtitles"><option value=""></option><option>ru</option><option>en</option></select>
         <div data-ui="batch-review-list"></div>
         <div data-ui="batch-review-pagination"><span data-ui="batch-review-page"></span></div>
         <button data-action="batch-review-prev"></button>
@@ -49,6 +50,8 @@ describe("batch review controller", () => {
       uploader: "Example channel",
     });
     getVideoInfoMock = jest.fn().mockResolvedValue({
+      title: "Resolved title",
+      thumbnail: "https://example.com/thumb.jpg",
       success: true,
       formats: [
         {
@@ -79,19 +82,6 @@ describe("batch review controller", () => {
     jest.doMock("../validation.js", () => ({
       isValidUrl: (url) => /^https?:\/\//.test(url),
       isSupportedUrl: (url) => !url.includes("unsupported"),
-    }));
-    jest.doMock("../modalManager.js", () => ({
-      registerModal: jest.fn(() => jest.fn()),
-      openRegisteredModal: jest.fn((modal) => {
-        modal.setAttribute("aria-hidden", "false");
-      }),
-      closeRegisteredModal: jest.fn((modal) => {
-        modal.setAttribute("aria-hidden", "true");
-      }),
-    }));
-    jest.doMock("../scrollLockManager.js", () => ({
-      acquireBodyScrollLock: jest.fn(),
-      releaseBodyScrollLock: jest.fn(),
     }));
     const module = require("../features/batchReview/controller.js");
     controller = module.initBatchReviewController();
@@ -125,7 +115,7 @@ describe("batch review controller", () => {
     expect(
       document
         .querySelector('[data-ui="batch-review-list"]')
-        .classList.contains("batch-review-modal__list--grid"),
+        .classList.contains("batch-review-panel__list--grid"),
     ).toBe(false);
     document.querySelector('[data-action="batch-review-enqueue"]').click();
 
@@ -135,7 +125,10 @@ describe("batch review controller", () => {
       items: [
         {
           url: "https://example.com/a",
-          mediaPayload: null,
+          mediaPayload: expect.objectContaining({
+            type: "profile-intent",
+            targetHeight: 1080,
+          }),
           subtitlePayloads: [],
         },
       ],
@@ -149,7 +142,7 @@ describe("batch review controller", () => {
     await new Promise((resolve) => setTimeout(resolve, 120));
 
     const row = document.querySelector(".batch-review-item");
-    expect(getVideoPreviewMock).toHaveBeenCalledWith("https://example.com/a");
+    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/a");
     expect(row.querySelector("strong").textContent).toBe("Resolved title");
     expect(row.querySelector("img")?.getAttribute("src")).toBe(
       "https://example.com/thumb.jpg",
@@ -170,12 +163,12 @@ describe("batch review controller", () => {
     input.value = "https://example.com/b";
     input.dispatchEvent(new Event("input", { bubbles: true }));
 
-    expect(getVideoPreviewMock).not.toHaveBeenCalled();
+    expect(getVideoInfoMock).not.toHaveBeenCalled();
 
     await new Promise((resolve) => setTimeout(resolve, 520));
 
-    expect(getVideoPreviewMock).toHaveBeenCalledTimes(1);
-    expect(getVideoPreviewMock).toHaveBeenCalledWith("https://example.com/b");
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(1);
+    expect(getVideoInfoMock).toHaveBeenCalledWith("https://example.com/b");
 
     controller.cancel();
     await expect(pending).resolves.toBeNull();
@@ -212,13 +205,13 @@ describe("batch review controller", () => {
 
     expect(
       document
-        .getElementById("batch-review-modal")
+        .getElementById("batch-review-panel")
         .classList.contains("is-playlist"),
     ).toBe(true);
     expect(
       document
         .querySelector('[data-ui="batch-review-list"]')
-        .classList.contains("batch-review-modal__list--grid"),
+        .classList.contains("batch-review-panel__list--grid"),
     ).toBe(true);
     expect(
       document.querySelector('[data-ui="batch-review-input-wrap"]').hidden,
@@ -248,12 +241,18 @@ describe("batch review controller", () => {
       items: [
         {
           url: "https://example.com/a",
-          mediaPayload: null,
+          mediaPayload: expect.objectContaining({
+            type: "profile-intent",
+            targetHeight: 1080,
+          }),
           subtitlePayloads: [],
         },
         {
           url: "https://example.com/b",
-          mediaPayload: null,
+          mediaPayload: expect.objectContaining({
+            type: "profile-intent",
+            targetHeight: 1080,
+          }),
           subtitlePayloads: [],
         },
       ],
@@ -298,6 +297,37 @@ describe("batch review controller", () => {
     });
   });
 
+  test("preserves explicit subtitle-off and MP3 while inheriting a new height", async () => {
+    const pending = controller.openBatch({
+      text: "https://example.com/a https://example.com/b",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    function change(selector, value) {
+      const field = document.querySelector(selector);
+      field.value = value;
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    change('[data-ui="batch-review-subtitles"]', "ru");
+    document.querySelectorAll(".batch-review-item__settings")[0].click();
+    change('[data-profile-part="subtitles"]', "subtitle-off");
+    document.querySelectorAll(".batch-review-item__settings")[1].click();
+    change('[data-profile-part="audio"]', "audio-mp3-140");
+    change('[data-ui="batch-review-quality"]', "720p");
+    expect(
+      document.querySelector(".batch-review-item__meta").textContent,
+    ).toContain("quality.profile.replaced");
+    document.querySelector('[data-action="batch-review-download"]').click();
+    await expect(pending).resolves.toMatchObject({
+      items: [
+        { mediaPayload: { targetHeight: 720 }, subtitlePayloads: [] },
+        {
+          mediaPayload: { type: "audio-only", audioExt: "mp3" },
+          subtitlePayloads: [{ subtitleLang: "ru" }],
+        },
+      ],
+    });
+  });
+
   test("paginates large lists and cancel leaves no committed draft", async () => {
     const items = Array.from({ length: 205 }, (_, index) => ({
       id: String(index),
@@ -318,9 +348,7 @@ describe("batch review controller", () => {
     controller.reset("url-changed");
 
     await expect(pending).resolves.toBeNull();
-    expect(
-      document.getElementById("batch-review-modal").getAttribute("aria-hidden"),
-    ).toBe("true");
+    expect(document.getElementById("batch-review-panel").hidden).toBe(true);
     expect(controller.getDraft()).toBeNull();
   });
 });

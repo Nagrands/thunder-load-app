@@ -220,7 +220,10 @@ function createQueueController({
   function retryAll() {
     let retried = 0;
     getFailedDownloadJobs(state).forEach((job) => {
-      if (retry(job.jobId || job.id || job.signature)) retried += 1;
+      const id = job.jobId || job.id || job.signature;
+      if (!retry(id)) return;
+      retried += 1;
+      if (snapshot().paused && scheduler.hasFreeSlot()) startOne(id);
     });
     return retried;
   }

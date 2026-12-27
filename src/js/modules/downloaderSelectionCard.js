@@ -3,7 +3,14 @@ import {
   buildCompactQualityOptions,
   buildDownloaderSelection,
   buildSubtitleQualityOptions,
+  extractHeight,
 } from "./downloadQualityOptions.js";
+import {
+  readProfileIntent,
+  readProfileSubtitle,
+  describeHeightChange,
+  findDefaultVideo,
+} from "./downloadProfile.js";
 import { t } from "./i18n.js";
 import { getVideoInfo } from "./videoInfoBroker.js";
 import { getCachedVideoInfo, setCachedVideoInfo } from "./videoInfoCache.js";
@@ -11,8 +18,6 @@ import { normalizeUrlInput } from "./validation.js";
 import { initCustomSelect } from "./customSelect.js";
 
 const PREVIEW_EVENT = "downloader:preview-info";
-const QUALITY_PROFILE_KEY = "downloadQualityProfile";
-const LAST_QUALITY_KEY = "downloadLastQuality";
 
 const state = {
   preset: "",
@@ -22,6 +27,8 @@ const state = {
   audioOptions: [],
   subtitleOptions: [],
   loadingRequest: 0,
+  targetHeight: 0,
+  preferredSubtitle: "",
 };
 
 const elements = {
@@ -33,7 +40,6 @@ const elements = {
   summary: document.getElementById("downloader-output-summary"),
   status: document.getElementById("downloader-quality-status"),
   advanced: document.getElementById("downloader-advanced-formats"),
-  footer: document.querySelector(".downloader-selection-card__footer"),
   download: document.getElementById("download-button"),
   enqueue: document.getElementById("enqueue-button"),
 };
@@ -99,8 +105,16 @@ function getCurrentSelection() {
   ) {
     selection.subtitlePayloads = [];
   }
-  if (state.preset === "mp4" && selection?.mediaPayload?.type === "pair") {
-    selection.mediaPayload.outputContainer = "mp4";
+  if (selection?.mediaPayload?.type === "pair") {
+    if (state.preset === "mp4" || state.targetHeight) {
+      selection.mediaPayload.outputContainer = "mp4";
+    }
+    const container = selection.mediaPayload.outputContainer || "mkv";
+    selection.summary.text = selection.summary.text.replace(
+      /^[^ •]+/,
+      container.toUpperCase(),
+    );
+    selection.summary.container = container.toUpperCase();
   }
   return selection;
 }
@@ -113,7 +127,15 @@ function syncCompatibility() {
   const video = getSelected(state.videoOptions, elements.videoSelect);
   const subtitle = getSelected(state.subtitleOptions, elements.subtitleSelect);
   state.audioOptions.forEach((option) => {
-    if (option.source === "mp3") option.disabled = video?.kind !== "none";
+    if (option.kind === "included") {
+      option.disabled = video?.source !== "muxed";
+      option.meta = option.disabled ? "" : video.meta;
+    }
+    if (option.kind === "audio") {
+      option.disabled =
+        video?.source === "muxed" ||
+        (option.source === "mp3" && video?.kind !== "none");
+    }
     if (option.id === "no-audio") {
       option.disabled =
         video?.source !== "video-only" &&
@@ -139,7 +161,8 @@ function syncSelectionUi() {
   }
   syncCompatibility();
   const subtitle = getSelected(state.subtitleOptions, elements.subtitleSelect);
-  const subtitleOnly = subtitle?.kind === "subtitle";
+  const subtitleOnly =
+    subtitle?.kind === "subtitle" && !getCurrentSelection()?.mediaPayload;
   [elements.videoSelect, elements.audioSelect].forEach((select) => {
     if (!select) return;
     select.disabled = subtitleOnly || select.options.length === 0;
@@ -150,8 +173,18 @@ function syncSelectionUi() {
   syncQualitySelects();
   const selection = getCurrentSelection();
   if (elements.summary) {
-    elements.summary.textContent =
-      selection?.summary?.text || t("quality.quick.invalidSelection");
+    const height = extractHeight(
+      getSelected(state.videoOptions, elements.videoSelect)?.fmt,
+    );
+    elements.summary.textContent = selection
+      ? [
+          height && height + "p",
+          selection.summary.text,
+          selection.subtitlePayloads.length && subtitle.title,
+        ]
+          .filter(Boolean)
+          .join(" • ")
+      : t("quality.quick.invalidSelection");
   }
   if (elements.status) {
     const playlistCount = Number(
@@ -160,54 +193,68 @@ function syncSelectionUi() {
     elements.status.textContent =
       playlistCount > 1 && subtitle?.kind === "subtitle"
         ? t("quality.quick.subtitleSingleOnly")
-        : "";
+        : profileNotice();
   }
   setActionAvailability(Boolean(selection));
 }
 
+function profileNotice() {
+  const video = getSelected(state.videoOptions, elements.videoSelect);
+  const audio = getSelected(state.audioOptions, elements.audioSelect);
+  const alerts = [
+    describeHeightChange(state.targetHeight, extractHeight(video?.fmt), t),
+    state.preferredSubtitle &&
+      elements.subtitleSelect?.value === "subtitle-off" &&
+      t("quality.profile.noSubtitle", {
+        lang: state.preferredSubtitle.toUpperCase(),
+      }),
+    audio?.source === "mp3" &&
+      audio?.fmt?.vcodec !== "none" &&
+      t("quality.profile.extract"),
+    video?.source === "video-only" &&
+      !state.audioOptions.some((o) => o.source === "audio-only") &&
+      t("quality.profile.silent"),
+  ];
+  return alerts.filter(Boolean).join(" ");
+}
+
 function selectDefaults() {
-  const defaultVideo =
-    state.videoOptions.find((option) => option.kind === "video") ||
-    state.videoOptions[0];
-  const defaultAudio =
+  const intent = readProfileIntent();
+  state.targetHeight = intent.targetHeight;
+  state.preferredSubtitle = readProfileSubtitle();
+  const audioOnly = intent.profileMode === "audio-only";
+  const hasAudio = state.audioOptions.some(
+    (option) => option.source === "audio-only",
+  );
+  const muxed = state.videoOptions.filter(
+    (option) => option.source === "muxed",
+  );
+  const candidates = !hasAudio && muxed.length ? muxed : state.videoOptions;
+  const video =
+    audioOnly && state.audioOptions.some((option) => option.kind === "audio")
+      ? state.videoOptions.find((option) => option.kind === "none")
+      : findDefaultVideo(candidates, intent.targetHeight);
+  const audio =
     state.audioOptions.find(
-      (option) => option.kind === "audio" && option.source !== "mp3",
-    ) || state.audioOptions.find((option) => option.kind === "audio");
-  let video = defaultVideo;
-  let audio = defaultAudio;
-  try {
-    const profile = localStorage.getItem(QUALITY_PROFILE_KEY) || "remember";
-    const remembered = localStorage.getItem(LAST_QUALITY_KEY) || "";
-    if (profile === "audio") {
-      video =
-        state.videoOptions.find((option) => option.kind === "none") || video;
-    } else if (profile === "remember" && remembered) {
-      const rememberedVideo = state.videoOptions.find(
-        (option) =>
-          option.payload?.label === remembered || option.title === remembered,
-      );
-      const rememberedAudio = state.audioOptions.find(
-        (option) =>
-          option.payload?.label === remembered || option.title === remembered,
-      );
-      if (rememberedVideo) video = rememberedVideo;
-      if (rememberedAudio) {
-        video =
-          state.videoOptions.find((option) => option.kind === "none") || video;
-        audio = rememberedAudio;
-      }
-    }
-  } catch {}
+      (option) =>
+        option.source ===
+        (audioOnly && intent.audioOutput === "mp3" ? "mp3" : "audio-only"),
+    ) ||
+    state.audioOptions.find((option) => option.kind === "audio") ||
+    state.audioOptions[0];
+  const subtitle =
+    state.subtitleOptions.find(
+      (option) => option.payload?.subtitleLang === state.preferredSubtitle,
+    ) || state.subtitleOptions[0];
   if (elements.videoSelect && video) elements.videoSelect.value = video.id;
   if (elements.audioSelect && audio) elements.audioSelect.value = audio.id;
-  if (elements.subtitleSelect && state.subtitleOptions[0]) {
-    elements.subtitleSelect.value = state.subtitleOptions[0].id;
-  }
+  if (elements.subtitleSelect && subtitle)
+    elements.subtitleSelect.value = subtitle.id;
   syncSelectionUi();
 }
 
 function updatePresets() {
-  const video = state.videoOptions.find((option) => option.kind === "video");
+  const video = findDefaultVideo(state.videoOptions, 0);
   const mp4 = state.videoOptions.find(
     (option) => option.fmt?.ext === "mp4" && Number(option.fmt.height) === 1080,
   );
@@ -225,9 +272,12 @@ function updatePresets() {
           : video;
     const track = preset === "mp4" ? m4a || audio : audio;
     button.setAttribute("aria-pressed", "false");
-    button.disabled = !target || (preset === "audio" && !track);
+    button.disabled =
+      !target || (preset === "audio" ? !track : target.kind !== "video");
     button.onclick = () => {
       if (!target) return;
+      state.targetHeight = 0;
+      state.preferredSubtitle = "";
       state.preset = preset;
       elements.videoSelect.value = target.id;
       elements.audioSelect.value = track?.id || "no-audio";
@@ -235,6 +285,28 @@ function updatePresets() {
       syncSelectionUi();
     };
   }
+}
+
+function populateChoices(info) {
+  const groups = buildCompactQualityOptions(info, t, { includeMuxed: true });
+  state.videoOptions = groups.videoOptions;
+  state.audioOptions = groups.audioOptions;
+  state.subtitleOptions = buildSubtitleQualityOptions(info, t);
+  renderOptions(
+    elements.videoSelect,
+    state.videoOptions,
+    elements.videoSelect.value,
+  );
+  renderOptions(
+    elements.audioSelect,
+    state.audioOptions,
+    elements.audioSelect.value,
+  );
+  renderOptions(
+    elements.subtitleSelect,
+    state.subtitleOptions,
+    elements.subtitleSelect.value,
+  );
 }
 
 function renderQualityControls(info, url = "") {
@@ -261,13 +333,7 @@ function renderQualityControls(info, url = "") {
   state.currentUrl = normalizeUrlInput(
     url || info.webpage_url || info.original_url || "",
   ).trim();
-  const groups = buildCompactQualityOptions(info, t);
-  state.videoOptions = groups.videoOptions;
-  state.audioOptions = groups.audioOptions;
-  state.subtitleOptions = buildSubtitleQualityOptions(info, t);
-  renderOptions(elements.videoSelect, state.videoOptions);
-  renderOptions(elements.audioSelect, state.audioOptions);
-  renderOptions(elements.subtitleSelect, state.subtitleOptions);
+  populateChoices(info);
   if (elements.advanced) elements.advanced.disabled = false;
   selectDefaults();
   updatePresets();
@@ -328,7 +394,8 @@ function findOptionByPayload(options, payload) {
     return (
       candidate.type === payload?.type &&
       candidate.videoFormatId === (payload?.videoFormatId || null) &&
-      candidate.audioFormatId === (payload?.audioFormatId || null)
+      candidate.audioFormatId === (payload?.audioFormatId || null) &&
+      (!payload.audioExt || candidate.audioExt === payload.audioExt)
     );
   });
 }
@@ -336,7 +403,11 @@ function findOptionByPayload(options, payload) {
 function applyAdvancedSelection(payload) {
   if (!payload) return;
   state.preset = "";
+  state.targetHeight = 0;
+  state.preferredSubtitle = "";
   if (payload.type === "subtitle-only") {
+    elements.videoSelect.value = "no-video";
+    elements.audioSelect.value = "no-audio";
     const option = state.subtitleOptions.find(
       (entry) =>
         entry.payload?.subtitleLang === payload.subtitleLang &&
@@ -387,17 +458,11 @@ function initDownloaderSelectionCard() {
     (select) =>
       select.addEventListener("change", () => {
         state.preset = "";
+        if (select === elements.videoSelect) state.targetHeight = 0;
+        if (select === elements.subtitleSelect) state.preferredSubtitle = "";
         syncSelectionUi();
       }),
   );
-  window.addEventListener("download:state", (event) => {
-    const detail = event?.detail || {};
-    const isBusy =
-      typeof detail.activeCount === "number"
-        ? detail.activeCount > 0
-        : Boolean(detail.isDownloading);
-    elements.footer?.classList.toggle("is-downloading", isBusy);
-  });
   [elements.videoSelect, elements.audioSelect, elements.subtitleSelect].forEach(
     (select, index) => {
       const root = document.querySelector(
@@ -419,6 +484,12 @@ function initDownloaderSelectionCard() {
       cachedInfo: state.info,
     });
     applyAdvancedSelection(payload);
+  });
+  window.addEventListener("i18n:changed", () => {
+    if (!state.info || !elements.card?.isConnected) return;
+    populateChoices(state.info);
+    updatePresets();
+    syncSelectionUi();
   });
   window.addEventListener(PREVIEW_EVENT, (event) => {
     const info = event?.detail?.info || null;

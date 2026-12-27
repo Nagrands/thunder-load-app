@@ -35,7 +35,7 @@ function createQueueScheduler({
   }
 
   function pump(reason = "auto") {
-    if (disposed || (reason === "auto" && isPaused())) return 0;
+    if (disposed || isPaused()) return 0;
     let started = 0;
     for (const job of getPendingJobs()) {
       if (!hasFreeSlot()) break;

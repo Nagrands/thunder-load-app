@@ -80,9 +80,12 @@ function createQueueWebControlController({
       await retryHistoryRecovery(tasks[0]);
       return snapshot();
     }
-    tasks.forEach((job) =>
-      controller.retry(job.jobId || job.id || job.signature),
-    );
+    for (const job of tasks) {
+      const id = job.jobId || job.id || job.signature;
+      if (controller.retry(id) && controller.getSnapshot().paused) {
+        controller.startOne(id);
+      }
+    }
     controller.pump("manual");
     return snapshot();
   }

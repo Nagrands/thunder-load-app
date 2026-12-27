@@ -124,7 +124,6 @@ function initUrlInputHandler() {
       urlInput.value = result.urls[0];
       toggleButtons();
       syncShellState();
-      urlInput.dispatchEvent(new Event("force-preview"));
     }
     window.dispatchEvent(
       new CustomEvent("downloader:batch-reviewed", { detail: result }),
@@ -990,7 +989,7 @@ function initUrlInputHandler() {
     }
   };
 
-  const maybeFetchPreview = async () => {
+  const maybeFetchPreview = async (force = true) => {
     const url = urlInput.value.trim();
     if (!isValidUrl(url) || !isSupportedUrl(url)) {
       cancelFullInfoWarmup(url);
@@ -1009,8 +1008,9 @@ function initUrlInputHandler() {
     livePreviewOpen = false;
     syncLivePreviewButton();
     try {
-      const data = await fetchPreviewInfo(url, { force: true });
-      if (currentRequest !== previewRequestId) return;
+      const data = await fetchPreviewInfo(url, { force });
+      if (currentRequest !== previewRequestId || urlInput.value.trim() !== url)
+        return;
       const fetchError = !data?.success ? formatDownloadErrorToast(data) : "";
       if (fetchError) {
         showInlineErrorText(fetchError);
@@ -1020,18 +1020,20 @@ function initUrlInputHandler() {
       }
       renderPreview(data);
       await syncBackgroundPreview(data);
-      scheduleFullInfoWarmup(url, data, currentRequest);
+      if (currentRequest === previewRequestId)
+        scheduleFullInfoWarmup(url, data, currentRequest);
     } catch {
-      if (currentRequest !== previewRequestId) return;
+      if (currentRequest !== previewRequestId || urlInput.value.trim() !== url)
+        return;
       renderPreview(null);
       clearFullInfoWarmup();
     } finally {
-      if (currentRequest !== previewRequestId) return;
+      if (currentRequest !== previewRequestId || urlInput.value.trim() !== url)
+        return;
       setPreviewLoading(false);
     }
   };
 
-  // Внешний триггер принудительного показа предпросмотра (например, из истории → Повторить)
   urlInput.addEventListener("force-preview", async () => {
     if (!isDownloaderAvailable()) {
       setPreviewLoading(false);
@@ -1039,42 +1041,10 @@ function initUrlInputHandler() {
       updateButtonState();
       return;
     }
-    if (previewTimer) clearTimeout(previewTimer);
-    // Сбрасываем URL-сентинел, но broker может переиспользовать свежий preview-cache.
-    const forcedUrl = urlInput.value.trim();
-    cancelStalePreviewRequest(forcedUrl);
+    clearTimeout(previewTimer);
+    cancelStalePreviewRequest(urlInput.value);
     lastPreviewUrl = "";
-    // вызываем немедленно без debounce
-    const url = forcedUrl;
-    if (!isValidUrl(url) || !isSupportedUrl(url)) {
-      cancelFullInfoWarmup(url);
-      setPreviewLoading(false);
-      renderPreview(null);
-      return;
-    }
-    lastPreviewUrl = url;
-    setPreviewLoading(true);
-    hideDownloaderLivePreview();
-    livePreviewOpen = false;
-    syncLivePreviewButton();
-    try {
-      const data = await fetchPreviewInfo(url);
-      const fetchError = !data?.success ? formatDownloadErrorToast(data) : "";
-      if (fetchError) {
-        showInlineErrorText(fetchError);
-        renderPreview(null);
-        clearFullInfoWarmup();
-        return;
-      }
-      renderPreview(data);
-      await syncBackgroundPreview(data);
-      scheduleFullInfoWarmup(url, data);
-    } catch {
-      renderPreview(null);
-      clearFullInfoWarmup();
-    } finally {
-      setPreviewLoading(false);
-    }
+    await maybeFetchPreview(false);
   });
 
   urlInput.addEventListener("input", (event) => {
@@ -1106,7 +1076,12 @@ function initUrlInputHandler() {
       setHelperText("input.url.helper");
       return;
     }
-    cancelStalePreviewRequest(val);
+    if (lastPreviewUrl && lastPreviewUrl !== val) {
+      previewRequestId++;
+      cancelStalePreviewRequest(val);
+      lastPreviewUrl = "";
+      renderPreview(null);
+    }
     cancelFullInfoWarmup(val);
     if (previewTimer) clearTimeout(previewTimer);
     setPreviewLoading(true);

@@ -46,6 +46,25 @@ const {
 });
 
 describe("download output collisions", () => {
+  it.each(["empty", "missing"])(
+    "rejects %s output even with an existing destination",
+    (mode) => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "thunder-missing-"));
+      try {
+        const source = path.join(dir, "tmp.mp4");
+        const target = path.join(dir, "saved.mp4");
+        fs.writeFileSync(target, "previous");
+        if (mode === "empty") fs.writeFileSync(source, "");
+        expect(() => safeMoveFile(source, target)).toThrow(
+          "ERR_OUTPUT_NOT_SAVED",
+        );
+        expect(fs.readFileSync(target, "utf8")).toBe("previous");
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("preserves existing files and moves output to the next available name", () => {
     const tempDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "thunder-output-collision-"),
@@ -208,6 +227,42 @@ describe("selectFormatsByQuality object fallback", () => {
 
     expect(picked.videoFormat).toBe("720");
     expect(picked.audioFormat).toBe("audio");
+  });
+
+  it("prefers exact combined video over a lower separate stream and extracts audio by its stream id", () => {
+    const combined = {
+      format_id: "full",
+      height: 1080,
+      vcodec: "h264",
+      acodec: "aac",
+      ext: "mp4",
+    };
+    const profile = {
+      type: "profile-intent",
+      profileMode: "video-audio",
+      targetHeight: 1080,
+    };
+    expect(
+      selectFormatsByQuality(
+        [
+          combined,
+          { ...combined, height: 720, format_id: "half", acodec: "none" },
+          { format_id: "audio", vcodec: "none", acodec: "aac" },
+        ],
+        profile,
+      ),
+    ).toMatchObject({ videoFormat: "full", isMuxed: true });
+    expect(
+      selectFormatsByQuality([combined], {
+        ...profile,
+        profileMode: "audio-only",
+        audioOutput: "mp3",
+      }),
+    ).toMatchObject({
+      videoFormat: null,
+      audioFormat: "full",
+      audioExt: "mp3",
+    });
   });
 
   it("uses the next available resolution above the target when no lower one exists", () => {

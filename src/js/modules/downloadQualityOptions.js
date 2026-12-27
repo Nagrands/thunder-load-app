@@ -130,7 +130,7 @@ function buildOptionPayload({
   };
 }
 
-function buildCompactQualityOptions(info, t) {
+function buildCompactQualityOptions(info, t, { includeMuxed = false } = {}) {
   const { muxed, videoOnly, audioOnly } = collectFormats(info);
   const bestAudio = audioOnly[0] || null;
   const videoOptions = [];
@@ -161,7 +161,7 @@ function buildCompactQualityOptions(info, t) {
     });
   });
 
-  if (!videoOptions.length) {
+  if (includeMuxed || !videoOptions.length) {
     muxed.forEach((fmt) => {
       const { resolution, fps, videoExt } = formatOptionData(fmt);
       videoOptions.push({
@@ -218,21 +218,22 @@ function buildCompactQualityOptions(info, t) {
     });
   });
 
-  if (bestAudio) {
-    const bitrate = bestAudio.abr || bestAudio.tbr || "?";
+  const extractionSource = bestAudio || (includeMuxed && muxed.at(-1));
+  if (extractionSource) {
+    const bitrate = extractionSource.abr || extractionSource.tbr || "?";
     audioOptions.push({
-      id: `audio-mp3-${bestAudio.format_id}`,
+      id: `audio-mp3-${extractionSource.format_id}`,
       kind: "audio",
       source: "mp3",
       title: t("quality.label.audioMp3"),
       meta: t("quality.desc.audioMp3", { bitrate }),
-      fmt: bestAudio,
-      size: getFormatSize(bestAudio, info?.duration),
+      fmt: extractionSource,
+      size: getFormatSize(extractionSource, info?.duration),
       payload: buildOptionPayload({
         type: "audio-only",
         label: t("quality.label.audioMp3"),
         videoFormat: null,
-        audioFormat: bestAudio.format_id,
+        audioFormat: extractionSource.format_id,
         videoExt: null,
         audioExt: MP3_AUDIO_EXT,
         resolution: t("quality.label.audioMp3"),
@@ -242,7 +243,7 @@ function buildCompactQualityOptions(info, t) {
   }
 
   if (videoOptions.some((option) => option.source === "muxed")) {
-    const muxedFormat = videoOptions[0]?.fmt || null;
+    const muxedFormat = muxed[0];
     audioOptions.unshift({
       id: "audio-included",
       kind: "included",
@@ -360,7 +361,10 @@ function buildOutputSummary({ videoOption, audioOption, t }) {
       approximate: false,
     };
   }
-  const formats = [videoOption?.fmt, audioOption?.fmt].filter(Boolean);
+  const formats = [
+    videoOption?.fmt,
+    audioOption?.kind === "included" ? null : audioOption?.fmt,
+  ].filter(Boolean);
   const uniqueFormats = Array.from(new Set(formats));
   const sizes = uniqueFormats.map((fmt) =>
     fmt === videoOption?.fmt ? videoOption?.size : audioOption?.size,
@@ -394,6 +398,7 @@ function buildOutputSummary({ videoOption, audioOption, t }) {
 }
 
 function buildQualityIntent(payload = {}) {
+  if (payload?.type === "profile-intent") return payload;
   if (!payload || payload.type === "subtitle-only") return null;
   const resolution = `${String(payload.resolution || "")} ${String(payload.label || "")}`;
   const height = Number(
@@ -480,6 +485,7 @@ function buildWebCompactQualityOptions(info, t) {
 }
 
 export {
+  extractHeight,
   buildDownloaderSelection,
   buildCompactPayload,
   buildCompactQualityOptions,

@@ -83,6 +83,12 @@ function renderEditor(row, item, t) {
       }),
     );
     panel.appendChild(controls);
+    if (editor.warning) {
+      const warning = document.createElement("small");
+      warning.setAttribute("role", "status");
+      warning.textContent = editor.warning;
+      panel.append(warning);
+    }
 
     const actions = document.createElement("div");
     actions.className = "batch-review-item__editor-actions";
@@ -109,7 +115,7 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
   container.replaceChildren();
   if (!items.length) {
     const empty = document.createElement("p");
-    empty.className = "batch-review-modal__empty";
+    empty.className = "batch-review-panel__empty";
     empty.textContent = t(emptyKey);
     container.appendChild(empty);
     return;
@@ -180,6 +186,12 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
     const metaLine = document.createElement("span");
     metaLine.className = "batch-review-item__meta";
     metaLine.appendChild(meta);
+    if (item.warning) {
+      const warning = document.createElement("span");
+      warning.className = "batch-review-item__warning";
+      warning.textContent = item.warning;
+      metaLine.appendChild(warning);
+    }
     if (status) {
       const badge = document.createElement("span");
       badge.className = `batch-review-item__badge batch-review-item__badge--${badgeKind}`;
@@ -200,7 +212,7 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
       t("batchReview.editor.open", { title: item.title || item.url }),
     );
     settings.textContent = item.profileOverride
-      ? t("batchReview.editor.custom")
+      ? "✎ " + t("batchReview.editor.custom")
       : t("batchReview.editor.shared");
 
     main.append(checkbox, thumb, copy, settings);

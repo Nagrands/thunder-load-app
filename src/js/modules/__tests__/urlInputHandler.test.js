@@ -639,6 +639,30 @@ describe("urlInputHandler", () => {
     });
   });
 
+  test("a late forced preview cannot restore a cleared card", async () => {
+    const { input, previewCard } = getState();
+    let finish;
+    getVideoInfoMock.mockImplementation((channel) =>
+      channel === "get-video-preview"
+        ? new Promise((resolve) => {
+            finish = resolve;
+          })
+        : Promise.resolve({ success: true }),
+    );
+    input.value = "https://example.com/forced";
+    input.dispatchEvent(new Event("force-preview"));
+    await flushPromises();
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    finish({
+      success: true,
+      title: "Stale title",
+      thumbnail: "https://example.com/old.jpg",
+    });
+    await flushPromises();
+    expect(previewCard.hidden).toBe(true);
+  });
+
   test("ignores stale preview response after rapid URL replacement", async () => {
     const { input, previewCard } = getState();
     let resolveOldPreview;

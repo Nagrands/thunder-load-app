@@ -110,7 +110,7 @@ html:root[data-mode="light"] {
     place-items: center;
     width: 46px;
     margin: 0;
-    border-radius: 11px 0 0 11px;
+    border-radius: 11px;
     box-shadow: none;
     transition:
       background-color 150ms ease,
@@ -131,12 +131,8 @@ html:root[data-mode="light"] {
   button:disabled {
     opacity: 0.55;
   }
-  button + button {
-    border-radius: 0 11px 11px 0;
-    border-left: 1px solid var(--color-border);
-  }
 }
-.link-row #download-button {
+.preview-submit #download-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -159,8 +155,8 @@ html:root[data-mode="light"] {
   }
 }
 .quick-presets {
-  grid-column: 2;
-  justify-content: center;
+  grid-column: 1 / -1;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 6px;
 }
@@ -247,14 +243,13 @@ body button:focus-visible {
   outline-offset: 3px !important;
 }
 @container downloader-preview (max-width:680px) {
-  .link-row {
+  .preview-submit {
     flex-wrap: wrap;
-    gap: 6px;
+    .download-destination {
+      flex-basis: 100%;
+    }
   }
-  .downloader-view .link-row .url-input-main {
-    flex-basis: 100%;
-  }
-  .link-row #download-button {
+  .preview-submit #download-button {
     flex: 1;
   }
 }
@@ -296,7 +291,7 @@ html[data-mode="light"] {
   .settings-shell-sidebar [aria-selected="true"] {
     background: rgba(var(--color-accent-rgb), 0.22) !important;
   }
-  .link-row #download-button {
+  .preview-submit #download-button {
     background: var(--pulse-gradient) !important;
   }
   .url-input-main input::placeholder {
@@ -415,7 +410,7 @@ body #main-view {
     cursor: pointer;
   }
   #preview-card:not([hidden]) {
-    order: 8;
+    grid-template-columns: clamp(140px, 23cqi, 220px) minmax(0, 1fr) auto;
     display: grid;
     grid-template-areas: none;
     min-height: 0;
@@ -509,6 +504,17 @@ body #main-view {
       }
       .downloader-selection-card__footer {
         grid-column: 1/-1;
+      }
+    }
+    @container downloader-preview (max-width: 640px) {
+      grid-template-columns: minmax(86px, 28%) minmax(0, 1fr);
+      .preview-card__controls {
+        grid-area: 2/1/3/-1;
+        justify-content: flex-end;
+      }
+      #pulse-options {
+        grid-row: 3;
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     &:not(.is-expanded) #pulse-options {

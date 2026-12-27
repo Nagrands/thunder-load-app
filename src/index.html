@@ -223,6 +223,12 @@
           <div class="settings-cookies-select downloader-quality-select" data-quality-select="subtitle"><button type="button" class="settings-cookies-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span data-quality-label></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><select class="settings-cookies-native-select" id="downloader-subtitle-quality" disabled tabindex="-1" aria-hidden="true"></select><div class="settings-cookies-select__menu hidden" role="listbox"></div></div>
         </div>
 
+          <div class="quick-presets">
+            <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
+            <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
+            <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
+          </div>
+
         <div class="downloader-selection-card__footer">
           <button id="downloader-advanced-formats" type="button" class="downloader-advanced-formats" data-i18n="quality.quick.advanced" disabled>Расширенные форматы…</button>
 
@@ -233,11 +239,21 @@
         <button class="preview-save hidden" type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="Скачать превью (изображение)" aria-label="Скачать превью (изображение)" data-i18n-title="input.url.preview.save" data-i18n-aria="input.url.preview.save">
           <i class="fa-solid fa-download" aria-hidden="true"></i>
         </button>
-        <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Формат</span></button>
+        <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Изменить</span></button>
         <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
     </section>
 
+    <div class="downloader-heading">
+      <h2 data-i18n="downloader.title">Загрузчик</h2>
+      <details class="profile-editor">
+        <summary><span data-i18n="quality.profile.default">Профиль</span> · <strong id="downloader-profile-name"></strong></summary>
+        <div class="profile-editor__fields">
+          <label class="downloader-profile"><span data-i18n="quality.profile.default">Профиль</span><select id="downloader-profile"></select></label>
+          <label class="downloader-profile"><span data-i18n="quality.quick.subtitles">Субтитры</span><select id="downloader-profile-subtitles"></select></label>
+        </div>
+      </details>
+    </div>
     <div class="url-entry-shell">
       <div class="url-input-wrapper url-input-wrapper--downloader">
         <div class="link-row">
@@ -262,11 +278,7 @@
           </div>
         </div>
 
-        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
-          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
-        </button>
-        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
-          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+        <div class="link-actions">
           <button id="open-batch-review" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></button>
         </div>
         </div>
@@ -284,12 +296,8 @@
             </div>
           </div>
 
-          <div class="quick-presets">
-            <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
-            <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
-            <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
-          </div>
-
+        </div>
+        <div class="preview-submit">
           <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
             <button id="select-folder" type="button" class="download-destination__change" aria-label="Изменить папку загрузки" data-i18n-aria="downloader.destination.change" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить папку загрузки" data-i18n-title="downloader.destination.change">
               <i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="downloader.destination.change">Изменить папку</span>
@@ -300,6 +308,12 @@
             </span>
 
           </div>
+        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
+          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
+        </button>
+        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
+          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+        </div>
         </div>
 
         <label class="url-drop-zone" for="url">
@@ -310,6 +324,112 @@
       </div>
       <div id="url-inline-error" class="url-inline-error hidden" role="status" aria-live="polite"></div>
     </div>
+
+    <section id="batch-review-panel" class="batch-review-panel" hidden aria-labelledby="batch-review-title">
+        <div class="batch-review-panel__header">
+      <div class="batch-review-panel__heading">
+        <p class="batch-review-panel__eyebrow" data-ui="batch-review-eyebrow"></p>
+        <h2 id="batch-review-title" data-ui="batch-review-title"></h2>
+        <p class="batch-review-panel__hint" data-i18n="batchReview.hint">Проверьте ссылки и выберите элементы для загрузки.</p>
+      </div>
+      <button type="button" class="batch-review-panel__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="batch-review-panel__body">
+      <details class="batch-review-panel__source" data-ui="batch-review-input-wrap">
+        <summary><span data-i18n="batchReview.inputLabel">Ссылки</span></summary>
+        <label class="batch-review-panel__input">
+          <textarea data-i18n-aria="batchReview.inputLabel" aria-label="Ссылки" data-ui="batch-review-input" rows="3" data-i18n-placeholder="batchReview.inputPlaceholder" placeholder="Вставьте по одной или несколько ссылок"></textarea>
+        </label>
+        <p class="batch-review-panel__source-hint" data-i18n="batchReview.inputHint">Вставляйте ссылки по одной или списком — результаты обновятся автоматически.</p>
+      </details>
+
+      <section class="batch-review-panel__results">
+        <div class="batch-review-panel__summary" aria-live="polite">
+          <span class="batch-review-chip batch-review-chip--selected">
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
+            <span data-ui="batch-review-count"></span>
+          </span>
+          <span class="batch-review-chip batch-review-chip--issues">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span data-ui="batch-review-issues"></span>
+          </span>
+          <label class="batch-review-item__field">
+            <span data-i18n="batchReview.editor.shared">Общий профиль</span>
+            <select data-ui="batch-review-quality">
+              <option value="720p">MP4 · 720p</option>
+              <option value="1080p">MP4 · 1080p</option>
+              <option value="1440p">MP4 · 1440p</option>
+              <option value="2160p">MP4 · 2160p</option>
+              <option value="best" data-i18n="preset.best">Лучшее качество</option>
+              <option value="audio" data-i18n="preset.audio">Только аудио</option>
+              <option value="mp3">MP3</option>
+            </select>
+          </label>
+          <label class="batch-review-item__field">
+            <span data-i18n="batchReview.editor.subtitles">Субтитры</span>
+            <select data-ui="batch-review-subtitles">
+              <option value="" data-i18n="quality.quick.subtitlesOff">Выкл.</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <p class="batch-review-panel__notice">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <span data-i18n="batchReview.subtitleNotice">Общий профиль применяется ко всем элементам. Формат и субтитры можно настроить отдельно для каждой ссылки.</span>
+          </p>
+        </div>
+
+        <div class="batch-review-panel__toolbar">
+          <label class="batch-review-panel__search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" data-ui="batch-review-search" data-i18n-placeholder="batchReview.search" placeholder="Поиск по названию или URL" />
+          </label>
+          <div class="batch-review-panel__filters" role="group" aria-label="Фильтр ссылок" data-i18n-aria="batchReview.filtersAria">
+            <button type="button" class="batch-review-panel__filter is-active" data-action="batch-review-filter" data-filter="all" aria-pressed="true" data-i18n="batchReview.filter.all">Все</button>
+            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="available" aria-pressed="false" data-i18n="batchReview.filter.available">Доступные</button>
+            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="problems" aria-pressed="false" data-i18n="batchReview.filter.problems">С проблемами</button>
+          </div>
+        </div>
+
+        <div class="batch-review-panel__selection">
+          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-select-all">
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
+            <span data-i18n="batchReview.selectAll">Выбрать всё</span>
+          </button>
+          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-clear">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            <span data-i18n="batchReview.clear">Снять выбор</span>
+          </button>
+        </div>
+
+        <div class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
+
+        <div class="batch-review-panel__pagination" data-ui="batch-review-pagination" hidden>
+          <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
+          <span data-ui="batch-review-page"></span>
+          <button type="button" class="btn btn-secondary" data-action="batch-review-next" data-i18n="batchReview.next">Далее</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="batch-review-panel__footer">
+      <span data-ui="batch-review-limit" data-i18n="batchReview.limit">В очереди может ожидать до 200 задач.</span>
+      <div>
+        <button type="button" class="btn btn-secondary batch-review-panel__cancel" data-action="batch-review-cancel" data-i18n="modal.confirm.cancel">Отмена</button>
+        <button type="button" class="btn btn-secondary" data-action="batch-review-enqueue">
+          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+          <span data-ui="batch-review-enqueue-label" data-i18n="batchReview.enqueue">Добавить выбранное в очередь</span>
+        </button>
+        <button type="button" class="btn btn-primary" data-action="batch-review-download">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          <span data-ui="batch-review-download-label" data-i18n="batchReview.download">Скачать выбранное</span>
+        </button>
+      </div>
+    </div>
+</section>
 
   </div>
 </header>
@@ -736,108 +856,6 @@
         </div>
       </div>
     </div>
-  </div>
-</div>
-
-  <div
-  id="batch-review-modal"
-  class="modal-overlay batch-review-modal"
-  role="dialog"
-  aria-modal="true"
-  aria-hidden="true"
-  aria-labelledby="batch-review-title"
->
-  <div class="modal-content batch-review-modal__dialog">
-    <header class="batch-review-modal__header">
-      <div class="batch-review-modal__heading">
-        <p class="batch-review-modal__eyebrow" data-ui="batch-review-eyebrow"></p>
-        <h2 id="batch-review-title" data-ui="batch-review-title"></h2>
-        <p class="batch-review-modal__hint" data-i18n="batchReview.hint">Проверьте ссылки и выберите элементы для загрузки.</p>
-      </div>
-      <button type="button" class="batch-review-modal__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-    </header>
-
-    <div class="batch-review-modal__body">
-      <aside class="batch-review-modal__source" data-ui="batch-review-input-wrap">
-        <label class="batch-review-modal__input">
-          <span class="batch-review-modal__field-label">
-            <i class="fa-solid fa-link" aria-hidden="true"></i>
-            <span data-i18n="batchReview.inputLabel">Ссылки</span>
-          </span>
-          <textarea data-ui="batch-review-input" rows="8" data-i18n-placeholder="batchReview.inputPlaceholder" placeholder="Вставьте по одной или несколько ссылок"></textarea>
-        </label>
-        <p class="batch-review-modal__source-hint" data-i18n="batchReview.inputHint">Вставляйте ссылки по одной или списком — результаты обновятся автоматически.</p>
-      </aside>
-
-      <section class="batch-review-modal__results">
-        <div class="batch-review-modal__summary" aria-live="polite">
-          <span class="batch-review-chip batch-review-chip--selected">
-            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
-            <span data-ui="batch-review-count"></span>
-          </span>
-          <span class="batch-review-chip batch-review-chip--issues">
-            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <span data-ui="batch-review-issues"></span>
-          </span>
-          <span class="batch-review-chip batch-review-chip--quality">
-            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
-            <span data-ui="batch-review-quality"></span>
-          </span>
-          <p class="batch-review-modal__notice">
-            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            <span data-i18n="batchReview.subtitleNotice">Общий профиль применяется ко всем элементам. Формат и субтитры можно настроить отдельно для каждой ссылки.</span>
-          </p>
-        </div>
-
-        <div class="batch-review-modal__toolbar">
-          <label class="batch-review-modal__search">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" data-ui="batch-review-search" data-i18n-placeholder="batchReview.search" placeholder="Поиск по названию или URL" />
-          </label>
-          <div class="batch-review-modal__filters" role="group" aria-label="Фильтр ссылок" data-i18n-aria="batchReview.filtersAria">
-            <button type="button" class="batch-review-modal__filter is-active" data-action="batch-review-filter" data-filter="all" aria-pressed="true" data-i18n="batchReview.filter.all">Все</button>
-            <button type="button" class="batch-review-modal__filter" data-action="batch-review-filter" data-filter="available" aria-pressed="false" data-i18n="batchReview.filter.available">Доступные</button>
-            <button type="button" class="batch-review-modal__filter" data-action="batch-review-filter" data-filter="problems" aria-pressed="false" data-i18n="batchReview.filter.problems">С проблемами</button>
-          </div>
-        </div>
-
-        <div class="batch-review-modal__selection">
-          <button type="button" class="batch-review-modal__selection-action" data-action="batch-review-select-all">
-            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
-            <span data-i18n="batchReview.selectAll">Выбрать всё</span>
-          </button>
-          <button type="button" class="batch-review-modal__selection-action" data-action="batch-review-clear">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            <span data-i18n="batchReview.clear">Снять выбор</span>
-          </button>
-        </div>
-
-        <div class="batch-review-modal__list" data-ui="batch-review-list" role="list"></div>
-
-        <div class="batch-review-modal__pagination" data-ui="batch-review-pagination" hidden>
-          <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
-          <span data-ui="batch-review-page"></span>
-          <button type="button" class="btn btn-secondary" data-action="batch-review-next" data-i18n="batchReview.next">Далее</button>
-        </div>
-      </section>
-    </div>
-
-    <footer class="batch-review-modal__footer">
-      <span data-ui="batch-review-limit" data-i18n="batchReview.limit">В очереди может ожидать до 200 задач.</span>
-      <div>
-        <button type="button" class="btn btn-secondary batch-review-modal__cancel" data-action="batch-review-cancel" data-i18n="modal.confirm.cancel">Отмена</button>
-        <button type="button" class="btn btn-secondary" data-action="batch-review-enqueue">
-          <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-          <span data-ui="batch-review-enqueue-label" data-i18n="batchReview.enqueue">Добавить выбранное в очередь</span>
-        </button>
-        <button type="button" class="btn btn-primary" data-action="batch-review-download">
-          <i class="fa-solid fa-download" aria-hidden="true"></i>
-          <span data-ui="batch-review-download-label" data-i18n="batchReview.download">Скачать выбранное</span>
-        </button>
-      </div>
-    </footer>
   </div>
 </div>
 
@@ -2167,60 +2185,16 @@
                           Выбор качества загрузки
                         </h4>
                         <div class="quality-profile-shell">
-                          <div
-                            class="quality-profile-segment"
-                            id="quality-profile-segment"
-                            role="radiogroup"
-                            aria-label="Профиль качества загрузки"
-                            data-i18n-aria="settings.downloader.profile.segment.aria"
-                          >
-                            <button
-                              type="button"
-                              id="quality-profile-segment-remember"
-                              class="quality-profile-segment__btn"
-                              data-value="remember"
-                              role="radio"
-                              aria-checked="true"
-                              tabindex="0"
-                              data-i18n="settings.downloader.profile.segment.remember"
-                            >
-                              Последний
-                            </button>
-                            <button
-                              type="button"
-                              id="quality-profile-segment-audio"
-                              class="quality-profile-segment__btn"
-                              data-value="audio"
-                              role="radio"
-                              aria-checked="false"
-                              tabindex="-1"
-                              data-i18n="settings.downloader.profile.segment.audio"
-                            >
-                              Аудио
-                            </button>
-                          </div>
-                          <section class="quality-profile-summary" id="quality-profile-summary" aria-live="polite">
-                            <span class="quality-profile-summary__icon" id="quality-profile-summary-icon" aria-hidden="true">
-                              <i class="fa-solid fa-rotate"></i>
-                            </span>
-                            <div class="quality-profile-summary__text">
-                              <strong
-                                class="quality-profile-summary__title"
-                                id="quality-profile-summary-title"
-                                data-i18n="settings.downloader.profile.summary.remember.title"
-                              >
-                                Последний выбор
-                              </strong>
-                              <small
-                                class="quality-profile-summary__hint"
-                                id="quality-profile-summary-hint"
-                                data-i18n="settings.downloader.profile.summary.remember.hint"
-                              >
-                                Повторяет прошлый тип потока.
-                              </small>
-                            </div>
-                          </section>
+                          <label>
+                            <span data-i18n="quality.profile.default">Профиль</span>
+                            <select id="quality-profile-select"></select>
+                          </label>
+                          <label>
+                            <span data-i18n="quality.quick.subtitles">Субтитры</span>
+                            <select id="quality-profile-subtitles"></select>
+                          </label>
                         </div>
+                        <small data-i18n="quality.profile.next">Применяется к новым ссылкам. Разовые изменения не меняют профиль.</small>
                       </div>
 
                                             <div class="settings-control-group settings-control-group--section">

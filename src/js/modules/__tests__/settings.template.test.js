@@ -5,7 +5,10 @@ import { settingsTranslations } from "../../i18n/translations/settings.js";
 
 describe("settings template structure", () => {
   test("keeps appearance controls in settings only and omits the free space indicator", () => {
-    const html = fs.readFileSync(path.resolve(process.cwd(), "src/index.html"), "utf8");
+    const html = fs.readFileSync(
+      path.resolve(process.cwd(), "src/index.html"),
+      "utf8",
+    );
     expect(html).not.toContain('id="download-free"');
     expect(html).not.toContain("quick-appearance");
     expect(html.match(/data-appearance\b/g)).toHaveLength(1);
@@ -275,7 +278,7 @@ describe("settings template structure", () => {
     expect(downloaderPaneHtml).not.toContain("settings-card--tools-compact");
     expect(downloaderPaneHtml).toContain('id="settings-show-tools-status"');
     expect(downloaderPaneHtml).toContain('id="settings-ytdlp-cookies-mode"');
-    expect(downloaderPaneHtml).toContain('id="quality-profile-segment"');
+    expect(downloaderPaneHtml).toContain('id="quality-profile-select"');
   });
 
   test("uses compact icon tabs with tooltip titles in the download quality modal", () => {

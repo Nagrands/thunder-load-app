@@ -288,6 +288,9 @@ const makeQueueUrlLabel = (url) => {
 };
 
 function getQueueReasonLabel(item) {
+  if (item?.errorCode === "OUTPUT_NOT_SAVED") {
+    return t("queue.reason.missingOutput");
+  }
   if (item?.errorCode === HISTORY_SAVE_ERROR_CODE) {
     return t("queue.reason.historySaveFailed");
   }
@@ -501,6 +504,19 @@ function detectSource(url) {
 }
 
 const resumableJobs = new Set();
+const savedCards = new Map();
+const SAVED_CARD_DURATION_MS = 10_000;
+
+function showSavedCard(job, filePath, title) {
+  const { jobId } = job;
+  const card = { ...job, title, filePath, status: JOB_STATUS.done };
+  savedCards.set(jobId, card);
+  setTimeout(() => {
+    if (savedCards.get(jobId) !== card) return;
+    savedCards.delete(jobId);
+    updateQueueDisplay();
+  }, SAVED_CARD_DURATION_MS);
+}
 
 function normalizeQueueItem(item) {
   const url = String(item?.url || "").trim();
@@ -1149,7 +1165,8 @@ function updateQueueDisplay() {
   const counts = getQueueCounts(state);
   const activeCount = counts.active;
   const pendingCount = counts.pending;
-  const totalVisible = activeCount + pendingCount + errorItems.length;
+  const totalVisible =
+    activeCount + pendingCount + errorItems.length + savedCards.size;
   const hasQueueItems = totalVisible > 0;
   const activeJobIds = new Set(
     activeItems.map((item) => item.jobId || item.id).filter(Boolean),
@@ -1309,6 +1326,7 @@ function updateQueueDisplay() {
       pausedLabel: item.status === "paused" ? t("queue.status.paused") : "",
       pendingLabel: t("queue.status.pending"),
       reasonLabel,
+      detailsLabel: t("queue.error.details"),
       errorMessage: interrupted
         ? ""
         : item.errorMessage || item.reason || reasonLabel,
@@ -1351,6 +1369,10 @@ function updateQueueDisplay() {
           item,
           group: "active",
         })),
+        saved: Array.from(savedCards.values(), (item) => ({
+          item,
+          group: "saved",
+        })),
         pending: pendingItems.map((item, pendingIndex) => ({
           item,
           group: "pending",
@@ -1361,23 +1383,26 @@ function updateQueueDisplay() {
           group: "error",
         })),
       };
-      const visibleGroups = ["active", "pending", "error"];
+      const visibleGroups = ["active", "saved", "pending", "error"];
       const visibleRows = visibleGroups.flatMap(
         (group) => groupedRows[group] || [],
       );
       const sectionLabels = {
         active: t("queue.section.active"),
+        saved: t("queue.section.saved"),
         pending: t("queue.section.next"),
         error: t("queue.section.attention"),
       };
       const sectionCounts = {
         active: activeItems.length,
+        saved: savedCards.size,
         pending: pendingItems.length,
         error: errorItems.length,
       };
       const rows = visibleRows.map((row, displayIndex) => {
         const id = getQueueItemIdentity(row.item);
-        const progressData = getQueueProgressRenderData(row.item);
+        const progressData =
+          row.group === "active" ? getQueueProgressRenderData(row.item) : {};
         return {
           id,
           markup: rowMarkup(
@@ -1427,7 +1452,6 @@ function updateQueueDisplay() {
   updateDownloaderTabLabel();
 }
 
-let lastChosenQualityLabel = null;
 let progressResetTimer = null;
 let queueDragState = null;
 
@@ -1532,14 +1556,6 @@ function resetDownloadUiState(options = {}) {
   syncDownloadState();
   syncDownloadPoolToast();
 }
-
-const QUALITY_LAST_KEY = "downloadLastQuality";
-
-const persistLastQuality = (quality) => {
-  try {
-    if (quality) window.localStorage.setItem(QUALITY_LAST_KEY, quality);
-  } catch {}
-};
 
 const clearUrlInputAfterSubmit = () => {
   resetBatchReview("submitted");
@@ -1759,6 +1775,10 @@ const downloadVideo = async (url, quality, options = {}) => {
       return { cancelled: true };
     }
 
+    if (typeof filePath !== "string" || !filePath.trim()) {
+      throw new Error("ERR_OUTPUT_NOT_SAVED");
+    }
+
     console.log("Файл загружен:", {
       fileName,
       filePath,
@@ -1825,10 +1845,24 @@ const downloadVideo = async (url, quality, options = {}) => {
       );
     }
 
-    window.localStorage.setItem("lastDownloadedFile", filePath);
-    openLastVideoButton.disabled = false;
+    try {
+      window.localStorage.setItem("lastDownloadedFile", filePath);
+      if (openLastVideoButton) openLastVideoButton.disabled = false;
+    } catch (error) {
+      console.warn("Failed to remember the last saved file:", error);
+    }
     return { ok: true, filePath, historyRecorded };
   } catch (error) {
+    if (error.message?.includes("ERR_OUTPUT_NOT_SAVED")) {
+      const message = t("queue.reason.missingOutput");
+      showToast(message, "error");
+      return {
+        error: true,
+        message,
+        errorCode: "OUTPUT_NOT_SAVED",
+        retryable: true,
+      };
+    }
     if (error.message === "Download cancelled") {
       showToast(t("download.cancelled"), "warning");
       return { cancelled: true };
@@ -1997,6 +2031,14 @@ const initiateDownload = async (url, quality, options = {}) => {
         }),
       );
     } else {
+      if (
+        activeEntry &&
+        result?.ok &&
+        result.historyRecorded &&
+        result.filePath
+      ) {
+        showSavedCard(activeEntry, result.filePath, resolvedTitle);
+      }
       getQueueController().finish(jobId, {
         status: result?.cancelled ? JOB_STATUS.cancelled : JOB_STATUS.done,
       });
@@ -2060,6 +2102,7 @@ async function submitBatchUrls(
   context = {},
   itemProfiles = [],
 ) {
+  const inputAtSubmit = urlInput?.value;
   const validUrls = (Array.isArray(urls) ? urls : [])
     .map(normalizeUrl)
     .filter((url) => isValidUrl(url) && isSupportedUrl(url));
@@ -2067,8 +2110,12 @@ async function submitBatchUrls(
     showToast(t("download.url.invalid"), "warning");
     return null;
   }
-  const selection = await resolveDownloaderSelection(validUrls[0]);
-  const payload = selection?.mediaPayload;
+  const resolved =
+    itemProfiles?.length === validUrls.length &&
+    itemProfiles.every((item) => item.mediaPayload);
+  const payload = resolved
+    ? itemProfiles[0].mediaPayload
+    : (await resolveDownloaderSelection(validUrls[0]))?.mediaPayload;
   if (!payload) {
     showToast(t("quality.quick.batchMediaRequired"), "warning");
     return null;
@@ -2081,9 +2128,6 @@ async function submitBatchUrls(
       item,
     ]),
   );
-  lastChosenQualityLabel =
-    typeof payload === "string" ? payload : payload.label || null;
-  persistLastQuality(lastChosenQualityLabel);
   const maxActive =
     Number(state.maxParallelDownloads) || PARALLEL_DOWNLOAD_LIMIT;
   const controller = getQueueController();
@@ -2152,7 +2196,11 @@ async function submitBatchUrls(
       }
     }
   }
-  if (!options.enqueueOnly && addedJobs.length > 0) {
+  if (
+    !options.enqueueOnly &&
+    !controller.getSnapshot().paused &&
+    addedJobs.length > 0
+  ) {
     const availableSlots = Math.max(
       0,
       maxActive - getActiveDownloadJobs(state).length,
@@ -2187,13 +2235,14 @@ async function submitBatchUrls(
       "info",
     );
   }
-  clearUrlInputAfterSubmit();
+  if (result.added > 0 && urlInput?.value === inputAtSubmit)
+    clearUrlInputAfterSubmit();
   return result;
 }
 
 const handleDownloadButtonClick = async (options = {}) => {
   const reviewed = getBatchReviewDraft();
-  if (reviewed?.confirmed && reviewed.urls.length > 1) {
+  if (reviewed?.confirmed && reviewed.urls.length > 0) {
     await submitBatchUrls(
       reviewed.urls,
       {
@@ -2208,7 +2257,6 @@ const handleDownloadButtonClick = async (options = {}) => {
   const raw = urlInput.value.trim();
   const maxActive =
     Number(state.maxParallelDownloads) || PARALLEL_DOWNLOAD_LIMIT;
-  const isPoolFull = getActiveDownloadJobs(state).length >= maxActive;
 
   // Извлекаем URL из произвольного текста
   const validUrls = extractUrls(raw).filter(
@@ -2219,6 +2267,7 @@ const handleDownloadButtonClick = async (options = {}) => {
     return;
   }
   const downloadedMap = await getDownloadedUrlMap();
+  if (urlInput.value.trim() !== raw) return;
 
   const resolveSelectionForUrl = async (url) => {
     const selection = await resolveDownloaderSelection(url);
@@ -2238,7 +2287,7 @@ const handleDownloadButtonClick = async (options = {}) => {
   // Один URL
   const url = validUrls[0];
   const selection = await resolveSelectionForUrl(url);
-  if (!selection) return;
+  if (!selection || urlInput.value.trim() !== raw) return;
   const payloads = [
     selection.mediaPayload,
     ...(selection.subtitlePayloads || []),
@@ -2252,10 +2301,12 @@ const handleDownloadButtonClick = async (options = {}) => {
   }
   const payload = availablePayloads[0];
   const companionPayloads = availablePayloads.slice(1);
-  lastChosenQualityLabel =
-    typeof payload === "string" ? payload : payload.label || null;
-  persistLastQuality(lastChosenQualityLabel);
-  if (isPoolFull || options.enqueueOnly) {
+  const isPoolFull = getActiveDownloadJobs(state).length >= maxActive;
+  if (
+    isPoolFull ||
+    options.enqueueOnly ||
+    getQueueController().getSnapshot().paused
+  ) {
     const result = availablePayloads.reduce(
       (summary, quality) => {
         const next = enqueueMany([url], quality, { ...options, downloadedMap });
@@ -2277,9 +2328,13 @@ const handleDownloadButtonClick = async (options = {}) => {
       t("queue.summary.toast", { summary: summarizeEnqueueResult(result) }),
       "info",
     );
-    clearUrlInputAfterSubmit();
+    if (result.added > 0) clearUrlInputAfterSubmit();
   } else {
-    initiateDownload(url, payload, { fromQueue: false });
+    if (getCurrentDownloadSignatures().has(getQueueSignature(url, payload))) {
+      showToast(t("download.url.active"), "warning");
+      return;
+    }
+    void initiateDownload(url, payload, { fromQueue: false });
     companionPayloads.forEach((quality) => {
       enqueueMany([url], quality, { ...options, downloadedMap });
     });
@@ -2514,6 +2569,13 @@ function initDownloadButton() {
       const actionButton = e.target.closest("[data-queue-action]");
       const action = actionButton?.dataset.queueAction;
       const actionJobId = String(actionButton?.dataset.jobId || "").trim();
+      if (action === "open-saved" || action === "reveal-saved") {
+        const card = savedCards.get(actionJobId);
+        if (!card) return;
+        if (action === "open-saved") void openCompletedDownload(card);
+        else void revealCompletedDownload(card);
+        return;
+      }
       if (action === "menu") {
         const index = findPendingQueueIndex(actionJobId);
         const total = getPendingDownloadJobs(state).length;

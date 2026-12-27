@@ -39,6 +39,20 @@ function createPendingCardMarkup(item) {
   </li>`;
 }
 
+function createSavedCardMarkup(item) {
+  return `<li class="queue-card queue-item queue-card--saved" role="listitem" data-job-id="${escapeHtml(item.id)}">
+    <i data-lucide="circle-check" aria-hidden="true"></i>
+    <div class="queue-card__content">
+      <strong class="queue-card__title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</strong>
+      <div class="queue-card__meta"><span>${escapeHtml(item.source)}</span><span class="queue-quality-chip">${escapeHtml(item.kindQuality)}</span></div>
+    </div>
+    <div class="queue-card__actions">
+      ${actionButton("open-saved", "file", item.openLabel, { id: item.id })}
+      ${actionButton("reveal-saved", "folder-open", item.revealLabel, { id: item.id })}
+    </div>
+  </li>`;
+}
+
 function createErrorCardMarkup(item) {
   const secondary = item.secondaryAction
     ? `<button type="button" class="queue-card__text-action" data-queue-action="${item.secondaryAction.id}" data-job-id="${escapeHtml(item.id)}">${escapeHtml(item.secondaryAction.label)}</button>`
@@ -51,12 +65,15 @@ function createErrorCardMarkup(item) {
     : "";
   return `<li class="queue-card queue-item queue-card--error" role="listitem" data-job-id="${escapeHtml(item.id)}">
     <span class="queue-card__error-icon" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
-    <div class="queue-card__content"><strong class="queue-card__title">${escapeHtml(item.reasonLabel)}</strong><p class="queue-card__error-detail">${escapeHtml(item.errorMessage)}</p><div class="queue-card__meta"><span>${escapeHtml(item.title)}</span><span class="queue-quality-chip">${escapeHtml(item.kindQuality)}</span>${item.retryDelay ? `<span>${escapeHtml(item.retryDelay)}</span>` : ""}</div></div>
+    <div class="queue-card__content"><strong class="queue-card__title">${escapeHtml(item.reasonLabel)}</strong><div class="queue-card__meta"><span>${escapeHtml(item.title)}</span><span class="queue-quality-chip">${escapeHtml(item.kindQuality)}</span>${item.retryDelay ? `<span>${escapeHtml(item.retryDelay)}</span>` : ""}</div>
+      <details class="queue-card__error-detail"><summary>${escapeHtml(item.detailsLabel)}</summary><p>${escapeHtml(item.errorMessage || item.reasonLabel)}</p></details>
+    </div>
     <div class="queue-card__error-actions queue-item-actions">${recovery}${secondary}${retry}${actionButton("remove-error", "x", item.removeLabel, { id: item.id })}</div>
   </li>`;
 }
 
 function createQueueCardMarkup(item) {
+  if (item.group === "saved") return createSavedCardMarkup(item);
   if (item.group === "active") return createActiveCardMarkup(item);
   if (item.group === "error") return createErrorCardMarkup(item);
   return createPendingCardMarkup(item);

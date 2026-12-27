@@ -45,23 +45,19 @@ export const settingsTranslations = {
     "settings.downloader.sidebarHistory.six": "6 последних записей",
     "settings.downloader.profile.open": "При открытии",
     "settings.downloader.profile.title": "Выбор качества загрузки",
-    "settings.downloader.profile.default": "по умолчанию",
-    "settings.downloader.profile.segment.aria":
-      "Выбор профиля качества загрузки",
-    "settings.downloader.profile.segment.remember": "Последний",
-    "settings.downloader.profile.segment.audio": "Аудио",
-    "settings.downloader.profile.summary.remember.title": "Последний выбор",
-    "settings.downloader.profile.summary.remember.hint":
-      "Повторяет прошлый тип потока.",
+    "quality.profile.default": "Профиль",
+    "quality.profile.extract":
+      "Отдельной аудиодорожки нет. Звук будет извлечён в MP3.",
+    "quality.profile.silent": "У этого видео нет звука.",
+    "quality.profile.ru": "Русские",
+    "quality.profile.en": "Английские",
+    "quality.profile.best": "Лучшее качество",
+    "quality.profile.replaced": "{requested}p недоступно. Выбрано {actual}p.",
+    "quality.profile.noSubtitle": "Субтитры {lang} недоступны.",
+    "quality.profile.next":
+      "Настройки будут действовать для новых ссылок. Разовые изменения не меняют профиль.",
+    "quality.profile.failed": "Не удалось сохранить профиль.",
     "settings.downloader.profile.summary.audio.title": "Только аудио",
-    "settings.downloader.profile.summary.audio.hint":
-      "Сразу показывает звуковые форматы.",
-    "settings.downloader.profile.remember.title": "Последний выбор",
-    "settings.downloader.profile.remember.desc":
-      "Откроет тот же тип потока, что и в прошлый раз.",
-    "settings.downloader.profile.audio.title": "Аудио",
-    "settings.downloader.profile.audio.desc":
-      "Открывает только звуковые дорожки без видео.",
     "settings.downloader.parallel.title": "Одновременные загрузки",
     "settings.downloader.parallel.hint":
       "2 быстрее, но выше нагрузка на систему.",
@@ -357,23 +353,19 @@ export const settingsTranslations = {
     "settings.downloader.sidebarHistory.six": "6 recent entries",
     "settings.downloader.profile.open": "On open",
     "settings.downloader.profile.title": "Download quality selection",
-    "settings.downloader.profile.default": "default",
-    "settings.downloader.profile.segment.aria":
-      "Select download quality profile",
-    "settings.downloader.profile.segment.remember": "Last",
-    "settings.downloader.profile.segment.audio": "Audio",
-    "settings.downloader.profile.summary.remember.title": "Last choice",
-    "settings.downloader.profile.summary.remember.hint":
-      "Reuses the previous stream type.",
+    "quality.profile.default": "Profile",
+    "quality.profile.extract":
+      "No separate audio track. Audio will be extracted as MP3.",
+    "quality.profile.silent": "This video has no audio.",
+    "quality.profile.ru": "Russian",
+    "quality.profile.en": "English",
+    "quality.profile.best": "Best quality",
+    "quality.profile.replaced": "{requested}p unavailable. Selected {actual}p.",
+    "quality.profile.noSubtitle": "{lang} subtitles are unavailable.",
+    "quality.profile.next":
+      "Applies to new links. One-time changes do not affect your profile.",
+    "quality.profile.failed": "Could not save your profile.",
     "settings.downloader.profile.summary.audio.title": "Audio only",
-    "settings.downloader.profile.summary.audio.hint":
-      "Opens audio formats immediately.",
-    "settings.downloader.profile.remember.title": "Last choice",
-    "settings.downloader.profile.remember.desc":
-      "Opens the same stream type as last time.",
-    "settings.downloader.profile.audio.title": "Audio",
-    "settings.downloader.profile.audio.desc":
-      "Opens audio-only streams without video.",
     "settings.downloader.parallel.title": "Parallel downloads",
     "settings.downloader.parallel.hint":
       "2 is faster, but uses more system resources.",

@@ -10,9 +10,10 @@ import {
 } from "./settingsStore.js";
 import { getLanguage, setLanguagePreview } from "./i18n.js";
 import {
-  QUALITY_PROFILE_DEFAULT,
-  QUALITY_PROFILE_KEY,
-} from "./features/settings/defaults.js";
+  PROFILE_VALUES,
+  readQualityProfile,
+  saveProfile,
+} from "./downloadProfile.js";
 import { cancelVideoInfoRequest, getVideoInfo } from "./videoInfoBroker.js";
 import { buildWebCompactQualityOptions } from "./downloadQualityOptions.js";
 
@@ -36,7 +37,7 @@ const THEME_SETTINGS = new Set([
 ]);
 const LANGUAGE_SETTINGS = new Set(["ru", "en"]);
 const FONT_SIZE_SETTINGS = new Set(["14", "16", "18", "20"]);
-const QUALITY_PROFILE_SETTINGS = new Set(["remember", "best", "audio"]);
+const QUALITY_PROFILE_SETTINGS = new Set(PROFILE_VALUES);
 const SIDEBAR_HISTORY_COUNTS = new Set(["0", "3", "6"]);
 const SIDEBAR_HISTORY_KEY = "appSidebarHistoryCount";
 const SETTINGS_KEYS = new Set([
@@ -49,10 +50,6 @@ const SETTINGS_KEYS = new Set([
   "language",
   "sidebarHistoryCount",
 ]);
-
-function normalizeQualityProfile(value) {
-  return QUALITY_PROFILE_SETTINGS.has(value) ? value : QUALITY_PROFILE_DEFAULT;
-}
 
 function validateWebControlSettingsPatch(payload) {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
@@ -120,9 +117,7 @@ async function getWebControlSettings() {
   return {
     downloadPath: downloadPath || "",
     parallelLimit: Number(parallelLimit) || 1,
-    qualityProfile: normalizeQualityProfile(
-      localStorage.getItem(QUALITY_PROFILE_KEY),
-    ),
+    qualityProfile: readQualityProfile(),
     openOnCopyUrl: Boolean(openOnCopyUrl),
     openOnDownloadComplete: Boolean(openOnDownloadComplete),
     disableCompleteModal: Boolean(disableCompleteModal),
@@ -188,7 +183,7 @@ async function setWebControlSettings(payload = {}) {
         }),
       );
     } else if (key === "qualityProfile") {
-      localStorage.setItem(QUALITY_PROFILE_KEY, value);
+      saveProfile(value);
     } else if (key === "sidebarHistoryCount") {
       localStorage.setItem(SIDEBAR_HISTORY_KEY, String(value));
       window.dispatchEvent(

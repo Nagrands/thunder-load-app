@@ -44,6 +44,12 @@
           <div class="settings-cookies-select downloader-quality-select" data-quality-select="subtitle"><button type="button" class="settings-cookies-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span data-quality-label></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><select class="settings-cookies-native-select" id="downloader-subtitle-quality" disabled tabindex="-1" aria-hidden="true"></select><div class="settings-cookies-select__menu hidden" role="listbox"></div></div>
         </div>
 
+          <div class="quick-presets">
+            <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
+            <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
+            <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
+          </div>
+
         <div class="downloader-selection-card__footer">
           <button id="downloader-advanced-formats" type="button" class="downloader-advanced-formats" data-i18n="quality.quick.advanced" disabled>Расширенные форматы…</button>
 
@@ -54,11 +60,21 @@
         <button class="preview-save hidden" type="button" data-bs-toggle="tooltip" data-bs-placement="top" title="Скачать превью (изображение)" aria-label="Скачать превью (изображение)" data-i18n-title="input.url.preview.save" data-i18n-aria="input.url.preview.save">
           <i class="fa-solid fa-download" aria-hidden="true"></i>
         </button>
-        <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Формат</span></button>
+        <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Изменить</span></button>
         <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
     </section>
 
+    <div class="downloader-heading">
+      <h2 data-i18n="downloader.title">Загрузчик</h2>
+      <details class="profile-editor">
+        <summary><span data-i18n="quality.profile.default">Профиль</span> · <strong id="downloader-profile-name"></strong></summary>
+        <div class="profile-editor__fields">
+          <label class="downloader-profile"><span data-i18n="quality.profile.default">Профиль</span><select id="downloader-profile"></select></label>
+          <label class="downloader-profile"><span data-i18n="quality.quick.subtitles">Субтитры</span><select id="downloader-profile-subtitles"></select></label>
+        </div>
+      </details>
+    </div>
     <div class="url-entry-shell">
       <div class="url-input-wrapper url-input-wrapper--downloader">
         <div class="link-row">
@@ -83,11 +99,7 @@
           </div>
         </div>
 
-        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
-          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
-        </button>
-        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
-          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+        <div class="link-actions">
           <button id="open-batch-review" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></button>
         </div>
         </div>
@@ -105,12 +117,8 @@
             </div>
           </div>
 
-          <div class="quick-presets">
-            <button type="button" data-preset="mp4" disabled>MP4 1080p</button>
-            <button type="button" data-preset="audio" data-i18n="preset.audio" disabled>Только аудио</button>
-            <button type="button" data-preset="best" data-i18n="preset.best" disabled>Лучшее качество</button>
-          </div>
-
+        </div>
+        <div class="preview-submit">
           <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
             <button id="select-folder" type="button" class="download-destination__change" aria-label="Изменить папку загрузки" data-i18n-aria="downloader.destination.change" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить папку загрузки" data-i18n-title="downloader.destination.change">
               <i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="downloader.destination.change">Изменить папку</span>
@@ -121,6 +129,12 @@
             </span>
 
           </div>
+        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
+          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
+        </button>
+        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
+          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
+        </div>
         </div>
 
         <label class="url-drop-zone" for="url">
@@ -132,6 +146,7 @@
       <div id="url-inline-error" class="url-inline-error hidden" role="status" aria-live="polite"></div>
     </div>
 
+    {% include "partials/main-view/batch-review.njk" %}
   </div>
 </header>
 

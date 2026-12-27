@@ -5202,6 +5202,66 @@ describe("downloadManager queue completion semantics", () => {
     buildDom();
   });
 
+  it("keeps each saved card actionable for ten seconds without removing history or failures", async () => {
+    jest.useFakeTimers();
+    try {
+      await jest.isolateModulesAsync(async () => {
+        mockDependencies(true);
+        window.electron = {
+          invoke: jest.fn(async (channel, url) => {
+            if (channel !== "download-video") return { success: true };
+            if (url.endsWith("/missing")) return { success: true };
+            return {
+              filePath: "/tmp/" + url.split("/").pop() + ".mp4",
+              sourceUrl: url,
+            };
+          }),
+          ipcRenderer: { invoke: jest.fn() },
+          on: jest.fn(),
+        };
+        const {
+          initiateDownload,
+          initDownloadButton,
+        } = require("../downloadManager");
+        const { addNewEntryToHistory } = require("../history");
+        initDownloadButton();
+        const cards = () => document.querySelectorAll(".queue-card--saved");
+        await initiateDownload("https://example.com/a", "Source");
+        jest.advanceTimersByTime(1000);
+        await initiateDownload("https://example.com/b", "Source");
+        await initiateDownload("https://example.com/missing", "Source");
+        jest.advanceTimersByTime(8000);
+        expect(cards()).toHaveLength(2);
+        cards()[0].querySelector('[data-queue-action="open-saved"]').click();
+        cards()[0].querySelector('[data-queue-action="reveal-saved"]').click();
+        expect(window.electron.invoke).toHaveBeenCalledWith(
+          "open-last-video",
+          "/tmp/a.mp4",
+        );
+        expect(window.electron.invoke).toHaveBeenCalledWith(
+          "open-download-folder",
+          "/tmp/a.mp4",
+        );
+        jest.advanceTimersByTime(1000);
+        expect(cards()).toHaveLength(1);
+        jest.advanceTimersByTime(1000);
+        expect(cards()).toHaveLength(0);
+        expect(addNewEntryToHistory).toHaveBeenCalledWith(
+          expect.objectContaining({ filePath: "/tmp/a.mp4" }),
+          expect.anything(),
+        );
+        expect(
+          document.querySelector(".queue-card--error details"),
+        ).toBeTruthy();
+        expect(
+          JSON.parse(localStorage.getItem("downloadFailedQueue"))[0].errorCode,
+        ).toBe("OUTPUT_NOT_SAVED");
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("removes a successful job immediately after History confirms the entry", async () => {
     await jest.isolateModulesAsync(async () => {
       mockDependencies(true);

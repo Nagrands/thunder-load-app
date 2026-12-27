@@ -24,11 +24,12 @@ import { showConfirmationDialog } from "../../modals.js";
 import { getLowEffects, setLowEffects } from "../../effectsMode.js";
 import { t } from "../../i18n.js";
 import { initCustomSelect } from "../../customSelect.js";
+import { DEFAULT_CONFIG } from "./defaults.js";
 import {
-  DEFAULT_CONFIG,
-  QUALITY_PROFILE_DEFAULT,
-  QUALITY_PROFILE_KEY,
-} from "./defaults.js";
+  readQualityProfile,
+  readProfileSubtitle,
+  saveProfile,
+} from "../../downloadProfile.js";
 import { getDefaultTab, setDefaultTab } from "./defaultTabStore.js";
 import {
   clearOpenSettingsHandlers,
@@ -704,16 +705,6 @@ async function collectCurrentConfig() {
     window.electron.invoke("shortcuts:get").catch(() => null),
   ]);
 
-  const qualityProfile = (() => {
-    try {
-      return (
-        localStorage.getItem(QUALITY_PROFILE_KEY) || QUALITY_PROFILE_DEFAULT
-      );
-    } catch {
-      return QUALITY_PROFILE_DEFAULT;
-    }
-  })();
-
   const showToolsStatus = (() => {
     try {
       return localStorage.getItem("downloaderToolsStatusHidden") !== "1";
@@ -743,7 +734,8 @@ async function collectCurrentConfig() {
       expandWindowOnDownloadComplete,
       openOnCopyUrl,
       disableCompleteModal,
-      downloadQualityProfile: qualityProfile,
+      downloadQualityProfile: readQualityProfile(),
+      downloadProfileSubtitle: readProfileSubtitle(),
       showToolsStatus,
     },
     appearance: {
@@ -789,9 +781,9 @@ async function applyConfig(config, options = {}) {
   setLowEffects(!!cfg.appearance.lowEffects);
 
   try {
-    localStorage.setItem(
-      QUALITY_PROFILE_KEY,
-      cfg.window.downloadQualityProfile || QUALITY_PROFILE_DEFAULT,
+    saveProfile(
+      cfg.window.downloadQualityProfile,
+      cfg.window.downloadProfileSubtitle || "",
     );
   } catch {}
 

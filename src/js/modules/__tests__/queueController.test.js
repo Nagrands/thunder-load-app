@@ -66,6 +66,22 @@ describe("queue controller", () => {
     expect(state.downloadJobs[0].title).not.toBe("mutated");
   });
 
+  test("retry all while paused does not start unrelated pending work", () => {
+    const startJob = jest.fn(() => new Promise(() => {}));
+    const { controller, state } = createController({ startJob });
+    controller.setPaused(true);
+    controller.enqueueMany(
+      ["https://example.com/a", "https://example.com/b"],
+      "Source",
+    );
+    state.downloadJobs[1].status = "failed";
+    expect(controller.retryAll()).toBe(1);
+    expect(controller.pump("manual")).toBe(0);
+    expect(startJob).toHaveBeenCalledTimes(1);
+    expect(startJob.mock.calls[0][0].url).toBe("https://example.com/b");
+    expect(controller.getSnapshot().paused).toBe(true);
+  });
+
   test("drops stale metadata responses", async () => {
     let resolveMetadata;
     const metadataPromise = new Promise((resolve) => {

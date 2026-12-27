@@ -20,7 +20,12 @@ describe("main view header template", () => {
     expect(rowStart).toBeGreaterThan(inputStart);
     expect(dropZoneStart).toBeGreaterThan(rowStart);
     const presetsStart = template.indexOf('class="quick-presets"');
-    expect(presetsStart).toBeGreaterThan(rowStart);
+    expect(presetsStart).toBeGreaterThan(
+      template.indexOf('id="pulse-options"'),
+    );
+    expect(presetsStart).toBeLessThan(urlShellStart);
+    expect(template).toContain('id="downloader-profile"');
+    expect(template).toContain('id="downloader-profile-subtitles"');
     expect(destinationStart).toBeGreaterThan(presetsStart);
     expect(cardStart).toBeGreaterThan(-1);
     expect(cardStart).toBeLessThan(urlShellStart);
@@ -46,7 +51,7 @@ describe("main view header template", () => {
     expect(template).toContain('id="downloader-subtitle-quality"');
     expect(template).toContain('id="downloader-advanced-formats"');
     expect(template.indexOf('id="download-button"')).toBeLessThan(
-      template.indexOf('class="link-actions"'),
+      template.indexOf('id="enqueue-button"'),
     );
     expect(template).not.toContain('popovertarget="quick-appearance"');
     expect(template).toContain('id="enqueue-button"');
@@ -92,10 +97,6 @@ describe("main view header template", () => {
     expect(queueTemplate).not.toContain('id="open-folder"');
     expect(template).not.toContain('id="downloads-open-folder"');
 
-    const mainViewTemplate = fs.readFileSync(
-      path.resolve(process.cwd(), "templates/partials/main-view.njk"),
-      "utf8",
-    );
     const batchTemplate = fs.readFileSync(
       path.resolve(
         process.cwd(),
@@ -103,8 +104,8 @@ describe("main view header template", () => {
       ),
       "utf8",
     );
-    expect(mainViewTemplate).toContain("partials/main-view/batch-review.njk");
-    expect(batchTemplate).toContain('id="batch-review-modal"');
+    expect(template).toContain("partials/main-view/batch-review.njk");
+    expect(batchTemplate).toContain('id="batch-review-panel"');
     expect(batchTemplate).toContain('data-action="batch-review-download"');
   });
 });

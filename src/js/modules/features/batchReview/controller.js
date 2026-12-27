@@ -1,22 +1,13 @@
 import { t } from "../../i18n.js";
-import {
-  closeRegisteredModal,
-  openRegisteredModal,
-  registerModal,
-} from "../../modalManager.js";
-import {
-  acquireBodyScrollLock,
-  releaseBodyScrollLock,
-} from "../../scrollLockManager.js";
 import { isSupportedUrl, isValidUrl } from "../../validation.js";
 import {
-  buildCompactPayload,
-  buildCompactQualityOptions,
-  buildQualityIntent,
-  buildSubtitleQualityOptions,
-} from "../../downloadQualityOptions.js";
-import { getCurrentDownloaderSelection } from "../../downloaderSelectionCard.js";
-import { getVideoInfo } from "../../videoInfoBroker.js";
+  initialProfile,
+  commonMedia,
+  sharedSubtitles,
+  createEditor,
+  resolveItem,
+} from "./profile.js";
+import { getVideoInfo, getVideoPreview } from "../../videoInfoBroker.js";
 import { createBatchMetadataLoader } from "./metadata.js";
 import { normalizePlaylistItems, parseBatchText } from "./model.js";
 import { renderBatchReviewItems } from "./view.js";
@@ -24,7 +15,6 @@ import { renderBatchReviewItems } from "./view.js";
 const PAGE_SIZE = 100;
 const METADATA_DEBOUNCE_MS = 450;
 const METADATA_RENDER_DEBOUNCE_MS = 50;
-const SCROLL_LOCK_OWNER = "batch-review-modal";
 let runtime = null;
 let committedDraft = null;
 
@@ -47,27 +37,28 @@ function cloneDraft(draft) {
 }
 
 function createBatchReviewController() {
-  const modal = document.getElementById("batch-review-modal");
-  if (!modal) return null;
+  const panel = document.getElementById("batch-review-panel");
+  if (!panel) return null;
   const elements = {
-    title: modal.querySelector('[data-ui="batch-review-title"]'),
-    eyebrow: modal.querySelector('[data-ui="batch-review-eyebrow"]'),
-    inputWrap: modal.querySelector('[data-ui="batch-review-input-wrap"]'),
-    input: modal.querySelector('[data-ui="batch-review-input"]'),
-    search: modal.querySelector('[data-ui="batch-review-search"]'),
-    filters: [...modal.querySelectorAll('[data-action="batch-review-filter"]')],
-    count: modal.querySelector('[data-ui="batch-review-count"]'),
-    issues: modal.querySelector('[data-ui="batch-review-issues"]'),
-    quality: modal.querySelector('[data-ui="batch-review-quality"]'),
-    list: modal.querySelector('[data-ui="batch-review-list"]'),
-    pagination: modal.querySelector('[data-ui="batch-review-pagination"]'),
-    page: modal.querySelector('[data-ui="batch-review-page"]'),
-    previous: modal.querySelector('[data-action="batch-review-prev"]'),
-    next: modal.querySelector('[data-action="batch-review-next"]'),
-    enqueue: modal.querySelector('[data-action="batch-review-enqueue"]'),
-    enqueueLabel: modal.querySelector('[data-ui="batch-review-enqueue-label"]'),
-    download: modal.querySelector('[data-action="batch-review-download"]'),
-    downloadLabel: modal.querySelector(
+    title: panel.querySelector('[data-ui="batch-review-title"]'),
+    eyebrow: panel.querySelector('[data-ui="batch-review-eyebrow"]'),
+    inputWrap: panel.querySelector('[data-ui="batch-review-input-wrap"]'),
+    input: panel.querySelector('[data-ui="batch-review-input"]'),
+    search: panel.querySelector('[data-ui="batch-review-search"]'),
+    filters: [...panel.querySelectorAll('[data-action="batch-review-filter"]')],
+    count: panel.querySelector('[data-ui="batch-review-count"]'),
+    issues: panel.querySelector('[data-ui="batch-review-issues"]'),
+    quality: panel.querySelector('[data-ui="batch-review-quality"]'),
+    subtitles: panel.querySelector('[data-ui="batch-review-subtitles"]'),
+    list: panel.querySelector('[data-ui="batch-review-list"]'),
+    pagination: panel.querySelector('[data-ui="batch-review-pagination"]'),
+    page: panel.querySelector('[data-ui="batch-review-page"]'),
+    previous: panel.querySelector('[data-action="batch-review-prev"]'),
+    next: panel.querySelector('[data-action="batch-review-next"]'),
+    enqueue: panel.querySelector('[data-action="batch-review-enqueue"]'),
+    enqueueLabel: panel.querySelector('[data-ui="batch-review-enqueue-label"]'),
+    download: panel.querySelector('[data-action="batch-review-download"]'),
+    downloadLabel: panel.querySelector(
       '[data-ui="batch-review-download-label"]',
     ),
   };
@@ -75,7 +66,7 @@ function createBatchReviewController() {
     mode: "batch",
     items: [],
     itemOverrides: new Map(),
-    sharedSelection: null,
+    profile: null,
     editingItemId: "",
     duplicates: [],
     unsupported: [],
@@ -90,11 +81,18 @@ function createBatchReviewController() {
     previousFocus: null,
     isOpen: false,
   };
-  const unregister = registerModal(modal);
+  const host = panel.closest(".input-container");
   let metadataTimer = null;
   let metadataDebounceActive = false;
   let renderTimer = null;
-  const metadataLoader = createBatchMetadataLoader({ onUpdate: applyMetadata });
+  const metadataLoader = createBatchMetadataLoader({
+    // Fetch formats once through the same bounded loader used for thumbnails.
+    async getInfo(url) {
+      const info = await getVideoInfo(url).catch(() => null);
+      return info?.success ? info : getVideoPreview(url);
+    },
+    onUpdate: applyMetadata,
+  });
 
   function cancelMetadataTimer() {
     if (metadataTimer !== null) {
@@ -129,6 +127,10 @@ function createBatchReviewController() {
     state.items.forEach((item) => {
       if (item.url !== url) return;
       if (item.available) {
+        if (info?.formats?.length && !item.profileEditor) {
+          item.profileEditor = createEditor(info);
+          itemProfile(item);
+        }
         item.metadataPending = false;
         item.metadataFailed = !info || !hasPreview;
       }
@@ -147,147 +149,18 @@ function createBatchReviewController() {
     return state.itemOverrides.get(item.url) || null;
   }
 
-  function findDefaultVideo(options, targetHeight) {
-    const videos = options.filter((option) => option.kind === "video");
-    if (!videos.length) return options.find((option) => option.kind === "none");
-    if (!targetHeight) {
-      return [...videos].sort(
-        (a, b) => Number(b.fmt?.height || 0) - Number(a.fmt?.height || 0),
-      )[0];
+  function itemProfile(item) {
+    if (item.profileEditor?.status === "ready") {
+      return resolveItem(
+        item.profileEditor,
+        getItemOverride(item) || {},
+        state.profile,
+      );
     }
-    const lower = videos
-      .filter((option) => Number(option.fmt?.height || 0) <= targetHeight)
-      .sort((a, b) => Number(b.fmt?.height || 0) - Number(a.fmt?.height || 0));
-    if (lower.length) return lower[0];
-    return [...videos].sort(
-      (a, b) => Number(a.fmt?.height || 0) - Number(b.fmt?.height || 0),
-    )[0];
-  }
-
-  function buildEditorData(info, item) {
-    const groups = buildCompactQualityOptions(info, t);
-    const subtitleOptions = buildSubtitleQualityOptions(info, t);
-    const sharedPayload = state.sharedSelection?.mediaPayload;
-    const intent = buildQualityIntent(sharedPayload);
-    let video = null;
-    let audio = null;
-    if (intent?.profileMode === "audio-only") {
-      video = groups.videoOptions.find((option) => option.kind === "none");
-      audio =
-        (intent.audioOutput === "mp3" &&
-          groups.audioOptions.find((option) => option.source === "mp3")) ||
-        groups.audioOptions.find((option) => option.kind === "audio");
-    } else {
-      video = findDefaultVideo(groups.videoOptions, intent?.targetHeight || 0);
-      if (intent?.profileMode === "video-only") {
-        audio = groups.audioOptions.find((option) => option.kind === "none");
-      } else if (video?.source === "muxed") {
-        audio = groups.audioOptions.find(
-          (option) => option.kind === "included",
-        );
-      } else {
-        audio =
-          (intent?.audioOutput === "mp3" &&
-            groups.audioOptions.find((option) => option.source === "mp3")) ||
-          groups.audioOptions.find(
-            (option) => option.kind === "audio" && option.source !== "mp3",
-          );
-      }
-    }
-    video ||= groups.videoOptions.find((option) => option.kind === "video");
-    audio ||= groups.audioOptions.find(
-      (option) => option.kind === "audio" && option.source !== "mp3",
-    );
-    const subtitle = subtitleOptions[0];
-    const editor = {
-      status: "ready",
-      videoOptions: groups.videoOptions.map((option) => ({
-        id: option.id,
-        kind: option.kind,
-        source: option.source,
-        title: option.title,
-        meta: option.meta,
-        disabled: Boolean(option.disabled),
-      })),
-      audioOptions: groups.audioOptions.map((option) => ({
-        id: option.id,
-        kind: option.kind,
-        source: option.source,
-        title: option.title,
-        meta: option.meta,
-        disabled: Boolean(option.disabled),
-      })),
-      subtitleOptions: subtitleOptions.map((option) => ({
-        id: option.id,
-        kind: option.kind,
-        title: option.title,
-        meta: option.meta,
-      })),
-      defaults: {
-        videoId: video?.id || "",
-        audioId: audio?.id || "",
-        subtitleId: subtitle?.id || "",
-      },
-      selected: {
-        videoId: video?.id || "",
-        audioId: audio?.id || "",
-        subtitleId: subtitle?.id || "",
-      },
-      customized: false,
-      mediaChanged: false,
-      subtitleChanged: false,
-      rawOptions: {
-        video: groups.videoOptions,
-        audio: groups.audioOptions,
-        subtitles: subtitleOptions,
-      },
-      url: item.url,
+    return {
+      mediaPayload: commonMedia(state.profile),
+      subtitlePayloads: sharedSubtitles(state.profile),
     };
-    syncEditorCompatibility(editor);
-    return editor;
-  }
-
-  function syncEditorCompatibility(editor) {
-    if (!editor || editor.status !== "ready") return;
-    const video = editor.rawOptions.video.find(
-      (option) => option.id === editor.selected.videoId,
-    );
-    const included = editor.rawOptions.audio.find(
-      (option) => option.kind === "included",
-    );
-    const firstAudio = editor.rawOptions.audio.find(
-      (option) => option.kind === "audio" && option.source !== "mp3",
-    );
-    const noAudio = editor.rawOptions.audio.find(
-      (option) => option.kind === "none",
-    );
-    editor.rawOptions.audio.forEach((option) => {
-      option.disabled =
-        (video?.source === "muxed" && option.kind !== "included") ||
-        (video?.source !== "muxed" && option.kind === "included") ||
-        (video?.kind === "none" && option.kind === "none");
-    });
-    if (video?.source === "muxed" && included) {
-      editor.selected.audioId = included.id;
-    } else if (video?.kind === "none" && noAudio) {
-      editor.selected.audioId = firstAudio?.id || noAudio.id;
-    } else if (
-      video?.source !== "muxed" &&
-      editor.rawOptions.audio.find(
-        (option) => option.id === editor.selected.audioId,
-      )?.kind === "included"
-    ) {
-      editor.selected.audioId =
-        noAudio?.id || firstAudio?.id || editor.selected.audioId;
-    }
-    editor.audioOptions = editor.rawOptions.audio.map((option) => ({
-      id: option.id,
-      kind: option.kind,
-      source: option.source,
-      title: option.title,
-      meta: option.meta,
-      disabled: Boolean(option.disabled),
-    }));
   }
 
   async function loadItemQuality(item) {
@@ -312,54 +185,8 @@ function createBatchReviewController() {
       ) {
         item.profileEditor = { status: "error" };
       } else {
-        item.profileEditor = buildEditorData(info, item);
-        const override = getItemOverride(item);
-        if (override) {
-          const editor = item.profileEditor;
-          const payload = override.mediaPayload;
-          if (payload) {
-            // A combined video/audio selection is serialized as `pair`, while
-            // the editor exposes its video and audio tracks as separate
-            // options. Match by source format IDs rather than payload type.
-            const video = payload.videoFormatId
-              ? editor.rawOptions.video.find(
-                  (option) =>
-                    option.payload?.videoFormatId === payload.videoFormatId,
-                )
-              : editor.rawOptions.video.find(
-                  (option) => option.kind === "none",
-                );
-            const audio = payload.audioFormatId
-              ? editor.rawOptions.audio.find(
-                  (option) =>
-                    option.payload?.audioFormatId === payload.audioFormatId,
-                )
-              : editor.rawOptions.audio.find((option) =>
-                  payload.type === "muxed"
-                    ? option.kind === "included"
-                    : option.kind === "none",
-                );
-            if (video) editor.selected.videoId = video.id;
-            if (audio) editor.selected.audioId = audio.id;
-            // If source format IDs disappeared, keep the stored override as
-            // is until the user actually changes a media control. This avoids
-            // replacing it with editor defaults just by changing subtitles.
-            editor.mediaChanged = Boolean(video && audio);
-          }
-          if (override.subtitlePayloads?.length) {
-            const subtitle = editor.rawOptions.subtitles.find(
-              (option) =>
-                option.payload?.subtitleLang ===
-                  override.subtitlePayloads[0]?.subtitleLang &&
-                option.payload?.subtitleSource ===
-                  override.subtitlePayloads[0]?.subtitleSource,
-            );
-            if (subtitle) editor.selected.subtitleId = subtitle.id;
-            editor.subtitleChanged = true;
-          }
-          editor.customized = true;
-          syncEditorCompatibility(editor);
-        }
+        item.profileEditor = createEditor(info);
+        itemProfile(item);
       }
     } catch {
       if (
@@ -371,38 +198,6 @@ function createBatchReviewController() {
       }
     }
     render();
-  }
-
-  function syncItemOverride(item) {
-    const editor = item.profileEditor;
-    if (!editor || editor.status !== "ready") return;
-    const video = editor.rawOptions.video.find(
-      (option) => option.id === editor.selected.videoId,
-    );
-    const audio = editor.rawOptions.audio.find(
-      (option) => option.id === editor.selected.audioId,
-    );
-    const subtitle = editor.rawOptions.subtitles.find(
-      (option) => option.id === editor.selected.subtitleId,
-    );
-    const existing = getItemOverride(item);
-    const mediaPayload = editor.mediaChanged
-      ? buildCompactPayload({ videoOption: video, audioOption: audio, t })
-      : existing?.mediaPayload || null;
-    const subtitlePayloads = editor.subtitleChanged
-      ? subtitle?.payload
-        ? [subtitle.payload]
-        : []
-      : [...(existing?.subtitlePayloads || [])];
-    editor.customized = Boolean(mediaPayload || subtitlePayloads.length);
-    if (editor.customized) {
-      state.itemOverrides.set(item.url, {
-        mediaPayload,
-        subtitlePayloads,
-      });
-    } else {
-      state.itemOverrides.delete(item.url);
-    }
   }
 
   function ensureVisibleMetadata(pageItems) {
@@ -426,6 +221,9 @@ function createBatchReviewController() {
   };
 
   function render({ ensureMetadata = true, resetScroll = false } = {}) {
+    if (!state.isOpen) return;
+    const active = document.activeElement;
+    const restoreFocus = elements.list.contains(active);
     const previousScrollTop = elements.list.scrollTop;
     const filtered = filteredItems();
     const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -439,6 +237,8 @@ function createBatchReviewController() {
       items: pageItems.map((item) => ({
         ...item,
         profileOverride: Boolean(getItemOverride(item)),
+        warning:
+          state.editingItemId === item.id ? "" : item.profileEditor?.warning,
         profileEditor:
           state.editingItemId === item.id ? item.profileEditor : null,
       })),
@@ -448,6 +248,16 @@ function createBatchReviewController() {
         : "batchReview.empty",
       t,
     });
+    if (restoreFocus) {
+      const match = [...elements.list.querySelectorAll("[data-item-id]")].find(
+        (node) =>
+          node.tagName === active.tagName &&
+          node.dataset.itemId === active.dataset.itemId &&
+          node.dataset.profilePart === active.dataset.profilePart &&
+          node.dataset.action === active.dataset.action,
+      );
+      match?.focus({ preventScroll: true });
+    }
     elements.list.scrollTop = resetScroll ? 0 : previousScrollTop;
     const selectedCount = state.selected.size;
     elements.count.textContent = t("batchReview.selected", {
@@ -458,15 +268,12 @@ function createBatchReviewController() {
       duplicates: state.duplicates.length,
       unsupported: state.unsupported.length,
     });
-    const quality = document.getElementById(
-      "downloader-output-summary",
-    )?.textContent;
-    elements.quality.textContent = quality
-      ? t("batchReview.sharedQuality", { quality })
-      : "";
-    elements.quality
+    elements.issues
       .closest(".batch-review-chip")
-      ?.classList.toggle("is-empty", !quality);
+      ?.classList.toggle(
+        "is-empty",
+        !state.duplicates.length && !state.unsupported.length,
+      );
     elements.filters.forEach((button) => {
       const active = (button.dataset.filter || "all") === state.filter;
       button.classList.toggle("is-active", active);
@@ -474,10 +281,10 @@ function createBatchReviewController() {
     });
     const isPlaylist = state.mode === "playlist";
     elements.list.classList.toggle(
-      "batch-review-modal__list--grid",
+      "batch-review-panel__list--grid",
       isPlaylist,
     );
-    modal.classList.toggle("is-playlist", isPlaylist);
+    panel.classList.toggle("is-playlist", isPlaylist);
     elements.pagination.hidden = pageCount <= 1;
     elements.page.textContent = t("batchReview.page", {
       page: state.page + 1,
@@ -516,6 +323,13 @@ function createBatchReviewController() {
   }
 
   function setBatchText(text, { immediateMetadata = false } = {}) {
+    state.revision += 1;
+    state.editingItemId = "";
+    const previous = new Map(
+      state.items
+        .filter((item) => item.available)
+        .map((item) => [item.url, item]),
+    );
     const parsed = parseBatchText(text, { isValidUrl, isSupportedUrl });
     parsed.valid.forEach((item) => {
       item.metadataPending = true;
@@ -533,7 +347,7 @@ function createBatchReviewController() {
       ...parsed.unsupported,
     ].sort((left, right) => left.index - right.index);
     state.items.forEach((item) => {
-      item.profileEditor = null;
+      item.profileEditor = previous.get(item.url)?.profileEditor || null;
       item.profileOverride = Boolean(getItemOverride(item));
     });
     state.duplicates = parsed.duplicates;
@@ -543,7 +357,7 @@ function createBatchReviewController() {
         .filter(
           (item) =>
             item.available &&
-            (!previousUrls.size || previousUrls.has(item.url)),
+            (!previous.has(item.url) || previousUrls.has(item.url)),
         )
         .map((item) => item.id),
     );
@@ -565,16 +379,28 @@ function createBatchReviewController() {
   }
 
   function close(result = null) {
+    if (!state.isOpen) return;
+    if (!result) committedDraft = null;
     state.isOpen = false;
     cancelMetadataTimer();
     cancelScheduledRender();
     metadataLoader.reset();
-    closeRegisteredModal(modal);
-    releaseBodyScrollLock(SCROLL_LOCK_OWNER);
+    panel.hidden = true;
+    elements.list.replaceChildren();
+    state.items = [];
+    state.itemOverrides.clear();
+    state.selected.clear();
+    state.duplicates = [];
+    state.unsupported = [];
+    host?.classList.remove("is-reviewing-batch");
     const resolve = state.resolver;
     state.resolver = null;
     resolve?.(result);
-    state.previousFocus?.focus?.();
+    if (
+      panel.contains(document.activeElement) ||
+      document.activeElement === document.body
+    )
+      state.previousFocus?.focus?.();
   }
 
   function submit(action) {
@@ -583,14 +409,10 @@ function createBatchReviewController() {
     );
     const urls = selectedItems.map((item) => item.url);
     if (!urls.length) return;
-    const itemProfiles = selectedItems.map((item) => {
-      const override = getItemOverride(item);
-      return {
-        url: item.url,
-        mediaPayload: override?.mediaPayload || null,
-        subtitlePayloads: [...(override?.subtitlePayloads || [])],
-      };
-    });
+    const itemProfiles = selectedItems.map((item) => ({
+      url: item.url,
+      ...itemProfile(item),
+    }));
     committedDraft = {
       mode: state.mode,
       sourceUrl: state.sourceUrl,
@@ -602,18 +424,32 @@ function createBatchReviewController() {
       revision: state.revision,
     };
     const result = { mode: state.mode, urls, items: itemProfiles, action };
-    close(result);
+    // Keep the editable draft until the queue accepts it. A rejected
+    // submission can be corrected without losing the user's overrides.
+    if (state.resolver) {
+      state.resolver(result);
+      state.resolver = null;
+    } else {
+      window.dispatchEvent(
+        new CustomEvent("downloader:batch-reviewed", { detail: result }),
+      );
+    }
   }
 
   function open({ mode, text = "", sourceUrl = "", items = [] }) {
-    if (state.resolver) close(null);
+    if (state.isOpen) close(null);
+    committedDraft = null;
     state.isOpen = true;
     state.mode = mode;
     state.sourceUrl = sourceUrl;
     state.revision += 1;
     state.itemOverrides.clear();
     state.editingItemId = "";
-    state.sharedSelection = getCurrentDownloaderSelection();
+    state.items = [];
+    state.selected.clear();
+    state.profile = initialProfile();
+    elements.quality.value = state.profile.quality;
+    elements.subtitles.value = state.profile.subtitles;
     state.query = "";
     state.page = 0;
     state.filter = "all";
@@ -641,12 +477,10 @@ function createBatchReviewController() {
       );
       render({ resetScroll: true });
     }
-    openRegisteredModal(modal);
-    acquireBodyScrollLock(SCROLL_LOCK_OWNER);
-    window.setTimeout(
-      () => (mode === "batch" ? elements.input : elements.search).focus(),
-      0,
-    );
+    host?.classList.add("is-reviewing-batch");
+    panel.hidden = false;
+    elements.inputWrap.open = mode === "batch" && !text.trim();
+    (elements.inputWrap.open ? elements.input : elements.quality).focus();
     return new Promise((resolve) => {
       state.resolver = resolve;
     });
@@ -675,7 +509,11 @@ function createBatchReviewController() {
         state.editingItemId = "";
         render();
       } else {
-        void loadItemQuality(item);
+        if (item.profileEditor?.status === "ready") {
+          state.editingItemId = item.id;
+          itemProfile(item);
+          render();
+        } else void loadItemQuality(item);
       }
     }
     if (action === "batch-review-reset-quality") {
@@ -684,10 +522,7 @@ function createBatchReviewController() {
       );
       if (!item?.profileEditor || item.profileEditor.status !== "ready") return;
       state.itemOverrides.delete(item.url);
-      item.profileEditor.customized = false;
-      item.profileEditor.mediaChanged = false;
-      item.profileEditor.subtitleChanged = false;
-      item.profileEditor.selected = { ...item.profileEditor.defaults };
+      itemProfile(item);
       render();
     }
     if (action === "batch-review-filter") {
@@ -718,6 +553,20 @@ function createBatchReviewController() {
     }
   };
   const onChange = (event) => {
+    if (
+      event.target === elements.quality ||
+      event.target === elements.subtitles
+    ) {
+      state.profile = {
+        quality: elements.quality.value,
+        subtitles: elements.subtitles.value,
+      };
+      state.items.forEach((item) => {
+        if (item.profileEditor?.status === "ready") itemProfile(item);
+      });
+      render();
+      return;
+    }
     const select = event.target.closest("select[data-profile-part]");
     if (select) {
       const item = state.items.find(
@@ -726,14 +575,15 @@ function createBatchReviewController() {
       const editor = item?.profileEditor;
       if (!item || !editor || editor.status !== "ready") return;
       const part = select.dataset.profilePart;
-      const selectedKey = part === "subtitles" ? "subtitleId" : `${part}Id`;
-      editor.selected[selectedKey] = select.value;
-      if (part === "subtitles") editor.subtitleChanged = true;
-      else {
-        editor.mediaChanged = true;
-        syncEditorCompatibility(editor);
-      }
-      syncItemOverride(item);
+      const changes = { ...getItemOverride(item), [part]: select.value };
+      if (
+        part === "video" &&
+        select.value !== "no-video" &&
+        changes.audio?.startsWith("audio-mp3-")
+      )
+        delete changes.audio;
+      state.itemOverrides.set(item.url, changes);
+      itemProfile(item);
       render();
       return;
     }
@@ -749,22 +599,6 @@ function createBatchReviewController() {
       close(null);
       return;
     }
-    if (event.key !== "Tab") return;
-    const focusable = [
-      ...modal.querySelectorAll(
-        "button:not([disabled]), input:not([disabled]), textarea:not([disabled])",
-      ),
-    ].filter((element) => !element.closest("[hidden]"));
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
   };
   const onInput = () => setBatchText(elements.input.value);
   const onSearch = () => {
@@ -773,19 +607,21 @@ function createBatchReviewController() {
     metadataLoader.reset();
     render({ resetScroll: true });
   };
-  const onOverlayClick = (event) => {
-    if (event.target === modal) close(null);
-  };
   const onLanguageChanged = () => {
+    if (!state.isOpen) return;
+    for (const item of state.items) {
+      if (item.profileEditor?.status !== "ready") continue;
+      item.profileEditor = createEditor(item.profileEditor.info);
+      itemProfile(item);
+    }
     syncHeading();
     render();
   };
   elements.input.addEventListener("input", onInput);
   elements.search.addEventListener("input", onSearch);
-  modal.addEventListener("click", onClick);
-  modal.addEventListener("change", onChange);
-  modal.addEventListener("keydown", onKeydown);
-  modal.addEventListener("click", onOverlayClick);
+  panel.addEventListener("click", onClick);
+  panel.addEventListener("change", onChange);
+  panel.addEventListener("keydown", onKeydown);
   window.addEventListener("i18n:changed", onLanguageChanged);
 
   return {
@@ -798,13 +634,11 @@ function createBatchReviewController() {
     dispose() {
       close(null);
       metadataLoader.dispose();
-      unregister();
       elements.input.removeEventListener("input", onInput);
       elements.search.removeEventListener("input", onSearch);
-      modal.removeEventListener("click", onClick);
-      modal.removeEventListener("change", onChange);
-      modal.removeEventListener("keydown", onKeydown);
-      modal.removeEventListener("click", onOverlayClick);
+      panel.removeEventListener("click", onClick);
+      panel.removeEventListener("change", onChange);
+      panel.removeEventListener("keydown", onKeydown);
       window.removeEventListener("i18n:changed", onLanguageChanged);
     },
   };

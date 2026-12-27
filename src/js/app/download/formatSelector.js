@@ -113,12 +113,15 @@ function pickVideoAtTarget(formats, targetHeight) {
   );
   if (exact.length) return pickBest(exact, compareVideo);
   const lower = formats.filter(
-    (format) => Number(format.height || 0) < targetHeight,
+    (format) =>
+      Number(format.height) > 0 && Number(format.height) < targetHeight,
   );
   if (lower.length) return pickBest(lower, compareVideo);
-  return pickBest(
-    formats.filter((format) => Number(format.height || 0) > targetHeight),
-    (a, b) => (a.height || 0) - (b.height || 0) || (b.tbr || 0) - (a.tbr || 0),
+  return (
+    pickBest(
+      formats.filter((format) => Number(format.height) > targetHeight),
+      (a, b) => a.height - b.height || (b.tbr || 0) - (a.tbr || 0),
+    ) || pickBest(formats, compareVideo)
   );
 }
 
@@ -142,25 +145,28 @@ function selectProfileIntent(formats, quality) {
     const selected = audio || muxedAudio;
     if (!selected)
       throw new Error("No audio formats are available for this URL");
-    const result = audio
-      ? describe(null, audio)
-      : describe(muxedAudio, null, { muxed: true });
-    result.resolution = audio ? "audio only" : "audio (muxed)";
-    if (quality.audioOutput === "mp3") result.audioExt = "mp3";
+    // A combined stream needs audio extraction before it can be saved.
+    const result = describe(null, selected);
+    if (!audio || quality.audioOutput === "mp3") result.audioExt = "mp3";
     return result;
   }
 
-  const video = pickVideoAtTarget(videoOnly, targetHeight);
+  const audio = pickBest(audioOnly, compareAudio);
+  const candidates =
+    quality.profileMode === "video-only" || !muxed.length
+      ? videoOnly
+      : audio
+        ? [...videoOnly, ...muxed]
+        : muxed;
+  const video = pickVideoAtTarget(candidates, targetHeight);
   if (video) {
-    if (quality.profileMode === "video-only") return describe(video, null);
-    const audio = pickBest(audioOnly, compareAudio);
-    if (audio) return describe(video, audio);
+    if (muxed.includes(video)) return describe(video, null, { muxed: true });
+    return describe(video, quality.profileMode === "video-only" ? null : audio);
   }
-
-  const combined = pickVideoAtTarget(muxed, targetHeight);
-  if (combined) {
-    return describe(combined, null, { muxed: true });
-  }
+  if (muxed.length)
+    return describe(pickVideoAtTarget(muxed, targetHeight), null, {
+      muxed: true,
+    });
   throw new Error("No video format is available for this URL");
 }
 

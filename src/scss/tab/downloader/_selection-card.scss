@@ -1,6 +1,5 @@
 #preview-card.downloader-selection-card {
   overflow: visible;
-  grid-template-columns: clamp(112px, 12cqi, 160px) minmax(0, 1fr) auto;
   min-height: 0;
   box-shadow: none;
 
@@ -320,8 +319,9 @@
 .downloader-quality-status {
   flex: 0 1 auto;
   min-width: 0;
-  color: #ffce7a;
-  font-size: 0.68rem;
+  color: var(--color-text-main);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 
@@ -369,17 +369,6 @@
   overflow-wrap: anywhere;
   text-align: center;
   text-overflow: clip;
-}
-
-.downloader-selection-card__footer.is-downloading {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 10px;
-}
-
-.downloader-selection-card__footer.is-downloading .downloader-advanced-formats {
-  grid-column: 1;
-  grid-row: 2;
 }
 
 .queue-action-button--danger {

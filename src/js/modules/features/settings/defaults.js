@@ -1,5 +1,5 @@
 export const QUALITY_PROFILE_KEY = "downloadQualityProfile";
-export const QUALITY_PROFILE_DEFAULT = "remember"; // remember | best | audio
+export const QUALITY_PROFILE_DEFAULT = "1080p";
 
 export const DEFAULT_CONFIG = {
   general: {
@@ -16,6 +16,7 @@ export const DEFAULT_CONFIG = {
     openOnCopyUrl: false,
     disableCompleteModal: true,
     downloadQualityProfile: QUALITY_PROFILE_DEFAULT,
+    downloadProfileSubtitle: "",
     showToolsStatus: true,
   },
   appearance: {

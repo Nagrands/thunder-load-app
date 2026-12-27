@@ -292,7 +292,7 @@ describe("downloaderSelectionCard", () => {
     expect(document.getElementById("download-button").disabled).toBe(true);
   });
 
-  test("locks video and audio selectors for subtitle-only downloads and unlocks them when subtitles are off", async () => {
+  test("keeps media with companion subtitles and allows explicit subtitles only", async () => {
     const card = await import("../downloaderSelectionCard.js");
     card.initDownloaderSelectionCard();
     window.dispatchEvent(
@@ -319,6 +319,16 @@ describe("downloaderSelectionCard", () => {
     subtitleSelect.value = "subtitle-manual-ru";
     subtitleSelect.dispatchEvent(new Event("change", { bubbles: true }));
 
+    expect(card.getCurrentDownloaderSelection().mediaPayload.type).toBe("pair");
+    expect(card.getCurrentDownloaderSelection().subtitlePayloads).toHaveLength(
+      1,
+    );
+    expect(videoSelect.disabled).toBe(false);
+    videoSelect.value = "no-video";
+    videoSelect.dispatchEvent(new Event("change"));
+    audioSelect.value = "no-audio";
+    audioSelect.dispatchEvent(new Event("change"));
+    expect(card.getCurrentDownloaderSelection().mediaPayload).toBeNull();
     expect(videoSelect.disabled).toBe(true);
     expect(audioSelect.disabled).toBe(true);
     expect(videoTrigger.disabled).toBe(true);
@@ -336,6 +346,29 @@ describe("downloaderSelectionCard", () => {
     expect(audioSelect.disabled).toBe(false);
     expect(videoTrigger.disabled).toBe(false);
     expect(audioTrigger.disabled).toBe(false);
+  });
+
+  test("refreshes the summary after translation without losing a one-off audio choice", async () => {
+    const card = await import("../downloaderSelectionCard.js");
+    card.initDownloaderSelectionCard();
+    window.dispatchEvent(
+      new CustomEvent(card.PREVIEW_EVENT, {
+        detail: { info, url: "https://example.com/video" },
+      }),
+    );
+    document.querySelector('[data-preset="audio"]').click();
+    const summary = document.getElementById("downloader-output-summary");
+    summary.textContent = "Waiting";
+    window.dispatchEvent(new CustomEvent("i18n:changed"));
+    expect(summary.textContent).toContain("M4A");
+    expect(card.getCurrentDownloaderSelection().mediaPayload.type).toBe(
+      "audio-only",
+    );
+    expect(
+      document
+        .querySelector('[data-preset="audio"]')
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
   });
 
   test("ignores stale preview metadata for a previous URL", async () => {

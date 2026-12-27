@@ -2420,10 +2420,20 @@ function createDownloadEngine({ store = null } = {}) {
       ? err.message.includes("Download cancelled")
       : false;
 
+  function requireSavedFile(filePath) {
+    const file = fs.statSync(filePath, { throwIfNoEntry: false });
+    if (!file?.isFile() || !file.size) {
+      throw new Error(
+        "ERR_OUTPUT_NOT_SAVED: Download output is missing or empty",
+      );
+    }
+  }
+
   function safeMoveFile(src, dest) {
-    if (!fs.existsSync(src)) return dest;
+    requireSavedFile(src);
     const resolvedDest = resolveAvailableOutputPath(dest);
     fs.renameSync(src, resolvedDest);
+    requireSavedFile(resolvedDest);
     return resolvedDest;
   }
 
@@ -2741,6 +2751,7 @@ function createDownloadEngine({ store = null } = {}) {
               outputPath: finalSubtitlePath,
             },
           });
+          requireSavedFile(finalSubtitlePath);
           try {
             await fs.promises.unlink(producedPath);
           } catch {}
@@ -2818,11 +2829,12 @@ function createDownloadEngine({ store = null } = {}) {
                   new Error(`yt-dlp audio exited with code ${code}`),
                 );
               }
-              log.info(`Audio downloaded: ${audioOutput}`);
-              emitDownloadProgress(event, 100, { jobId, phase: "download" });
               resolve();
             });
           });
+          requireSavedFile(audioOutput);
+          log.info(`Audio downloaded: ${audioOutput}`);
+          emitDownloadProgress(event, 100, { jobId, phase: "download" });
           return audioOutput;
         } else {
           // Для не-Twitch источников: используем формат аудио, как возвращён из selectFormatsByQuality

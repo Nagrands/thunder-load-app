@@ -27,7 +27,7 @@ describe("queue scheduler", () => {
     scheduler.dispose();
   });
 
-  test("auto pump respects pause while manual pump does not", () => {
+  test("paused queue only starts individually requested jobs", () => {
     const startJob = jest.fn();
     const scheduler = createQueueScheduler({
       getPendingJobs: () => [{ signature: "a" }],
@@ -38,6 +38,8 @@ describe("queue scheduler", () => {
       startJob,
     });
     expect(scheduler.pump("auto")).toBe(0);
-    expect(scheduler.pump("manual")).toBe(1);
+    expect(scheduler.pump("manual")).toBe(0);
+    expect(scheduler.startOne({ signature: "b" })).toBe(true);
+    expect(startJob).toHaveBeenCalledWith({ signature: "b" }, "manual");
   });
 });
