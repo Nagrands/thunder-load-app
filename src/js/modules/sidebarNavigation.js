@@ -78,7 +78,7 @@ function renderRecentHistory() {
       return b.date - a.date;
     })
     .slice(0, displayLimit);
-  dom.historySection.hidden = displayLimit === 0 || entries.length === 0;
+  dom.historySection.hidden = displayLimit === 0;
   const recent = document.getElementById("recent-files");
   if (recent) recent.hidden = dom.historySection.hidden;
   syncTotalHistoryCount();

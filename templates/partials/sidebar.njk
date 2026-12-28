@@ -17,7 +17,7 @@
     <div class="group-menu"></div>
   </div>
   <div class="pulse-actions">
-    <button id="recent-files" type="button" popovertarget="app-sidebar-history" data-i18n-aria="sidebar.history.title" data-i18n-title="sidebar.history.title" aria-label="Недавняя история" hidden><i class="fa-solid fa-clock-rotate-left"></i></button>
+    <button id="recent-files" data-bs-toggle="tooltip" data-bs-placement="bottom" type="button" popovertarget="app-sidebar-history" data-i18n-aria="sidebar.history.title" data-i18n-title="sidebar.history.title" aria-label="Недавняя история" hidden><i data-lucide="history"></i></button>
           <section popover
             class="app-sidebar-history"
             id="app-sidebar-history"
@@ -37,7 +37,7 @@
               class="app-sidebar-history__list"
               role="list"
             ></div>
-          </section>
+          <button id="recent-all" type="button" data-i18n="hero.all">Вся история</button></section>
             <button
               id="dl-tools-action"
               class="app-sidebar__action app-sidebar__action--tools hidden"
@@ -66,7 +66,9 @@
               data-hotkey="Ctrl+,"
               data-shortcut-action="settings.open"
             >
-              <i class="fa-solid fa-gear" aria-hidden="true"></i>
+              <i data-lucide="settings"></i>
+            </button>
+            <button type="button" id="bar-update" data-bs-toggle="tooltip" data-bs-placement="bottom" data-i18n-aria="settings.about.checkUpdates" data-i18n-title="settings.about.checkUpdates"><i data-lucide="refresh-cw"></i>
             </button>
 </div>
         <div class="app-sidebar__statusbar">

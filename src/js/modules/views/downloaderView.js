@@ -119,7 +119,55 @@ export default function renderDownloader(wrapper) {
       });
     }
     const progress = find("#pulse-progress");
-    if (progress) glass.append(progress);
+    const queue = downloadsToolbar?.querySelector("#pulse-queue");
+    if (progress && queue) queue.append(progress);
+    queueInfo?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented && queue) {
+        queue.setAttribute("aria-expanded", "false");
+        queue.focus();
+      }
+    });
+    const menu = glass.querySelector("#download-menu");
+    if (menu) {
+      const start = glass.querySelector("#download-button");
+      const now = menu.querySelector("#download-now");
+      menu.addEventListener("beforetoggle", () => {
+        now.disabled = start.disabled;
+      });
+      now.addEventListener("click", () => start.click());
+      menu.addEventListener("click", (event) => {
+        if (event.target.closest("button")) menu.hidePopover();
+      });
+    }
+    const profile = glass.querySelector(".profile-editor");
+    if (profile) {
+      profile.addEventListener("toggle", () => {
+        if (!profile.open) return;
+        const fields = profile.querySelector(".profile-editor__fields");
+        const bounds = profile.getBoundingClientRect();
+        profile.classList.toggle(
+          "above",
+          bounds.bottom + fields.offsetHeight + 10 > window.innerHeight &&
+            bounds.top > fields.offsetHeight,
+        );
+      });
+      glass.querySelector("#url")?.addEventListener("input", () => {
+        profile.open = false;
+      });
+      profile.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && profile.open) {
+          profile.open = false;
+          profile.querySelector("summary").focus();
+        }
+      });
+      profile.addEventListener("focusout", (event) => {
+        if (event.relatedTarget && !profile.contains(event.relatedTarget))
+          profile.open = false;
+      });
+      glass.addEventListener("pointerdown", (event) => {
+        if (!profile.contains(event.target)) profile.open = false;
+      });
+    }
     if (downloadsToolbar) glass.append(downloadsToolbar);
     if (queueStart) glass.append(queueStart);
     if (queueInfo) deck.append(queueInfo);

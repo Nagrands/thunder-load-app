@@ -4,6 +4,8 @@ function buildDom() {
   document.body.innerHTML = `
     <span id="downloader-output-summary">MP4 · H.264</span>
     <div id="batch-review-panel" hidden>
+      <button class="batch-disclosure"></button><span class="batch-stack"></span>
+      <input type="file" data-ui="batch-file"><span data-ui="batch-file-error"></span>
       <div>
         <span data-ui="batch-review-eyebrow"></span>
         <h2 data-ui="batch-review-title"></h2>
@@ -38,6 +40,42 @@ describe("batch review controller", () => {
   let controller;
   let getVideoPreviewMock;
   let getVideoInfoMock;
+
+  test("folds a pasted group without changing the selection", () => {
+    controller.openBatch({
+      text: "https://example.com/a\nhttps://example.com/b",
+    });
+    const toggle = document.querySelector(".batch-disclosure");
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector(".batch-stack").children).toHaveLength(2);
+    toggle.click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    toggle.click();
+    expect(
+      document.querySelector('[data-action="batch-review-download"]').disabled,
+    ).toBe(false);
+  });
+
+  test("imports a local link list through the same review model", async () => {
+    controller.openBatch({ text: "" });
+    const input = document.querySelector('[data-ui="batch-file"]');
+    Object.defineProperty(input, "files", {
+      value: [
+        {
+          size: 42,
+          text: async () => "https://example.com/a\nhttps://example.com/b",
+        },
+      ],
+    });
+    input.dispatchEvent(new Event("change"));
+    await Promise.resolve();
+    expect(
+      document
+        .querySelector("#batch-review-panel")
+        .classList.contains("is-folded"),
+    ).toBe(true);
+    expect(document.querySelector(".batch-stack").children).toHaveLength(2);
+  });
 
   beforeEach(() => {
     jest.resetModules();

@@ -1197,6 +1197,19 @@ function updateQueueDisplay() {
   const totalVisible =
     activeCount + pendingCount + errorItems.length + savedCards.size;
   const hasQueueItems = totalVisible > 0;
+  const queueButton = document.getElementById("pulse-queue");
+  if (queueButton) {
+    if (!hasQueueItems) {
+      if (
+        queueButton === document.activeElement ||
+        queueInfo?.contains(document.activeElement)
+      ) {
+        document.getElementById("open-history")?.focus({ preventScroll: true });
+      }
+      queueButton.setAttribute("aria-expanded", "false");
+    }
+    queueButton.hidden = !hasQueueItems;
+  }
   const activeJobIds = new Set(
     activeItems.map((item) => item.jobId || item.id).filter(Boolean),
   );
@@ -1204,6 +1217,21 @@ function updateQueueDisplay() {
     if (!activeJobIds.has(jobId)) cancellingDownloadJobIds.delete(jobId);
   }
 
+  const summary = document.getElementById("queue-summary");
+  if (summary) {
+    const activity =
+      activeCount || pendingCount
+        ? t("hero.jobs", { active: activeCount, waiting: pendingCount })
+        : "";
+    summary.textContent = [
+      totalVisible,
+      activity,
+      errorItems.length ? "⚠ " + errorItems.length : "",
+    ]
+      .filter((part) => part !== "")
+      .join(" · ");
+    summary.classList.toggle("has-errors", errorItems.length > 0);
+  }
   const totalCounter = document.getElementById("queue-total-count");
   if (totalCounter) totalCounter.textContent = `(${totalVisible})`;
 
@@ -2112,8 +2140,7 @@ const initiateDownload = async (url, quality, options = {}) => {
 
     if (getActiveDownloadJobs(state).length === 0) {
       buttonText.textContent = t("actions.download");
-      downloadButton.removeAttribute("title");
-      downloadButton.removeAttribute("data-bs-original-title");
+      downloadButton.title = t("actions.download");
       initTooltips();
       downloadButton.classList.remove("disabled");
       downloadButton.classList.remove("loading");

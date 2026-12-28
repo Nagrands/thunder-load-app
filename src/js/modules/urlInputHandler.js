@@ -315,7 +315,10 @@ function initUrlInputHandler() {
       sourceEl.innerHTML = host
         ? `<i class="${sourceIcon}" aria-hidden="true"></i><span>${host}</span>`
         : "";
-      sourceEl.classList.toggle("hidden", !host);
+      const author = data.uploader || data.channel;
+      if (author)
+        sourceEl.append(document.createTextNode((host ? " · " : "") + author));
+      sourceEl.classList.toggle("hidden", !host && !author);
       sourceEl.classList.toggle("preview-chip--youtube", host === "YouTube");
     }
 

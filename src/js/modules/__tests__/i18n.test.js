@@ -37,7 +37,7 @@ describe("i18n translations split", () => {
       "Скрыть",
     );
     expect(document.getElementById("field")?.getAttribute("placeholder")).toBe(
-      "Введите URL видео или аудио",
+      "Введите URL",
     );
     expect(t("backup.log.title")).toBe("Лог активности");
 
@@ -45,7 +45,7 @@ describe("i18n translations split", () => {
     expect(document.getElementById("text")?.textContent).toBe("Activity log");
     expect(document.getElementById("btn")?.getAttribute("title")).toBe("Hide");
     expect(document.getElementById("field")?.getAttribute("placeholder")).toBe(
-      "Enter video or audio URL",
+      "Enter URL",
     );
     expect(t("backup.log.title")).toBe("Activity log");
   });

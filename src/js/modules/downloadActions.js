@@ -16,7 +16,9 @@ function syncDownloadDestination(path = "") {
   if (!destinationPath) return;
   const value = String(path || "").trim();
   destinationPath.textContent =
-    value || t("downloader.destination.unavailable");
+    value.split(/[\\/]/).filter(Boolean).pop() ||
+    value ||
+    t("downloader.destination.unavailable");
   destinationPath.title = value;
   destinationPath.removeAttribute("data-i18n");
 }

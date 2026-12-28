@@ -597,59 +597,13 @@ body #main-view {
       height: 34px;
     }
   }
-  #pulse-progress,
   #pulse-close,
-  #pulse-queue {
+  #pulse-progress[hidden] {
     display: none;
-  }
-}
-@media (min-width: 1280px) {
-  #downloader-view .pulse-deck {
-    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
-  }
-  #downloader-view #open-history {
-    display: none !important;
-  }
-}
-@media (min-width: 1000px) and (max-width: 1279px) {
-  #downloader-view .pulse-deck #history-container.is-open {
-    position: fixed;
-    inset: 76px 14px 14px auto;
-    z-index: 930;
-    width: min(600px, 60vw);
-    overflow-y: auto;
-    overflow-x: hidden;
-    box-sizing: border-box;
-    max-height: calc(100vh - 90px);
-    box-shadow: 0 14px 64px #0005;
-  }
-  #downloader-view #pulse-close {
-    display: block;
   }
 }
 @media (max-width: 999px) {
   #downloader-view {
-    #pulse-queue {
-      display: block;
-    }
-    .downloads-toolbar {
-      justify-content: flex-start;
-    }
-    .downloads-toolbar__actions {
-      width: 100%;
-    }
-    #open-last-video {
-      order: 3;
-      margin-left: auto;
-    }
-    #pulse-queue[aria-pressed="false"],
-    #open-history[aria-pressed="false"] {
-      background: none;
-    }
-    .pulse-deck:has(#history-container[aria-hidden="false"])
-      #download-queue-info {
-      display: none;
-    }
     .pulse-deck > :is(#download-queue-info, #history-container) {
       padding: 0;
       border: none;
@@ -664,28 +618,6 @@ body #main-view {
     #download-queue-info:has(.queue-empty):not(:has(.queue-list.hidden))
       .queue-header {
       display: none;
-    }
-    #pulse-progress:not([hidden]) {
-      display: flex;
-      position: sticky;
-      top: var(--topbar-current-height, 64px);
-      z-index: 30;
-      align-items: center;
-      gap: 12px;
-      padding: 10px;
-      background: var(--color-bg-secondary);
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
-      span {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        max-width: 43%;
-      }
-      progress {
-        flex: 1;
-        accent-color: var(--color-accent);
-      }
     }
   }
 }
@@ -743,11 +675,6 @@ body #main-view {
     display: none;
   }
   &:not(:has(button:not(:disabled))) {
-    display: none;
-  }
-}
-@media (min-width: 1280px) {
-  #downloader-view .downloads-toolbar:has(#open-last-video:disabled) {
     display: none;
   }
 }

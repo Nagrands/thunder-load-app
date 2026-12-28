@@ -1342,6 +1342,26 @@ describe("Downloader history list", () => {
     );
   });
 
+  test("the queue and history are independent of window width and mutually exclusive", async () => {
+    const queue = document.createElement("button");
+    queue.id = "pulse-queue";
+    queue.setAttribute("aria-expanded", "false");
+    document.body.append(queue);
+    const history = document.getElementById("open-history");
+    const { initHistory } = await import("../history.js");
+    initHistory();
+    expect(history.getAttribute("aria-expanded")).toBe("false");
+    queue.click();
+    expect(queue.getAttribute("aria-expanded")).toBe("true");
+    history.click();
+    expect(history.getAttribute("aria-expanded")).toBe("true");
+    expect(queue.getAttribute("aria-expanded")).toBe("false");
+    queue.click();
+    expect(history.getAttribute("aria-expanded")).toBe("false");
+    queue.click();
+    expect(queue.getAttribute("aria-expanded")).toBe("false");
+  });
+
   test("filters start closed and Escape restores focus", async () => {
     const { initHistory } = await import("../history.js");
     const toggle = document.getElementById("history-filters-toggle");

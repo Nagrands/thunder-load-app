@@ -289,6 +289,8 @@ const updateHistoryHeaderStats = ({
   }
   if (totalDownloadSizeRoot) {
     totalDownloadSizeRoot.textContent = formatBytes(sizeBytes);
+    const volume = document.getElementById("history-volume");
+    if (volume) volume.textContent = totalDownloadSizeRoot.textContent;
   }
   latestHistoryCount = Math.max(0, Number(quickAccessCount) || 0);
   syncDownloadsHistoryButton(latestHistoryCount);
@@ -447,7 +449,7 @@ function setHistoryPanelVisible(isVisible, { animate = true } = {}) {
   if (!historyContainer) return;
   const visible = !!isVisible;
   const queueTab = document.getElementById("pulse-queue");
-  queueTab?.setAttribute("aria-pressed", String(!visible));
+  if (visible) queueTab?.setAttribute("aria-expanded", "false");
   openHistoryButton?.setAttribute("aria-pressed", String(visible));
 
   if (historyVisibilityTimer) {
@@ -810,6 +812,7 @@ function bindHistoryFiltersToggle() {
   historyContainer?.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || panel.hidden) return;
     event.preventDefault();
+    event.stopImmediatePropagation();
     setOpen(false);
     button.focus();
   });
@@ -2940,8 +2943,6 @@ function initHistory() {
     });
   }
 
-  const wide = window.matchMedia?.("(min-width: 1280px)");
-  const compact = window.matchMedia?.("(max-width: 999px)");
   const queueTab = document.getElementById("pulse-queue");
   const dismiss = document.getElementById("pulse-close");
   function selectHistory(visible) {
@@ -2958,47 +2959,37 @@ function initHistory() {
       void refreshHistoryFromDisk();
     }
   }
-  function adaptHistory() {
-    const focused = document.activeElement;
-    const withinHistory = historyContainer?.contains(focused);
-    selectHistory(Boolean(wide.matches || withinHistory));
-    if (focused === dismiss && (wide.matches || compact.matches)) {
-      historyContainer
-        .querySelector("input, button:not(#pulse-close)")
-        ?.focus();
-    } else if (focused === queueTab && !compact.matches) {
-      (wide.matches
-        ? document.getElementById("url")
-        : openHistoryButton
-      )?.focus();
-    }
-  }
-  openHistoryButton.addEventListener("click", () => {
-    const drawer = !wide?.matches && !compact?.matches;
-    selectHistory(drawer ? !state.historyVisible : true);
-    if (drawer && state.historyVisible) dismiss?.focus();
+  openHistoryButton.addEventListener("click", () =>
+    selectHistory(!state.historyVisible),
+  );
+  queueTab?.addEventListener("click", () => {
+    const opening = queueTab.getAttribute("aria-expanded") !== "true";
+    selectHistory(false);
+    queueTab.setAttribute("aria-expanded", String(opening));
+    const nestedToggle = document.getElementById("queue-toggle-button");
+    if (opening && nestedToggle?.getAttribute("aria-expanded") === "false")
+      nestedToggle.click();
   });
-
-  if (queueTab && wide && compact) {
-    queueTab.addEventListener("click", () => selectHistory(false));
-    const closeDrawer = () => {
-      selectHistory(false);
-      openHistoryButton.focus();
-    };
-    dismiss?.addEventListener("click", closeDrawer);
-    historyContainer?.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Escape" &&
-        !event.defaultPrevented &&
-        !wide.matches &&
-        !compact.matches
-      )
-        closeDrawer();
-    });
-    wide.addEventListener?.("change", adaptHistory);
-    compact.addEventListener?.("change", adaptHistory);
-    adaptHistory();
-  }
+  const closeHistory = () => {
+    selectHistory(false);
+    openHistoryButton.focus();
+  };
+  dismiss?.addEventListener("click", closeHistory);
+  historyContainer?.addEventListener("keydown", (event) => {
+    if (
+      state.historyVisible &&
+      event.key === "Escape" &&
+      !event.defaultPrevented
+    )
+      closeHistory();
+  });
+  document.getElementById("recent-all")?.addEventListener("click", () => {
+    document.getElementById("app-sidebar-history")?.hidePopover?.();
+    document.getElementById("app-tab-download")?.click();
+    selectHistory(true);
+    openHistoryButton.focus();
+  });
+  if (queueTab) selectHistory(false);
   setHistoryPanelVisible(state.historyVisible, { animate: false });
   refreshHistoryLucideIcons();
 }

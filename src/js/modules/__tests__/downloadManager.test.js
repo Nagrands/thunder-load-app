@@ -18,6 +18,7 @@ const buildDom = () => {
     <div id="progress-bar-container"></div>
     <div id="progress-bar"></div>
     <button id="open-last-video"></button>
+    <button id="pulse-queue" hidden aria-expanded="false"></button>
     <div id="download-queue-info" class="hidden"></div>
     <h3 class="queue-title"><span>Queue</span><span id="queue-total-count" class="queue-title-count">(0)</span></h3>
     <span id="queue-cap-state" class="hidden"></span>
@@ -5822,6 +5823,24 @@ describe("downloadManager grouped queue sections", () => {
       expect(
         document.getElementById("download-queue-info").classList,
       ).not.toContain("hidden");
+
+      const historyButton = document.createElement("button");
+      historyButton.id = "open-history";
+      document.body.append(historyButton);
+      const queueButton = document.getElementById("pulse-queue");
+      expect(queueButton.hidden).toBe(false);
+      queueButton.setAttribute("aria-expanded", "true");
+      state.downloadJobs = state.downloadJobs.filter(
+        (job) => job.jobId === "failed",
+      );
+      updateQueueDisplay();
+      expect(queueButton.hidden).toBe(false);
+      queueButton.focus();
+      state.downloadJobs = [];
+      updateQueueDisplay();
+      expect(queueButton.hidden).toBe(true);
+      expect(document.activeElement).toBe(historyButton);
+      expect(queueButton.getAttribute("aria-expanded")).toBe("false");
     });
   });
 });

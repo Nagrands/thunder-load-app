@@ -43,7 +43,7 @@
     <div class="group-menu"></div>
   </div>
   <div class="pulse-actions">
-    <button id="recent-files" type="button" popovertarget="app-sidebar-history" data-i18n-aria="sidebar.history.title" data-i18n-title="sidebar.history.title" aria-label="Недавняя история" hidden><i class="fa-solid fa-clock-rotate-left"></i></button>
+    <button id="recent-files" data-bs-toggle="tooltip" data-bs-placement="bottom" type="button" popovertarget="app-sidebar-history" data-i18n-aria="sidebar.history.title" data-i18n-title="sidebar.history.title" aria-label="Недавняя история" hidden><i data-lucide="history"></i></button>
           <section popover
             class="app-sidebar-history"
             id="app-sidebar-history"
@@ -63,7 +63,7 @@
               class="app-sidebar-history__list"
               role="list"
             ></div>
-          </section>
+          <button id="recent-all" type="button" data-i18n="hero.all">Вся история</button></section>
             <button
               id="dl-tools-action"
               class="app-sidebar__action app-sidebar__action--tools hidden"
@@ -92,7 +92,9 @@
               data-hotkey="Ctrl+,"
               data-shortcut-action="settings.open"
             >
-              <i class="fa-solid fa-gear" aria-hidden="true"></i>
+              <i data-lucide="settings"></i>
+            </button>
+            <button type="button" id="bar-update" data-bs-toggle="tooltip" data-bs-placement="bottom" data-i18n-aria="settings.about.checkUpdates" data-i18n-title="settings.about.checkUpdates"><i data-lucide="refresh-cw"></i>
             </button>
 </div>
         <div class="app-sidebar__statusbar">
@@ -136,7 +138,7 @@
         data-i18n-aria="topbar.reload"
         title="Перезагрузить страницу"
         data-i18n-title="topbar.reload"
-        data-window-action="reload"
+        data-bs-toggle="tooltip" data-bs-placement="bottom" data-window-action="reload"
         data-topbar-priority="p1"
         hidden
       >
@@ -149,7 +151,7 @@
           aria-label="Свернуть окно"
           title="Свернуть"
           data-i18n-title="topbar.minimize"
-          data-window-action="minimize"
+          data-bs-toggle="tooltip" data-bs-placement="bottom" data-window-action="minimize"
         >
           <i class="fas fa-window-minimize"></i>
         </button>
@@ -159,7 +161,7 @@
           aria-label="Закрыть окно"
           title="Закрыть"
           data-i18n-title="topbar.close"
-          data-window-action="close"
+          data-bs-toggle="tooltip" data-bs-placement="bottom" data-window-action="close"
         >
           <i class="fas fa-times"></i>
         </button>
@@ -246,40 +248,44 @@
 
     <div class="downloader-heading">
       <h2 data-i18n="downloader.title">Загрузчик</h2>
-      <details class="profile-editor">
-        <summary><span data-i18n="quality.profile.default">Профиль</span> · <strong id="downloader-profile-name"></strong></summary>
-        <div class="profile-editor__fields">
-          <label class="downloader-profile"><span data-i18n="quality.profile.default">Профиль</span><select id="downloader-profile"></select></label>
-          <label class="downloader-profile"><span data-i18n="quality.quick.subtitles">Субтитры</span><select id="downloader-profile-subtitles"></select></label>
-        </div>
-      </details>
+      <p data-i18n="hero.hint">Вставьте ссылку на видео или аудио</p>
     </div>
     <div class="url-entry-shell">
       <div class="url-input-wrapper url-input-wrapper--downloader">
         <div class="link-row">
         <div class="url-input-main">
           <div class="url-input-leading">
-            <button type="button" class="url-input-leading__icon url-source-link" id="url-source-link" aria-label="Открыть источник" data-i18n-aria="input.url.openSource" title="Открыть источник" data-i18n-title="input.url.openSource">
+            <button type="button" class="url-input-leading__icon url-source-link" id="url-source-link" data-bs-toggle="tooltip" data-bs-placement="top" data-tooltip-disabled aria-label="Открыть источник" data-i18n-aria="input.url.openSource" title="Открыть источник" data-i18n-title="input.url.openSource">
               <i id="icon-url-globe" class="fas fa-link search-icon" aria-hidden="true"></i>
             </button>
             <span class="url-input-leading__label" data-i18n="input.url.label">URL</span>
           </div>
           <div class="url-input-field">
-            <input type="text" id="url" placeholder="Введите URL видео или аудио" aria-label="Введите URL видео или аудио" data-i18n-placeholder="input.url.placeholder" data-i18n-aria="input.url.aria" />
+            <input type="text" id="url" placeholder="Введите URL" aria-label="Введите URL видео или аудио" data-i18n-placeholder="input.url.placeholder" data-i18n-aria="input.url.aria" />
             <span id="url-preview-spinner" class="url-preview-spinner hidden" aria-hidden="true" title="Загрузка превью" data-i18n-title="input.url.preview.loading"><i class="fa-solid fa-spinner fa-spin"></i></span>
           </div>
           <div class="button-grid" aria-label="Действия поля URL" data-i18n-aria="input.url.actions">
-            <button id="paste-url" type="button" class="paste-button hidden" aria-label="Вставить из буфера" data-i18n-aria="input.paste" title="Вставить из буфера" data-i18n-title="input.paste">
-              <i class="fas fa-paste" aria-hidden="true"></i><span data-i18n="input.paste">Вставить</span>
+            <button id="paste-url" data-bs-toggle="tooltip" data-bs-placement="top" type="button" class="paste-button hidden" aria-label="Вставить из буфера" data-i18n-aria="input.paste" title="Вставить из буфера" data-i18n-title="input.paste">
+              <i data-lucide="copy" aria-hidden="true"></i><span data-i18n="input.paste">Вставить</span>
             </button>
-            <button id="clear-url" type="button" class="clear-button hidden" aria-label="Очистить поле URL" data-i18n-aria="input.clear" title="Очистить" data-i18n-title="input.clear">
+            <button id="clear-url" data-bs-toggle="tooltip" data-bs-placement="top" type="button" class="clear-button hidden" aria-label="Очистить поле URL" data-i18n-aria="input.clear" title="Очистить" data-i18n-title="input.clear">
               <i class="fa-solid fa-xmark" aria-hidden="true"></i><span data-i18n="input.url.action.clear">Очистить</span>
             </button>
           </div>
         </div>
 
         <div class="link-actions">
-          <button id="open-batch-review" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></button>
+          <button id="open-batch-review" data-bs-toggle="tooltip" data-bs-placement="top" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i data-lucide="file-input" aria-hidden="true"></i></button>
+        </div>
+        <div class="split-download">
+          <button id="download-button" data-bs-toggle="tooltip" data-bs-placement="top" data-tooltip-disabled data-i18n-title="actions.download" title="Скачать" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
+            <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
+          </button>
+          <button type="button" id="download-more" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="hero.downloadMenu" title="Варианты скачивания" popovertarget="download-menu" aria-label="Варианты скачивания" data-i18n-aria="hero.downloadMenu"><i data-lucide="chevron-down"></i></button>
+          <div popover id="download-menu" role="group" data-i18n-aria="input.url.actions">
+            <button type="button" id="download-now" data-i18n="actions.download">Скачать</button>
+            <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span data-i18n="quality.split.action.enqueue">Добавить в очередь</span></button>
+          </div>
         </div>
         </div>
         <div class="url-input-secondary">
@@ -298,9 +304,16 @@
 
         </div>
         <div class="preview-submit">
+      <details class="profile-editor">
+        <summary><i data-lucide="play"></i> <strong id="downloader-profile-name"></strong> <i data-lucide="chevron-down"></i></summary>
+        <div class="profile-editor__fields">
+          <label class="downloader-profile"><span data-i18n="quality.profile.default">Профиль</span><select id="downloader-profile"></select></label>
+          <label class="downloader-profile"><span data-i18n="quality.quick.subtitles">Субтитры</span><select id="downloader-profile-subtitles"></select></label>
+        </div>
+      </details>
           <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">
             <button id="select-folder" type="button" class="download-destination__change" aria-label="Изменить папку загрузки" data-i18n-aria="downloader.destination.change" data-bs-toggle="tooltip" data-bs-placement="top" title="Изменить папку загрузки" data-i18n-title="downloader.destination.change">
-              <i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="downloader.destination.change">Изменить папку</span>
+              <i data-lucide="folder" aria-hidden="true"></i><span class="url-input-action-label sr-only" data-i18n="downloader.destination.change">Изменить папку</span>
             </button>
             <span class="download-destination__meta">
               <span class="download-destination__label" data-i18n="downloader.destination.label">Сохранить в</span>
@@ -308,12 +321,7 @@
             </span>
 
           </div>
-        <button id="download-button" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
-          <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
-        </button>
-        <div class="link-actions" role="group" data-i18n-aria="input.url.actions">
-          <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i></button>
-        </div>
+
         </div>
 
         <label class="url-drop-zone" for="url">
@@ -327,6 +335,7 @@
 
     <section id="batch-review-panel" class="batch-review-panel" hidden aria-labelledby="batch-review-title">
         <div class="batch-review-panel__header">
+      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span class="batch-stack"></span><span data-i18n="hero.list">Список ссылок</span><i data-lucide="chevron-down"></i></button>
       <div class="batch-review-panel__heading">
         <p class="batch-review-panel__eyebrow" data-ui="batch-review-eyebrow"></p>
         <h2 id="batch-review-title" data-ui="batch-review-title"></h2>
@@ -340,6 +349,10 @@
     <div class="batch-review-panel__body">
       <details class="batch-review-panel__source" data-ui="batch-review-input-wrap">
         <summary><span data-i18n="batchReview.inputLabel">Ссылки</span></summary>
+        <label class="batch-review-panel__input"><span data-i18n="hero.import">Импорт из TXT</span>
+          <input type="file" accept=".txt,text/plain" data-ui="batch-file" />
+          <span data-ui="batch-file-error" role="alert"></span>
+        </label>
         <label class="batch-review-panel__input">
           <textarea data-i18n-aria="batchReview.inputLabel" aria-label="Ссылки" data-ui="batch-review-input" rows="3" data-i18n-placeholder="batchReview.inputPlaceholder" placeholder="Вставьте по одной или несколько ссылок"></textarea>
         </label>
@@ -405,7 +418,7 @@
           </button>
         </div>
 
-        <div class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
+        <div id="batch-links" class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
 
         <div class="batch-review-panel__pagination" data-ui="batch-review-pagination" hidden>
           <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
@@ -866,7 +879,7 @@
       <strong data-i18n="downloader.quickAccess.title">Быстрый доступ</strong>
     </div>
     <div class="downloads-toolbar__actions">
-      <button id="pulse-queue" type="button" aria-controls="download-queue-info" data-i18n="pulse.queue">Очередь</button>
+      <button id="pulse-queue" hidden type="button" aria-expanded="false" aria-controls="download-queue-info"><i data-lucide="list-video"></i><span data-i18n="pulse.queue">Очередь</span><span id="queue-summary">0</span></button>
       <button
         id="open-last-video"
         data-shortcut-action="downloads.last.open"
@@ -895,9 +908,9 @@
         title="История загрузок"
         data-i18n-title="topbar.history"
       >
-        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+        <i data-lucide="history"></i>
         <span class="downloads-toolbar__label" data-i18n="history.title">История</span>
-        <span id="downloads-history-count" class="downloads-toolbar__count" aria-hidden="true">0</span>
+        <span id="downloads-history-count" class="downloads-toolbar__count" aria-hidden="true">0</span><span id="history-volume"></span>
         <span
           id="downloads-history-new"
           class="downloads-toolbar__new hidden"

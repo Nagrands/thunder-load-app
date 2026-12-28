@@ -5,7 +5,7 @@
       <strong data-i18n="downloader.quickAccess.title">Быстрый доступ</strong>
     </div>
     <div class="downloads-toolbar__actions">
-      <button id="pulse-queue" type="button" aria-controls="download-queue-info" data-i18n="pulse.queue">Очередь</button>
+      <button id="pulse-queue" hidden type="button" aria-expanded="false" aria-controls="download-queue-info"><i data-lucide="list-video"></i><span data-i18n="pulse.queue">Очередь</span><span id="queue-summary">0</span></button>
       <button
         id="open-last-video"
         data-shortcut-action="downloads.last.open"
@@ -34,9 +34,9 @@
         title="История загрузок"
         data-i18n-title="topbar.history"
       >
-        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+        <i data-lucide="history"></i>
         <span class="downloads-toolbar__label" data-i18n="history.title">История</span>
-        <span id="downloads-history-count" class="downloads-toolbar__count" aria-hidden="true">0</span>
+        <span id="downloads-history-count" class="downloads-toolbar__count" aria-hidden="true">0</span><span id="history-volume"></span>
         <span
           id="downloads-history-new"
           class="downloads-toolbar__new hidden"

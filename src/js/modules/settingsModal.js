@@ -564,10 +564,13 @@ export function initSettingsModal() {
     });
   }
 
-  if (aboutCheckUpdatesBtn) {
-    aboutCheckUpdatesBtn.addEventListener("click", async () => {
+  for (const trigger of [
+    aboutCheckUpdatesBtn,
+    document.getElementById("bar-update"),
+  ]) {
+    trigger?.addEventListener("click", async () => {
       try {
-        closeSettings();
+        if (trigger === aboutCheckUpdatesBtn) closeSettings();
         const result = await window.electron?.invoke?.("check-app-updates");
         if (result?.success === false) {
           showToast(t("settings.about.updatesError"), "error");

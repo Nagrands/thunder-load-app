@@ -63,6 +63,29 @@ describe("downloaderView Pulse", () => {
     expect(card.classList.contains("is-expanded")).toBe(false);
   });
 
+  test("the split menu forwards a single start and keeps enqueue separate", () => {
+    const { wrapper } = buildWrapper();
+    wrapper
+      .querySelector("header")
+      .insertAdjacentHTML(
+        "beforeend",
+        '<button id="download-button"></button><div id="download-menu"><button id="download-now"></button><button id="enqueue-button"></button></div>',
+      );
+    renderDownloader(wrapper);
+    const menu = wrapper.querySelector("#download-menu");
+    menu.hidePopover = jest.fn();
+    const start = wrapper.querySelector("#download-button");
+    const clicked = jest.fn();
+    start.addEventListener("click", clicked);
+    menu.querySelector("#download-now").click();
+    menu.querySelector("#enqueue-button").click();
+    expect(clicked).toHaveBeenCalledTimes(1);
+    expect(menu.hidePopover).toHaveBeenCalledTimes(2);
+    start.disabled = true;
+    menu.dispatchEvent(new Event("beforetoggle"));
+    expect(menu.querySelector("#download-now").disabled).toBe(true);
+  });
+
   test("builds an adaptive deck with integrated quick access and preserved ids", () => {
     const { wrapper } = buildWrapper();
 

@@ -183,7 +183,7 @@ describe("downloadActions", () => {
     );
     expect(
       document.getElementById("download-destination-path").textContent,
-    ).toBe("/Users/test/Downloads");
+    ).toBe("Downloads");
     expect(document.getElementById("download-destination-path").title).toBe(
       "/Users/test/Downloads",
     );

@@ -197,6 +197,9 @@ function createTooltip(el) {
   const placementOption = el.getAttribute("data-bs-placement") || "top";
   const config = {
     trigger: "hover focus",
+    ...(el.closest(".top-bar, .link-row")
+      ? { delay: { show: 300, hide: 0 } }
+      : {}),
     customClass: "tooltip-inner",
     template:
       '<div class="tooltip" role="tooltip"><div class="tooltip-inner"></div></div>',
@@ -273,7 +276,7 @@ function resolveTooltipTitle(el) {
 }
 
 function syncTooltipInstance(el) {
-  if (!el || el.disabled) return;
+  if (!el || (el.disabled && !el.hasAttribute("data-tooltip-disabled"))) return;
   const title = resolveTooltipTitle(el);
   const placement = el.getAttribute("data-bs-placement") || "top";
   let instance = tooltipInstances.get(el);

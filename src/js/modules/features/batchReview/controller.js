@@ -81,6 +81,38 @@ function createBatchReviewController() {
     previousFocus: null,
     isOpen: false,
   };
+  const disclosure = panel.querySelector(".batch-disclosure");
+  const stack = panel.querySelector(".batch-stack");
+  function expandList(expanded) {
+    panel.classList.toggle("is-folded", !expanded);
+    disclosure?.setAttribute("aria-expanded", String(expanded));
+  }
+  const toggleList = () => expandList(panel.classList.contains("is-folded"));
+  disclosure?.addEventListener("click", toggleList);
+  const fileInput = panel.querySelector('[data-ui="batch-file"]');
+  const fileError = panel.querySelector('[data-ui="batch-file-error"]');
+  async function importText() {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const revision = state.revision;
+    fileInput.value = "";
+    fileError.textContent = "";
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new RangeError();
+      const text = await file.text();
+      if (!state.isOpen || revision !== state.revision) return;
+      elements.input.value = [elements.input.value.trim(), text.trim()]
+        .filter(Boolean)
+        .join("\n");
+      setBatchText(elements.input.value, { immediateMetadata: true });
+      expandList(state.items.length < 2);
+      if (state.items.length >= 2) disclosure.focus();
+    } catch {
+      if (state.isOpen && revision === state.revision)
+        fileError.textContent = t("hero.fileError");
+    }
+  }
+  fileInput?.addEventListener("change", importText);
   const host = panel.closest(".input-container");
   let metadataTimer = null;
   let renderTimer = null;
@@ -253,6 +285,21 @@ function createBatchReviewController() {
       state.page * PAGE_SIZE,
       (state.page + 1) * PAGE_SIZE,
     );
+    if (stack) {
+      stack.replaceChildren(
+        ...state.items.slice(0, 3).map((item) => {
+          if (!item.thumbnail) {
+            const icon = document.createElement("i");
+            icon.className = "fa-solid fa-film";
+            return icon;
+          }
+          const image = document.createElement("img");
+          image.src = item.thumbnail;
+          image.alt = "";
+          return image;
+        }),
+      );
+    }
     renderBatchReviewItems({
       container: elements.list,
       items: pageItems.map((item) => ({
@@ -478,6 +525,7 @@ function createBatchReviewController() {
     state.page = 0;
     state.filter = "all";
     state.previousFocus = document.activeElement;
+    if (fileError) fileError.textContent = "";
     elements.search.value = "";
     elements.inputWrap.hidden = mode !== "batch";
     syncHeading();
@@ -502,6 +550,7 @@ function createBatchReviewController() {
       render({ resetScroll: true });
     }
     host?.classList.add("is-reviewing-batch");
+    expandList(state.items.length < 2);
     panel.hidden = false;
     elements.inputWrap.open = mode === "batch" && !text.trim();
     (elements.inputWrap.open ? elements.input : elements.quality).focus();
@@ -660,6 +709,8 @@ function createBatchReviewController() {
       close(null);
       elements.list.removeEventListener("scroll", scroll);
       metadataLoader.dispose();
+      disclosure?.removeEventListener("click", toggleList);
+      fileInput?.removeEventListener("change", importText);
       elements.input.removeEventListener("input", onInput);
       elements.search.removeEventListener("input", onSearch);
       panel.removeEventListener("click", onClick);

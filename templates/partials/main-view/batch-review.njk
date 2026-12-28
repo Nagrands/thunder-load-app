@@ -1,5 +1,6 @@
 <section id="batch-review-panel" class="batch-review-panel" hidden aria-labelledby="batch-review-title">
         <div class="batch-review-panel__header">
+      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span class="batch-stack"></span><span data-i18n="hero.list">Список ссылок</span><i data-lucide="chevron-down"></i></button>
       <div class="batch-review-panel__heading">
         <p class="batch-review-panel__eyebrow" data-ui="batch-review-eyebrow"></p>
         <h2 id="batch-review-title" data-ui="batch-review-title"></h2>
@@ -13,6 +14,10 @@
     <div class="batch-review-panel__body">
       <details class="batch-review-panel__source" data-ui="batch-review-input-wrap">
         <summary><span data-i18n="batchReview.inputLabel">Ссылки</span></summary>
+        <label class="batch-review-panel__input"><span data-i18n="hero.import">Импорт из TXT</span>
+          <input type="file" accept=".txt,text/plain" data-ui="batch-file" />
+          <span data-ui="batch-file-error" role="alert"></span>
+        </label>
         <label class="batch-review-panel__input">
           <textarea data-i18n-aria="batchReview.inputLabel" aria-label="Ссылки" data-ui="batch-review-input" rows="3" data-i18n-placeholder="batchReview.inputPlaceholder" placeholder="Вставьте по одной или несколько ссылок"></textarea>
         </label>
@@ -78,7 +83,7 @@
           </button>
         </div>
 
-        <div class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
+        <div id="batch-links" class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
 
         <div class="batch-review-panel__pagination" data-ui="batch-review-pagination" hidden>
           <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
