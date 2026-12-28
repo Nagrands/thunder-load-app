@@ -12,7 +12,9 @@ const normalizeJobStage = (stage = "", status = JOB_STATUS.pending) => {
     .trim()
     .toLowerCase();
   if (
-    ["prepare", "download", "video", "audio", "subtitle"].includes(normalized)
+    ["verify", "prepare", "download", "video", "audio", "subtitle"].includes(
+      normalized,
+    )
   ) {
     return normalized;
   }
@@ -60,6 +62,7 @@ const normalizeDownloadJob = (job = {}) => {
     thumbnail: job.thumbnail ? String(job.thumbnail) : "",
     filePath: job.filePath ? String(job.filePath) : "",
     signature: job.signature || getDownloadJobSignature(job),
+    waiting: job.waiting,
     reason: job.reason ? String(job.reason) : "",
     errorMessage: job.errorMessage ? String(job.errorMessage) : "",
     errorCode: job.errorCode ? String(job.errorCode) : "",

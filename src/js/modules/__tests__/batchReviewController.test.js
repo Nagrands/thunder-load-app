@@ -361,18 +361,18 @@ describe("batch review controller", () => {
     expect(controller.getDraft()).toBeNull();
   });
 
-  test("queues links beyond page one without resetting on search", async () => {
+  test("loads visible rows and prioritizes search results", async () => {
     const text = Array.from(
       { length: 105 },
       (_, i) => "https://example.com/" + i,
     ).join(" ");
     const pending = controller.openBatch({ text });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(6);
     const input = document.querySelector('[data-ui="batch-review-search"]');
     input.value = "104";
     input.dispatchEvent(new Event("input"));
-    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(7);
     controller.cancel();
     await pending;
   });

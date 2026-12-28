@@ -20320,6 +20320,25 @@ body.low-effects .settings-modal *::after {
   backdrop-filter: none !important;
 }
 
+.scheduler-limits {
+  display: grid;
+  gap: 6px;
+}
+.scheduler-limits label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.scheduler-limits select {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
 #app-preloader {
   position: fixed;
   inset: 0;

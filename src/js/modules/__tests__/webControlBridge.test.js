@@ -222,7 +222,7 @@ describe("webControlBridge", () => {
   it.each([
     [{ openOnCopyUrl: "true" }, "Invalid boolean setting"],
     [{ downloadPath: "  " }, "Invalid download path"],
-    [{ parallelLimit: 3 }, "Invalid parallel limit"],
+    [{ parallelLimit: 7 }, "Invalid parallel limit"],
     [{ qualityProfile: "lossless" }, "Invalid quality profile"],
     [{ theme: "system" }, "Invalid theme"],
     [{ fontSize: "17" }, "Invalid font size"],

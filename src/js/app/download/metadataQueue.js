@@ -1,11 +1,11 @@
 // One worker token per process. Callers own subscriptions, never the process.
-function createMetadataQueue({ createToken, stop, run }) {
+function createMetadataQueue({ createToken, stop, run, limit }) {
   const waiting = [];
   const running = new Map();
   let transfers = 0;
 
   function pump() {
-    while (running.size < (transfers ? 1 : 2)) {
+    while (running.size < (limit?.() ?? (transfers ? 1 : 2))) {
       const ready = (job) => !running.has(job.key);
       const job =
         waiting.find((j) => ready(j) && j.clients.some((c) => !c.background)) ||

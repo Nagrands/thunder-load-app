@@ -23,7 +23,7 @@ function createActiveCardMarkup(item) {
       <div class="queue-card__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${item.progress}" aria-label="${escapeHtml(item.progressAria)}" data-queue-progress-track><span data-queue-progress-bar style="width:${item.progress}%"></span></div>
       <div class="queue-card__metrics" data-queue-metrics${item.metricsLabel ? "" : " hidden"}>${escapeHtml(item.metricsLabel)}</div>
     </div>
-    <div class="queue-card__actions">${actionButton("cancel", "square-x", item.cancelLabel, { id: item.id, disabled: item.cancelling, danger: true })}</div>
+    <div class="queue-card__actions">${item.pauseLabel ? actionButton("hold", "pause", item.pauseLabel, { id: item.id }) : ""}${actionButton("cancel", "square-x", item.cancelLabel, { id: item.id, disabled: item.cancelling, danger: true })}</div>
   </li>`;
 }
 

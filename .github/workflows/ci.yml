@@ -27,3 +27,46 @@ jobs:
 
       - name: Run tests
         run: pnpm test
+
+  downloader:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm ci
+      - run: pnpm lint
+      - run: pnpm test mainQueue downloadRuntime queueController batchReviewController
+      - shell: bash
+        run: |
+          set -eo pipefail
+          node scripts/download-benchmark.cjs --check | tee probes.jsonl
+          node scripts/download-load.cjs | tee queue.jsonl
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install yt-dlp psutil
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - if: runner.os == 'macOS'
+        run: command -v ffprobe || brew install ffmpeg
+      - shell: bash
+        run: |
+          set -eo pipefail
+          python scripts/download-profile.py scripts/download-smoke.cjs 2> media-profile.log
+          cat media-profile.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: downloader-${{ matrix.os }}
+          path: |
+            *.jsonl
+            media-profile.log

@@ -374,7 +374,7 @@ describe("tray runtime behavior", () => {
     expect(secondWindow.show).toHaveBeenCalledTimes(1);
   });
 
-  test("warns and keeps window open when closing during active download", () => {
+  test("hides window without interrupting an active download", () => {
     setPlatform("win32");
     const { dialog } = require("electron");
     const app = new EventEmitter();
@@ -408,13 +408,8 @@ describe("tray runtime behavior", () => {
     const preventDefault = jest.fn();
     mainWindow._events.close({ preventDefault });
 
-    expect(dialog.showMessageBoxSync).toHaveBeenCalledWith(
-      mainWindow,
-      expect.objectContaining({
-        type: "warning",
-        title: "Идёт загрузка",
-      }),
-    );
+    expect(dialog.showMessageBoxSync).not.toHaveBeenCalled();
+    expect(mainWindow.hide).toHaveBeenCalled();
     expect(preventDefault).toHaveBeenCalledTimes(1);
     expect(app.quit).not.toHaveBeenCalled();
   });

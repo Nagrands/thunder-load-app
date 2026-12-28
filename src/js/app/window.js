@@ -388,6 +388,11 @@ function createWindow(
     const minimizeInsteadOfClose = store.get("minimizeInsteadOfClose", false);
     const showCloseNotification = store.get("closeNotification", true);
 
+    if (!app.isQuitting && hasActiveDownload() && windowTray) {
+      event.preventDefault();
+      mainWindow.hide();
+      return;
+    }
     if (!activeDownloadCloseConfirmed && hasActiveDownload()) {
       if (!confirmCloseDuringDownload()) {
         event.preventDefault();
@@ -496,6 +501,16 @@ function createTray(mainWindow, app, store, downloadPath) {
     notifications: { showTrayNotification },
   });
   const refreshTrayMenu = () => {
+    const queue = store.get("mainDownloadQueue");
+    const jobs = queue?.jobs?.filter((j) => !j.cancelled && !j.failed) || [];
+    windowTray.setToolTip?.(
+      jobs.length
+        ? "Thunder · " +
+            jobs.filter((j) => j.running).length +
+            " / " +
+            jobs.length
+        : "Thunder",
+    );
     const contextMenu = Menu.buildFromTemplate(
       buildTrayMenuTemplate({
         app,

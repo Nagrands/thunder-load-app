@@ -34,3 +34,19 @@ function parseProgress(line) {
 }
 
 module.exports = { parseDownloadProgress, parseProgress };
+
+function lineBuffer(consume, limit = 16384) {
+  const { StringDecoder } = require("node:string_decoder");
+  const decoder = new StringDecoder("utf8");
+  let pending = "";
+  function push(chunk) {
+    const lines = (pending + chunk).split(/[\r\n]/);
+    pending = lines.pop().slice(-limit);
+    for (const line of lines) if (line) consume(line.slice(-limit));
+  }
+  return {
+    write: (chunk) => push(decoder.write(Buffer.from(chunk))),
+    end: () => push(decoder.end() + "\n"),
+  };
+}
+module.exports.lineBuffer = lineBuffer;

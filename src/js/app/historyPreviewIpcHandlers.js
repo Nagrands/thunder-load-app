@@ -117,6 +117,7 @@ function createHistoryPreviewCache({ previewDirPath, isPathInsideBaseDir }) {
             reject(error);
           });
       });
+      req.setTimeout?.(10000, () => req.destroy(Error("Preview timeout")));
       req.on("error", (error) => reject(error));
     });
     return targetPath;
@@ -145,39 +146,41 @@ function createHistoryPreviewCache({ previewDirPath, isPathInsideBaseDir }) {
     return removed;
   }
 
-  function registerHistoryPreviewIpcHandlers({ ipcMain }) {
-    ipcMain.handle(CHANNELS.CACHE_HISTORY_PREVIEW, async (_event, payload) => {
-      try {
-        const { url, entryId, fileName } = payload || {};
-        if (!url || typeof url !== "string" || !url.length) {
-          return { success: false, error: "Invalid preview URL" };
-        }
-        await ensurePreviewCacheDir();
-        const safeBase = sanitizePreviewName(fileName || "preview");
-        const uniqueSuffix =
-          (entryId ? String(entryId) : Date.now().toString()).replace(
-            /[^\w.-]/g,
-            "",
-          ) || Date.now().toString();
-        const ext = url.startsWith("data:")
-          ? getExtensionFromMime(getMimeFromDataUrl(url))
-          : getExtensionFromUrl(url);
-        const targetPath = path.join(
-          previewDirPath,
-          `${safeBase}-${uniqueSuffix}${ext}`,
-        );
-        if (url.startsWith("data:")) {
-          await saveDataUrlPreview(url, targetPath);
-        } else {
-          await downloadPreviewToFile(url, targetPath);
-        }
-        return { success: true, filePath: targetPath };
-      } catch (error) {
-        log.warn("cache-history-preview error:", error);
-        return { success: false, error: error.message || String(error) };
+  async function cachePreview(payload) {
+    try {
+      const { url, entryId, fileName } = payload || {};
+      if (!url || typeof url !== "string" || !url.length) {
+        return { success: false, error: "Invalid preview URL" };
       }
-    });
-
+      await ensurePreviewCacheDir();
+      const safeBase = sanitizePreviewName(fileName || "preview");
+      const uniqueSuffix =
+        (entryId ? String(entryId) : Date.now().toString()).replace(
+          /[^\w.-]/g,
+          "",
+        ) || Date.now().toString();
+      const ext = url.startsWith("data:")
+        ? getExtensionFromMime(getMimeFromDataUrl(url))
+        : getExtensionFromUrl(url);
+      const targetPath = path.join(
+        previewDirPath,
+        `${safeBase}-${uniqueSuffix}${ext}`,
+      );
+      if (url.startsWith("data:")) {
+        await saveDataUrlPreview(url, targetPath);
+      } else {
+        await downloadPreviewToFile(url, targetPath);
+      }
+      return { success: true, filePath: targetPath };
+    } catch (error) {
+      log.warn("cache-history-preview error:", error);
+      return { success: false, error: error.message || String(error) };
+    }
+  }
+  function registerHistoryPreviewIpcHandlers({ ipcMain }) {
+    ipcMain.handle(CHANNELS.CACHE_HISTORY_PREVIEW, (_, payload) =>
+      cachePreview(payload),
+    );
     ipcMain.handle(CHANNELS.DELETE_HISTORY_PREVIEW, async (_event, payload) => {
       try {
         const removed = await deletePreviewFiles(payload);
@@ -190,6 +193,7 @@ function createHistoryPreviewCache({ previewDirPath, isPathInsideBaseDir }) {
   }
 
   return {
+    cachePreview,
     deletePreviewFiles,
     ensurePreviewCacheDir,
     registerHistoryPreviewIpcHandlers,

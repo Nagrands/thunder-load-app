@@ -139,3 +139,26 @@ describe("queue controller", () => {
     });
   });
 });
+
+test("main process mode never pumps the renderer or rewrites legacy jobs", () => {
+  const remote = jest.fn(),
+    startJob = jest.fn();
+  const { controller, repository } = createController({ remote, startJob });
+  controller.hydrate();
+  controller.enqueueMany(
+    ["https://example.com/1", "https://example.com/2"],
+    "Source",
+  );
+  controller.setPaused(true);
+  controller.setPaused(false);
+  controller.pump("manual");
+  expect(startJob).not.toHaveBeenCalled();
+  expect(repository.persist).not.toHaveBeenCalled();
+  expect(remote.mock.calls.map(([cmd]) => cmd.type)).toEqual([
+    "init",
+    "add",
+    "add",
+    "pause",
+    "pause",
+  ]);
+});

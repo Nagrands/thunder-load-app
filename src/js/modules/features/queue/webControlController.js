@@ -48,6 +48,7 @@ function createQueueWebControlController({
       controller.pump("manual");
     } else {
       controller.enqueueMany(urls, quality, {
+        enqueueOnly: payload.start !== true,
         downloadedMap: await getDownloadedMap(),
       });
     }
@@ -134,7 +135,7 @@ function createQueueWebControlController({
         controller.pump("manual");
         return snapshot();
       case "downloader:start-one":
-        controller.setPaused(true);
+        if (!controller.managed) controller.setPaused(true);
         controller.startOne(String(payload.jobId || payload.id || ""));
         return snapshot();
       case "downloader:pause":

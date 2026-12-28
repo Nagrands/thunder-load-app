@@ -67,7 +67,7 @@ function validateWebControlSettingsPatch(payload) {
     ) {
       throw new Error("Invalid download path");
     }
-    if (key === "parallelLimit" && ![1, 2].includes(value)) {
+    if (key === "parallelLimit" && ![0, 1, 2, 3, 4, 5, 6].includes(value)) {
       throw new Error("Invalid parallel limit");
     }
     if (key === "qualityProfile" && !QUALITY_PROFILE_SETTINGS.has(value)) {
@@ -116,7 +116,7 @@ async function getWebControlSettings() {
 
   return {
     downloadPath: downloadPath || "",
-    parallelLimit: Number(parallelLimit) || 1,
+    parallelLimit: parallelLimit === 0 ? 0 : Number(parallelLimit) || 1,
     qualityProfile: readQualityProfile(),
     openOnCopyUrl: Boolean(openOnCopyUrl),
     openOnDownloadComplete: Boolean(openOnDownloadComplete),

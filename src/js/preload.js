@@ -44,6 +44,8 @@ try {
     "check-app-updates",
     "delete-file",
     "download-update",
+    "queue-command",
+    "queue-state",
     "download-partial",
     "download-video",
     "status-message",
@@ -388,6 +390,7 @@ try {
 
   /** @type {ElectronBridge} */
   const electronAPI = {
+    mainQueue: true,
     isDev: process.argv.includes("--thunder-dev-mode"),
     // Совместимость со старым API
     invoke: safeInvoke,

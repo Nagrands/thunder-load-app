@@ -272,6 +272,18 @@ class HistoryRepository {
     return this.enqueue(() => this.readUnlocked());
   }
 
+  appendOnce(entry) {
+    return this.enqueue(async () => {
+      const result = await this.readUnlocked();
+      if (!result.success) throw Error(result.error);
+      if (result.entries.some((item) => item.id === entry.id)) return result;
+      const entries = [normalizeHistoryEntry(entry), ...result.entries];
+      return {
+        revision: await this.atomicWrite(entries),
+        count: entries.length,
+      };
+    });
+  }
   save(entries) {
     return this.enqueue(async () => {
       const normalized = normalizeHistoryEntries(entries);

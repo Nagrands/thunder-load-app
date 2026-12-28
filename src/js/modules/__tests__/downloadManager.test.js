@@ -707,6 +707,7 @@ describe("downloadManager enqueueOnly behavior", () => {
       expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
         "get-video-preview",
         "https://example.com/no-formats",
+        expect.objectContaining({ background: true }),
       );
       expect(window.electron.ipcRenderer.invoke).not.toHaveBeenCalledWith(
         "get-video-info",

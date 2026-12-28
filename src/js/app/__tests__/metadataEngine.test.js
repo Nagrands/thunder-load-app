@@ -31,7 +31,11 @@ function setup() {
       stderr: new EventEmitter(),
       args,
     });
-    if (args[0] === "--version") setImmediate(() => child.emit("close", 0));
+    if (args[0] === "--version")
+      setImmediate(() => {
+        child.stdout.emit("data", "2026.01.01\n");
+        child.emit("close", 0);
+      });
     else children.push(child);
     return child;
   });

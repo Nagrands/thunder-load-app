@@ -86,7 +86,6 @@ function createBatchReviewController() {
   let renderTimer = null;
   let editorRequest;
   const metadataLoader = createBatchMetadataLoader({
-    // Fetch formats once through the same bounded loader used for thumbnails.
     async getInfo(url, options) {
       const info = await getVideoInfo(url, options).catch(() => null);
       return info?.success || options.signal.aborted
@@ -206,10 +205,26 @@ function createBatchReviewController() {
     render();
   }
 
+  let metadataEnabled = false;
   function ensureBatchMetadata() {
     if (!state.isOpen || state.mode !== "batch") return;
+    const box = elements.list.getBoundingClientRect();
+    const rows = Array.from(
+      elements.list.querySelectorAll(".batch-review-item"),
+    );
+    const visible = rows.filter((row, i) => {
+      if (!box.height) return i < 6;
+      const rect = row.getBoundingClientRect();
+      return rect.bottom >= box.top - 80 && rect.top <= box.bottom + 80;
+    });
+    const ids = new Set(
+      visible.map((row) => row.querySelector("input")?.dataset.itemId),
+    );
     const urls = state.items
-      .filter((item) => item.available && item.metadataPending)
+      .filter(
+        (item) =>
+          ids.has(String(item.id)) && item.available && item.metadataPending,
+      )
       .map((item) => item.url);
     if (urls.length) metadataLoader.ensure(urls);
   }
@@ -265,6 +280,7 @@ function createBatchReviewController() {
       match?.focus({ preventScroll: true });
     }
     elements.list.scrollTop = resetScroll ? 0 : previousScrollTop;
+    if (metadataEnabled) ensureBatchMetadata();
     const selectedCount = state.selected.size;
     elements.count.textContent = t("batchReview.selected", {
       selected: selectedCount,
@@ -370,13 +386,16 @@ function createBatchReviewController() {
     metadataLoader.reset();
     cancelScheduledRender();
     cancelMetadataTimer();
+    metadataEnabled = false;
     render({ resetScroll: true });
     if (!parsed.valid.length) return;
     if (immediateMetadata) {
+      metadataEnabled = true;
       ensureBatchMetadata();
     } else {
       metadataTimer = window.setTimeout(() => {
         metadataTimer = null;
+        metadataEnabled = true;
         ensureBatchMetadata();
       }, METADATA_DEBOUNCE_MS);
     }
@@ -619,6 +638,10 @@ function createBatchReviewController() {
     syncHeading();
     render();
   };
+  const scroll = () => {
+    if (metadataEnabled) ensureBatchMetadata();
+  };
+  elements.list.addEventListener("scroll", scroll, { passive: true });
   elements.input.addEventListener("input", onInput);
   elements.search.addEventListener("input", onSearch);
   panel.addEventListener("click", onClick);
@@ -635,6 +658,7 @@ function createBatchReviewController() {
     reset: resetBatchReview,
     dispose() {
       close(null);
+      elements.list.removeEventListener("scroll", scroll);
       metadataLoader.dispose();
       elements.input.removeEventListener("input", onInput);
       elements.search.removeEventListener("input", onSearch);

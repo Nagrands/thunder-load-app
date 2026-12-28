@@ -723,6 +723,14 @@ function setupIpcHandlers(dependencies) {
 
   registerFullscreenIpcHandlers({ ipcMain, mainWindow });
 
+  const historyRepository =
+    require("./historyRepository").createHistoryRepository({ historyFilePath });
+  downloadRuntime.enableQueue?.({
+    cachePreview: historyPreviewCache.cachePreview,
+    history: historyRepository,
+    repair: () => dependencyActions.run({ id: "ffmpeg", action: "reinstall" }),
+    online: () => require("electron").net?.isOnline?.() ?? true,
+  });
   registerDownloadIpcHandlers({ ipcMain, runtime: downloadRuntime });
   registerDownloadPreferencesIpcHandlers({
     dialog,
@@ -1399,6 +1407,7 @@ function setupIpcHandlers(dependencies) {
   historyPreviewCache.registerHistoryPreviewIpcHandlers({ ipcMain });
 
   registerHistoryIpcHandlers({
+    repository: historyRepository,
     ipcMain,
     ensurePreviewCacheDir,
     historyFilePath,

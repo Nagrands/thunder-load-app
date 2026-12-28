@@ -83,7 +83,8 @@ function initDownloadProgress() {
         .trim()
         .toLowerCase();
       progressByJob.set(jobId, normalizedProgress);
-      if (phase) phaseByJob.set(jobId, phase);
+      if (phase && phaseByJob.get(jobId) !== phase) startedAt = Date.now();
+      if (phase) phaseByJob.set(jobId, phase === "merge" ? "finalize" : phase);
       try {
         window.dispatchEvent(
           new CustomEvent("download:progress-item", {

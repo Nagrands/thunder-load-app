@@ -2122,3 +2122,22 @@ body.low-effects .settings-modal *::after {
   transition-duration: 1ms !important;
   backdrop-filter: none !important;
 }
+
+.scheduler-limits {
+  display: grid;
+  gap: 6px;
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  select {
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    padding: 3px 6px;
+  }
+}

@@ -14,6 +14,7 @@ const spawn = (command, args, options) =>
         ? "FFmpeg"
         : "process",
   });
+const probes = require("./download/probes");
 const fs = require("fs");
 const {
   prepareBinaryForExecution,
@@ -56,10 +57,10 @@ function runVersion(cmd, args, timeoutMs = 8000) {
     }
 
     proc.stdout.on("data", (chunk) => {
-      output += chunk.toString();
+      if (output.length < 8192) output += chunk.toString();
     });
     proc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
+      if (stderr.length < 8192) stderr += chunk.toString();
     });
     proc.on("error", () => {
       if (timer) clearTimeout(timer);
@@ -124,14 +125,16 @@ async function getToolsVersions(store, ids) {
     : available;
   await Promise.all(
     Object.entries(tools).map(async ([id, tool]) => {
-      if (!tool.ok) return;
+      if (!tool.ok) return probes.invalidate(id);
       try {
-        await prepareBinaryForExecution(tool.path);
-        const version = await runVersion(
-          tool.path,
-          [id === "ffmpeg" || id === "ffprobe" ? "-version" : "--version"],
-          id === "ytDlp" ? YTDLP_VERSION_TIMEOUT_MS : undefined,
-        );
+        const version = await probes.probe(id, tool.path, async () => {
+          await prepareBinaryForExecution(tool.path);
+          return runVersion(
+            tool.path,
+            [id === "ffmpeg" || id === "ffprobe" ? "-version" : "--version"],
+            id === "ytDlp" ? YTDLP_VERSION_TIMEOUT_MS : undefined,
+          );
+        });
         if (!version) throw new Error("launch-failed");
         tool.version = version;
         try {

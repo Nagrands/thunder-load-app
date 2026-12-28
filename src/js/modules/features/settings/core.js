@@ -91,6 +91,55 @@ async function initSettings() {
     const valueEl = document.getElementById("settings-download-parallel-value");
     if (!segment || !option1 || !option2) return;
 
+    if (window.electron?.mainQueue) {
+      const fields = {};
+      const container = document.createElement("div");
+      container.className = "scheduler-limits";
+      segment.replaceWith(container);
+      valueEl?.remove();
+      for (const [key, max] of Object.entries({
+        metadata: 8,
+        download: 6,
+        ffmpeg: 4,
+      })) {
+        const label = document.createElement("label");
+        const title = document.createElement("span");
+        title.dataset.i18n = "settings.scheduler." + key;
+        title.textContent = t(title.dataset.i18n);
+        const select = document.createElement("select");
+        fields[key] = select;
+        for (let n = 0; n <= max; n++) {
+          const option = document.createElement("option");
+          option.value = String(n);
+          option.textContent = n ? String(n) : t("settings.scheduler.auto");
+          if (!n) option.dataset.i18n = "settings.scheduler.auto";
+          select.append(option);
+        }
+        label.append(title, select);
+        container.append(label);
+        select.addEventListener("change", async () => {
+          const value = Object.fromEntries(
+            Object.entries(fields).map(([k, field]) => [
+              k,
+              Number(field.value),
+            ]),
+          );
+          await window.electron.invoke("queue-command", {
+            type: "limits",
+            value,
+          });
+        });
+      }
+      const apply = ({ limits }) => {
+        for (const key of Object.keys(fields))
+          fields[key].value = String(limits[key]);
+      };
+      window.electron.on("queue-state", apply);
+      void window.electron
+        .invoke("queue-command", { type: "snapshot" })
+        .then(apply);
+      return;
+    }
     const normalize = (value) => {
       const raw = Number(value);
       if (!Number.isFinite(raw)) return 1;

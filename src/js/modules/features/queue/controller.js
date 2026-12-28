@@ -30,6 +30,7 @@ const getClearableQueueStatuses = (filter) => {
 
 function createQueueController({
   state,
+  remote,
   repository,
   maxJobs = 200,
   normalizeItem = normalizeDownloadJob,
@@ -51,7 +52,7 @@ function createQueueController({
     collapsed: Boolean(state.queueCollapsed),
     maxParallelDownloads: Math.max(
       1,
-      Math.min(2, Number(state.maxParallelDownloads) || 1),
+      Math.min(remote ? 6 : 2, Number(state.maxParallelDownloads) || 1),
     ),
     counts: {
       pending: getPendingDownloadJobs(state).length,
@@ -62,7 +63,7 @@ function createQueueController({
 
   const commit = (reason, { persist = true } = {}) => {
     const next = snapshot();
-    if (persist) repository.persist(next);
+    if (persist && !remote) repository.persist(next);
     onChange(next, reason);
     return next;
   };
@@ -95,7 +96,10 @@ function createQueueController({
     state.queuePaused = restored.paused;
     state.queueCollapsed = restored.collapsed;
     commit("hydrate", { persist: false });
-    getPendingDownloadJobs(state).forEach((job) => void metadata.enrich(job));
+    if (remote)
+      remote({ type: "init", jobs: restored.jobs, paused: restored.paused });
+    else
+      getPendingDownloadJobs(state).forEach((job) => void metadata.enrich(job));
     return { ...snapshot(), completed: restored.completed };
   }
 
@@ -140,7 +144,12 @@ function createQueueController({
       existing.add(signature);
       const added = upsertDownloadJob(state, candidate);
       result.added += 1;
-      void metadata.enrich(added);
+      if (remote)
+        remote({
+          type: "add",
+          jobs: [{ ...added, deferred: !!options.enqueueOnly }],
+        });
+      else void metadata.enrich(added);
     }
     commit("enqueue");
     return result;
@@ -166,6 +175,7 @@ function createQueueController({
       [JOB_STATUS.pending, JOB_STATUS.paused],
       pending,
     );
+    remote?.({ type: "order", ids: pending.map((j) => j.jobId) });
     commit("move");
     return true;
   }
@@ -174,6 +184,7 @@ function createQueueController({
     const job = findDownloadJob(state, jobId);
     if (!job || job.status === JOB_STATUS.running) return null;
     removeDownloadJob(state, jobId);
+    remote?.({ type: "cancel", id: job.jobId });
     commit("remove");
     return { ...job };
   }
@@ -194,6 +205,8 @@ function createQueueController({
         (job) => !statuses.includes(job.status),
       ),
     );
+    if (remote)
+      for (const j of removed) remote({ type: "cancel", id: j.jobId });
     commit("clear");
     return removed;
   }
@@ -213,6 +226,7 @@ function createQueueController({
     });
     if (!next) return false;
     upsertDownloadJob(state, next);
+    remote?.({ type: "resume", id: job.jobId });
     commit("retry");
     return true;
   }
@@ -241,11 +255,16 @@ function createQueueController({
     state.suppressAutoPump = Boolean(paused);
     state.queuePaused = Boolean(paused);
     commit("pause");
-    if (!paused) scheduler.pump("manual");
+    if (remote) remote({ type: "pause", value: !!paused });
+    else if (!paused) scheduler.pump("manual");
     return snapshot();
   }
 
   function startOne(jobId) {
+    if (remote) {
+      remote({ type: "resume", id: jobId });
+      return true;
+    }
     const job = findDownloadJob(state, jobId);
     if (!job || ![JOB_STATUS.pending, JOB_STATUS.paused].includes(job.status)) {
       return false;
@@ -285,6 +304,7 @@ function createQueueController({
   }
 
   function finish(jobId, outcome = {}) {
+    if (remote) return null;
     const job = findDownloadJob(state, jobId);
     if (!job || job.status !== JOB_STATUS.running) return null;
     if (outcome.status === JOB_STATUS.failed) {
@@ -313,10 +333,12 @@ function createQueueController({
       state.suppressAutoPump = options.paused;
       state.queuePaused = options.paused;
     }
+    remote?.({ type: "add", jobs });
     commit("restore");
   }
 
   return {
+    managed: !!remote,
     clear,
     dispose() {
       metadata.dispose();
@@ -328,20 +350,25 @@ function createQueueController({
     hydrate,
     move,
     patch,
-    persist: () => repository.persist(snapshot()),
-    pump: (reason) => scheduler.pump(reason),
+    persist: () => !remote && repository.persist(snapshot()),
+    pump: (reason) => (remote ? 0 : scheduler.pump(reason)),
     remove,
     restore,
     retry,
     retryAll,
     setCollapsed(collapsed) {
       state.queueCollapsed = Boolean(collapsed);
+      if (remote)
+        window.localStorage.setItem(
+          "downloadQueueCollapsed",
+          collapsed ? "1" : "0",
+        );
       return commit("collapse");
     },
     setParallelLimit(limit) {
       state.maxParallelDownloads = Math.max(1, Math.min(2, Number(limit) || 1));
       commit("parallel-limit");
-      scheduler.pump("auto");
+      if (!remote) scheduler.pump("auto");
       return snapshot();
     },
     setPaused,

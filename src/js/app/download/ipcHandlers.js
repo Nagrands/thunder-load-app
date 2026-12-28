@@ -5,6 +5,9 @@ const { CHANNELS } = require("../../ipc/channels");
 const { normalizeCookies } = require("./preferences");
 
 function registerDownloadIpcHandlers({ ipcMain, runtime }) {
+  const queue = runtime.queue;
+  const managed = () => queue?.initialized;
+  if (queue) ipcMain.handle("queue-command", (_, cmd) => queue.command(cmd));
   ipcMain.handle(CHANNELS.DOWNLOAD_PARTIAL, (_, id) => {
     if (typeof id !== "string" || !id.trim() || id.length > 256) return false;
     return runtime.hasPartial(id);
@@ -26,12 +29,25 @@ function registerDownloadIpcHandlers({ ipcMain, runtime }) {
   ipcMain.handle(
     CHANNELS.DOWNLOAD_VIDEO,
     (event, url, quality, requestedJobId = null) =>
-      runtime.start({ event, url, quality, jobId: requestedJobId }),
+      managed()
+        ? queue.command({
+            type: "add",
+            jobs: [{ url, quality, jobId: requestedJobId }],
+          })
+        : runtime.start({ event, url, quality, jobId: requestedJobId }),
   );
   ipcMain.handle(CHANNELS.CANCEL_DOWNLOAD_JOB, (_event, payload) =>
-    runtime.cancel(payload?.jobId),
+    managed()
+      ? (queue.command({ type: "cancel", id: payload?.jobId }),
+        { success: true, cancelled: true })
+      : runtime.cancel(payload?.jobId),
   );
-  ipcMain.handle(CHANNELS.STOP_DOWNLOAD, () => runtime.cancelAll());
+  ipcMain.handle(CHANNELS.STOP_DOWNLOAD, () =>
+    managed()
+      ? (queue.command({ type: "cancelAll" }),
+        { success: true, cancelled: true })
+      : runtime.cancelAll(),
+  );
 }
 
 function isValidCookiesFilePath(filePath, isValidFilePath) {
@@ -61,10 +77,16 @@ function registerDownloadPreferencesIpcHandlers(options) {
   ipcMain.handle(CHANNELS.GET_DOWNLOAD_PATH, () => preferences.getPath());
   ipcMain.handle(CHANNELS.SET_DOWNLOAD_PARALLEL_LIMIT, (_event, value) => ({
     success: true,
-    limit: runtime.setParallelLimit(value),
+    limit: runtime.queue
+      ? runtime.queue.command({
+          type: "limits",
+          value: { ...runtime.queue.view().limits, download: value },
+        }).limits.download
+      : runtime.setParallelLimit(value),
   }));
-  ipcMain.handle(CHANNELS.GET_DOWNLOAD_PARALLEL_LIMIT, () =>
-    runtime.getParallelLimit(),
+  ipcMain.handle(
+    CHANNELS.GET_DOWNLOAD_PARALLEL_LIMIT,
+    () => runtime.queue?.view().limits.download ?? runtime.getParallelLimit(),
   );
   ipcMain.handle(CHANNELS.GET_YTDLP_COOKIES_SETTINGS, () =>
     preferences.getCookies(),

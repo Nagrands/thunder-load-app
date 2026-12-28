@@ -124,6 +124,8 @@ const QUEUE_MAX = 200;
 const PARALLEL_DOWNLOAD_LIMIT = 2;
 const PROGRESS_RENDER_THROTTLE_MS = 220;
 const QUEUE_MAX_LABEL_LEN = 64;
+import { createMainClient } from "./features/queue/mainClient.js";
+let remote;
 let queueController = null;
 let queueRepository = null;
 let queueWebControlController = null;
@@ -543,6 +545,7 @@ function normalizeQueueItem(item) {
     filePath: item?.filePath ? String(item.filePath) : "",
     stage: item?.stage ? String(item.stage) : "",
     signature,
+    waiting: item?.waiting,
     reason: item?.reason ? String(item.reason) : "",
     errorMessage: item?.errorMessage ? String(item.errorMessage) : "",
     errorCode: item?.errorCode ? String(item.errorCode) : "",
@@ -1021,7 +1024,7 @@ async function resolveQueueMetadata(url) {
   const cached = getCachedVideoInfo(url);
   if (cached?.title) return cached;
   try {
-    const metadata = await getVideoPreview(url);
+    const metadata = await getVideoPreview(url, { background: true });
     return metadata?.success ? metadata : null;
   } catch {
     return null;
@@ -1039,11 +1042,36 @@ function getQueueController() {
       job?.quality !== undefined,
     getSignature: (job) => getQueueSignature(job.url, job.quality),
   });
+  if (window.electron?.mainQueue)
+    remote = createMainClient({
+      state,
+      preview: resolveQueueMetadata,
+      refresh: () => {
+        for (const id of cancellingDownloadJobIds)
+          if (!findDownloadJob(state, id)) cancellingDownloadJobIds.delete(id);
+        const active = getActiveDownloadJobs(state).length > 0;
+        downloadButton?.classList.toggle("loading", active);
+        if (active && progressBarContainer) {
+          progressBarContainer.style.opacity = 1;
+          progressBarContainer.classList.add("is-active");
+        }
+        if (!active) {
+          resetProgressIndicator();
+          if (buttonText) buttonText.textContent = t("actions.download");
+        }
+        syncDownloadState();
+        syncDownloadPoolToast();
+      },
+    });
   queueController = createQueueController({
+    remote,
     state,
     repository: queueRepository,
     maxJobs: QUEUE_MAX,
-    normalizeItem: normalizeQueueItem,
+    normalizeItem: (item) =>
+      normalizeQueueItem(
+        remote ? { ...item, jobId: "job-" + crypto.randomUUID() } : item,
+      ),
     validateUrl: (url) => isValidUrl(url) && isSupportedUrl(url),
     getSignature: (job) => getQueueSignature(job.url, job.quality),
     isAlreadyDownloaded,
@@ -1055,7 +1083,8 @@ function getQueueController() {
         initialTitle: job.title || "",
       }),
     onChange: (_snapshot, reason) => {
-      if (reason !== "progress") updateQueueDisplay();
+      if (reason !== "progress" && !(remote && reason === "enqueue"))
+        updateQueueDisplay();
     },
     onStarted: (_job, reason) => {
       if (reason !== "silent") showQueueStartIndicator();
@@ -1319,11 +1348,16 @@ function updateQueueDisplay() {
       stageLabel,
       metricsLabel: formatQueueMetrics(item),
       cancelling: cancellingDownloadJobIds.has(item.jobId),
+      pauseLabel: remote ? t("queue.pause.short") : "",
       cancelLabel: t("queue.item.cancel.title"),
       dragLabel: t("queue.item.drag.title"),
       startLabel: t("queue.item.start.title"),
       menuLabel: t("queue.menu.open"),
-      pausedLabel: item.status === "paused" ? t("queue.status.paused") : "",
+      pausedLabel: item.waiting
+        ? t("queue.wait." + item.waiting)
+        : item.status === "paused"
+          ? t("queue.status.paused")
+          : "",
       pendingLabel: t("queue.status.pending"),
       reasonLabel,
       detailsLabel: t("queue.error.details"),
@@ -1916,6 +1950,10 @@ function startPendingQueueItem(identity) {
 }
 
 const initiateDownload = async (url, quality, options = {}) => {
+  if (remote) {
+    enqueueMany([url], quality, options);
+    return;
+  }
   const { fromQueue = false, initialTitle = "" } = options;
   const signature = getQueueSignature(url, quality);
   removeFailedBySignature(signature);
@@ -2197,6 +2235,7 @@ async function submitBatchUrls(
     }
   }
   if (
+    !remote &&
     !options.enqueueOnly &&
     !controller.getSnapshot().paused &&
     addedJobs.length > 0
@@ -2565,7 +2604,7 @@ function initDownloadButton() {
       );
     });
 
-    queueList.addEventListener("click", (e) => {
+    queueList.addEventListener("click", async (e) => {
       const actionButton = e.target.closest("[data-queue-action]");
       const action = actionButton?.dataset.queueAction;
       const actionJobId = String(actionButton?.dataset.jobId || "").trim();
@@ -2618,6 +2657,10 @@ function initDownloadButton() {
       if (action === "reveal-recovery") {
         const task = findDownloadJob(state, actionJobId);
         if (task) void revealCompletedDownload(task);
+        return;
+      }
+      if (action === "hold" && remote) {
+        remote({ type: "hold", id: actionJobId });
         return;
       }
       const cancelJobButton = e.target.closest("[data-queue-cancel-job]");
@@ -2673,6 +2716,27 @@ function initDownloadButton() {
         const jobId = String(retryFailedBtn.dataset.jobId || "").trim();
         const task = findDownloadJob(state, jobId);
         if (task?.status !== JOB_STATUS.failed) return;
+        if (remote && task.fallback) {
+          const source = t(
+            task.fallback.subtitleSource === "automatic"
+              ? "quality.subtitle.sourceAutomatic"
+              : "quality.subtitle.sourceManual",
+          );
+          if (
+            await showConfirmationDialog({
+              title: t("download.subtitleFallback.title"),
+              subtitle: t("download.subtitleFallback.subtitle"),
+              message: t("download.subtitleFallback.message", {
+                lang: task.fallback.subtitleLang,
+                source,
+              }),
+              confirmText: t("download.subtitleFallback.confirm"),
+              cancelText: t("download.subtitleFallback.cancel"),
+            })
+          )
+            remote({ type: "fallback", id: jobId });
+          return;
+        }
         if (task.errorCode === HISTORY_SAVE_ERROR_CODE) {
           void archiveRecoveredDownload(task);
           return;
@@ -2694,7 +2758,7 @@ function initDownloadButton() {
       const startJobButton = e.target.closest("[data-queue-start-job]");
       if (startJobButton) {
         const jobId = String(startJobButton.dataset.jobId || "").trim();
-        getQueueController().setPaused(true);
+        if (!remote) getQueueController().setPaused(true);
         startPendingQueueItem(jobId);
         return;
       }
@@ -2841,7 +2905,7 @@ function initDownloadButton() {
     const current = findActiveDownload(jobId);
     if (!current) return;
     let stage = current.stage || "prepare";
-    if (phase === "prepare") stage = "prepare";
+    if (phase === "prepare" || phase === "verify") stage = phase;
     if (["download", "video", "audio", "subtitle"].includes(phase)) {
       stage = phase;
     }

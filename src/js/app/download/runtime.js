@@ -32,13 +32,15 @@ function normalizeParallelLimit(value) {
 
 function createDownloadRuntime(options = {}) {
   const dependencyAccess = createDependencyAccess();
+  let queue;
+  const planner = require("./planner").createPlanner(options.store);
   const {
     store,
     getDownloadPath,
     getMainWindow = () => null,
     notifyDownloadError = () => {},
     sendDownloadCompletionNotification = () => {},
-    engine = createDownloadEngine({ store }),
+    engine = createDownloadEngine({ store, planner }),
   } = options;
   const recovery = require("./recovery").createRecovery(store);
   const activeDownloads = new Map();
@@ -325,6 +327,7 @@ function createDownloadRuntime(options = {}) {
   async function dispose() {
     if (disposed) return;
     disposed = true;
+    await queue?.dispose();
     const tokens = [
       ...[...activeDownloads.values()].map((entry) => entry.token),
       ...activeMetadata.values(),
@@ -336,13 +339,49 @@ function createDownloadRuntime(options = {}) {
 
   return Object.freeze({
     hasPartial: recovery.hasPartial,
+    enableQueue({ history, repair, online, cachePreview }) {
+      if (queue) return queue;
+      const send = (channel, data) => {
+        const wc = getMainWindow()?.webContents;
+        if (wc && !wc.isDestroyed?.()) wc.send(channel, data);
+      };
+      queue = require("./mainQueue").createMainQueue({
+        cachePreview,
+        store,
+        engine,
+        planner,
+        history,
+        dependencyAccess,
+        recovery,
+        getDownloadPath,
+        send,
+        repair,
+        online,
+        refresh: () =>
+          require("electron").app?.emit?.("thunder-load:tray-refresh"),
+        error: notifyDownloadError,
+        notify: (entry) =>
+          sendDownloadCompletionNotification(
+            entry.fileName,
+            entry.filePath,
+            store,
+            getMainWindow(),
+          ),
+      });
+      return queue;
+    },
+    get queue() {
+      return queue;
+    },
     cancel,
     cancelAll,
     cancelVideoInfo,
     dispose,
     engine,
     dependencyAccess,
-    getActiveCount: () => activeDownloads.size,
+    getActiveCount: () =>
+      activeDownloads.size +
+      (queue?.view().jobs.filter((j) => j.status === "running").length || 0),
     getParallelLimit,
     getVideoInfo: (url, options) =>
       dependencyAccess.use(() =>
@@ -352,7 +391,7 @@ function createDownloadRuntime(options = {}) {
       dependencyAccess.use(() =>
         requestMetadata(url, { ...options, previewOnly: true }),
       ),
-    isBusy: () => activeDownloads.size > 0,
+    isBusy: () => activeDownloads.size > 0 || !!queue?.busy(),
     setParallelLimit,
     start: (params) => dependencyAccess.use(() => start(params)),
   });
