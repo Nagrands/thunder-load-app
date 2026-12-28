@@ -114,6 +114,48 @@ async function run() {
   } finally {
     await dl.dispose();
   }
+  const runtimeOptions = {
+    store,
+    getDownloadPath: () => path.join(root, "restored"),
+  };
+  const seed = createDownloadRuntime(runtimeOptions);
+  const batch = {
+    type: "batch-add",
+    batchId: "restart-test",
+    rows: [
+      {
+        url: url + "/out.mp4",
+        parts: [{ quality: "Source", signature: "batch-smoke" }],
+      },
+    ],
+  };
+  try {
+    const queue = seed.enableQueue({ history, online: () => false });
+    assert.equal(queue.command(batch).batches[0].checking, 1);
+  } finally {
+    await seed.dispose();
+  }
+  const restored = createDownloadRuntime(runtimeOptions);
+  try {
+    const queue = restored.enableQueue({ history, online: () => true });
+    const deadline = Date.now() + 60000;
+    while (queue.busy() && Date.now() < deadline)
+      await new Promise((r) => setTimeout(r, 25));
+    assert.deepEqual(queue.view().jobs, []);
+    assert.deepEqual(queue.view().batches, []);
+    assert.deepEqual(queue.command(batch).batches, []);
+    const { entries } = await history.read();
+    assert.equal(entries.length, 2);
+    assert.ok(
+      entries.some(
+        (entry) =>
+          entry.filePath.startsWith(runtimeOptions.getDownloadPath()) &&
+          fs.statSync(entry.filePath).size === fs.statSync(out).size,
+      ),
+    );
+  } finally {
+    await restored.dispose();
+  }
   console.log("Media smoke passed");
 }
 run().finally(() => {

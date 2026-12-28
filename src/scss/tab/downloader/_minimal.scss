@@ -263,7 +263,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       width: 17px;
     }
     summary strong {
-      color: var(--hero-link);
+      color: var(--color-accent);
     }
     .download-destination {
       border-left: 1px solid var(--color-border);
@@ -442,7 +442,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       transform: rotate(225deg);
     }
     &:hover {
-      background: rgba(var(--color-accent-rgb), 0.06);
+      color: var(--color-accent);
     }
   }
   #queue-summary,

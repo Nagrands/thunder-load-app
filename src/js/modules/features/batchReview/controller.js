@@ -154,17 +154,19 @@ function createBatchReviewController() {
     const thumbnail = String(info?.thumbnail || "").trim();
     const duration = Math.max(0, Number(info?.duration) || 0);
     const uploader = String(info?.uploader || info?.channel || "").trim();
-    const hasPreview = Boolean(title || thumbnail);
+
     let updated = false;
     state.items.forEach((item) => {
       if (item.url !== url) return;
       if (item.available) {
-        if (info?.formats?.length && !item.profileEditor) {
+        if (info?.formats?.length && item.profileEditor?.status !== "ready") {
           item.profileEditor = createEditor(info);
           itemProfile(item);
         }
-        item.metadataPending = false;
-        item.metadataFailed = !info || !hasPreview;
+        recordCheck(
+          item,
+          !!info?.formats?.length || item.profileEditor?.status === "ready",
+        );
       }
       if (info) {
         if (title) item.title = title;
@@ -214,58 +216,70 @@ function createBatchReviewController() {
       ) {
         return;
       }
-      if (
-        !info?.success ||
-        !Array.isArray(info.formats) ||
-        !info.formats.length
-      ) {
-        item.profileEditor = { status: "error" };
-      } else {
+      if (info?.success && Array.isArray(info.formats) && info.formats.length) {
         item.profileEditor = createEditor(info);
         itemProfile(item);
+      } else if (item.profileEditor?.status !== "ready") {
+        item.profileEditor = { status: "error" };
       }
     } catch {
       if (
-        !signal.aborted &&
-        state.isOpen &&
-        revision === state.revision &&
-        state.editingItemId === itemId
-      ) {
+        signal.aborted ||
+        !state.isOpen ||
+        revision !== state.revision ||
+        state.editingItemId !== itemId
+      )
+        return;
+      if (item.profileEditor?.status !== "ready")
         item.profileEditor = { status: "error" };
-      }
     }
+    recordCheck(item, item.profileEditor.status === "ready");
     render();
   }
 
   let metadataEnabled = false;
   function ensureBatchMetadata() {
-    if (!state.isOpen || state.mode !== "batch") return;
-    const box = elements.list.getBoundingClientRect();
-    const rows = Array.from(
-      elements.list.querySelectorAll(".batch-review-item"),
+    if (
+      !state.isOpen ||
+      (state.mode !== "batch" && !state.items.some((i) => i.metadataPending))
+    )
+      return;
+    metadataLoader.ensure(
+      state.items
+        .filter((item) => item.available && item.metadataPending)
+        .map((item) => item.url),
     );
-    const visible = rows.filter((row, i) => {
-      if (!box.height) return i < 6;
-      const rect = row.getBoundingClientRect();
-      return rect.bottom >= box.top - 80 && rect.top <= box.bottom + 80;
-    });
-    const ids = new Set(
-      visible.map((row) => row.querySelector("input")?.dataset.itemId),
-    );
-    const urls = state.items
-      .filter(
-        (item) =>
-          ids.has(String(item.id)) && item.available && item.metadataPending,
-      )
-      .map((item) => item.url);
-    if (urls.length) metadataLoader.ensure(urls);
+  }
+
+  function recordCheck(item, ready) {
+    item.metadataPending = false;
+    item.metadataFailed = !ready;
+    if (!ready && item.choice !== true) {
+      item.autoExcluded = state.selected.delete(item.id) || item.autoExcluded;
+    } else if (ready && item.autoExcluded && item.choice !== false) {
+      state.selected.add(item.id);
+      item.autoExcluded = false;
+    }
+  }
+
+  function retry(items) {
+    metadataLoader.reset();
+    for (const item of items) {
+      if (!item.metadataFailed) continue;
+      item.metadataPending = true;
+      item.metadataFailed = false;
+      item.profileEditor = null;
+    }
+    metadataEnabled = true;
+    render();
   }
 
   const filteredItems = () => {
     const query = state.query.trim().toLowerCase();
     return state.items.filter((item) => {
-      if (state.filter === "available" && !item.available) return false;
-      if (state.filter === "problems" && item.available) return false;
+      const problem = !item.available || item.metadataFailed;
+      if (state.filter === "available" && problem) return false;
+      if (state.filter === "problems" && !problem) return false;
       if (!query) return true;
       return `${item.title} ${item.url} ${item.uploader}`
         .toLowerCase()
@@ -304,6 +318,8 @@ function createBatchReviewController() {
       container: elements.list,
       items: pageItems.map((item) => ({
         ...item,
+        selection:
+          item.profileEditor?.status === "ready" ? item.profileEditor : null,
         profileOverride: Boolean(getItemOverride(item)),
         warning:
           state.editingItemId === item.id ? "" : item.profileEditor?.warning,
@@ -328,6 +344,23 @@ function createBatchReviewController() {
     }
     elements.list.scrollTop = resetScroll ? 0 : previousScrollTop;
     if (metadataEnabled) ensureBatchMetadata();
+    const failed = state.items.filter((i) => i.metadataFailed).length;
+    const pending = state.items.filter((i) => i.metadataPending).length;
+    const many = state.items.length > 1;
+    panel.classList.toggle("single-link", !many);
+    elements.search
+      .closest(".batch-review-panel__search")
+      ?.toggleAttribute("hidden", state.items.length < 6 && !state.query);
+    const retryAll = panel.querySelector('[data-action="retry-errors"]');
+    if (retryAll) retryAll.hidden = !failed;
+    const counter = panel.querySelector(".batch-progress");
+    if (counter)
+      counter.textContent = pending
+        ? t("batch.progress", {
+            done: state.items.length - pending,
+            total: state.items.length,
+          })
+        : String(state.items.length);
     const selectedCount = state.selected.size;
     elements.count.textContent = t("batchReview.selected", {
       selected: selectedCount,
@@ -337,11 +370,20 @@ function createBatchReviewController() {
       duplicates: state.duplicates.length,
       unsupported: state.unsupported.length,
     });
+    if (failed)
+      elements.issues.textContent = [
+        state.duplicates.length || state.unsupported.length
+          ? elements.issues.textContent
+          : "",
+        t("batch.failures", { count: failed }),
+      ]
+        .filter(Boolean)
+        .join(" · ");
     elements.issues
       .closest(".batch-review-chip")
       ?.classList.toggle(
         "is-empty",
-        !state.duplicates.length && !state.unsupported.length,
+        !failed && !state.duplicates.length && !state.unsupported.length,
       );
     elements.filters.forEach((button) => {
       const active = (button.dataset.filter || "all") === state.filter;
@@ -382,9 +424,7 @@ function createBatchReviewController() {
         : "batchReview.batchEyebrow",
     );
     elements.title.textContent = t(
-      state.mode === "playlist"
-        ? "batchReview.playlistTitle"
-        : "batchReview.batchTitle",
+      state.mode === "playlist" ? "batchReview.playlistTitle" : "batch.title",
     );
   }
 
@@ -396,16 +436,35 @@ function createBatchReviewController() {
         .filter((item) => item.available)
         .map((item) => [item.url, item]),
     );
-    const parsed = parseBatchText(text, { isValidUrl, isSupportedUrl });
+    const parsed = parseBatchText(text, {
+      isValidUrl(url) {
+        if (!isValidUrl(url)) return false;
+        const { hostname } = new URL(url);
+        return hostname.includes(".") || hostname === "localhost";
+      },
+      isSupportedUrl,
+    });
     parsed.valid.forEach((item) => {
-      item.metadataPending = true;
-      item.metadataFailed = false;
+      const old = previous.get(item.url);
+      if (old) Object.assign(item, { ...old, id: item.id, index: item.index });
+      item.metadataPending =
+        !old || old.metadataPending || old.profileEditor?.status === "loading";
+      item.metadataFailed = !!old?.metadataFailed;
     });
     const previousUrls = new Set(
       state.items
         .filter((item) => state.selected.has(item.id))
         .map((item) => item.url),
     );
+    if (
+      parsed.valid.length +
+        parsed.duplicates.length +
+        parsed.unsupported.length <=
+      1
+    ) {
+      state.filter = "all";
+      state.query = elements.search.value = "";
+    }
     state.sourceText = String(text || "");
     state.items = [
       ...parsed.valid,
@@ -450,6 +509,7 @@ function createBatchReviewController() {
 
   function close(result = null) {
     if (!state.isOpen) return;
+    panel.inert = false;
     if (!result) committedDraft = null;
     state.isOpen = false;
     cancelMetadataTimer();
@@ -463,6 +523,9 @@ function createBatchReviewController() {
     state.selected.clear();
     state.duplicates = [];
     state.unsupported = [];
+    const destination = panel.querySelector(".download-destination");
+    if (destination)
+      host?.querySelector(".preview-submit")?.append(destination);
     host?.classList.remove("is-reviewing-batch");
     const resolve = state.resolver;
     state.resolver = null;
@@ -475,6 +538,7 @@ function createBatchReviewController() {
   }
 
   function submit(action) {
+    if (panel.inert) return;
     const selectedItems = state.items.filter(
       (item) => item.available && state.selected.has(item.id),
     );
@@ -495,6 +559,32 @@ function createBatchReviewController() {
       revision: state.revision,
     };
     const result = { mode: state.mode, urls, items: itemProfiles, action };
+    if (window.electron?.mainQueue) {
+      result.batchId = crypto.randomUUID();
+      result.rows = state.items
+        .filter(
+          (item) =>
+            item.available &&
+            (state.selected.has(item.id) ||
+              (item.autoExcluded &&
+                item.metadataFailed &&
+                item.choice !== false)),
+        )
+        .map((item) => ({
+          url: item.url,
+          title: item.title,
+          ready:
+            item.profileEditor?.status === "ready" ||
+            (item.choice === true && item.metadataFailed),
+          failed: !!item.metadataFailed && !state.selected.has(item.id),
+          ...itemProfile(item),
+        }));
+      panel.inert = true;
+      result.settle = (ok) => {
+        panel.inert = false;
+        if (!ok) committedDraft = null;
+      };
+    }
     // Keep the editable draft until the queue accepts it. A rejected
     // submission can be corrected without losing the user's overrides.
     if (state.resolver) {
@@ -527,6 +617,7 @@ function createBatchReviewController() {
     state.previousFocus = document.activeElement;
     if (fileError) fileError.textContent = "";
     elements.search.value = "";
+    panel.classList.toggle("is-playlist", mode === "playlist");
     elements.inputWrap.hidden = mode !== "batch";
     syncHeading();
     if (mode === "batch") {
@@ -549,6 +640,9 @@ function createBatchReviewController() {
       );
       render({ resetScroll: true });
     }
+    const destination = host?.querySelector(".download-destination");
+    if (destination)
+      panel.querySelector(".batch-review-panel__footer")?.prepend(destination);
     host?.classList.add("is-reviewing-batch");
     expandList(state.items.length < 2);
     panel.hidden = false;
@@ -564,6 +658,24 @@ function createBatchReviewController() {
     const action = actionElement?.dataset.action;
     if (!action) return;
     if (action === "batch-review-cancel") close(null);
+    if (action === "retry-errors") retry(state.items);
+    if (action === "retry-link")
+      retry(
+        state.items.filter((item) => item.id === actionElement.dataset.itemId),
+      );
+    if (action === "remove-link") {
+      elements.input.value = state.items
+        .filter((item) => item.id !== actionElement.dataset.itemId)
+        .map((i) => i.rawUrl || i.url)
+        .join("\n");
+      setBatchText(elements.input.value, { immediateMetadata: true });
+    }
+    if (action === "edit-links") {
+      expandList(true);
+      elements.inputWrap.open = true;
+      elements.input.focus();
+    }
+    if (action === "import-links") fileInput?.click();
     if (action === "batch-review-download") submit("download");
     if (action === "batch-review-enqueue") submit("enqueue");
     if (
@@ -605,13 +717,26 @@ function createBatchReviewController() {
       render({ resetScroll: true });
     }
     if (action === "batch-review-select-all") {
+      for (const item of state.items) {
+        if (item.available && !item.metadataFailed && item.choice === false)
+          delete item.choice;
+      }
       state.selected = new Set(
-        state.items.filter((item) => item.available).map((item) => item.id),
+        state.items
+          .filter(
+            (item) =>
+              item.available && (!item.metadataFailed || item.choice === true),
+          )
+          .map((item) => item.id),
       );
       render();
     }
     if (action === "batch-review-clear") {
       state.selected.clear();
+      state.items.forEach((item) => {
+        item.choice = false;
+        item.autoExcluded = false;
+      });
       render();
     }
     if (action === "batch-review-prev") {
@@ -660,6 +785,11 @@ function createBatchReviewController() {
     }
     const id = event.target.dataset.itemId;
     if (!id) return;
+    const item = state.items.find((i) => i.id === id);
+    if (item) {
+      item.choice = event.target.checked;
+      item.autoExcluded = false;
+    }
     if (event.target.checked) state.selected.add(id);
     else state.selected.delete(id);
     render();

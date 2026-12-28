@@ -1,6 +1,7 @@
 // src/js/modules/downloadManager.js
 
 import { historyContainer } from "./domElements.js";
+import { renderBatchStatus } from "./features/queue/batchStatus.js";
 import { state, updateButtonState } from "./state.js";
 import { paintActivity } from "./features/queue/pulse.js";
 import { notify, showLoading, showToast } from "./toast.js";
@@ -1196,7 +1197,14 @@ function updateQueueDisplay() {
   const pendingCount = counts.pending;
   const totalVisible =
     activeCount + pendingCount + errorItems.length + savedCards.size;
-  const hasQueueItems = totalVisible > 0;
+  const batches = state.batches || [];
+  renderBatchStatus(batches, remote);
+  const checking = batches.reduce((n, b) => n + b.checking, 0);
+  const issues = batches.reduce(
+    (n, b) => n + b.errors.length,
+    errorItems.length,
+  );
+  const hasQueueItems = totalVisible > 0 || batches.length > 0;
   const queueButton = document.getElementById("pulse-queue");
   if (queueButton) {
     if (!hasQueueItems) {
@@ -1226,11 +1234,12 @@ function updateQueueDisplay() {
     summary.textContent = [
       totalVisible,
       activity,
-      errorItems.length ? "⚠ " + errorItems.length : "",
+      checking ? t("batch.checking", { count: checking }) : "",
+      issues ? "⚠ " + issues : "",
     ]
       .filter((part) => part !== "")
       .join(" · ");
-    summary.classList.toggle("has-errors", errorItems.length > 0);
+    summary.classList.toggle("has-errors", issues > 0);
   }
   const totalCounter = document.getElementById("queue-total-count");
   if (totalCounter) totalCounter.textContent = `(${totalVisible})`;
@@ -2844,6 +2853,10 @@ function initDownloadButton() {
     queueStartButton.addEventListener("click", () => {
       const pendingCount = getPendingDownloadJobs(state).length;
       if (pendingCount === 0) return;
+      if (remote) {
+        remote({ type: "startAll" });
+        return;
+      }
       getQueueController().setPaused(false);
       console.log(QUEUE_LOG_TAG, "manual-start-all");
       pumpDownloadPool("manual");
@@ -2892,7 +2905,61 @@ function initDownloadButton() {
       window[BATCH_REVIEW_HANDLER_KEY],
     );
   }
-  window[BATCH_REVIEW_HANDLER_KEY] = (event) => {
+  window[BATCH_REVIEW_HANDLER_KEY] = async (event) => {
+    const draft = event.detail;
+    if (draft?.batchId) {
+      getQueueController();
+      try {
+        const downloaded = await getDownloadedUrlMap();
+        const rows = draft.rows
+          .map(
+            ({
+              url,
+              title,
+              ready,
+              failed,
+              mediaPayload,
+              subtitlePayloads,
+            }) => ({
+              url,
+              title,
+              ready,
+              failed,
+              parts: [mediaPayload, ...subtitlePayloads]
+                .filter((q) => q && !isAlreadyDownloaded(url, downloaded, q))
+                .map((quality) => ({
+                  quality,
+                  signature: getQueueSignature(url, quality),
+                })),
+            }),
+          )
+          .filter((r) => r.parts.length);
+        if (!rows.length) {
+          showToast(t("download.url.downloaded"), "info");
+          draft.settle(false);
+          return;
+        }
+        await remote({
+          type: "batch-add",
+          batchId: draft.batchId,
+          deferred: draft.action === "enqueue",
+          rows,
+        });
+        draft.settle(true);
+        clearUrlInputAfterSubmit();
+      } catch (error) {
+        draft.settle(false);
+        showToast(
+          t(
+            String(error).includes("Duplicate batch")
+              ? "batch.duplicate"
+              : "batch.reject",
+          ),
+          "warning",
+        );
+      }
+      return;
+    }
     const urls = Array.isArray(event.detail?.urls) ? event.detail.urls : [];
     void submitBatchUrls(
       urls,

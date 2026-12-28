@@ -329,3 +329,103 @@ test("history failure leaves published media intact and retries only the write",
   expect(ctx.engine.downloadMedia).toHaveBeenCalledTimes(1);
   expect((await ctx.history.read()).entries).toHaveLength(1);
 });
+
+function makeBatch(count, ready = 0) {
+  return {
+    type: "batch-add",
+    batchId: "package",
+    rows: jobs(count).map(({ url, quality }, i) => ({
+      url,
+      ready: i < ready,
+      parts: [{ quality, signature: "media-" + i }],
+    })),
+  };
+}
+test("restores a mixed 50-link batch without replaying completed downloads", async () => {
+  const { store } = fixture({ online: () => false });
+  queue.command({ type: "init" });
+  const batch = makeBatch(50, 30);
+  batch.rows[48].failed = batch.rows[49].failed = true;
+  queue.command(batch);
+  await turn();
+  await queue.dispose();
+  const saved = store.get("mainDownloadQueue");
+  expect(saved.jobs).toHaveLength(30);
+  saved.jobs.splice(0, 12);
+  for (const row of saved.batches[0].rows.slice(0, 12)) row.status = "finished";
+  saved.jobs[0].running = saved.jobs[1].running = true;
+  const pipeline = jest.fn(async () => {});
+  const ctx = fixture({ store, pipeline, getDownloadPath: () => "/changed" });
+  ctx.engine.getVideoInfo = jest.fn(async () => ({ formats: [{}] }));
+  for (let i = 0; i < 60 && queue.busy(); i++) await turn();
+  expect(ctx.engine.getVideoInfo).toHaveBeenCalledTimes(18);
+  expect(pipeline).toHaveBeenCalledTimes(36);
+  expect(new Set(pipeline.mock.calls.map(([job]) => job.url))).toEqual(
+    new Set(batch.rows.slice(12, 48).map((row) => row.url)),
+  );
+  expect(pipeline.mock.calls.every(([job]) => job.root === root)).toBe(true);
+  expect(queue.command(batch).batches[0].errors).toHaveLength(2);
+  queue.command({ type: "batch-retry", batchId: batch.batchId });
+  await turn();
+  expect(queue.view().batches).toEqual([]);
+  expect(pipeline).toHaveBeenCalledTimes(38);
+});
+test("starts ready rows immediately and ignores checks resolved after stop", async () => {
+  const pipeline = jest.fn(async () => {});
+  const ctx = fixture({ pipeline });
+  let finish;
+  ctx.engine.getVideoInfo = () =>
+    new Promise((resolve) => {
+      finish = resolve;
+    });
+  queue.command({ type: "init" });
+  queue.command(makeBatch(2, 1));
+  await turn();
+  expect(pipeline).toHaveBeenCalledTimes(1);
+  queue.command({ type: "batch-stop", batchId: "package" });
+  finish({ formats: [{}] });
+  await turn();
+  expect(queue.view().batches).toEqual([]);
+  expect(pipeline).toHaveBeenCalledTimes(1);
+});
+test("resuming global pause keeps deferred rows until manual start", async () => {
+  const pipeline = jest.fn(async () => {});
+  const ctx = fixture({ pipeline });
+  queue.command({ type: "init", paused: true });
+  queue.command({ ...makeBatch(1), deferred: true });
+  await queue.dispose();
+  const again = fixture({ store: ctx.store, pipeline });
+  again.engine.getVideoInfo = jest.fn(async () => ({ formats: [] }));
+  await turn();
+  expect(again.engine.getVideoInfo).not.toHaveBeenCalled();
+  queue.command({ type: "pause", value: false });
+  await turn();
+  const [error] = queue.view().batches[0].errors;
+  queue.command({ type: "batch-force", batchId: "package", rowId: error.id });
+  await turn();
+  expect(queue.view().jobs).toHaveLength(1);
+  expect(pipeline).not.toHaveBeenCalled();
+  queue.command({ type: "batch-start", batchId: "package" });
+  await turn();
+  expect(pipeline).toHaveBeenCalledTimes(1);
+});
+test("keeps media and subtitle together at capacity and cancels only this batch", async () => {
+  fixture();
+  queue.command({ type: "init" });
+  queue.command({
+    type: "add",
+    jobs: jobs(199).map((j) => ({ ...j, deferred: true })),
+  });
+  const batch = makeBatch(1, 1);
+  batch.rows[0].parts.push({ signature: "subtitle", quality: "ru" });
+  queue.command({ ...batch, deferred: true });
+  await turn();
+  expect(queue.view().batches[0].waiting).toBe(1);
+  expect(queue.view().jobs).toHaveLength(199);
+  queue.command({ type: "cancel", id: "id0" });
+  await turn();
+  expect(queue.view().jobs).toHaveLength(200);
+  queue.command({ type: "batch-cancel", batchId: "package" });
+  expect(queue.view().jobs).toHaveLength(198);
+  expect(queue.view().batches).toEqual([]);
+});

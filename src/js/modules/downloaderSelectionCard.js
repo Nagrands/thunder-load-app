@@ -1,5 +1,6 @@
 import { openDownloadQualityModal } from "./downloadQualityModal.js";
 import {
+  qualityCaption,
   buildCompactQualityOptions,
   buildDownloaderSelection,
   buildSubtitleQualityOptions,
@@ -49,12 +50,6 @@ function syncQualitySelects() {
   qualitySelects.forEach((instance) => instance?.sync());
 }
 
-function optionLabel(option) {
-  return option?.meta
-    ? `${option.title} · ${option.meta}`
-    : option?.title || "";
-}
-
 function getSelected(options, select) {
   return (
     options.find((option) => option.id === select?.value) || options[0] || null
@@ -67,7 +62,10 @@ function renderOptions(select, options, selectedId = "") {
   options.forEach((option) => {
     const element = document.createElement("option");
     element.value = option.id;
-    element.textContent = optionLabel(option);
+    const caption = qualityCaption(option, t);
+    element.textContent = caption.full;
+    element.dataset.primary = caption.primary;
+    element.dataset.secondary = caption.secondary;
     element.disabled = Boolean(option.disabled);
     select.appendChild(element);
   });

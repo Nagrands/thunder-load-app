@@ -50,7 +50,17 @@ function createMainQueue(ctx) {
   let stopped = false,
     repairing = null;
   let previousTray = "";
+  const batches = require("./batches").createBatches({
+    state,
+    ctx,
+    add,
+    stop,
+    commit,
+    pump,
+    online,
+  });
   const view = () => ({
+    batches: batches.view(),
     revision: state.revision,
     paused: state.paused,
     limits: planner.caps,
@@ -103,6 +113,7 @@ function createMainQueue(ctx) {
       }),
   });
   function commit() {
+    batches.prune();
     state.revision++;
     store.set(key, state);
     send("queue-state", view());
@@ -161,8 +172,10 @@ function createMainQueue(ctx) {
       }
     }
     state.jobs.push(job);
+    return job;
   }
   function discard(job) {
+    batches.finished(job);
     try {
       cleanup(job);
       if (ctx.recovery?.lookup(job.jobId)) ctx.recovery.save(job.jobId, null);
@@ -183,7 +196,18 @@ function createMainQueue(ctx) {
   }
   function command(cmd = {}) {
     const job = state.jobs.find((j) => j.jobId === cmd.id);
+    if (cmd.type?.startsWith("batch-")) {
+      batches.command(cmd);
+      if (cmd.type !== "batch-add") commit();
+      queueMicrotask(pump);
+      return view();
+    }
     switch (cmd.type) {
+      case "startAll":
+        state.paused = false;
+        for (const b of state.batches) b.deferred = false;
+        for (const j of state.jobs) j.deferred = false;
+        break;
       case "snapshot":
         return view();
       case "init":
@@ -197,7 +221,7 @@ function createMainQueue(ctx) {
         break;
       case "pause":
         state.paused = !!cmd.value;
-        if (!state.paused) for (const j of state.jobs) j.deferred = false;
+
         if (state.paused) for (const j of state.jobs) stop(j, false);
         break;
       case "hold":
@@ -361,6 +385,7 @@ function createMainQueue(ctx) {
   }
   function pump() {
     if (stopped || state.paused || !state.imported) return;
+    batches.advance();
     const connected = online();
     let changed = false;
     for (const job of state.jobs) {
@@ -398,7 +423,7 @@ function createMainQueue(ctx) {
     if (changed) commit();
   }
   function tick() {
-    if (!state.jobs.length) return;
+    if (!state.jobs.length && !state.batches.length) return;
     let speed = 0;
     for (const job of state.jobs) {
       const token = active.get(job.jobId);
@@ -434,9 +459,13 @@ function createMainQueue(ctx) {
     command,
     view,
     tick,
-    busy: () => state.jobs.some((j) => !j.failed && !j.cancelled),
+    busy: () =>
+      state.batches.some((b) =>
+        b.rows.some((r) => r.status === "checking" || r.status === "ready"),
+      ) || state.jobs.some((j) => !j.failed && !j.cancelled),
     async dispose() {
       stopped = true;
+      batches.dispose();
       clearInterval(timer);
       await engine.stopDownload([...active.values()]);
       planner.pump();

@@ -61,7 +61,19 @@ function sync(instance) {
     (option) => option.value === instance.select.value,
   );
   const selectedLabel = selected?.textContent?.trim() || "";
-  instance.label.textContent = selectedLabel;
+  instance.label.textContent = selected?.dataset.primary || selectedLabel;
+  if (selected?.dataset.primary) {
+    const detail = document.createElement("small");
+    detail.textContent = selected.dataset.secondary;
+    instance.label.append(detail);
+    const caption = instance.trigger
+      .closest(".downloader-quality-field")
+      ?.querySelector(".downloader-quality-field__label");
+    instance.trigger.setAttribute(
+      "aria-label",
+      [caption?.textContent, selectedLabel].filter(Boolean).join(": "),
+    );
+  }
   instance.label.title = selectedLabel;
   instance.trigger.disabled = instance.select.disabled;
 }

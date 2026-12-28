@@ -494,3 +494,32 @@ export {
   buildSubtitleQualityOptions,
   buildWebCompactQualityOptions,
 };
+
+// Presentation only. Selection and deduplication still use the original IDs.
+export function qualityCaption(option, t) {
+  const { kind, fmt = {}, source, title, meta, size, payload } = option;
+  const join = (...parts) => parts.filter(Boolean).join(" · ");
+  const ext = fmt.ext?.toUpperCase();
+  let primary = title,
+    secondary = meta;
+  if (kind === "video") {
+    const height = extractHeight(fmt);
+    primary = join(height ? height + "p" : title, ext);
+    secondary = join(normalizeCodec(fmt.vcodec), fmt.fps && fmt.fps + " FPS");
+  } else if (kind === "audio" && source !== "mp3") {
+    const rate = toFiniteNumber(fmt.abr);
+    primary = rate ? t("batch.rate", { rate: Math.round(rate) }) : ext || title;
+    secondary = join(rate && ext, normalizeCodec(fmt.acodec), fmt.language);
+  } else if (kind === "included") {
+    primary = t("batch.included");
+    secondary = normalizeCodec(fmt.acodec);
+  } else if (kind === "subtitle") primary = payload.subtitleLang.toUpperCase();
+  const full = join(
+    primary,
+    secondary,
+    kind === "video" && source === "muxed" && t("quality.quick.audioIncluded"),
+    size?.bytes && (size.approximate ? "≈ " : "") + formatBytes(size.bytes),
+    fmt.format_id && "#" + fmt.format_id,
+  );
+  return { primary, secondary: secondary || "", full };
+}

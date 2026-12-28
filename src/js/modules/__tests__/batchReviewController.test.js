@@ -127,6 +127,79 @@ describe("batch review controller", () => {
 
   afterEach(() => controller?.dispose());
 
+  test("switching editors cannot deselect a row after a cancelled request", async () => {
+    controller.openPlaylist({
+      items: [
+        { id: "a", url: "https://example.com/a" },
+        { id: "b", url: "https://example.com/b" },
+      ],
+    });
+    let reject;
+    getVideoInfoMock.mockImplementationOnce(
+      () =>
+        new Promise((_, fail) => {
+          reject = fail;
+        }),
+    );
+    const edit = (id) =>
+      document
+        .querySelector(
+          '[data-action="batch-review-edit-quality"][data-item-id="' +
+            id +
+            '"]',
+        )
+        .click();
+    edit("a");
+    edit("b");
+    reject(Error("aborted"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(document.querySelector('input[data-item-id="a"]').checked).toBe(
+      true,
+    );
+  });
+
+  test("quality labels preserve stream IDs without guessing bitrate", () => {
+    const { qualityCaption } = require("../downloadQualityOptions.js");
+    const audio = qualityCaption(
+      {
+        kind: "audio",
+        fmt: { ext: "m4a", acodec: "mp4a.40.2", format_id: "140" },
+      },
+      (key) => key,
+    );
+    expect(audio.primary).toBe("M4A");
+    expect(audio.full).toContain("#140");
+    expect(audio.secondary).toBe("AAC");
+    const video = qualityCaption(
+      {
+        kind: "video",
+        fmt: { ext: "mp4", height: 1080, vcodec: "avc1", fps: 60 },
+      },
+      (key) => key,
+    );
+    expect(video.primary).toBe("1080p · MP4");
+    expect(video.secondary).toBe("H.264 · 60 FPS");
+  });
+
+  test("a preview without formats requires manual selection", async () => {
+    getVideoInfoMock.mockResolvedValueOnce({ success: true, formats: [] });
+    const pending = controller.openBatch({ text: "https://example.com/a" });
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const box = document.querySelector("input[type=checkbox]");
+    expect(box.checked).toBe(false);
+    expect(box.disabled).toBe(false);
+    box.click();
+    document.querySelector('[data-action="batch-review-download"]').click();
+    expect((await pending).urls).toEqual(["https://example.com/a"]);
+  });
+  test("rejects single-label hosts before starting checks", () => {
+    controller.openBatch({ text: "https://tooltips/" });
+    expect(document.querySelector("input[type=checkbox]").disabled).toBe(true);
+    expect(
+      document.querySelector('[data-action="batch-review-download"]').disabled,
+    ).toBe(true);
+  });
+
   test("reviews batch links and resolves the selected action", async () => {
     const pending = controller.openBatch({
       text: [
@@ -399,18 +472,18 @@ describe("batch review controller", () => {
     expect(controller.getDraft()).toBeNull();
   });
 
-  test("loads visible rows and prioritizes search results", async () => {
+  test("checks the whole group even when collapsed or filtered", async () => {
     const text = Array.from(
       { length: 105 },
       (_, i) => "https://example.com/" + i,
     ).join(" ");
     const pending = controller.openBatch({ text });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(getVideoInfoMock).toHaveBeenCalledTimes(6);
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
     const input = document.querySelector('[data-ui="batch-review-search"]');
     input.value = "104";
     input.dispatchEvent(new Event("input"));
-    expect(getVideoInfoMock).toHaveBeenCalledTimes(7);
+    expect(getVideoInfoMock).toHaveBeenCalledTimes(105);
     controller.cancel();
     await pending;
   });

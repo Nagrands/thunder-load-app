@@ -1,3 +1,5 @@
+import { qualityCaption } from "../../downloadQualityOptions.js";
+
 function formatDuration(value) {
   const seconds = Math.max(0, Number(value) || 0);
   if (!seconds) return "";
@@ -21,9 +23,7 @@ function createSelect({ label, kind, options = [], selected = "", t }) {
   options.forEach((entry) => {
     const option = document.createElement("option");
     option.value = entry.id || "";
-    option.textContent = entry.meta
-      ? `${entry.title} · ${entry.meta}`
-      : entry.title;
+    option.textContent = qualityCaption(entry, t).full;
     option.disabled = Boolean(entry.disabled);
     select.appendChild(option);
   });
@@ -215,6 +215,27 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
       ? "✎ " + t("batchReview.editor.custom")
       : t("batchReview.editor.shared");
 
+    const editor = item.selection;
+    if (editor) {
+      const video = editor.videoOptions.find(
+        (o) => o.id === editor.selected.videoId,
+      );
+      const audio = editor.audioOptions.find(
+        (o) => o.id === editor.selected.audioId,
+      );
+      const option = video?.kind === "video" ? video : audio;
+      if (option)
+        settings.textContent =
+          (item.profileOverride ? "✎ " : "") +
+          qualityCaption(option, t).primary;
+    }
+    if (item.metadataFailed || !item.available) {
+      settings.disabled = false;
+      settings.dataset.action = item.available ? "retry-link" : "remove-link";
+      settings.textContent = t(item.available ? "batch.retry" : "batch.remove");
+      settings.setAttribute("aria-label", settings.textContent);
+      settings.removeAttribute("aria-expanded");
+    }
     main.append(checkbox, thumb, copy, settings);
     row.appendChild(main);
     if (item.profileEditor) renderEditor(row, item, t);

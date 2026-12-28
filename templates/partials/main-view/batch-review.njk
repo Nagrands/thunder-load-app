@@ -1,11 +1,10 @@
 <section id="batch-review-panel" class="batch-review-panel" hidden aria-labelledby="batch-review-title">
         <div class="batch-review-panel__header">
-      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span class="batch-stack"></span><span data-i18n="hero.list">Список ссылок</span><i data-lucide="chevron-down"></i></button>
-      <div class="batch-review-panel__heading">
-        <p class="batch-review-panel__eyebrow" data-ui="batch-review-eyebrow"></p>
-        <h2 id="batch-review-title" data-ui="batch-review-title"></h2>
-        <p class="batch-review-panel__hint" data-i18n="batchReview.hint">Проверьте ссылки и выберите элементы для загрузки.</p>
-      </div>
+      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span class="batch-stack"></span><span id="batch-review-title" data-ui="batch-review-title"></span><i data-lucide="chevron-down"></i></button>
+      <span class="batch-progress" role="status"></span>
+      <span data-ui="batch-review-eyebrow" hidden></span>
+      <button type="button" data-action="edit-links" data-i18n="batch.add"></button>
+      <button type="button" data-action="import-links" data-i18n="hero.import"></button>
       <button type="button" class="batch-review-panel__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
@@ -54,10 +53,7 @@
               <option value="en">English</option>
             </select>
           </label>
-          <p class="batch-review-panel__notice">
-            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-            <span data-i18n="batchReview.subtitleNotice">Общий профиль применяется ко всем элементам. Формат и субтитры можно настроить отдельно для каждой ссылки.</span>
-          </p>
+          <button type="button" data-action="retry-errors" data-i18n="batch.retry" hidden></button>
         </div>
 
         <div class="batch-review-panel__toolbar">
@@ -94,7 +90,7 @@
     </div>
 
     <div class="batch-review-panel__footer">
-      <span data-ui="batch-review-limit" data-i18n="batchReview.limit">В очереди может ожидать до 200 задач.</span>
+      <span hidden data-ui="batch-review-limit" data-i18n="batchReview.limit">В очереди может ожидать до 200 задач.</span>
       <div>
         <button type="button" class="btn btn-secondary batch-review-panel__cancel" data-action="batch-review-cancel" data-i18n="modal.confirm.cancel">Отмена</button>
         <button type="button" class="btn btn-secondary" data-action="batch-review-enqueue">

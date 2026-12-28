@@ -9,6 +9,7 @@ export function createMainClient({ state, refresh, preview }) {
     revision = snapshot.revision;
     state.suppressAutoPump = state.queuePaused = snapshot.paused;
     state.maxParallelDownloads = snapshot.current.download;
+    state.batches = snapshot.batches || [];
     state.downloadJobs = snapshot.jobs.map((j) => ({
       ...j,
       ...previews.get(j.url),
@@ -56,6 +57,21 @@ export function createMainClient({ state, refresh, preview }) {
       return;
     }
     flush();
+    if (cmd.type === "batch-add")
+      return window.electron
+        .invoke("queue-command", cmd)
+        .catch(async (error) => {
+          const snapshot = await window.electron.invoke("queue-command", {
+            type: "snapshot",
+          });
+          if (!snapshot?.batches?.some((b) => b.id === cmd.batchId))
+            throw error;
+          return snapshot;
+        })
+        .then((snapshot) => {
+          if (!snapshot?.batches) throw Error("Missing batch confirmation");
+          apply(snapshot);
+        });
     void dispatch(cmd);
   }
   window.electron.on("queue-state", apply);
