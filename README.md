@@ -1,115 +1,147 @@
 <p align="center">
-  <img src="assets/brand/svg/favicon.svg" alt="Thunder Logo" width="120" />
+  <img src="assets/icons/app/app-icon-256.png" alt="Thunder app icon" width="112" />
 </p>
 
 <h1 align="center">Thunder</h1>
 
-<p align="center"><em>Desktop media downloader and utility toolbox</em></p>
+<p align="center"><strong>Download video and audio. Manage your queue. Work with media files.</strong></p>
+<p align="center">A desktop downloader and media toolkit for macOS and Windows, with Linux builds from source.</p>
 
 <p align="center">
-  <a href="https://nagrands.github.io/thunder-load-app/">Website</a> ·
-  <a href="docs/README.ru.md">Русский</a> · <a href="docs/README.uk.md">Українська</a> · <a href="docs/APP.en.md">Application guide</a>
+  <a href="https://nagrands.github.io/thunder-load-app/en/download/"><strong>Download Thunder</strong></a> ·
+  <a href="https://nagrands.github.io/thunder-load-app/en/">Website</a> ·
+  <a href="https://github.com/Nagrands/thunder-load-app/releases/latest">Latest release</a> ·
+  <a href="docs/APP.en.md">User guide</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Nagrands/thunder-load-app/actions/workflows/release.yml">
-    <img src="https://github.com/Nagrands/thunder-load-app/actions/workflows/release.yml/badge.svg" alt="Build Status" />
-  </a>
+  <a href="https://github.com/Nagrands/thunder-load-app/releases/latest"><img src="https://img.shields.io/github/v/release/Nagrands/thunder-load-app?style=flat-square&color=2D9CFF&label=release" alt="Latest release" /></a>
+  <a href="https://github.com/Nagrands/thunder-load-app/actions/workflows/ci.yml"><img src="https://github.com/Nagrands/thunder-load-app/actions/workflows/ci.yml/badge.svg" alt="CI tests" /></a>
+  <a href="https://github.com/Nagrands/thunder-load-app/actions/workflows/release.yml"><img src="https://github.com/Nagrands/thunder-load-app/actions/workflows/release.yml/badge.svg" alt="Release builds" /></a>
 </p>
 
-## Downloads
+<p align="center">
+  <strong>English</strong> · <a href="docs/README.ru.md">Русский</a> · <a href="docs/README.uk.md">Українська</a>
+</p>
 
-- Download the latest Windows or macOS installer from the official [Thunder download center](https://nagrands.github.io/thunder-load-app/en/download/).
-- Automated releases publish Windows NSIS and macOS DMG installers for Intel and Apple Silicon on [GitHub Releases](https://github.com/Nagrands/thunder-load-app/releases).
-- Linux AppImage packaging is available through `pnpm run build-linux`, but it is not part of the current release workflow.
-- Current macOS and Windows artifacts are unsigned.
-- Windows uses a per-machine NSIS installer with elevation.
+## What is Thunder?
+
+Thunder brings the capabilities of yt-dlp and FFmpeg into a single desktop workspace. Paste a media link, choose an output, and manage downloads without switching between command-line tools. Built-in utilities let you convert, inspect, verify, and back up local files.
+
+## Download and install
+
+| Platform    | Distribution                 | Updates                               |
+| ----------- | ---------------------------- | ------------------------------------- |
+| **macOS**   | DMG · Apple silicon / Intel  | Install a new DMG manually            |
+| **Windows** | NSIS `.exe` · x64            | In-app update checks and installation |
+| **Linux**   | AppImage · build from source | Manual builds; no automated releases  |
+
+**[Download the latest stable release →](https://nagrands.github.io/thunder-load-app/en/download/)**
+
+Use the official download page or [GitHub Releases](https://github.com/Nagrands/thunder-load-app/releases). Choose the correct architecture for your device. Windows installers require administrator access because Thunder installs for all users. Current macOS and Windows installers are not digitally signed; consult the [installation guide](https://nagrands.github.io/thunder-load-app/en/docs/installation/) if your operating system presents a warning.
 
 ## Features
 
-- Video and audio downloads powered by `yt-dlp`, with `ffmpeg` processing.
-- Video, video-only, audio, and MP3 quality choices before download.
-- Persistent queue, playlist enqueueing, duplicate protection, and up to two parallel downloads.
-- Clipboard detection, URL preview, YouTube background/live preview, and quick actions.
-- Windows 11-style tray panel with system-theme support, compact quick actions,
-  complete keyboard navigation, and a native-menu fallback.
-- Download history with search, source filters, sorting, pagination, undo, and CSV/JSON export.
-- Tools workspace with WG Unlock, Hash Check, Media Inspector, and Backup.
-- Automatic application updates on Windows and managed `yt-dlp`, `ffmpeg`, `ffprobe`, and Deno dependencies.
-- Russian and English interface, themes, keyboard shortcuts, and configurable modules.
+| Workspace           | What you can do                                                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Downloader**      | Paste or drop links, preview media, select video or audio quality, extract MP3, and save available subtitles.                     |
+| **Queue**           | Add multiple links or playlists, prevent duplicate tasks, run up to two downloads in parallel, and manage pending or active work. |
+| **History**         | Search, filter by source, sort, retry, open local files or source pages, undo supported removals, and export CSV or JSON.         |
+| **Tools**           | Convert media, inspect codecs and streams, compare file hashes, manage backups, and access runtime dependencies.                  |
+| **Personalization** | Russian and English interface, themes, configurable shortcuts, clipboard detection, and Windows tray controls.                    |
+| **Web interface**   | Optionally control Downloader from another browser on your local network. Disabled by default; enable only on a trusted network.  |
 
-See the [application guide](docs/APP.en.md) for section details and platform limitations.
+### In development on `main`
 
-## Screenshots
+The current source includes a redesigned Downloader with persistent quality profiles, one-click downloads, an inline batch review with item-level overrides, clearer queue feedback, and adaptive metadata request scheduling. These improvements may be newer than the latest downloadable release.
 
-<p align="center">
-  <img src="assets/screenshots/thunder_download.png" alt="Downloader section" width="45%" />
-  <img src="assets/screenshots/thunder_tools.png" alt="Tools section" width="45%" />
-</p>
+See the [current development notes](whats-new.en.md) or [published release notes](https://github.com/Nagrands/thunder-load-app/releases).
 
-## Tech Stack & Tooling
+### Built-in utilities
 
-- **Electron 41** - desktop runtime
-- **Vanilla JavaScript** - main and renderer modules
-- **Nunjucks** - generated application markup
-- **SCSS** - component and platform styles
-- **Jest, ESLint, and TypeScript checkJs** - tests and static checks
-- **yt-dlp, ffmpeg/ffprobe, and Deno** - managed runtime tools
-- **pnpm** - package manager
+| Tool               | Purpose                                                                          |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Dependency Manager | Check, install, update, reinstall, and manage yt-dlp, FFmpeg, FFprobe, and Deno. |
+| Format Converter   | Convert a local video or audio file using FFmpeg.                                |
+| Media Inspector    | Inspect containers, codecs, streams, bitrates, HDR, and subtitles with FFprobe.  |
+| Hash Check         | Calculate file hashes and compare files.                                         |
+| Backup             | Configure reusable archive profiles, filters, and destinations.                  |
+| WG Unlock          | Inspect and apply WireGuard recovery settings; behavior differs by platform.     |
 
-### Scripts
+## Get started
 
-| Command                                       | Purpose                                  |
-| --------------------------------------------- | ---------------------------------------- |
-| `pnpm start`                                  | Build generated assets and run the app   |
-| `pnpm run dev`                                | Run in dev mode with `--dev` flag        |
-| `pnpm run dev:watch`                          | Run development mode with file watchers  |
-| `pnpm run build`                              | Package the app for your platform        |
-| `pnpm run build-mac` / `pnpm run build-linux` | Platform-specific builds                 |
-| `pnpm test`                                   | Run Jest tests                           |
-| `pnpm run check`                              | Lint + tests                             |
-| `pnpm run css:build`                          | Build CSS from SCSS                      |
-| `pnpm run css:watch`                          | Watch & rebuild SCSS                     |
-| `pnpm run templates:build`                    | Rebuild HTML from Nunjucks templates     |
-| `pnpm run templates:watch`                    | Watch & rebuild templates on change      |
-| `pnpm run whats-new:build`                    | Build release notes from `whats-new*.md` |
-| `pnpm run whats-new:watch`                    | Watch & rebuild release notes            |
-| `pnpm run format`                             | Format sources with Prettier             |
+1. Install and launch Thunder; choose your interface language and theme.
+2. Open **Tools → Dependency Manager** and install any missing components.
+3. Set a downloads folder, then paste or drop a supported media URL into **Downloader**.
+4. Review the preview and output quality, then start the download or add it to the queue.
+5. Find the result in your downloads folder or **History**.
+
+Source and format availability depends on the installed version of [yt-dlp](https://github.com/yt-dlp/yt-dlp), the media service, and the particular file. Download only material you are authorized to save.
+
+## Documentation
+
+- [Application guide](docs/APP.en.md) · [Руководство на русском](docs/APP.ru.md)
+- [Installation and first launch](https://nagrands.github.io/thunder-load-app/en/docs/)
+- [Developer workflow](docs/WORKFLOW.en.md) · [D.O.C.S. delivery method](docs/DOCS.en.md)
+- [Documentation index](docs/INDEX.md) · [Brand guide](docs/brand/brand-guide.md)
 
 ## Development
 
-Clone the repository and install dependencies:
+Thunder is built with **Electron 43**, JavaScript, Nunjucks, and SCSS. It uses Node.js 22, pnpm 12, Jest, ESLint, and electron-builder. See `package.json` and `mise.toml` for the pinned tooling.
+
+### Run locally
+
+With Node.js 22 and the pnpm version pinned in `package.json` available:
 
 ```bash
 git clone https://github.com/Nagrands/thunder-load-app.git
 cd thunder-load-app
 pnpm install
-```
-
-Run the app in development mode:
-
-```bash
 pnpm run dev
 ```
 
-If you edit templates, styles, or release notes, run the matching build scripts
-or use the `*:watch` commands.
+### Common commands
 
-## Configuration
+| Command                    | Purpose                                  |
+| -------------------------- | ---------------------------------------- |
+| `pnpm start`               | Build generated assets and start Thunder |
+| `pnpm run dev:watch`       | Development mode with file watchers      |
+| `pnpm run check`           | Run ESLint and Jest                      |
+| `pnpm test`                | Run tests only                           |
+| `pnpm run templates:build` | Generate HTML from Nunjucks              |
+| `pnpm run css:build`       | Compile SCSS                             |
+| `pnpm run whats-new:build` | Generate release notes                   |
+| `pnpm run build`           | Package for the current platform         |
+| `pnpm run build-mac`       | Build macOS DMG packages                 |
+| `pnpm run build-linux`     | Build a Linux AppImage                   |
 
-- Choose the downloads folder from Downloader. Settings controls the managed tools directory, language, theme, and Downloader behavior. Tools and Backup are always available.
-- Default data locations remain under the legacy `Thunder Load` folder for compatibility: macOS `~/Library/Application Support/Thunder Load`, Windows `%APPDATA%/Thunder Load`, Linux `~/.config/Thunder Load`.
-- Use the dependency manager in Tools to inspect, update, reinstall, migrate, or reset runtime dependencies. Linux may require `ffmpeg`/`ffprobe` from the system package manager, and compatible tools can also be resolved from `PATH`.
+<details>
+<summary>Project structure and local data</summary>
 
-## Documentation
+| Directory                        | Contents                                                |
+| -------------------------------- | ------------------------------------------------------- |
+| `src/js/app/`                    | Electron main process, downloads, IPC, window lifecycle |
+| `src/js/modules/`                | Renderer modules and feature logic                      |
+| `templates/`, `src/scss/`        | Nunjucks templates and SCSS styles                      |
+| `assets/`                        | Icons and brand resources                               |
+| `scripts/`, `.github/workflows/` | Build scripts and automation                            |
+| `website/`, `docs/`              | Public website and project documentation                |
 
-- [Application guide](docs/APP.en.md)
-- [Russian application guide](docs/APP.ru.md)
-- [Thunder brand guide](docs/brand/brand-guide.md)
-- [Developer workflow](docs/WORKFLOW.en.md)
-- [D.O.C.S. delivery method](docs/DOCS.en.md)
-- [Documentation index](docs/INDEX.md)
+Settings, cached previews, history, and queue state live under the legacy `Thunder Load` data directory for compatibility:
 
-## Contributing
+- macOS: `~/Library/Application Support/Thunder Load`
+- Windows: `%APPDATA%/Thunder Load`
+- Linux: `~/.config/Thunder Load`
 
-Open issues and pull requests on the [GitHub repository](https://github.com/Nagrands/thunder-load-app).
+Managed binaries use their configured tools directory; compatible binaries can also be resolved from `PATH`. Linux may require system-installed FFmpeg and FFprobe.
+
+</details>
+
+## Feedback and contributions
+
+Found a bug or have an idea? [Open an issue](https://github.com/Nagrands/thunder-load-app/issues/new). Include your OS, Thunder version, steps to reproduce, and any relevant logs with personal information removed. Pull requests are welcome; see the [developer workflow](docs/WORKFLOW.en.md) first.
+
+<p align="center">
+  <strong>Thunder · NGR Software</strong><br />
+  <a href="https://nagrands.github.io/thunder-load-app/en/">Website</a> · <a href="https://github.com/Nagrands/thunder-load-app/releases">Releases</a> · <a href="https://github.com/Nagrands/thunder-load-app/issues">Issues</a>
+</p>
