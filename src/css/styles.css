@@ -31706,62 +31706,6 @@ html[data-theme=dark]:not([data-holiday-theme], [data-mode=light]) {
   --color-accent-rgb: 172, 156, 255;
 }
 
-html:root[data-mode=light] {
-  color-scheme: light;
-  --color-bg-main: #f1f4fa;
-  --color-bg-secondary: #fff;
-  --sidebar-background: #eeecf6;
-  --color-border: #cbc6db;
-  --color-text-main: #242135;
-  --sidebar-color: #242135;
-  --color-url-text: #242135;
-  --color-highlight: #342d49;
-  --app-bg-vignette: none;
-  --color-accent: #704ccb;
-  --color-accent-rgb: 112, 76, 203;
-}
-html:root[data-mode=light] body,
-html:root[data-mode=light] #main-view,
-html:root[data-mode=light] .settings-modal-content,
-html:root[data-mode=light] .settings-pane-header,
-html:root[data-mode=light] .settings-layout,
-html:root[data-mode=light] .settings-card,
-html:root[data-mode=light] .settings-shell-sidebar,
-html:root[data-mode=light] .url-input-main,
-html:root[data-mode=light] .wg-glass,
-html:root[data-mode=light] .tools-launcher-button,
-html:root[data-mode=light] .tools-sidebar,
-html:root[data-mode=light] .tools-launcher-section-header,
-html:root[data-mode=light] .settings-control,
-html:root[data-mode=light] .settings-tab-content {
-  background: var(--color-bg-main) !important;
-  color: var(--color-text-main);
-}
-html:root[data-mode=light] :is(.settings-layout, .tools-launcher-button, .downloader-view) :is(h1,
-h2,
-h3,
-h4,
-label,
-p,
-small,
-strong,
-span,
-input,
-button,
-.subtitle):not(:where(#history-container *)) {
-  color: var(--color-text-main) !important;
-  -webkit-text-fill-color: currentColor;
-}
-html:root[data-mode=light] :is(.settings-layout, .downloader-view) :is(input,
-button:not([data-key],
-:where(.link-actions button, .preview-live-play, .preview-save)),
-.queue-card,
-.download-destination,
-.downloader-job-summary,
-.preview-card):not(:where(#history-container *)) {
-  background: var(--color-bg-secondary) !important;
-}
-
 .downloader-view .url-input-wrapper--downloader {
   background: none;
   border: 0;
@@ -31952,54 +31896,9 @@ html body {
   background: var(--color-bg-secondary);
 }
 
-html[data-mode=light] #settings-modal .accent-options button {
-  background: rgb(var(--sample)) !important;
-}
-html[data-mode=light] .tools-launcher-tools-count,
-html[data-mode=light] .tools-launcher-section-title,
-html[data-mode=light] [data-appearance] strong,
-html[data-mode=light] .tools-sidebar button,
-html[data-mode=light] .tools-sidebar strong,
-html[data-mode=light] .url-input-statusline {
-  color: var(--color-text-main) !important;
-}
-html[data-mode=light] .settings-pane-header,
-html[data-mode=light] .settings-sidebar-header,
-html[data-mode=light] .settings-search__field,
-html[data-mode=light] .settings-control__copy,
-html[data-mode=light] .tools-sidebar button,
-html[data-mode=light] .queue-header {
-  background: var(--color-bg-secondary) !important;
-}
-html[data-mode=light] .settings-shell-sidebar [aria-selected=true] {
-  background: rgba(var(--color-accent-rgb), 0.22) !important;
-}
-html[data-mode=light] .preview-submit #download-button {
-  background: var(--pulse-gradient) !important;
-}
-html[data-mode=light] .url-input-main input::placeholder {
-  color: #625d75;
-}
-
-html[data-mode=light] :is(#url, #settings-search-input)::placeholder {
-  color: #544f68 !important;
-  opacity: 1;
-  -webkit-text-fill-color: #544f68;
-}
-
-html[data-mode=light] #main-view .url-input-main input#url::placeholder {
-  color: #544f68 !important;
-  -webkit-text-fill-color: #544f68 !important;
-  opacity: 1 !important;
-}
-
 :root {
   --pulse-gradient: linear-gradient(112deg, var(--color-accent), #69d9ff);
   --app-sidebar-compact-height: 0px;
-}
-
-:root[data-mode=light] {
-  --pulse-gradient: linear-gradient(112deg, var(--color-accent), #38a4ee);
 }
 
 body #main-view {
@@ -33393,6 +33292,645 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 [data-action=import-links],
 [data-action=retry-errors]):hover {
   background: rgba(var(--color-accent-rgb), 0.24);
+}
+
+html:root[data-mode=light] {
+  color-scheme: light;
+  --color-accent-rgb: 112, 84, 217;
+}
+html:root[data-mode=light][data-accent=purple] {
+  --color-accent-rgb:
+    112, 84,
+    217;
+}
+html:root[data-mode=light] .accent-options button[value=purple] {
+  background: #7054d9 !important;
+}
+html:root[data-mode=light][data-accent=blue] {
+  --color-accent-rgb:
+    37, 99,
+    217;
+}
+html:root[data-mode=light] .accent-options button[value=blue] {
+  background: #2563d9 !important;
+}
+html:root[data-mode=light][data-accent=teal] {
+  --color-accent-rgb:
+    8, 120,
+    109;
+}
+html:root[data-mode=light] .accent-options button[value=teal] {
+  background: #08786d !important;
+}
+html:root[data-mode=light][data-accent=amber] {
+  --color-accent-rgb:
+    168, 87,
+    9;
+}
+html:root[data-mode=light] .accent-options button[value=amber] {
+  background: #a85709 !important;
+}
+html:root[data-mode=light][data-accent=pink] {
+  --color-accent-rgb:
+    190, 65,
+    111;
+}
+html:root[data-mode=light] .accent-options button[value=pink] {
+  background: #be416f !important;
+}
+html:root[data-mode=light] {
+  --color-accent: rgb(var(--color-accent-rgb));
+  --thunder-electric: var(--color-accent);
+  --thunder-electric-rgb: var(--color-accent-rgb);
+  --thunder-blue: var(--color-accent);
+  --thunder-blue-rgb: var(--color-accent-rgb);
+  --thunder-bolt: var(--color-text-main);
+  --thunder-muted: var(--color-quality);
+  --thunder-surface: white;
+  --thunder-surface-strong: white;
+  --thunder-surface-soft: var(--color-bg-main);
+  --thunder-panel-bg: white;
+  --thunder-control-hover: var(--color-hover);
+  --thunder-control-bg: var(--color-bg-main);
+  --thunder-border: var(--color-border);
+  --thunder-border-strong: var(--light-edge);
+  --thunder-shadow: var(--light-shadow);
+  --thunder-glow: none;
+  --color-bg-main: #f5f5fa;
+  --color-bg-secondary: #fff;
+  --color-bg-log: #f0f1f7;
+  --color-text-main: #242333;
+  --color-highlight: #191828;
+  --color-quality: #59596e;
+  --color-border: #dbdce7;
+  --color-hover: rgba(var(--color-accent-rgb), 0.075);
+  --light-selected: rgba(var(--color-accent-rgb), 0.12);
+  --light-shadow: 0 2px 6px #29204406, 0 8px 26px #29204405;
+  --light-floating: 0 12px 38px #211b4121, 0 2px 6px #211b410c;
+  --light-edge: #868598;
+  --light-danger: #b3263c;
+  --light-success: #08724d;
+  --light-warning: #894606;
+  --color-disabled: #737387;
+  --color-icon-links: var(--color-accent);
+  --color-url-link: var(--color-accent);
+  --color-url-text: var(--color-text-main);
+  --color-url-bg: white;
+  --color-url-border: var(--light-edge);
+  --color-progress-bar: var(--color-accent);
+  --color-progress-bg: #e5e5ee;
+  --color-toast-bg: white;
+  --color-toast-text: var(--color-text-main);
+  --color-toast-success: var(--light-success);
+  --color-toast-error: var(--light-danger);
+  --color-toast-warning: var(--light-warning);
+  --sidebar-background: #eeeef6;
+  --sidebar-color: var(--color-text-main);
+  --sidebar-list-color: var(--color-border);
+  --topbar-bg: var(--color-bg-main);
+  --topbar-shadow: none;
+  --topbar-border: var(--color-border);
+  --topbar-tab-active: var(--light-selected);
+  --menu-item-hover: var(--color-hover);
+  --menu-item-active: var(--light-selected);
+  --button-default: white;
+  --button-color: var(--color-text-main);
+  --button-enabled: white;
+  --button-disabled-bg: #e8e8f0;
+  --button-disabled: #656578;
+  --button-download: var(--color-accent);
+  --pulse-gradient: var(--color-accent);
+  --app-bg-gradient: none;
+  --app-bg-pattern: none;
+  --app-bg-vignette: none;
+}
+html:root[data-mode=light] body,
+html:root[data-mode=light] #main-view {
+  background: var(--color-bg-main);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] :is(button, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+html:root[data-mode=light] input::placeholder,
+html:root[data-mode=light] textarea::placeholder {
+  color: var(--color-quality);
+  opacity: 1;
+}
+html:root[data-mode=light] input {
+  accent-color: var(--color-accent);
+}
+html:root[data-mode=light] #settings-modal {
+  --settings-surface: var(--color-bg-main);
+  --settings-surface-raised: #f6f6fb;
+  --settings-surface-hover: var(--color-hover);
+  --settings-border: var(--color-border);
+  --settings-border-strong: #babacd;
+  --settings-copy: var(--color-text-main);
+  --settings-muted: var(--color-quality);
+  --settings-shadow: 0 24px 80px #20193f38;
+  background: rgba(31, 29, 53, 0.36);
+}
+html:root[data-mode=light] #settings-modal .settings-shell-sidebar {
+  background: var(--sidebar-background);
+}
+html:root[data-mode=light] #settings-modal .settings-pane-header {
+  background: var(--color-bg-main);
+}
+html:root[data-mode=light] #settings-modal .settings-card {
+  background: white;
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] #settings-modal .settings-control {
+  background: var(--settings-surface-raised);
+  border-color: transparent;
+}
+html:root[data-mode=light] #settings-modal .settings-control:hover {
+  background: var(--color-hover);
+}
+html:root[data-mode=light] #settings-modal .tab-link.active,
+html:root[data-mode=light] #settings-modal .tab-link[aria-selected=true] {
+  background: var(--light-selected);
+  color: var(--color-highlight);
+  box-shadow: inset 3px 0 var(--color-accent);
+}
+html:root[data-mode=light] #settings-modal .tab-link.active svg,
+html:root[data-mode=light] #settings-modal .tab-link[aria-selected=true] svg {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #settings-modal .settings-search__field,
+html:root[data-mode=light] #settings-modal .dropdown-toggle,
+html:root[data-mode=light] #settings-modal .dropdown-reset,
+html:root[data-mode=light] #settings-modal .settings-cookies-select__trigger,
+html:root[data-mode=light] #settings-modal .settings-shortcuts__search input,
+html:root[data-mode=light] #settings-modal .mode-options button,
+html:root[data-mode=light] #settings-modal .settings-parallel-segment {
+  background: white;
+  color: var(--settings-copy);
+  border: 1px solid var(--settings-border-strong);
+}
+html:root[data-mode=light] #settings-modal .settings-search__field:hover, html:root[data-mode=light] #settings-modal .settings-search__field:focus-within,
+html:root[data-mode=light] #settings-modal .dropdown-toggle:hover,
+html:root[data-mode=light] #settings-modal .dropdown-toggle:focus-within,
+html:root[data-mode=light] #settings-modal .dropdown-reset:hover,
+html:root[data-mode=light] #settings-modal .dropdown-reset:focus-within,
+html:root[data-mode=light] #settings-modal .settings-cookies-select__trigger:hover,
+html:root[data-mode=light] #settings-modal .settings-cookies-select__trigger:focus-within,
+html:root[data-mode=light] #settings-modal .settings-shortcuts__search input:hover,
+html:root[data-mode=light] #settings-modal .settings-shortcuts__search input:focus-within,
+html:root[data-mode=light] #settings-modal .mode-options button:hover,
+html:root[data-mode=light] #settings-modal .mode-options button:focus-within,
+html:root[data-mode=light] #settings-modal .settings-parallel-segment:hover,
+html:root[data-mode=light] #settings-modal .settings-parallel-segment:focus-within {
+  border-color: var(--color-accent);
+}
+html:root[data-mode=light] #settings-modal .settings-search__input {
+  background: transparent;
+  color: var(--settings-copy);
+}
+html:root[data-mode=light] #settings-modal .settings-search__input::placeholder {
+  color: var(--settings-muted);
+}
+html:root[data-mode=light] #settings-modal .settings-search-results,
+html:root[data-mode=light] #settings-modal .dropdown-menu,
+html:root[data-mode=light] #settings-modal .settings-cookies-select__menu {
+  background: white;
+  color: var(--settings-copy);
+  box-shadow: var(--light-floating);
+}
+html:root[data-mode=light] #settings-modal .mode-options button[aria-pressed=true] {
+  background: var(--color-hover);
+  border-color: transparent;
+  font-weight: 600;
+}
+html:root[data-mode=light] #settings-modal [data-appearance] button:focus-visible {
+  outline: 3px double var(--color-highlight);
+  outline-offset: 4px;
+}
+html:root[data-mode=light] #settings-modal .settings-control > input[type=checkbox]:not(:checked) + label::after,
+html:root[data-mode=light] #settings-modal input:not(:checked) + label .settings-switch {
+  background: var(--light-edge);
+  border-color: var(--light-edge);
+}
+html:root[data-mode=light] #settings-modal .settings-control > input[type=checkbox] + label::before,
+html:root[data-mode=light] #settings-modal .settings-switch::after {
+  background: white;
+}
+html:root[data-mode=light] #settings-modal input:focus-visible + label .settings-switch {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+html:root[data-mode=light] #settings-modal .settings-search__field {
+  border-radius: 12px;
+}
+html:root[data-mode=light] #settings-modal .settings-search__input {
+  border: 0;
+  box-shadow: none;
+}
+html:root[data-mode=light] #settings-modal .settings-tabs {
+  background: transparent;
+}
+html:root[data-mode=light] #settings-modal .settings-card__title,
+html:root[data-mode=light] #settings-modal strong {
+  color: var(--settings-copy);
+}
+html:root[data-mode=light] #settings-modal .settings-card__icon,
+html:root[data-mode=light] #settings-modal .settings-pane-header__section-icon,
+html:root[data-mode=light] #settings-modal .settings-sidebar-header__icon {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #settings-modal .settings-web-control-panel__row input,
+html:root[data-mode=light] #settings-modal .settings-developer-gate__input,
+html:root[data-mode=light] #settings-modal .settings-cookies-file-label {
+  background: white;
+  border-color: var(--light-edge);
+}
+html:root[data-mode=light] #settings-modal .settings-shortcuts__global-switch {
+  background: var(--light-edge);
+}
+html:root[data-mode=light] #settings-modal input:checked + label .settings-shortcuts__global-switch {
+  background: var(--light-danger);
+}
+html:root[data-mode=light] #settings-modal .settings-shortcuts__global-switch::after {
+  background: white;
+}
+html:root[data-mode=light] .btn-secondary {
+  background: var(--color-bg-main);
+  border-color: var(--light-edge);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .btn-secondary:hover:not(:disabled):not([aria-disabled=true]) {
+  background: var(--color-hover);
+  border-color: var(--color-accent);
+  color: var(--color-highlight);
+}
+html:root[data-mode=light] .btn-primary,
+html:root[data-mode=light] #first-run-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+html:root[data-mode=light] .btn-primary:hover:not(:disabled):not([aria-disabled=true]),
+html:root[data-mode=light] #first-run-primary:hover:not(:disabled):not([aria-disabled=true]) {
+  background: color-mix(in srgb, var(--color-accent) 90%, black);
+  border-color: var(--color-accent);
+  color: white;
+}
+html:root[data-mode=light] #first-run-step-counter {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #downloader-view #downloader-advanced-formats {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #downloader-view #downloader-advanced-formats:hover {
+  color: var(--color-highlight);
+  background: var(--color-hover);
+}
+html:root[data-mode=light] #downloader-view #pulse-options .settings-cookies-select__trigger i {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #downloader-view #pulse-options .settings-cookies-select__trigger:disabled {
+  color: var(--color-disabled);
+}
+html:root[data-mode=light] #downloader-view .link-row {
+  background: white;
+  border-color: var(--light-edge);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] #downloader-view .link-row:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--light-selected);
+}
+html:root[data-mode=light] #downloader-view .link-row #url {
+  color: var(--color-text-main);
+  -webkit-text-fill-color: currentColor;
+}
+html:root[data-mode=light] #downloader-view .link-row #url::placeholder {
+  color: var(--color-quality);
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+html:root[data-mode=light] #downloader-view .split-download:has(#download-button:enabled) :focus-visible {
+  outline-color: white;
+  outline-offset: -4px;
+}
+html:root[data-mode=light] #downloader-view .split-download:has(#download-button:enabled) {
+  background: var(--color-accent);
+}
+html:root[data-mode=light] #downloader-view .split-download:has(#download-button:enabled) :is(#download-button, #download-more) {
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.3764705882);
+}
+html:root[data-mode=light] #downloader-view .split-download:has(#download-button:enabled) :is(#download-button, #download-more):hover {
+  background: rgba(0, 0, 0, 0.1333333333) !important;
+}
+html:root[data-mode=light] #downloader-view .download-destination,
+html:root[data-mode=light] #downloader-view #download-destination-path,
+html:root[data-mode=light] #downloader-view #select-folder,
+html:root[data-mode=light] #downloader-view .downloads-toolbar__count,
+html:root[data-mode=light] #downloader-view #history-volume {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #downloader-view .download-destination:hover #download-destination-path {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #downloader-view .downloads-toolbar,
+html:root[data-mode=light] #downloader-view .profile-editor__fields {
+  background: white;
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #downloader-view .profile-editor__fields {
+  box-shadow: var(--light-floating);
+}
+html:root[data-mode=light] #downloader-view .downloader-quality-field,
+html:root[data-mode=light] #downloader-view .settings-cookies-select__trigger,
+html:root[data-mode=light] #downloader-view .batch-review-item,
+html:root[data-mode=light] #downloader-view .batch-review-item__editor,
+html:root[data-mode=light] #downloader-view .batch-review-panel__source,
+html:root[data-mode=light] #downloader-view .batch-review-panel :is(input, textarea, select) {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #downloader-view .settings-cookies-select__menu,
+html:root[data-mode=light] #downloader-view .batch-review-panel {
+  background: white;
+  box-shadow: var(--light-floating);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #downloader-view .settings-cookies-select__option,
+html:root[data-mode=light] #downloader-view .settings-cookies-select__trigger > span,
+html:root[data-mode=light] #downloader-view .batch-review-panel__header h2,
+html:root[data-mode=light] #downloader-view .batch-review-item__copy strong {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #downloader-view .settings-cookies-select__option:is(:hover, [aria-selected=true]) {
+  background: var(--light-selected);
+}
+html:root[data-mode=light] #downloader-view .downloader-quality-field__label,
+html:root[data-mode=light] #downloader-view .downloader-quality-field__meta,
+html:root[data-mode=light] #downloader-view .downloader-quality-status,
+html:root[data-mode=light] #downloader-view .batch-review-panel__hint,
+html:root[data-mode=light] #downloader-view .batch-review-item__meta,
+html:root[data-mode=light] #downloader-view .batch-review-panel__source-hint {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #downloader-view .batch-review-item__warning {
+  color: var(--light-warning);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-action-group--secondary {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info {
+  background: white;
+  border-color: var(--color-border);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-header,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-section__header {
+  background: white;
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-title,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__title,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-section__header h4,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-toggle-button,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-action-button,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__action {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__meta,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__metrics,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-title-count,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-empty-hint,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-section__header span {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__progress {
+  background: var(--color-progress-bg);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__progress span {
+  background: var(--color-accent);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__percent,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__text-action {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-action-button--pause.is-active {
+  color: var(--light-warning);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card--error {
+  border-color: var(--light-danger);
+}
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__error-detail,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__error-icon,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-card__action.is-danger,
+html:root[data-mode=light] #downloader-view #download-queue-info .queue-action-button--danger {
+  color: var(--light-danger);
+}
+html:root[data-mode=light] :is(.modal-content,
+.whats-modal-content,
+.first-run-modal-content,
+.bk-modal,
+.bk-select-menu,
+.tools-sidebar,
+.tools-launcher-button,
+.wg-card,
+.wg-section,
+.bk-row) {
+  background: white;
+  color: var(--color-text-main);
+  border-color: var(--color-border);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] .tools-sidebar__item,
+html:root[data-mode=light] .tools-sidebar__brand strong,
+html:root[data-mode=light] .tools-launcher-section-title,
+html:root[data-mode=light] .tools-launcher-tools-count,
+html:root[data-mode=light] .tools-launcher-button strong {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .tools-sidebar__item:is(.is-active, [aria-current=page]),
+html:root[data-mode=light] .tools-launcher-button:hover {
+  background: var(--light-selected);
+  color: var(--color-highlight);
+  border-color: var(--color-accent);
+}
+html:root[data-mode=light] #tools-launcher .tools-launcher-button i,
+html:root[data-mode=light] .tools-sidebar__item.is-active i {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] .bk-select-trigger,
+html:root[data-mode=light] .wg-field :is(input, select, textarea),
+html:root[data-mode=light] .wg-log-block {
+  background: var(--color-bg-main);
+  color: var(--color-text-main);
+  border-color: var(--light-edge);
+}
+html:root[data-mode=light] #settings-modal .settings-control > input[type=radio]:not(:checked) + label::after {
+  background: white;
+  border-color: var(--light-edge);
+}
+html:root[data-mode=light] #settings-modal .settings-control:has(> input[type=radio]:checked) {
+  background: var(--light-selected);
+}
+html:root[data-mode=light] #settings-modal .shortcut-editor__row {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #settings-modal .shortcut-editor__conflict {
+  color: var(--light-warning);
+}
+html:root[data-mode=light] .toast-close {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] .first-run-modal .first-run-modal-content {
+  background: white;
+}
+html:root[data-mode=light] .first-run-modal .first-run-step,
+html:root[data-mode=light] .first-run-modal .first-run-option,
+html:root[data-mode=light] .first-run-modal .first-run-summary-card {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .first-run-modal .first-run-step:is(.is-active, .is-selected, [aria-pressed=true], :hover),
+html:root[data-mode=light] .first-run-modal .first-run-option:is(.is-active, .is-selected, [aria-pressed=true], :hover),
+html:root[data-mode=light] .first-run-modal .first-run-summary-card:is(.is-active, .is-selected, [aria-pressed=true], :hover) {
+  background: var(--light-selected);
+  border-color: var(--color-accent);
+}
+html:root[data-mode=light] .first-run-modal .first-run-title-block p,
+html:root[data-mode=light] .first-run-modal .first-run-progress__meta,
+html:root[data-mode=light] .first-run-modal .first-run-option__content small,
+html:root[data-mode=light] .first-run-modal .first-run-summary-card__label,
+html:root[data-mode=light] .first-run-modal .first-run-section__header p {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #tools-launcher .tools-launcher-button__desc {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .tools-card,
+html:root[data-mode=light] #wireguard-view-wrapper .hash-file-card,
+html:root[data-mode=light] #wireguard-view-wrapper .hash-result-panel,
+html:root[data-mode=light] #wireguard-view-wrapper .hash-history-panel,
+html:root[data-mode=light] #wireguard-view-wrapper .hash-compare-panel,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-panel,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-state__surface,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-stream-card,
+html:root[data-mode=light] #wireguard-view-wrapper .wg-side-panel {
+  --inspector-line: var(--color-border);
+  --inspector-surface: var(--color-bg-main);
+  background: white;
+  color: var(--color-text-main);
+  border-color: var(--color-border);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .hash-drop-zone,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-drop-zone,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-path-panel,
+html:root[data-mode=light] #wireguard-view-wrapper input:not([type=checkbox], [type=radio], [type=range]),
+html:root[data-mode=light] #wireguard-view-wrapper select,
+html:root[data-mode=light] #wireguard-view-wrapper textarea {
+  background: var(--color-bg-main);
+  border-color: var(--light-edge);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .hash-algorithm-trigger,
+html:root[data-mode=light] #wireguard-view-wrapper .hash-algorithm-menu,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-file-flow__step,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-output-pill,
+html:root[data-mode=light] #wireguard-view-wrapper .backup-view .wg-glass {
+  background: white;
+  border-color: var(--color-border);
+  color: var(--color-text-main);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .converter-header__icon,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-drop-zone > i,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-header__icon,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-path-panel__icon,
+html:root[data-mode=light] #wireguard-view-wrapper .converter-header__engine,
+html:root[data-mode=light] #wireguard-view-wrapper .media-inspector-header__engine {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .converter-drop-zone .muted,
+html:root[data-mode=light] #wireguard-view-wrapper .bk-search-container input::placeholder {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .is-warning {
+  color: var(--light-warning);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .is-error {
+  color: var(--light-danger);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .is-success {
+  color: var(--light-success);
+}
+html:root[data-mode=light] #wireguard-view-wrapper #wg-send:enabled {
+  background: var(--color-accent);
+  color: white;
+}
+html:root[data-mode=light] #wireguard-view-wrapper #wg-send:disabled {
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled);
+}
+html:root[data-mode=light] #wireguard-view-wrapper .backup-view {
+  --bk-surface-bg: white;
+  --bk-surface-bg-hover: var(--color-bg-main);
+  --bk-surface-bg-selected: var(--light-selected);
+  --bk-surface-border: var(--color-border);
+  --bk-control-bg: var(--color-bg-main);
+  --bk-control-bg-hover: var(--color-hover);
+  --bk-control-border: var(--color-border);
+  --bk-control-border-hover: var(--color-accent);
+  --bk-panel-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] .queue-action-menu {
+  --queue-menu-muted: var(--color-quality);
+  --queue-menu-border: var(--color-border);
+  background: white;
+  box-shadow: var(--light-floating);
+}
+html:root[data-mode=light] .queue-action-menu .action-menu__header::after,
+html:root[data-mode=light] .queue-action-menu .action-menu__description {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] .queue-action-menu button {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .queue-action-menu button > :is(i, svg) {
+  color: var(--color-accent);
+}
+html:root[data-mode=light] .queue-action-menu button:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-highlight);
+}
+html:root[data-mode=light] .queue-action-menu button:is(:hover, :focus-visible):not(:disabled) .action-menu__description {
+  color: var(--color-quality);
+}
+html:root[data-mode=light] .queue-action-menu button.is-danger, html:root[data-mode=light] .queue-action-menu button.is-danger > :is(i, svg) {
+  color: var(--light-danger);
+}
+html:root[data-mode=light] .modal-footer .confirm-button {
+  background: var(--color-accent);
+  color: white;
+}
+html:root[data-mode=light] .modal-footer .cancel-button {
+  background: var(--color-bg-main);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .modal-footer :is(.confirm-button, .cancel-button):hover {
+  filter: brightness(0.94);
+}
+html:root[data-mode=light] .history-preview-overlay {
+  --color-highlight: white;
+}
+html:root[data-mode=light] .batch-review-chip--issues {
+  color: var(--light-warning);
 }
 
 /*# sourceMappingURL=styles.css.map */

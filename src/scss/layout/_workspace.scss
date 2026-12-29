@@ -7,69 +7,6 @@ html[data-theme="dark"]:not([data-holiday-theme], [data-mode="light"]) {
   --color-accent-rgb: 172, 156, 255;
 }
 
-html:root[data-mode="light"] {
-  color-scheme: light;
-  --color-bg-main: #f1f4fa;
-  --color-bg-secondary: #fff;
-  --sidebar-background: #eeecf6;
-  --color-border: #cbc6db;
-  --color-text-main: #242135;
-  --sidebar-color: #242135;
-  --color-url-text: #242135;
-  --color-highlight: #342d49;
-  --app-bg-vignette: none;
-  --color-accent: #704ccb;
-  --color-accent-rgb: 112, 76, 203;
-  body,
-  #main-view,
-  .settings-modal-content,
-  .settings-pane-header,
-  .settings-layout,
-  .settings-card,
-  .settings-shell-sidebar,
-  .url-input-main,
-  .wg-glass,
-  .tools-launcher-button,
-  .tools-sidebar,
-  .tools-launcher-section-header,
-  .settings-control,
-  .settings-tab-content {
-    background: var(--color-bg-main) !important;
-    color: var(--color-text-main);
-  }
-  :is(.settings-layout, .tools-launcher-button, .downloader-view)
-    :is(
-      h1,
-      h2,
-      h3,
-      h4,
-      label,
-      p,
-      small,
-      strong,
-      span,
-      input,
-      button,
-      .subtitle
-    ):not(:where(#history-container *)) {
-    color: var(--color-text-main) !important;
-    -webkit-text-fill-color: currentColor;
-  }
-  :is(.settings-layout, .downloader-view)
-    :is(
-      input,
-      button:not(
-        [data-key],
-        :where(.link-actions button, .preview-live-play, .preview-save)
-      ),
-      .queue-card,
-      .download-destination,
-      .downloader-job-summary,
-      .preview-card
-    ):not(:where(#history-container *)) {
-    background: var(--color-bg-secondary) !important;
-  }
-}
 .downloader-view {
   .url-input-wrapper--downloader {
     background: none;
@@ -254,54 +191,10 @@ html body {
 #settings-modal .settings-card {
   background: var(--color-bg-secondary);
 }
-html[data-mode="light"] {
-  #settings-modal .accent-options button {
-    background: rgb(var(--sample)) !important;
-  }
-  .tools-launcher-tools-count,
-  .tools-launcher-section-title,
-  [data-appearance] strong,
-  .tools-sidebar button,
-  .tools-sidebar strong,
-  .url-input-statusline {
-    color: var(--color-text-main) !important;
-  }
-  .settings-pane-header,
-  .settings-sidebar-header,
-  .settings-search__field,
-  .settings-control__copy,
-  .tools-sidebar button,
-  .queue-header {
-    background: var(--color-bg-secondary) !important;
-  }
-
-  .settings-shell-sidebar [aria-selected="true"] {
-    background: rgba(var(--color-accent-rgb), 0.22) !important;
-  }
-  .preview-submit #download-button {
-    background: var(--pulse-gradient) !important;
-  }
-  .url-input-main input::placeholder {
-    color: #625d75;
-  }
-}
-html[data-mode="light"] :is(#url, #settings-search-input)::placeholder {
-  color: #544f68 !important;
-  opacity: 1;
-  -webkit-text-fill-color: #544f68;
-}
-html[data-mode="light"] #main-view .url-input-main input#url::placeholder {
-  color: #544f68 !important;
-  -webkit-text-fill-color: #544f68 !important;
-  opacity: 1 !important;
-}
 
 :root {
   --pulse-gradient: linear-gradient(112deg, var(--color-accent), #69d9ff);
   --app-sidebar-compact-height: 0px;
-}
-:root[data-mode="light"] {
-  --pulse-gradient: linear-gradient(112deg, var(--color-accent), #38a4ee);
 }
 body #main-view {
   --sidebar-safe-space: 10px;

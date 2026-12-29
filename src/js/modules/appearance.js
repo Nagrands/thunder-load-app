@@ -17,11 +17,19 @@ export function initAppearance() {
   function sync() {
     const mode = localStorage.getItem("appearanceMode") || "dark";
     const accent = localStorage.getItem("appearanceAccent");
-    const selectedAccent =
-      accent || (root.dataset.theme === "dark" ? "purple" : null);
+
     root.dataset.mode =
       mode === "system" ? (system?.matches ? "light" : "dark") : mode;
-    if (Object.hasOwn(accents, accent)) {
+    const light = root.dataset.mode === "light";
+    const selectedAccent = Object.hasOwn(accents, accent)
+      ? accent
+      : light || root.dataset.theme === "dark"
+        ? "purple"
+        : null;
+    if (light) root.dataset.accent = selectedAccent;
+    else delete root.dataset.accent;
+    // Inline dark palette values would override the light CSS palette.
+    if (!light && Object.hasOwn(accents, accent)) {
       root.style.setProperty("--color-accent-rgb", accents[accent]);
       root.style.setProperty("--color-accent", "rgb(var(--color-accent-rgb))");
     } else {
