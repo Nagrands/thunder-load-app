@@ -56,7 +56,9 @@ describe("settings template structure", () => {
     );
     const actionsHtml = previewHtml.slice(actionsStart);
 
-    expect(previewHtml).toContain('id="preview-duration"');
+    expect(
+      previewHtml.slice(thumbStart, previewHtml.indexOf('id="preview-title"')),
+    ).toContain('id="preview-duration"');
     expect(thumbHtml).toContain('id="preview-open-live"');
     expect(actionsHtml).toContain('class="preview-save hidden"');
     expect(actionsHtml).toContain('data-bs-toggle="tooltip"');

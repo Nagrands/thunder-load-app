@@ -104,7 +104,7 @@ export default function renderDownloader(wrapper) {
     if (preview && urlInputWrapper) {
       urlInputWrapper.insertBefore(
         preview,
-        urlInputWrapper.querySelector(".preview-submit"),
+        urlInputWrapper.querySelector(".url-entry-details"),
       );
       const toggle = preview.querySelector("#pulse-format");
       const input = glass.querySelector("#url");
@@ -129,12 +129,6 @@ export default function renderDownloader(wrapper) {
     });
     const menu = glass.querySelector("#download-menu");
     if (menu) {
-      const start = glass.querySelector("#download-button");
-      const now = menu.querySelector("#download-now");
-      menu.addEventListener("beforetoggle", () => {
-        now.disabled = start.disabled;
-      });
-      now.addEventListener("click", () => start.click());
       menu.addEventListener("click", (event) => {
         if (event.target.closest("button")) menu.hidePopover();
       });

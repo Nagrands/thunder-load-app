@@ -52,13 +52,13 @@ const buildDom = () => {
               <i class="fa-solid fa-play" aria-hidden="true"></i>
             </button>
           </div>
+          <small id="preview-duration" class="preview-chip preview-chip--duration hidden"></small>
         </div>
         <div class="preview-card__body preview-meta">
           <div class="preview-kicker"></div>
           <div id="preview-title"></div>
           <div class="preview-badges">
             <span id="preview-source" class="preview-chip preview-chip--source hidden"></span>
-            <small id="preview-duration" class="preview-chip preview-chip--duration hidden"></small>
             <span id="preview-quality" class="preview-chip preview-chip--quality hidden"></span>
             <span id="preview-ready" class="preview-chip preview-chip--ready hidden"></span>
           </div>
@@ -1406,7 +1406,10 @@ describe("urlInputHandler", () => {
     await flushPromises();
 
     expect(previewCard.textContent).toContain("3 элементов");
-    expect(previewCard.textContent).toContain("Всего: 7:00");
+    expect(
+      previewCard.querySelector(".preview-badges #preview-playlist-meta")
+        ?.textContent,
+    ).toContain("Всего: 7:00");
     expect(previewCard.textContent).toContain("Текущий ролик");
     expect(previewCard.textContent).toContain("Выбрать элементы (3)");
     expect(helperText.textContent).toContain("Это плейлист");

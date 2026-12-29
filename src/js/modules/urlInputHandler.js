@@ -604,9 +604,7 @@ function initUrlInputHandler() {
       playlistMetaEl = document.createElement("div");
       playlistMetaEl.id = "preview-playlist-meta";
       playlistMetaEl.className = "preview-playlist-meta hidden";
-      const badgeAnchor =
-        previewDurationEl || document.getElementById("preview-source");
-      badgeAnchor?.insertAdjacentElement("afterend", playlistMetaEl);
+      card.querySelector(".preview-badges")?.append(playlistMetaEl);
     }
     if (!previewActionsEl) {
       previewActionsEl = document.createElement("div");

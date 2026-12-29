@@ -63,6 +63,18 @@ function updateIcon(url) {
   if (!icon) return;
 
   const service = detectUrlService(url);
+  if (
+    icon.dataset.service !== service &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  ) {
+    icon.animate?.(
+      [
+        { opacity: 0, scale: "0.85" },
+        { opacity: 1, scale: "1" },
+      ],
+      { duration: 220, easing: "ease-out" },
+    );
+  }
   icon.className = `${SERVICE_ICONS[service].join(" ")} search-icon url-service-icon url-service-icon--${service}`;
   icon.dataset.service = service;
 }

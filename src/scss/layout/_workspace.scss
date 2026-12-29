@@ -410,7 +410,7 @@ body #main-view {
     cursor: pointer;
   }
   #preview-card:not([hidden]) {
-    grid-template-columns: clamp(140px, 23cqi, 220px) minmax(0, 1fr) auto;
+    grid-template-columns: min(28%, 208px) minmax(0, 1fr) auto;
     display: grid;
     grid-template-areas: none;
     min-height: 0;
@@ -452,19 +452,21 @@ body #main-view {
     }
     .preview-live-play {
       position: absolute;
-      bottom: 6px;
-      left: 6px;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
       display: grid;
       place-items: center;
-      width: 32px;
-      height: 32px;
+      width: clamp(32px, 6cqi, 48px);
+      aspect-ratio: 1;
       padding: 0;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       border-radius: 50%;
       background: rgba(8, 13, 22, 0.78);
       color: #fff;
-      font-size: 13px;
-      &:hover {
+      font-size: clamp(13px, 2.3cqi, 18px);
+      &:hover,
+      &:focus-visible {
         background: #080d16;
         border-color: var(--color-accent);
       }
@@ -477,7 +479,7 @@ body #main-view {
     }
     .preview-title {
       color: var(--color-text-main);
-      font: 650 16px/1.3 system-ui;
+      font: 680 clamp(16px, 2.6cqi, 20px)/1.25 system-ui;
     }
     #pulse-options {
       grid-column: 1/-1;
@@ -507,9 +509,10 @@ body #main-view {
       }
     }
     @container downloader-preview (max-width: 640px) {
-      grid-template-columns: minmax(86px, 28%) minmax(0, 1fr);
+      grid-template-columns: 30% minmax(0, 1fr);
       .preview-card__controls {
-        grid-area: 2/1/3/-1;
+        grid-area: 2/2;
+        flex-wrap: wrap;
         justify-content: flex-end;
       }
       #pulse-options {

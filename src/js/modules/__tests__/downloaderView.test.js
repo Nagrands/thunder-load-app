@@ -52,9 +52,13 @@ describe("downloaderView Pulse", () => {
     wrapper.querySelector("header").prepend(card);
     const input = document.createElement("input");
     input.id = "url";
-    wrapper.querySelector(".url-input-wrapper").append(input);
+    const details = document.createElement("div");
+    details.className = "url-entry-details";
+    details.innerHTML = '<div class="preview-submit"></div>';
+    wrapper.querySelector(".url-input-wrapper").append(input, details);
     renderDownloader(wrapper);
     expect(input.nextElementSibling).toBe(card);
+    expect(card.nextElementSibling).toBe(details);
     const button = card.querySelector("button");
     button.click();
     expect(button.getAttribute("aria-expanded")).toBe("true");
@@ -63,13 +67,13 @@ describe("downloaderView Pulse", () => {
     expect(card.classList.contains("is-expanded")).toBe(false);
   });
 
-  test("the split menu forwards a single start and keeps enqueue separate", () => {
+  test("the queue-only menu closes without starting a download", () => {
     const { wrapper } = buildWrapper();
     wrapper
       .querySelector("header")
       .insertAdjacentHTML(
         "beforeend",
-        '<button id="download-button"></button><div id="download-menu"><button id="download-now"></button><button id="enqueue-button"></button></div>',
+        '<button id="download-button"></button><div id="download-menu"><button id="enqueue-button"></button></div>',
       );
     renderDownloader(wrapper);
     const menu = wrapper.querySelector("#download-menu");
@@ -77,13 +81,9 @@ describe("downloaderView Pulse", () => {
     const start = wrapper.querySelector("#download-button");
     const clicked = jest.fn();
     start.addEventListener("click", clicked);
-    menu.querySelector("#download-now").click();
     menu.querySelector("#enqueue-button").click();
-    expect(clicked).toHaveBeenCalledTimes(1);
-    expect(menu.hidePopover).toHaveBeenCalledTimes(2);
-    start.disabled = true;
-    menu.dispatchEvent(new Event("beforetoggle"));
-    expect(menu.querySelector("#download-now").disabled).toBe(true);
+    expect(clicked).not.toHaveBeenCalled();
+    expect(menu.hidePopover).toHaveBeenCalledTimes(1);
   });
 
   test("builds an adaptive deck with integrated quick access and preserved ids", () => {

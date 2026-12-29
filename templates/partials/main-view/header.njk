@@ -8,6 +8,7 @@
             <i class="fa-solid fa-play" aria-hidden="true"></i>
           </button>
         </div>
+        <small id="preview-duration" class="preview-chip preview-chip--duration hidden"></small>
       </div>
 
       <div class="preview-card__body preview-meta">
@@ -15,7 +16,6 @@
         <div id="preview-title" class="preview-title"></div>
         <div class="preview-badges" aria-live="polite">
           <span id="preview-source" class="preview-chip preview-chip--source hidden"></span>
-          <small id="preview-duration" class="preview-chip preview-chip--duration hidden"></small>
           <span id="preview-quality" class="preview-chip preview-chip--quality hidden"></span>
           <span id="preview-ready" class="preview-chip preview-chip--ready hidden"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span data-i18n="input.url.preview.ready">Готово к скачиванию</span></span>
         </div>
@@ -65,10 +65,6 @@
       </div>
     </section>
 
-    <div class="downloader-heading">
-      <h2 data-i18n="downloader.title">Загрузчик</h2>
-      <p data-i18n="hero.hint">Вставьте ссылку на видео или аудио</p>
-    </div>
     <div class="url-entry-shell">
       <div class="url-input-wrapper url-input-wrapper--downloader">
         <div class="link-row">
@@ -85,7 +81,7 @@
           </div>
           <div class="button-grid" aria-label="Действия поля URL" data-i18n-aria="input.url.actions">
             <button id="paste-url" data-bs-toggle="tooltip" data-bs-placement="top" type="button" class="paste-button hidden" aria-label="Вставить из буфера" data-i18n-aria="input.paste" title="Вставить из буфера" data-i18n-title="input.paste">
-              <i data-lucide="copy" aria-hidden="true"></i><span data-i18n="input.paste">Вставить</span>
+              <i data-lucide="clipboard-paste" aria-hidden="true"></i><span data-i18n="input.paste">Вставить</span>
             </button>
             <button id="clear-url" data-bs-toggle="tooltip" data-bs-placement="top" type="button" class="clear-button hidden" aria-label="Очистить поле URL" data-i18n-aria="input.clear" title="Очистить" data-i18n-title="input.clear">
               <i class="fa-solid fa-xmark" aria-hidden="true"></i><span data-i18n="input.url.action.clear">Очистить</span>
@@ -94,7 +90,7 @@
         </div>
 
         <div class="link-actions">
-          <button id="open-batch-review" data-bs-toggle="tooltip" data-bs-placement="top" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i data-lucide="file-input" aria-hidden="true"></i></button>
+          <button id="open-batch-review" data-bs-toggle="tooltip" data-bs-placement="top" type="button" aria-label="Импорт списка" title="Импорт списка" data-i18n-title="batchReview.open" data-i18n-aria="batchReview.open"><i data-lucide="file-text" aria-hidden="true"></i></button>
         </div>
         <div class="split-download">
           <button id="download-button" data-bs-toggle="tooltip" data-bs-placement="top" data-tooltip-disabled data-i18n-title="actions.download" title="Скачать" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
@@ -102,11 +98,11 @@
           </button>
           <button type="button" id="download-more" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="hero.downloadMenu" title="Варианты скачивания" popovertarget="download-menu" aria-label="Варианты скачивания" data-i18n-aria="hero.downloadMenu"><i data-lucide="chevron-down"></i></button>
           <div popover id="download-menu" role="group" data-i18n-aria="input.url.actions">
-            <button type="button" id="download-now" data-i18n="actions.download">Скачать</button>
             <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span data-i18n="quality.split.action.enqueue">Добавить в очередь</span></button>
           </div>
         </div>
         </div>
+        <div class="url-entry-details">
         <div class="url-input-secondary">
           <div class="url-input-service-row">
             <div
@@ -143,6 +139,7 @@
 
         </div>
 
+        </div>
         <label class="url-drop-zone" for="url">
           <span class="url-drop-zone__icon" aria-hidden="true"><i class="fa-solid fa-cloud-arrow-down"></i></span>
           <strong class="url-drop-zone__title" data-i18n="input.url.drop.title">Перетащите ссылку сюда</strong>
