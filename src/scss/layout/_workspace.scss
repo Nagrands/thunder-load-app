@@ -183,15 +183,6 @@ html body {
 #tools-launcher .tools-launcher-button i {
   color: var(--color-text-main);
 }
-#settings-modal .settings-modal-content,
-#settings-modal .settings-layout {
-  background: var(--color-bg-main);
-}
-#settings-modal .settings-shell-sidebar,
-#settings-modal .settings-card {
-  background: var(--color-bg-secondary);
-}
-
 :root {
   --pulse-gradient: linear-gradient(112deg, var(--color-accent), #69d9ff);
   --app-sidebar-compact-height: 0px;

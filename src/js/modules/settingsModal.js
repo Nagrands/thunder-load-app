@@ -39,6 +39,27 @@ function isDownloadQualityModalOpen() {
     ?.classList.contains("is-open");
 }
 
+// Position custom lists inside the scrollable pane, below its sticky header.
+function prepareSettingsMenu(event) {
+  const trigger = event.target.closest?.('button[aria-haspopup="listbox"]');
+  if (!trigger) return;
+  const pane = trigger.closest(".tab-pane");
+  const menu = document.getElementById(trigger.getAttribute("aria-controls"));
+  if (!pane || !menu) return;
+  const header = pane.querySelector(".settings-pane-header");
+  const main = pane.closest(".settings-shell-main");
+  if (!header || !main) return;
+  const rect = trigger.getBoundingClientRect();
+  const above = rect.top - header.getBoundingClientRect().bottom;
+  const below = main.getBoundingClientRect().bottom - rect.bottom;
+  const up = below < 235 && above > below;
+  menu.classList.toggle("opens-upward", up);
+  menu.style.setProperty(
+    "--menu-space",
+    Math.max(50, (up ? above : below) - 12) + "px",
+  );
+}
+
 function isDropdownHandlingEscape(event) {
   const dropdown = event.target?.closest?.(".dropdown");
   const openMenu = dropdown?.querySelector(".dropdown-menu.show");
@@ -114,6 +135,7 @@ function syncActiveSettingsSectionLabel() {
 function getTabbables(root) {
   if (!root) return [];
   const selector = [
+    "summary",
     "a[href]",
     "button:not([disabled])",
     "input:not([disabled])",
@@ -122,7 +144,10 @@ function getTabbables(root) {
     '[tabindex]:not([tabindex="-1"])',
   ].join(",");
   return Array.from(root.querySelectorAll(selector)).filter(
-    (el) => el.offsetParent !== null,
+    (el) =>
+      el.tabIndex >= 0 &&
+      el.offsetParent !== null &&
+      (el.matches("summary") || !el.closest("details:not([open])")),
   );
 }
 
@@ -233,10 +258,34 @@ export function openSettings() {
 
   trapHandler = (event) => {
     if (
-      event.key === "Escape" &&
-      !isDownloadQualityModalOpen() &&
-      !isDropdownHandlingEscape(event)
+      settingsModal.querySelector(".is-recording") ||
+      isDownloadQualityModalOpen()
+    )
+      return;
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      (event.code === "KeyF" || event.key?.toLowerCase() === "f")
     ) {
+      event.preventDefault();
+      event.stopPropagation();
+      settingsSearchController?.open();
+      return;
+    }
+    if (
+      event.key === "Escape" &&
+      !isDropdownHandlingEscape(event) &&
+      !event.target
+        ?.closest?.(".settings-cookies-select")
+        ?.querySelector('[aria-expanded="true"]')
+    ) {
+      if (settingsSearchController?.isOpen()) {
+        event.preventDefault();
+        event.stopPropagation();
+        settingsSearchController.collapse({ restore: true });
+        return;
+      }
       if (settingsSearchController?.isResultsOpen()) {
         event.preventDefault();
         event.stopPropagation();
@@ -309,7 +358,7 @@ export function closeSettings() {
     trapHandler = null;
   }
   closeSettingsSectionsPanel();
-  settingsSearchController?.clear();
+  settingsSearchController?.collapse();
   syncModalScrollLock();
   try {
     if (restoreTarget instanceof HTMLElement) {
@@ -377,6 +426,8 @@ export function initSettingsModal() {
 
   if (settingsModal && settingsModal.dataset.closeLifecycleBound !== "1") {
     settingsModal.dataset.closeLifecycleBound = "1";
+    settingsModal.addEventListener("click", prepareSettingsMenu, true);
+    settingsModal.addEventListener("keydown", prepareSettingsMenu, true);
     settingsModal.addEventListener("modal:close-request", (event) => {
       event.preventDefault();
       closeSettings();
@@ -437,6 +488,8 @@ export function initSettingsModal() {
         }
       });
 
+      const main = settingsModal.querySelector(".settings-shell-main");
+      if (main) main.scrollTop = 0;
       localStorage.setItem("lastSettingsTab", tabId);
       syncActiveSettingsSectionLabel();
       closeSettingsSectionsPanel();

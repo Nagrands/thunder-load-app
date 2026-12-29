@@ -3,17 +3,23 @@ import { t } from "../../i18n.js";
 const ITEM_SELECTOR = [
   "[data-settings-search-item]",
   ".settings-card",
+  "[data-appearance] > div",
   ".settings-control",
   ".shortcut-editor__row",
 ].join(",");
 
 const TITLE_SELECTOR = [
+  "summary > span[data-i18n]",
+  ".settings-advanced__copy strong",
+  "label[data-settings-search-item] > span",
+  "label[for='settings-sidebar-history-count']",
+  "[data-appearance] > div > strong",
   ".settings-card__title",
   ".settings-control__meta strong",
   ".settings-choice__meta strong",
   ".shortcut-editor__name",
   ".settings-control-group__title",
-  ".settings-control label > span",
+  ".settings-control label > span:not(.settings-control__meta, .settings-choice__meta)",
   "h3",
   "h4",
 ].join(",");
@@ -49,10 +55,17 @@ function getCategoryLabel(pane) {
 
 function createSearchEntry(node, index) {
   const pane = node.closest(".tab-pane");
+  // Container cards must not shadow the first control inside them.
+  if (node.matches(".settings-card--downloader, .settings-card--web-control"))
+    return null;
   const titleNode = getDirectMatch(node, TITLE_SELECTOR);
   const descriptionNode = getDirectMatch(node, DESCRIPTION_SELECTOR);
-  const title = String(titleNode?.textContent || "").trim();
-  const description = String(descriptionNode?.textContent || "").trim();
+  const title = String(titleNode?.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description = String(descriptionNode?.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
   const category = getCategoryLabel(pane);
   if (!pane?.id || !title) return null;
 
@@ -96,11 +109,11 @@ function appendHighlightedText(root, value, query) {
 
 function focusSearchTarget(target) {
   const focusable = target.matches(
-    "button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
+    "summary, button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
   )
     ? target
     : target.querySelector(
-        "button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
+        "summary, button, input, select, textarea, [tabindex]:not([tabindex='-1'])",
       );
   if (focusable instanceof HTMLElement) {
     focusable.focus({ preventScroll: true });
@@ -129,6 +142,26 @@ export function initSettingsSearch({
   const results = root?.querySelector("#settings-search-results");
   const live = root?.querySelector("#settings-search-live");
   if (!input || !clearButton || !results || !live) return null;
+
+  const toggle = root.querySelector("#settings-search-toggle");
+  const panel = root.querySelector("#settings-search");
+  const isOpen = () => !!panel && !panel.hidden;
+  const collapse = ({ restore = false } = {}) => {
+    closeResults();
+    if (!panel) return;
+    panel.hidden = true;
+    toggle?.setAttribute("aria-expanded", "false");
+    clear();
+    if (restore) toggle?.focus();
+  };
+  const open = () => {
+    if (panel) panel.hidden = false;
+    toggle?.setAttribute("aria-expanded", "true");
+    rebuild();
+    input.focus();
+    input.select();
+  };
+  const toggleSearch = () => (isOpen() ? collapse({ restore: true }) : open());
 
   let entries = [];
   let matches = [];
@@ -177,27 +210,42 @@ export function initSettingsSearch({
 
   const selectEntry = (entry) => {
     if (!entry) return;
-    closeResults();
+    collapse();
     activateCategory?.(entry.paneId);
-    entry.node.closest("details")?.setAttribute("open", "");
-    requestAnimationFrame(() => {
-      entry.node.scrollIntoView?.({
-        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")
-          .matches
-          ? "auto"
-          : "smooth",
-        block: "center",
-      });
-      entry.node.classList.remove("is-search-target");
-      void entry.node.offsetWidth;
-      entry.node.classList.add("is-search-target");
-      entry.node.addEventListener(
-        "animationend",
-        () => entry.node.classList.remove("is-search-target"),
-        { once: true },
-      );
-      focusSearchTarget(entry.node);
-    });
+    const group = entry.node.closest("details");
+    if (group) group.open = true;
+    // A cookie source is user-controlled. Searching must never change it.
+    const unavailable = entry.node.matches(".settings-cookies-row[hidden]");
+    const target = unavailable
+      ? root.querySelector("#settings-ytdlp-cookies-mode-trigger") || entry.node
+      : entry.node;
+    // A closed <details> can still suppress focus during its first layout.
+    // Wait for the revealed controls, without stealing focus after another action.
+    const start = performance.now();
+    const previous = document.activeElement;
+    const reveal = () => {
+      if (
+        document.activeElement !== previous &&
+        document.activeElement !== document.body
+      )
+        return;
+      if (
+        group &&
+        target.checkVisibility?.() === false &&
+        performance.now() - start < 400
+      ) {
+        requestAnimationFrame(reveal);
+        return;
+      }
+      if ((group && !group.open) || target.closest("[hidden], [inert]")) return;
+      target.scrollIntoView?.({ behavior: "instant", block: "center" });
+      target.classList.remove("is-search-target");
+      void target.offsetWidth;
+      target.classList.add("is-search-target");
+      setTimeout(() => target.classList.remove("is-search-target"), 950);
+      focusSearchTarget(target);
+    };
+    requestAnimationFrame(reveal);
   };
 
   const render = () => {
@@ -216,6 +264,7 @@ export function initSettingsSearch({
       .slice(0, 20);
 
     if (!matches.length) {
+      input.removeAttribute("aria-activedescendant");
       const empty = document.createElement("div");
       empty.className = "settings-search-results__empty";
       empty.textContent = t("settings.search.empty");
@@ -295,7 +344,10 @@ export function initSettingsSearch({
   };
 
   const handleDocumentPointer = (event) => {
-    if (!event.target.closest(".settings-search")) closeResults();
+    if (event.target.closest(".settings-search, #settings-search-toggle"))
+      return;
+    if (isOpen()) collapse();
+    else closeResults();
   };
   const handleI18nChanged = () => {
     rebuild();
@@ -306,6 +358,7 @@ export function initSettingsSearch({
     if (input.value.trim()) render();
   };
 
+  toggle?.addEventListener("click", toggleSearch);
   input.addEventListener("input", render);
   input.addEventListener("keydown", handleKeydown);
   clearButton.addEventListener("click", () => clear({ focus: true }));
@@ -319,10 +372,14 @@ export function initSettingsSearch({
 
   return {
     rebuild,
+    open,
+    collapse,
+    isOpen,
     clear,
     closeResults,
     isResultsOpen: () => !results.hidden,
     dispose() {
+      toggle?.removeEventListener("click", toggleSearch);
       input.removeEventListener("input", render);
       input.removeEventListener("keydown", handleKeydown);
       document.removeEventListener("pointerdown", handleDocumentPointer);

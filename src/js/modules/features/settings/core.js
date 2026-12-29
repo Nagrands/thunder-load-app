@@ -91,6 +91,7 @@ async function initSettings() {
     const option1 = document.getElementById("settings-download-parallel-1");
     const option2 = document.getElementById("settings-download-parallel-2");
     const valueEl = document.getElementById("settings-download-parallel-value");
+    const summary = document.getElementById("settings-limits-summary");
     if (!segment || !option1 || !option2) return;
 
     if (window.electron?.mainQueue) {
@@ -106,6 +107,7 @@ async function initSettings() {
       })) {
         const label = document.createElement("label");
         const title = document.createElement("span");
+        label.dataset.settingsSearchItem = "";
         title.dataset.i18n = "settings.scheduler." + key;
         title.textContent = t(title.dataset.i18n);
         const select = document.createElement("select");
@@ -132,9 +134,22 @@ async function initSettings() {
           });
         });
       }
+      const updateSummary = () => {
+        if (!summary) return;
+        const values = Object.values(fields).map((field) =>
+          Number(field.value),
+        );
+        const auto = t("settings.scheduler.auto");
+        const text = values.some(Boolean)
+          ? values.map((value) => value || auto).join(" · ")
+          : auto;
+        if (summary.textContent !== text) summary.textContent = text;
+      };
+      window.addEventListener("i18n:changed", updateSummary);
       const apply = ({ limits }) => {
         for (const key of Object.keys(fields))
           fields[key].value = String(limits[key]);
+        updateSummary();
       };
       window.electron.on("queue-state", apply);
       void window.electron
@@ -169,6 +184,7 @@ async function initSettings() {
       option2.classList.toggle("is-active", !isOne);
       option1.setAttribute("aria-checked", isOne ? "true" : "false");
       option2.setAttribute("aria-checked", !isOne ? "true" : "false");
+      if (summary) summary.textContent = String(normalized);
       if (valueEl) valueEl.textContent = String(normalized);
     };
 

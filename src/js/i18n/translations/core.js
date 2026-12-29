@@ -110,7 +110,7 @@ export const coreTranslations = {
     "input.url.preview.forward": "Вперёд на 10 секунд",
     "input.url.preview.mute": "Отключить звук",
     "input.url.preview.volume": "Громкость",
-    "settings.downloader.livePause.title": "Автопауза Live Preview",
+    "settings.downloader.livePause.title": "Автопауза при потере фокуса",
     "settings.downloader.livePause.hint":
       "Ставить видео на паузу при уходе из Thunder и продолжать при возвращении.",
     "input.url.preview.quality": "Качество видео",
@@ -341,7 +341,8 @@ export const coreTranslations = {
     "input.url.preview.forward": "Forward 10 seconds",
     "input.url.preview.mute": "Mute",
     "input.url.preview.volume": "Volume",
-    "settings.downloader.livePause.title": "Live Preview auto-pause",
+    "settings.downloader.livePause.title":
+      "Pause preview when Thunder loses focus",
     "settings.downloader.livePause.hint":
       "Pause when leaving Thunder and resume when returning.",
     "input.url.preview.quality": "Video quality",

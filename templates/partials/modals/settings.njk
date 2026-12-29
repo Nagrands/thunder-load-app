@@ -21,15 +21,18 @@
           <div class="settings-layout">
             <aside class="settings-shell-sidebar">
               <header class="settings-sidebar-header">
-                <span class="settings-sidebar-header__icon" aria-hidden="true">
-                  <i data-lucide="settings-2"></i>
-                </span>
+                <button id="settings-search-toggle" class="settings-search-toggle"
+                  type="button" aria-expanded="false" aria-controls="settings-search"
+                  aria-label="Поиск по настройкам" data-i18n-aria="settings.search.label"
+                  aria-keyshortcuts="Control+f Meta+f">
+                  <i data-lucide="search" aria-hidden="true"></i>
+                </button>
                 <span class="settings-sidebar-header__copy">
                   <h1 id="settings-title" data-i18n="modal.settings">Настройки</h1>
                 </span>
               </header>
 
-              <div class="settings-search" role="search">
+              <div id="settings-search" class="settings-search" role="search" hidden>
                 <label class="settings-search__label" for="settings-search-input" data-i18n="settings.search.label">
                   Поиск по настройкам
                 </label>
@@ -491,14 +494,8 @@
                 hidden
               >
                 <div class="settings-pane-header">
-                  <span class="settings-pane-header__section-icon" aria-hidden="true">
-                    <i data-lucide="download"></i>
-                  </span>
                   <div class="settings-pane-header__copy">
-                    <h2 data-i18n="settings.downloader.title">Вкладка «Downloader»</h2>
-                    <p data-i18n="settings.downloader.layout.hint">
-                      Основные параметры загрузки и поведения окна.
-                    </p>
+                    <h2 data-i18n="settings.tabs.downloader">Загрузчик</h2>
                   </div>
                 </div>
                 <div class="settings-grid">
@@ -507,26 +504,17 @@
                     data-settings-search-item
                     data-settings-search-id="downloader"
                   >
-                    <div class="settings-card__icon" aria-hidden="true">
-                      <i data-lucide="download"></i>
-                    </div>
-                    <div class="settings-card__intro">
-                      <h3 class="settings-card__title" data-i18n="settings.tabs.downloader">Downloader</h3>
-                      <p class="settings-card__desc" data-i18n="settings.downloader.layout.hint">
-                        Основные параметры загрузки и поведения окна.
-                      </p>
-                    </div>
                     <div class="settings-card__body">
                       <div class="settings-control-group settings-control-group--section settings-control-group--quality">
                         <h4 class="settings-control-group__title" data-i18n="settings.downloader.profile.title">
-                          Выбор качества загрузки
+                          Загрузка
                         </h4>
                         <div class="quality-profile-shell">
-                          <label>
+                          <label data-settings-search-item>
                             <span data-i18n="quality.profile.default">Профиль</span>
                             <select id="quality-profile-select"></select>
                           </label>
-                          <label>
+                          <label data-settings-search-item>
                             <span data-i18n="quality.quick.subtitles">Субтитры</span>
                             <select id="quality-profile-subtitles"></select>
                           </label>
@@ -534,9 +522,9 @@
                         <small data-i18n="quality.profile.next">Применяется к новым ссылкам. Разовые изменения не меняют профиль.</small>
                       </div>
 
-                                            <div class="settings-control-group settings-control-group--section">
+                      <div class="settings-control-group settings-control-group--section">
                         <h4 class="settings-control-group__title" data-i18n="settings.downloader.group.parallel">
-                          Параллельность и запуск
+                          Предпросмотр
                         </h4>
                         <ul class="module settings-control-list">
                           <li class="settings-control">
@@ -554,18 +542,31 @@
                             <label for="settings-live-autopause">
                               <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
                               <span class="settings-control__meta">
-                                <strong data-i18n="settings.downloader.livePause.title">Автопауза Live Preview</strong>
+                                <strong data-i18n="settings.downloader.livePause.title">Автопауза при потере фокуса</strong>
                                 <small data-i18n="settings.downloader.livePause.hint">Ставить видео на паузу при уходе из Thunder и продолжать при возвращении.</small>
                               </span>
                             </label>
                           </li>
+                        </ul>
+                      </div>
+
+                      <h4 class="settings-control-group__title" data-i18n="settings.downloader.group.advanced">
+                        Дополнительно
+                      </h4>
+                      <details class="settings-advanced">
+                        <summary class="settings-advanced__summary" data-settings-search-item>
+                          <span data-i18n="settings.downloader.parallel.title">Параллельные задачи</span>
+                          <span class="settings-advanced__meta">
+                            <span class="settings-advanced__state" id="settings-limits-summary"></span>
+                            <i data-lucide="chevron-down" class="settings-advanced__chevron" aria-hidden="true"></i>
+                          </span>
+                        </summary>
+                        <div class="settings-advanced__content">
+                          <ul class="module settings-control-list">
                           <li class="settings-control">
                             <div class="settings-parallel-item">
                               <i class="fa-solid fa-layer-group"></i>
                               <div class="settings-parallel-meta">
-                                <span data-i18n="settings.downloader.parallel.title">
-                                  Одновременные загрузки
-                                </span>
                                 <small
                                   class="settings-parallel-hint"
                                   data-i18n="settings.downloader.parallel.hint"
@@ -606,14 +607,19 @@
                               <strong id="settings-download-parallel-value">1</strong>
                             </div>
                           </li>
-                        </ul>
-                      </div>
+                          </ul>
+                        </div>
+                      </details>
 
-                                            <div class="settings-control-group settings-control-group--section">
-                        <h4 class="settings-control-group__title" data-i18n="settings.downloader.group.behavior">
-                          Поведение окна и завершения
-                        </h4>
-                        <ul class="module settings-control-list">
+                      <details class="settings-advanced">
+                        <summary class="settings-advanced__summary" data-settings-search-item>
+                          <span data-i18n="settings.downloader.group.behavior">Поведение окна</span>
+                          <span class="settings-advanced__meta">
+                            <i data-lucide="chevron-down" class="settings-advanced__chevron" aria-hidden="true"></i>
+                          </span>
+                        </summary>
+                        <div class="settings-advanced__content">
+                          <ul class="module settings-control-list">
                           <li class="settings-control">
                             <input
                               type="checkbox"
@@ -661,6 +667,19 @@
                               </span>
                             </label>
                           </li>
+                          </ul>
+                        </div>
+                      </details>
+
+                      <details class="settings-advanced">
+                        <summary class="settings-advanced__summary" data-settings-search-item>
+                          <span data-i18n="settings.downloader.group.history">История загрузок</span>
+                          <span class="settings-advanced__meta">
+                            <i data-lucide="chevron-down" class="settings-advanced__chevron" aria-hidden="true"></i>
+                          </span>
+                        </summary>
+                        <div class="settings-advanced__content">
+                          <ul class="module settings-control-list">
                           <li
                             class="settings-control settings-control--sidebar-history"
                           >
@@ -687,21 +706,22 @@
                               <div class="settings-cookies-select__menu hidden" id="settings-sidebar-history-menu" role="listbox"></div>
                             </div>
                           </li>
-                        </ul>
-                      </div>
+                          </ul>
+                        </div>
+                      </details>
 
                       <details
                         class="settings-control-group settings-control-group--section settings-control-group--cookies settings-advanced"
                         id="settings-downloader-advanced"
                       >
-                        <summary class="settings-advanced__summary">
+                        <summary class="settings-advanced__summary" data-settings-search-item>
                           <span class="settings-advanced__heading">
                             <span class="settings-advanced__icon" aria-hidden="true">
                               <i data-lucide="cookie"></i>
                             </span>
                             <span class="settings-advanced__copy">
                               <strong data-i18n="settings.downloader.advanced.title">
-                                Дополнительно: доступ к YouTube
+                                Cookies YouTube
                               </strong>
                               <small data-i18n="settings.downloader.advanced.hint">
                                 Cookies для роликов, требующих вход или проверку.
@@ -728,7 +748,7 @@
                                 <strong data-i18n="settings.downloader.cookies.mode">
                                   Режим cookies
                                 </strong>
-                                <small data-i18n="settings.downloader.cookies.modeHint">
+                                <small id="settings-cookie-mode-hint" data-i18n="settings.downloader.cookies.modeHint">
                                   Выберите источник данных для авторизации.
                                 </small>
                               </span>
@@ -738,6 +758,7 @@
                                 type="button"
                                 class="settings-cookies-select__trigger"
                                 id="settings-ytdlp-cookies-mode-trigger"
+                                aria-describedby="settings-cookie-mode-hint"
                                 aria-haspopup="listbox"
                                 aria-expanded="false"
                                 aria-controls="settings-ytdlp-cookies-mode-menu"
@@ -876,7 +897,7 @@
                       class="settings-control-group settings-control-group--section settings-advanced settings-advanced--web-control"
                       id="settings-web-control-advanced"
                     >
-                      <summary class="settings-advanced__summary">
+                      <summary class="settings-advanced__summary" data-settings-search-item>
                         <span class="settings-advanced__heading">
                           <span class="settings-advanced__icon" aria-hidden="true">
                             <i data-lucide="panel-top"></i>
@@ -1010,14 +1031,8 @@
                 hidden
               >
                 <div class="settings-pane-header">
-                  <span class="settings-pane-header__section-icon" aria-hidden="true">
-                    <i data-lucide="palette"></i>
-                  </span>
                   <div class="settings-pane-header__copy">
-                    <h2 data-i18n="settings.appearance.title">Внешний вид приложения</h2>
-                    <p data-i18n="settings.appearance.hint">
-                      Настройте язык, читаемость, тему и визуальные эффекты.
-                    </p>
+                    <h2 data-i18n="settings.tabs.appearance">Внешний вид</h2>
                   </div>
                 </div>
                 <div class="settings-grid">
@@ -1264,14 +1279,8 @@
                 hidden
               >
                 <div class="settings-pane-header">
-                  <span class="settings-pane-header__section-icon" aria-hidden="true">
-                    <i data-lucide="keyboard"></i>
-                  </span>
                   <div class="settings-pane-header__copy">
                     <h2 data-i18n="settings.shortcuts.title">Горячие клавиши</h2>
-                    <p data-i18n="settings.shortcuts.hint">
-                      Назначайте сочетания для действий приложения. Изменения применяются сразу.
-                    </p>
                   </div>
                 </div>
 
@@ -1408,14 +1417,8 @@
                 hidden
               >
                 <div class="settings-pane-header">
-                  <span class="settings-pane-header__section-icon" aria-hidden="true">
-                    <i data-lucide="wrench"></i>
-                  </span>
                   <div class="settings-pane-header__copy">
-                    <h2 data-i18n="settings.other.title">Другие настройки</h2>
-                    <p data-i18n="settings.other.hint">
-                      Дополнительные параметры и управление конфигурацией.
-                    </p>
+                    <h2 data-i18n="settings.tabs.other">Другое</h2>
                   </div>
                 </div>
                 <div class="settings-grid">

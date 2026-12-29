@@ -281,6 +281,26 @@ describe("settings template structure", () => {
     expect(downloaderPaneHtml).toContain('id="settings-show-tools-status"');
     expect(downloaderPaneHtml).toContain('id="settings-ytdlp-cookies-mode"');
     expect(downloaderPaneHtml).toContain('id="quality-profile-select"');
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const pane = template.content.querySelector("#window-settings");
+    const groups = pane.querySelectorAll("details");
+    expect(groups).toHaveLength(5);
+    for (const group of groups) {
+      expect(group.open).toBe(false);
+      expect(
+        group.querySelector(":scope > summary[data-settings-search-item]"),
+      ).not.toBeNull();
+      expect(group.querySelector("details")).toBeNull();
+    }
+    for (const id of [
+      "quality-profile-select",
+      "quality-profile-subtitles",
+      "settings-youtube-background-preview",
+      "settings-live-autopause",
+    ]) {
+      expect(pane.querySelector("#" + id).closest("details")).toBeNull();
+    }
   });
 
   test("uses compact icon tabs with tooltip titles in the download quality modal", () => {

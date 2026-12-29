@@ -44,7 +44,7 @@ export const settingsTranslations = {
     "settings.downloader.sidebarHistory.three": "3 последние записи",
     "settings.downloader.sidebarHistory.six": "6 последних записей",
     "settings.downloader.profile.open": "При открытии",
-    "settings.downloader.profile.title": "Выбор качества загрузки",
+    "settings.downloader.profile.title": "Загрузка",
     "quality.profile.default": "Профиль",
     "quality.profile.extract":
       "Отдельной аудиодорожки нет. Звук будет извлечён в MP3.",
@@ -55,7 +55,7 @@ export const settingsTranslations = {
     "quality.profile.replaced": "{requested}p недоступно. Выбрано {actual}p.",
     "quality.profile.noSubtitle": "Субтитры {lang} недоступны.",
     "quality.profile.next":
-      "Настройки будут действовать для новых ссылок. Разовые изменения не меняют профиль.",
+      "Для новых ссылок. Разовые изменения не меняют профиль.",
     "quality.profile.failed": "Не удалось сохранить профиль.",
     "settings.downloader.profile.summary.audio.title": "Только аудио",
     "settings.scheduler.auto": "Авто",
@@ -72,13 +72,15 @@ export const settingsTranslations = {
       "Лимит одновременных загрузок: {count}",
     "settings.downloader.layout.hint":
       "Основные параметры загрузки и поведения окна.",
-    "settings.downloader.group.parallel": "Параллельность и запуск",
-    "settings.downloader.group.behavior": "Поведение окна и завершения",
+    "settings.downloader.group.parallel": "Предпросмотр",
+    "settings.downloader.group.advanced": "Дополнительно",
+    "settings.downloader.group.history": "История загрузок",
+    "settings.downloader.group.behavior": "Поведение окна",
     "settings.downloader.youtubeBackgroundPreview.title":
       "Фоновое видео YouTube",
     "settings.downloader.youtubeBackgroundPreview.hint":
       "Воспроизводить видео-превью на фоне при вставке ссылки.",
-    "settings.downloader.advanced.title": "Дополнительно: доступ к YouTube",
+    "settings.downloader.advanced.title": "Cookies YouTube",
     "settings.downloader.advanced.hint":
       "Cookies для роликов, требующих вход или проверку.",
     "settings.downloader.expandAfter":
@@ -356,7 +358,7 @@ export const settingsTranslations = {
     "settings.downloader.sidebarHistory.three": "3 recent entries",
     "settings.downloader.sidebarHistory.six": "6 recent entries",
     "settings.downloader.profile.open": "On open",
-    "settings.downloader.profile.title": "Download quality selection",
+    "settings.downloader.profile.title": "Download",
     "quality.profile.default": "Profile",
     "quality.profile.extract":
       "No separate audio track. Audio will be extracted as MP3.",
@@ -383,13 +385,15 @@ export const settingsTranslations = {
     "settings.downloader.parallel.saved": "Parallel download limit: {count}",
     "settings.downloader.layout.hint":
       "Core download options and window behavior settings.",
-    "settings.downloader.group.parallel": "Parallelism and startup",
-    "settings.downloader.group.behavior": "Window and completion behavior",
+    "settings.downloader.group.parallel": "Preview",
+    "settings.downloader.group.advanced": "Advanced",
+    "settings.downloader.group.history": "Download history",
+    "settings.downloader.group.behavior": "Window behavior",
     "settings.downloader.youtubeBackgroundPreview.title":
       "YouTube background video",
     "settings.downloader.youtubeBackgroundPreview.hint":
       "Play a video preview in the background when you paste a link.",
-    "settings.downloader.advanced.title": "Advanced: YouTube access",
+    "settings.downloader.advanced.title": "YouTube cookies",
     "settings.downloader.advanced.hint":
       "Cookies for videos that require sign-in or verification.",
     "settings.downloader.expandAfter":

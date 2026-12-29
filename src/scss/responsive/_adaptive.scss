@@ -60,35 +60,6 @@ body {
     justify-content: flex-end;
   }
 
-  .settings-layout {
-    grid-template-columns: 76px minmax(0, 1fr);
-  }
-
-  .settings-shell-sidebar {
-    padding-inline: 10px;
-  }
-
-  .settings-search {
-    width: 48px;
-  }
-
-  .settings-tabs .tab-link {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding-inline: 0;
-  }
-
-  .settings-tabs .tab-link span,
-  .settings-sidebar-header__copy,
-  .settings-search__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .tools-shell {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -121,16 +92,6 @@ body {
     height: 40px;
   }
 
-  .settings-modal {
-    padding: 8px;
-  }
-
-  .settings-modal-content {
-    width: calc(100vw - 16px);
-    height: calc(100dvh - 16px);
-    max-height: calc(100dvh - 16px);
-  }
-
   .tools-shell {
     gap: 12px;
   }
@@ -156,70 +117,6 @@ body {
   .url-input-main .button-grid {
     grid-column: 1 / -1;
   }
-
-  .settings-modal {
-    padding: 0;
-  }
-
-  .settings-modal-content {
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-  }
-
-  .settings-tabs {
-    display: flex;
-    grid-template-columns: none;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
-  }
-
-  .settings-shell-sidebar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 8px;
-    padding: 10px 52px 10px 10px;
-  }
-
-  .settings-search {
-    grid-column: 1;
-    width: 100%;
-  }
-
-  .settings-sections-toolbar {
-    grid-column: 2;
-  }
-
-  .settings-active-section-label {
-    display: none;
-  }
-
-  .settings-tabs-wrapper {
-    grid-column: 1 / -1;
-  }
-
-  .settings-tabs .tab-link {
-    flex: 0 0 auto;
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    padding-inline: 12px;
-  }
-
-  .settings-tabs .tab-link span {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: nowrap;
-  }
-
-  .settings-pane-header {
-    top: 0;
-    min-height: 68px;
-  }
 }
 
 @media (max-height: variables.$breakpoint-app-short) {
@@ -242,16 +139,6 @@ body {
     width: 38px;
     height: 34px;
     margin: 0;
-  }
-
-  .settings-modal-content {
-    height: calc(100dvh - 12px);
-    max-height: calc(100dvh - 12px);
-  }
-
-  .settings-pane-header {
-    min-height: 68px;
-    padding-block: 10px;
   }
 }
 

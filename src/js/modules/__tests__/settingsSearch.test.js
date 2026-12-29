@@ -16,7 +16,8 @@ import {
 function buildDom() {
   document.body.innerHTML = `
     <div id="settings-modal">
-      <div class="settings-search">
+      <button id="settings-search-toggle"></button>
+      <div id="settings-search" class="settings-search" hidden>
         <input
           id="settings-search-input"
           role="combobox"
@@ -146,6 +147,54 @@ describe("settingsSearch", () => {
     expect(document.querySelectorAll(".settings-search-result")).toHaveLength(
       1,
     );
+  });
+
+  test("expands the search field and restores focus without keeping stale results", () => {
+    const button = document.querySelector("#settings-search-toggle");
+    button.click();
+    const input = document.querySelector("#settings-search-input");
+    expect(controller.isOpen()).toBe(true);
+    expect(document.activeElement).toBe(input);
+    input.value = "missing";
+    input.dispatchEvent(new Event("input"));
+    expect(
+      document.querySelector(".settings-search-results__empty"),
+    ).not.toBeNull();
+    controller.collapse({ restore: true });
+    expect(document.activeElement).toBe(button);
+    expect(input.value).toBe("");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  test("finds the precise dynamic scheduler field inside a closed group", () => {
+    const group = document.querySelector("details");
+    group.innerHTML =
+      '<div class="settings-control"><label data-settings-search-item><span>Metadata</span><select></select></label><label data-settings-search-item><span>FFmpeg</span><select id="ff"></select></label></div>';
+    controller.open();
+    const input = document.querySelector("#settings-search-input");
+    input.value = "ffmpeg";
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(controller.isOpen()).toBe(false);
+    expect(group.open).toBe(true);
+    expect(document.activeElement.id).toBe("ff");
+  });
+
+  test("routes hidden cookie fields to their source selector without changing it", () => {
+    const group = document.querySelector("details");
+    group.innerHTML =
+      '<button id="settings-ytdlp-cookies-mode-trigger">Off</button><div class="settings-control settings-cookies-row" hidden><label><span>cookies.txt</span><button>Pick file</button></label></div>';
+    const mode = group.querySelector("button");
+    const onClick = jest.fn();
+    mode.addEventListener("click", onClick);
+    controller.open();
+    const input = document.querySelector("#settings-search-input");
+    input.value = "cookies.txt";
+    input.dispatchEvent(new Event("input"));
+    document.querySelector(".settings-search-result").click();
+    expect(group.open).toBe(true);
+    expect(document.activeElement).toBe(mode);
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   test("creates highlights as text nodes without interpreting markup", () => {

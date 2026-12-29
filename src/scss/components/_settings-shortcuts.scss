@@ -196,10 +196,7 @@
 .shortcut-editor__group {
   display: grid;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--settings-border);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.018);
+  padding: 8px 0;
 }
 
 .shortcut-editor__group-header {
@@ -253,8 +250,8 @@
 
 .shortcut-editor__group-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
 }
 
 .shortcut-editor__row {
@@ -262,16 +259,8 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-height: 58px;
-  padding: 7px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.025),
-      rgba(255, 255, 255, 0.012)
-    ),
-    rgba(7, 13, 22, 0.34);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--settings-border);
   transition:
     border-color 0.16s ease,
     background 0.16s ease,

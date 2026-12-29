@@ -358,6 +358,33 @@ describe("download parallel limit toggle", () => {
     };
   });
 
+  it("summarizes the three queue limits without writing them on open", async () => {
+    document.body.innerHTML =
+      '<span id="settings-limits-summary"></span><div id="settings-download-parallel-segment"><button id="settings-download-parallel-1"></button><button id="settings-download-parallel-2"></button></div>';
+    window.electron.mainQueue = true;
+    window.electron.invoke.mockResolvedValue({
+      limits: { metadata: 0, download: 0, ffmpeg: 0 },
+    });
+    await require("../settings").initSettings();
+    const summary = document.getElementById("settings-limits-summary");
+    const auto = summary.textContent;
+    expect(auto).toBeTruthy();
+    expect(
+      document.querySelectorAll(
+        ".scheduler-limits [data-settings-search-item]",
+      ),
+    ).toHaveLength(3);
+    const [, update] = window.electron.on.mock.calls.find(
+      ([key]) => key === "queue-state",
+    );
+    update({ limits: { metadata: 0, download: 2, ffmpeg: 1 } });
+    expect(summary.textContent).toBe(auto + " · 2 · 1");
+    expect(window.electron.invoke).not.toHaveBeenCalledWith(
+      "queue-command",
+      expect.objectContaining({ type: "limits" }),
+    );
+  });
+
   it("migrates legacy value 3 to 2 and reflects segment state", async () => {
     localStorage.setItem("downloadParallelLimit", "3");
     document.body.innerHTML = `

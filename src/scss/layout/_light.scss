@@ -113,32 +113,6 @@ html:root[data-mode="light"] {
     --settings-muted: var(--color-quality);
     --settings-shadow: 0 24px 80px #20193f38;
     background: rgba(31, 29, 53, 0.36);
-    .settings-shell-sidebar {
-      background: var(--sidebar-background);
-    }
-    .settings-pane-header {
-      background: var(--color-bg-main);
-    }
-    .settings-card {
-      background: white;
-      box-shadow: var(--light-shadow);
-    }
-    .settings-control {
-      background: var(--settings-surface-raised);
-      border-color: transparent;
-      &:hover {
-        background: var(--color-hover);
-      }
-    }
-    .tab-link.active,
-    .tab-link[aria-selected="true"] {
-      background: var(--light-selected);
-      color: var(--color-highlight);
-      box-shadow: inset 3px 0 var(--color-accent);
-      svg {
-        color: var(--color-accent);
-      }
-    }
     .settings-search__field,
     .dropdown-toggle,
     .dropdown-reset,
@@ -450,9 +424,6 @@ html:root[data-mode="light"] {
     .settings-control > input[type="radio"]:not(:checked) + label::after {
       background: white;
       border-color: var(--light-edge);
-    }
-    .settings-control:has(> input[type="radio"]:checked) {
-      background: var(--light-selected);
     }
     .shortcut-editor__row {
       background: var(--color-bg-main);

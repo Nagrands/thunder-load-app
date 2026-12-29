@@ -225,8 +225,10 @@ describe("settingsModal mobile sections navigation", () => {
   });
 
   test("openSettings resets mobile panel state and syncs label", () => {
+    let close;
     jest.isolateModules(() => {
       const mod = require("../settingsModal.js");
+      close = mod.closeSettings;
       const { hideAllTooltips } = require("../tooltipInitializer.js");
       mod.initSettingsModal();
       document.getElementById("settings-sections-toggle").click();
@@ -247,6 +249,7 @@ describe("settingsModal mobile sections navigation", () => {
     expect(wrapper.classList.contains("settings-tabs--open")).toBe(false);
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     expect(label.textContent).toBe("Общие");
+    close();
   });
 
   test("closeSettings removes modal scroll lock", () => {
@@ -269,6 +272,34 @@ describe("settingsModal mobile sections navigation", () => {
     expect(document.body.classList.contains("modal-scroll-lock")).toBe(false);
     expect(closedHandler).toHaveBeenCalledTimes(1);
   });
+
+  test.each(["ctrlKey", "metaKey"])(
+    "opens search using %s + F and dismisses it before the modal",
+    (modifier) => {
+      const modal = document.getElementById("settings-modal");
+      modal.insertAdjacentHTML(
+        "afterbegin",
+        '<button id="settings-search-toggle"></button><div id="settings-search" hidden><input id="settings-search-input"><button id="settings-search-clear"></button><div id="settings-search-results" hidden></div><div id="settings-search-live"></div></div>',
+      );
+      jest.isolateModules(() => {
+        const mod = require("../settingsModal.js");
+        mod.initSettingsModal();
+        mod.openSettings();
+        window.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            code: "KeyF",
+            key: "а",
+            [modifier]: true,
+          }),
+        );
+        expect(document.activeElement.id).toBe("settings-search-input");
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        expect(document.activeElement.id).toBe("settings-search-toggle");
+        expect(mod.isSettingsOpen()).toBe(true);
+        mod.closeSettings();
+      });
+    },
+  );
 
   test("Escape closes settings through the modal lifecycle", () => {
     jest.isolateModules(() => {
