@@ -35,7 +35,25 @@ export function stripVersionHtmlComment(markdown = "") {
 }
 
 function demoteTitleHeading(markdown = "") {
-  return cards.textOnly(String(markdown)).replace(/^#\s+/m, "### ");
+  return cards
+    .textOnly(String(markdown))
+    .replace(/^<!-- en-only -->\r?\n\r?\n?/gm, "")
+    .replace(/^#\s+/m, "### ");
+}
+
+export function sharedCardShape(parsed, language) {
+  return parsed
+    .filter((card) => {
+      if (!/^<!-- en-only -->(?:\r?\n|$)/.test(card.body)) return true;
+      if (
+        language !== "en" ||
+        !card.media?.video ||
+        !card.media.src.endsWith("-en.webm")
+      )
+        throw new Error("Expected an English-only video: " + card.title);
+      return false;
+    })
+    .map((card) => [card.summary, card.media?.video]);
 }
 
 export function buildGitHubReleaseNotes(ruNotes, enNotes) {
@@ -128,12 +146,15 @@ function main() {
     );
   }
 
-  const shapes = [ruResult, enResult].map(({ releaseNotes, version }) =>
-    cards
-      .parseCards(releaseNotes, version, root, true)
-      .map((card) => [card.summary, card.media?.video]),
-  );
-  if (JSON.stringify(shapes[0]) !== JSON.stringify(shapes[1]))
+  const shape = ({ releaseNotes, version }, language) =>
+    sharedCardShape(
+      cards.parseCards(releaseNotes, version, root, true),
+      language,
+    );
+  if (
+    JSON.stringify(shape(ruResult, "ru")) !==
+    JSON.stringify(shape(enResult, "en"))
+  )
     fail("Release cards differ between RU and EN");
   writeFileAtomic(
     githubReleaseNotesPath,

@@ -38,6 +38,14 @@ Videos keep playing in the background by default. Turn on auto-pause in Download
 
 ![Enabling Live Preview auto-pause in Downloader settings](assets/whats-new/1.8.1/autopause-en.webm)
 
+## Find a setting
+
+<!-- en-only -->
+
+Click the magnifying glass in Settings and type FFmpeg. Select the result to open Parallel tasks and jump straight to the FFmpeg limit.
+
+![Searching for FFmpeg in Settings and opening its limit under Parallel tasks](assets/whats-new/1.8.1/settings-en.webm)
+
 ## Other improvements
 
 - A new icon for macOS, Windows, and Linux — a glass lightning bolt in the shape of a download arrow.

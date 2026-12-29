@@ -3,8 +3,30 @@ import test from "node:test";
 import {
   buildGitHubReleaseNotes,
   readVersionFromMarkdown,
+  sharedCardShape,
   stripVersionHtmlComment,
 } from "./build-whats-new.mjs";
+
+test("only explicitly marked English videos are excluded from shared card checks", () => {
+  const demo = {
+    title: "Settings",
+    body: "<!-- en-only -->\n\nSearch settings.",
+    media: { video: true, src: "file:///settings-en.webm" },
+  };
+  const shared = { ...demo, body: "Shared video." };
+  const summary = { summary: true, body: "Other improvements" };
+  assert.deepEqual(
+    sharedCardShape([shared, demo, summary], "en"),
+    sharedCardShape([shared, summary], "ru"),
+  );
+  assert.notDeepEqual(sharedCardShape([shared], "en"), []);
+  assert.throws(() => sharedCardShape([demo], "ru"), /English-only/);
+  assert.throws(
+    () => sharedCardShape([{ ...demo, media: null }], "en"),
+    /English-only/,
+  );
+  assert.doesNotMatch(buildGitHubReleaseNotes("", demo.body), /en-only/);
+});
 
 test("reads and strips the source version marker", () => {
   const markdown = "<!-- version: 2.3.4 -->\n\n# Notes\n";
