@@ -31741,7 +31741,6 @@ button:not([data-key],
 
 .link-row,
 .link-actions,
-.quick-presets,
 .mode-options,
 .accent-options {
   display: flex;
@@ -31757,7 +31756,6 @@ button:not([data-key],
 }
 
 .link-actions,
-.quick-presets button,
 [data-appearance] button,
 #tools-launcher .tools-launcher-button {
   background: var(--color-bg-secondary);
@@ -31816,19 +31814,6 @@ button:not([data-key],
   filter: brightness(1.08);
   transform: none;
   box-shadow: none;
-}
-
-.quick-presets {
-  grid-column: 1/-1;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.quick-presets button {
-  font-size: 14px;
-  padding: 7px 12px;
-  min-height: 34px;
 }
 
 .mode-options,
@@ -31895,10 +31880,10 @@ button:not([data-key],
   padding: 20px;
 }
 
-:is(.quick-presets, [data-appearance], #tools-launcher) button:disabled {
+:is([data-appearance], #tools-launcher) button:disabled {
   opacity: 0.55;
 }
-:is(.quick-presets, [data-appearance], #tools-launcher) button:enabled:hover {
+:is([data-appearance], #tools-launcher) button:enabled:hover {
   border-color: var(--color-accent);
   background-color: rgba(var(--color-accent-rgb), 0.14);
 }
@@ -31972,11 +31957,6 @@ html[data-mode=light] :is(#url, #settings-search-input)::placeholder {
   -webkit-text-fill-color: #544f68;
 }
 
-.quick-presets button[aria-pressed=true] {
-  border-color: var(--color-accent);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-}
-
 html[data-mode=light] #main-view .url-input-main input#url::placeholder {
   color: #544f68 !important;
   -webkit-text-fill-color: #544f68 !important;
@@ -32039,14 +32019,6 @@ body #main-view {
 #downloader-view .link-row,
 #downloader-view .url-input-secondary {
   width: 100%;
-}
-#downloader-view .quick-presets button {
-  font: 550 13px system-ui;
-  border-radius: 22px;
-}
-#downloader-view .quick-presets button[aria-pressed=true] {
-  background: rgba(var(--color-accent-rgb), 0.15);
-  box-shadow: none;
 }
 #downloader-view .link-row #url::placeholder {
   font-style: normal;
@@ -32157,6 +32129,12 @@ body #main-view {
   grid-column: 1/-1;
   grid-row: 2;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#downloader-view #preview-card:not([hidden]) #pulse-options:where(:has(> .downloader-quality-field[hidden])) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#downloader-view #preview-card:not([hidden]) #pulse-options .downloader-quality-field[hidden] {
+  display: none;
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options .downloader-quality-field {
   display: grid;
@@ -33097,19 +33075,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   right: 0;
   left: auto;
 }
-#downloader-view #preview-card:not([hidden]) #pulse-options .quick-presets {
-  grid-column: 1/3;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#downloader-view #preview-card:not([hidden]) #pulse-options .quick-presets button {
-  font-size: 12px;
-  padding: 5px 10px;
-  min-height: 30px;
-}
 #downloader-view #preview-card:not([hidden]) #pulse-options .downloader-selection-card__footer {
-  grid-column: 3;
+  grid-column: 1/-1;
   justify-content: flex-end;
   align-items: center;
 }
@@ -33121,10 +33088,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 @container downloader-preview (max-width:660px) {
   #downloader-view #preview-card:not([hidden]) #pulse-options {
     grid-template-columns: 1fr;
-  }
-  #downloader-view #preview-card:not([hidden]) #pulse-options .quick-presets,
-  #downloader-view #preview-card:not([hidden]) #pulse-options .downloader-selection-card__footer {
-    grid-column: 1;
   }
 }
 

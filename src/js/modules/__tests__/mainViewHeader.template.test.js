@@ -19,14 +19,11 @@ describe("main view header template", () => {
     expect(rowStart).toBeGreaterThan(-1);
     expect(rowStart).toBeGreaterThan(inputStart);
     expect(dropZoneStart).toBeGreaterThan(rowStart);
-    const presetsStart = template.indexOf('class="quick-presets"');
-    expect(presetsStart).toBeGreaterThan(
-      template.indexOf('id="pulse-options"'),
-    );
-    expect(presetsStart).toBeLessThan(urlShellStart);
     expect(template).toContain('id="downloader-profile"');
     expect(template).toContain('id="downloader-profile-subtitles"');
-    expect(destinationStart).toBeGreaterThan(presetsStart);
+    expect(template).not.toContain("data-preset=");
+    expect(template).toContain('id="downloader-advanced-formats"');
+    expect(destinationStart).toBeGreaterThan(urlShellStart);
     expect(cardStart).toBeGreaterThan(-1);
     expect(cardStart).toBeLessThan(urlShellStart);
 

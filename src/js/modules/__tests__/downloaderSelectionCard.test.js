@@ -199,9 +199,6 @@ describe("downloaderSelectionCard", () => {
         <button id="downloader-advanced-formats"></button>
         <button id="download-button"></button>
         <button id="enqueue-button"></button>
-        <button data-preset="mp4"></button>
-        <button data-preset="audio"></button>
-        <button data-preset="best"></button>
       </section>`;
     jest.doMock("../i18n.js", () => ({ t: translate }));
     jest.doMock("../videoInfoCache.js", () => ({
@@ -220,36 +217,35 @@ describe("downloaderSelectionCard", () => {
     }));
   });
 
-  test("quick presets share the manual controls and reset on changes", async () => {
+  test("toggles subtitles with the profile without resetting manual quality", async () => {
+    const { saveProfile, readQualityProfile } =
+      await import("../downloadProfile.js");
     const card = await import("../downloaderSelectionCard.js");
     card.initDownloaderSelectionCard();
-    const show = (data) =>
-      window.dispatchEvent(
-        new CustomEvent(card.PREVIEW_EVENT, {
-          detail: { info: data, url: "https://example.com/video" },
-        }),
-      );
-    show(info);
-    const select = (name) => {
-      document.querySelector('[data-preset="' + name + '"]').click();
-      return card.getCurrentDownloaderSelection().mediaPayload;
-    };
-    expect(select("audio").type).toBe("audio-only");
-    expect(select("mp4")).toMatchObject({
-      videoFormatId: "137",
-      audioFormatId: "140",
-      outputContainer: "mp4",
-    });
-    expect(select("best").type).toBe("pair");
-    document.getElementById("downloader-video-quality").value = "no-video";
-    document
-      .getElementById("downloader-video-quality")
-      .dispatchEvent(new Event("change"));
-    expect(card.getCurrentDownloaderSelection().mediaPayload.type).toBe(
-      "audio-only",
+    window.dispatchEvent(
+      new CustomEvent(card.PREVIEW_EVENT, {
+        detail: { info, url: "https://example.com/video" },
+      }),
     );
-    show(null);
-    expect(document.querySelector("[data-preset]").disabled).toBe(true);
+    const sub = document.getElementById("downloader-subtitle-quality");
+    const field = sub.closest(".downloader-quality-field");
+    expect(field.hidden).toBe(true);
+    const video = document.getElementById("downloader-video-quality");
+    video.value = "no-video";
+    video.dispatchEvent(new Event("change"));
+    saveProfile(readQualityProfile(), "ru");
+    expect(field.hidden).toBe(false);
+    expect(sub.value).toBe("subtitle-manual-ru");
+    sub.value = "subtitle-off";
+    sub.dispatchEvent(new Event("change"));
+    expect(field.hidden).toBe(false);
+    sub.value = "subtitle-manual-ru";
+    sub.dispatchEvent(new Event("change"));
+    saveProfile(readQualityProfile(), "");
+    expect(field.hidden).toBe(true);
+    expect(sub.value).toBe("subtitle-off");
+    expect(card.getCurrentDownloaderSelection().subtitlePayloads).toEqual([]);
+    expect(video.value).toBe("no-video");
   });
 
   test("renders preview selections, applies Advanced result, and resets", async () => {
@@ -356,7 +352,9 @@ describe("downloaderSelectionCard", () => {
         detail: { info, url: "https://example.com/video" },
       }),
     );
-    document.querySelector('[data-preset="audio"]').click();
+    const video = document.getElementById("downloader-video-quality");
+    video.value = "no-video";
+    video.dispatchEvent(new Event("change"));
     const summary = document.getElementById("downloader-output-summary");
     summary.textContent = "Waiting";
     window.dispatchEvent(new CustomEvent("i18n:changed"));
@@ -364,11 +362,6 @@ describe("downloaderSelectionCard", () => {
     expect(card.getCurrentDownloaderSelection().mediaPayload.type).toBe(
       "audio-only",
     );
-    expect(
-      document
-        .querySelector('[data-preset="audio"]')
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
   });
 
   test("ignores stale preview metadata for a previous URL", async () => {

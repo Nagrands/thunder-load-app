@@ -7,6 +7,7 @@ import {
   extractHeight,
 } from "./downloadQualityOptions.js";
 import {
+  PROFILE_CHANGE,
   readProfileIntent,
   readProfileSubtitle,
   describeHeightChange,
@@ -21,7 +22,6 @@ import { initCustomSelect } from "./customSelect.js";
 const PREVIEW_EVENT = "downloader:preview-info";
 
 const state = {
-  preset: "",
   currentUrl: "",
   info: null,
   videoOptions: [],
@@ -104,7 +104,7 @@ function getCurrentSelection() {
     selection.subtitlePayloads = [];
   }
   if (selection?.mediaPayload?.type === "pair") {
-    if (state.preset === "mp4" || state.targetHeight) {
+    if (state.targetHeight) {
       selection.mediaPayload.outputContainer = "mp4";
     }
     const container = selection.mediaPayload.outputContainer || "mkv";
@@ -151,12 +151,6 @@ function syncCompatibility() {
 }
 
 function syncSelectionUi() {
-  for (const button of document.querySelectorAll("[data-preset]")) {
-    button.setAttribute(
-      "aria-pressed",
-      String(button.dataset.preset === state.preset),
-    );
-  }
   syncCompatibility();
   const subtitle = getSelected(state.subtitleOptions, elements.subtitleSelect);
   const subtitleOnly =
@@ -216,10 +210,21 @@ function profileNotice() {
   return alerts.filter(Boolean).join(" ");
 }
 
+function applyProfileSubtitle() {
+  const language = readProfileSubtitle();
+  state.preferredSubtitle = language;
+  const field = elements.subtitleSelect?.closest(".downloader-quality-field");
+  if (field) field.hidden = !language;
+  const subtitle = state.subtitleOptions.find(
+    (option) => option.payload?.subtitleLang === language,
+  );
+  if (elements.subtitleSelect)
+    elements.subtitleSelect.value = subtitle?.id || "subtitle-off";
+}
+
 function selectDefaults() {
   const intent = readProfileIntent();
   state.targetHeight = intent.targetHeight;
-  state.preferredSubtitle = readProfileSubtitle();
   const audioOnly = intent.profileMode === "audio-only";
   const hasAudio = state.audioOptions.some(
     (option) => option.source === "audio-only",
@@ -240,49 +245,10 @@ function selectDefaults() {
     ) ||
     state.audioOptions.find((option) => option.kind === "audio") ||
     state.audioOptions[0];
-  const subtitle =
-    state.subtitleOptions.find(
-      (option) => option.payload?.subtitleLang === state.preferredSubtitle,
-    ) || state.subtitleOptions[0];
   if (elements.videoSelect && video) elements.videoSelect.value = video.id;
   if (elements.audioSelect && audio) elements.audioSelect.value = audio.id;
-  if (elements.subtitleSelect && subtitle)
-    elements.subtitleSelect.value = subtitle.id;
+  applyProfileSubtitle();
   syncSelectionUi();
-}
-
-function updatePresets() {
-  const video = findDefaultVideo(state.videoOptions, 0);
-  const mp4 = state.videoOptions.find(
-    (option) => option.fmt?.ext === "mp4" && Number(option.fmt.height) === 1080,
-  );
-  const audio = state.audioOptions.find(
-    (option) => option.source === "audio-only",
-  );
-  const m4a = state.audioOptions.find((option) => option.fmt?.ext === "m4a");
-  for (const button of document.querySelectorAll("[data-preset]")) {
-    const preset = button.dataset.preset;
-    const target =
-      preset === "audio"
-        ? state.videoOptions.find((option) => option.kind === "none")
-        : preset === "mp4"
-          ? mp4
-          : video;
-    const track = preset === "mp4" ? m4a || audio : audio;
-    button.setAttribute("aria-pressed", "false");
-    button.disabled =
-      !target || (preset === "audio" ? !track : target.kind !== "video");
-    button.onclick = () => {
-      if (!target) return;
-      state.targetHeight = 0;
-      state.preferredSubtitle = "";
-      state.preset = preset;
-      elements.videoSelect.value = target.id;
-      elements.audioSelect.value = track?.id || "no-audio";
-      elements.subtitleSelect.selectedIndex = 0;
-      syncSelectionUi();
-    };
-  }
 }
 
 function populateChoices(info) {
@@ -308,14 +274,12 @@ function populateChoices(info) {
 }
 
 function renderQualityControls(info, url = "") {
-  state.preset = "";
   if (!info?.success || !Array.isArray(info.formats) || !info.formats.length) {
     state.info = null;
     state.currentUrl = "";
     state.videoOptions = [];
     state.audioOptions = [];
     state.subtitleOptions = [];
-    updatePresets();
     renderOptions(elements.videoSelect, []);
     renderOptions(elements.audioSelect, []);
     renderOptions(elements.subtitleSelect, []);
@@ -334,7 +298,6 @@ function renderQualityControls(info, url = "") {
   populateChoices(info);
   if (elements.advanced) elements.advanced.disabled = false;
   selectDefaults();
-  updatePresets();
 }
 
 function renderQualityState(key, url = "") {
@@ -400,7 +363,6 @@ function findOptionByPayload(options, payload) {
 
 function applyAdvancedSelection(payload) {
   if (!payload) return;
-  state.preset = "";
   state.targetHeight = 0;
   state.preferredSubtitle = "";
   if (payload.type === "subtitle-only") {
@@ -416,6 +378,8 @@ function applyAdvancedSelection(payload) {
     syncSelectionUi();
     return;
   }
+  if (!readProfileSubtitle() && elements.subtitleSelect)
+    elements.subtitleSelect.value = "subtitle-off";
   const video =
     findOptionByPayload(state.videoOptions, payload) ||
     state.videoOptions.find(
@@ -455,7 +419,6 @@ function initDownloaderSelectionCard() {
   [elements.videoSelect, elements.audioSelect, elements.subtitleSelect].forEach(
     (select) =>
       select.addEventListener("change", () => {
-        state.preset = "";
         if (select === elements.videoSelect) state.targetHeight = 0;
         if (select === elements.subtitleSelect) state.preferredSubtitle = "";
         syncSelectionUi();
@@ -475,6 +438,18 @@ function initDownloaderSelectionCard() {
       );
     },
   );
+  applyProfileSubtitle();
+  let profileLanguage = readProfileSubtitle();
+  window.addEventListener(PROFILE_CHANGE, () => {
+    if (
+      !elements.card?.isConnected ||
+      profileLanguage === readProfileSubtitle()
+    )
+      return;
+    applyProfileSubtitle();
+    profileLanguage = state.preferredSubtitle;
+    if (state.info) syncSelectionUi();
+  });
   elements.advanced?.addEventListener("click", async () => {
     if (!state.currentUrl || !state.info) return;
     const payload = await openDownloadQualityModal(state.currentUrl, {
@@ -486,7 +461,6 @@ function initDownloaderSelectionCard() {
   window.addEventListener("i18n:changed", () => {
     if (!state.info || !elements.card?.isConnected) return;
     populateChoices(state.info);
-    updatePresets();
     syncSelectionUi();
   });
   window.addEventListener(PREVIEW_EVENT, (event) => {
