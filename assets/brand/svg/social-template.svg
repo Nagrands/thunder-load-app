@@ -1,22 +1,10 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title" xmlns="http://www.w3.org/2000/svg">
-  <title id="title">Thunder Spark social template</title>
+  <title id="title">Thunder social template</title>
   <defs>
-    <filter id="socialtemplate-glow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="7" result="blur"/>
-      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.05 0 0 0 0 0.73 0 0 0 0 1 0 0 0 .85 0" result="cyan"/>
-      <feMerge><feMergeNode in="cyan"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <linearGradient id="socialtemplate-bolt" x1="62" y1="18" x2="184" y2="232" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".36" stop-color="#BFF7FF"/>
-      <stop offset=".66" stop-color="#36CCFF"/>
-      <stop offset="1" stop-color="#087BFF"/>
-    </linearGradient>
-    <linearGradient id="socialtemplate-ring" x1="40" y1="34" x2="216" y2="224" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".22" stop-color="#7BE7FF"/>
-      <stop offset=".58" stop-color="#00A8FF"/>
-      <stop offset="1" stop-color="#0B4DFF"/>
+    <linearGradient id="violet" x1=".25" x2=".62" y2="1">
+      <stop stop-color="#ADAFFF"/>
+      <stop offset=".54" stop-color="#9573FF"/>
+      <stop offset="1" stop-color="#923CFF"/>
     </linearGradient>
     <linearGradient id="socialtemplate-metal" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
@@ -27,25 +15,20 @@
     </linearGradient>
     <linearGradient id="socialtemplate-spark" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#EAF8FF"/>
-      <stop offset=".46" stop-color="#7BE7FF"/>
-      <stop offset="1" stop-color="#0A8BFF"/>
+      <stop offset=".46" stop-color="#B0A4FF"/>
+      <stop offset="1" stop-color="#9256FF"/>
     </linearGradient>
     <radialGradient id="socialtemplate-aura" cx="50%" cy="48%" r="58%">
-      <stop offset="0" stop-color="#16D8FF" stop-opacity=".5"/>
-      <stop offset=".55" stop-color="#2D9CFF" stop-opacity=".18"/>
+      <stop offset="0" stop-color="#AC9AFF" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#9573FF" stop-opacity=".18"/>
       <stop offset="1" stop-color="#040813" stop-opacity="0"/>
     </radialGradient>
     <style>@font-face{font-family:Orbitron;src:url('../../../src/assets/webfonts/orbitron/orbitron-latin-900-normal.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}.word{font-family:Orbitron,Inter,'Segoe UI',sans-serif;font-weight:900;font-style:italic;letter-spacing:.035em}.tag{font-family:Orbitron,Inter,'Segoe UI',sans-serif;font-weight:800;font-style:italic;letter-spacing:.08em}</style>
-  </defs><rect width="1200" height="630" fill="#050914"/><circle cx="216" cy="202" r="202" fill="#0A8BFF" opacity=".16" filter="url(#socialtemplate-glow)"/><circle cx="864" cy="151" r="126" fill="#16D8FF" opacity=".1"/><g transform="translate(192.32 205.51999999999998) scale(0.56)" filter="url(#socialtemplate-glow)">
-    <circle cx="128" cy="128" r="111" fill="url(#socialtemplate-aura)"/>
-    <path d="M182 41a91 91 0 1 0 38 86" fill="none" stroke="url(#socialtemplate-ring)" stroke-width="12" stroke-linecap="round" stroke-dasharray="410 58"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="#03101F" opacity=".62" transform="translate(8 9)"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="url(#socialtemplate-bolt)"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="none" stroke="#DDF9FF" stroke-width="3" opacity=".7"/>
+  </defs>
+  <rect width="1200" height="630" fill="#100F21"/>
+  <g transform="translate(354.0 292.9) scale(1.027) translate(-128 -128)">
+    <path id="download" d="M128 38 H174 Q181 38 177 44 L145 96 Q142 101 148 101 H181 Q189 101 184 108 L145 171 Q142 176 148 176 H165 Q172 176 167 182 L132 217 Q128 221 124 217 L89 182 Q84 176 91 176 H105 Q109 176 110 172 L121 133 Q122 129 117 129 H75 Q67 129 71 122 L121 42 Q123 38 128 38 Z" fill="url(#violet)"/>
   </g>
-  <text class="word" x="504" y="271" fill="url(#socialtemplate-metal)" font-size="58">THUNDER</text>
-  <text class="word" x="504" y="359" fill="url(#socialtemplate-spark)" font-size="62">SPARK</text>
-  <rect x="814" y="378" width="84" height="29" rx="9" fill="none" stroke="#16D8FF" stroke-width="2" opacity=".88"/>
-  <text class="tag" x="830" y="398" fill="#85C9FF" font-size="17">1.6.0</text>
-  <text x="504" y="466" fill="#F8FBFF" font-family="Orbitron,Inter,'Segoe UI',sans-serif" font-size="20" font-style="italic"><tspan fill="#16D8FF">Spark</tspan> ignites the future of downloads.</text>
+  <text class="word" x="504" y="321.3" fill="url(#socialtemplate-metal)" font-size="58">THUNDER</text>
+  
 </svg>

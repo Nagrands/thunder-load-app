@@ -255,6 +255,7 @@ function createWindow(
 
   const baseAssetsPath = app.getAppPath();
   const macIcns = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICNS");
+  const macPng = resolveIconPathFrom(baseAssetsPath, "APP_ICON_DOCK");
   const appPng = resolveIconPathFrom(baseAssetsPath, "APP_ICON_PNG");
   const appIco = resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICO");
   const packagedAppIco = path.join(
@@ -267,8 +268,8 @@ function createWindow(
   const bwIconCandidates =
     process.platform === "darwin"
       ? app.isPackaged
-        ? [macIcns, appPng]
-        : [appPng]
+        ? [macIcns, macPng, appPng]
+        : [macPng, appPng]
       : process.platform === "win32"
         ? app.isPackaged
           ? [packagedAppIco, appIco, appPng]
@@ -432,13 +433,7 @@ function createWindow(
   if (isMacPlatform()) {
     createAppMenu(isDev, app);
 
-    // Set Dock icon using candidate/fallback approach
-    const dockIconCandidates = app.isPackaged
-      ? [
-          resolveIconPathFrom(baseAssetsPath, "APP_ICON_ICNS"),
-          resolveIconPathFrom(baseAssetsPath, "APP_ICON_PNG"),
-        ]
-      : [resolveIconPathFrom(baseAssetsPath, "APP_ICON_PNG")];
+    const dockIconCandidates = [macPng, macIcns, appPng];
     const dockImg = loadNativeImageFrom(dockIconCandidates);
     windowLogger.debug?.("dock-icon-candidates", {
       candidates: dockIconCandidates,

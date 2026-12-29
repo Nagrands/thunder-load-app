@@ -4,21 +4,19 @@
     "releaseName": "Thunder Spark",
     "releaseVersion": "1.6.0",
     "slogan": "Spark ignites the future of downloads.",
-    "symbol": "lightning-circle",
+    "symbol": "lightning-download",
     "symbolGeometry": {
       "viewBox": "0 0 256 256",
-      "boltPath": "M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z",
-      "ring": "open-energy-ring"
+      "boltPath": "M128 38 H174 Q181 38 177 44 L145 96 Q142 101 148 101 H181 Q189 101 184 108 L145 171 Q142 176 148 176 H165 Q172 176 167 182 L132 217 Q128 221 124 217 L89 182 Q84 176 91 176 H105 Q109 176 110 172 L121 133 Q122 129 117 129 H75 Q67 129 71 122 L121 42 Q123 38 128 38 Z"
     }
   },
   "color": {
     "identity": {
-      "tile": "#050914",
-      "boltShadow": "#03101F",
-      "boltCore": "#FFFFFF",
-      "boltEdge": "#DDF9FF",
-      "ringCyan": "#00A8FF",
-      "ringBlue": "#0B4DFF"
+      "tile": "#090817",
+      "tileTop": "#24223D",
+      "boltTop": "#ADAFFF",
+      "boltCore": "#9573FF",
+      "boltTip": "#923CFF"
     },
     "primary": {
       "blue600": "#2D9CFF",

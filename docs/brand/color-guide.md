@@ -1,8 +1,6 @@
 # Thunder Color Guide
 
-The Thunder palette uses electric blue for the lightning energy system, cool
-white for the bolt and wordmark, saturated blue for the Spark release tag, and
-deep near-black surfaces for contrast.
+The tile runs from #24223D to #090817. The bolt runs from #ADAFFF through #9573FF to #923CFF. Interface colors stay unchanged.
 
 ## Primary
 
@@ -11,22 +9,6 @@ deep near-black surfaces for contrast.
 | `thunder-blue-600`  | `#2D9CFF` | Primary action, active state    |
 | `thunder-blue-500`  | `#4AA8FF` | Hover, progress, highlights     |
 | `thunder-blue-300`  | `#85C9FF` | Links on dark surfaces          |
-| `electric-cyan-400` | `#16D8FF` | Lightning edge and release glow |
-| `electric-blue-700` | `#0B4DFF` | Ring depth                      |
-| `electric-blue-600` | `#087BFF` | Bolt base                       |
-| `electric-blue-500` | `#00A8FF` | Ring core                       |
-| `electric-blue-200` | `#7BE7FF` | Ring highlight                  |
-| `electric-blue-100` | `#BFF7FF` | Bolt highlight                  |
-
-## Electric Accent
-
-| Token            | Hex       | Use                            |
-| ---------------- | --------- | ------------------------------ |
-| `spark-blue-500` | `#0A8BFF` | Thunder Spark accent           |
-| `spark-blue-300` | `#5FCFFF` | Wordmark and ring highlight    |
-| `spark-cyan-200` | `#DDF9FF` | Bolt edge highlight            |
-| `bolt-white`     | `#F8FBFF` | Bolt core and primary wordmark |
-
 ## Neutral
 
 | Token       | Hex       | Use             |
@@ -54,7 +36,7 @@ deep near-black surfaces for contrast.
 - Border: `#2A384C`, `#354965`.
 - Text: `slate-100`, `slate-300`, `#667184`.
 - Focus: `thunder-blue-500` outline with a soft blue glow.
-- Glow: electric blue and cyan for the lightning ring and release accents.
+- Keep the bolt silhouette clear of decorative glow.
 - Semantic colors may appear in status UI, never in the core logo.
 
 ## Identity Surfaces
@@ -63,8 +45,4 @@ Windows tray surfaces follow the operating-system light/dark palette. Thunder
 accent colors may identify focus, while background, text, border, hover, and
 shadow values track the active Windows theme.
 
-- Full-color marks use `#050914` for the tile and `#03101F` for bolt depth.
-- The bolt travels from white through cyan to `#087BFF`; the open ring travels
-  from white through `#00A8FF` to `#0B4DFF`.
-- Light-background lockups replace the light wordmark with `#07111F` while the
-  symbol keeps its blue identity palette.
+Light-background lockups use a dark #171428 wordmark with the violet symbol.

@@ -1,49 +1,15 @@
-<svg width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="title">Thunder Spark symbol</title>
-  <desc id="desc">An electric lightning bolt inside a circular energy ring.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Thunder — Obsidian Violet</title>
   <defs>
-    <filter id="symbol-glow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="7" result="blur"/>
-      <feColorMatrix in="blur" type="matrix" values="0 0 0 0 0.42 0 0 0 0 0.24 0 0 0 0 0.86 0 0 0 .85 0" result="cyan"/>
-      <feMerge><feMergeNode in="cyan"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <linearGradient id="symbol-bolt" x1="62" y1="18" x2="184" y2="232" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".36" stop-color="#B4A0FF"/>
-      <stop offset=".66" stop-color="#8A6EFF"/>
-      <stop offset="1" stop-color="#6947DF"/>
+    <linearGradient id="surface" x2=".28" y2="1">
+      <stop stop-color="#24223D"/>
+      <stop offset="1" stop-color="#090817"/>
     </linearGradient>
-    <linearGradient id="symbol-ring" x1="40" y1="34" x2="216" y2="224" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".22" stop-color="#D1C5FF"/>
-      <stop offset=".58" stop-color="#8A6EFF"/>
-      <stop offset="1" stop-color="#5232C7"/>
+    <linearGradient id="violet" x1=".25" x2=".62" y2="1">
+      <stop stop-color="#ADAFFF"/>
+      <stop offset=".54" stop-color="#9573FF"/>
+      <stop offset="1" stop-color="#923CFF"/>
     </linearGradient>
-    <linearGradient id="symbol-metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".22" stop-color="#F6F1FF"/>
-      <stop offset=".45" stop-color="#A29AAE"/>
-      <stop offset=".58" stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#B4A0FF"/>
-    </linearGradient>
-    <linearGradient id="symbol-spark" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#F6F1FF"/>
-      <stop offset=".46" stop-color="#D1C5FF"/>
-      <stop offset="1" stop-color="#D3ED7C"/>
-    </linearGradient>
-    <radialGradient id="symbol-aura" cx="50%" cy="48%" r="58%">
-      <stop offset="0" stop-color="#B4A0FF" stop-opacity=".5"/>
-      <stop offset=".55" stop-color="#6947DF" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#17151F" stop-opacity="0"/>
-    </radialGradient>
-    <style>@font-face{font-family:Orbitron;src:url('../../../src/assets/webfonts/orbitron/orbitron-latin-900-normal.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}.word{font-family:Orbitron,Inter,'Segoe UI',sans-serif;font-weight:900;font-style:italic;letter-spacing:.035em}.tag{font-family:Orbitron,Inter,'Segoe UI',sans-serif;font-weight:800;font-style:italic;letter-spacing:.08em}</style>
   </defs>
-  <rect x="10" y="10" width="236" height="236" rx="56" fill="#17151F"/><rect x="17" y="17" width="222" height="222" rx="48" fill="none" stroke="#B4A0FF" stroke-opacity=".18"/>
-  <g transform="translate(15.36 15.36) scale(0.88)" filter="url(#symbol-glow)">
-    <circle cx="128" cy="128" r="111" fill="url(#symbol-aura)"/>
-    <path d="M182 41a91 91 0 1 0 38 86" fill="none" stroke="url(#symbol-ring)" stroke-width="12" stroke-linecap="round" stroke-dasharray="410 58"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="#241744" opacity=".62" transform="translate(8 9)"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="url(#symbol-bolt)"/>
-    <path d="M146.5 21 61.5 144h55.5l-18.5 86 98-113h-58z" fill="none" stroke="#F6F1FF" stroke-width="3" opacity=".7"/>
-  </g>
+  <path d="M128 38 H174 Q181 38 177 44 L145 96 Q142 101 148 101 H181 Q189 101 184 108 L145 171 Q142 176 148 176 H165 Q172 176 167 182 L132 217 Q128 221 124 217 L89 182 Q84 176 91 176 H105 Q109 176 110 172 L121 133 Q122 129 117 129 H75 Q67 129 71 122 L121 42 Q123 38 128 38 Z" fill="url(#violet)"/>
 </svg>

@@ -23,7 +23,7 @@ function readIcoSizes(filePath) {
   });
 }
 
-function decodeRgbaPng(data) {
+function decodeRgbaPng(data, checkDock = false) {
   expect(data.subarray(0, 8)).toEqual(
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
   );
@@ -49,6 +49,7 @@ function decodeRgbaPng(data) {
   for (let y = 0; y < height; y += 1) {
     const rowStart = y * (stride + 1);
     const filter = scanlines[rowStart];
+    expect(filter).toBeLessThanOrEqual(4);
     for (let x = 0; x < stride; x += 1) {
       const raw = scanlines[rowStart + x + 1];
       const left = x >= 4 ? pixels[y * stride + x - 4] : 0;
@@ -66,7 +67,7 @@ function decodeRgbaPng(data) {
         value += [left, up, upperLeft][
           distances.indexOf(Math.min(...distances))
         ];
-      } else expect(filter).toBe(0);
+      }
       pixels[y * stride + x] = value & 0xff;
     }
   }
@@ -74,6 +75,15 @@ function decodeRgbaPng(data) {
   const alpha = pixels.filter((_value, index) => index % 4 === 3);
   expect(alpha.some((value) => value === 0)).toBe(true);
   expect(alpha.some((value) => value > 0)).toBe(true);
+  if (checkDock) {
+    const row = alpha.subarray((height / 2) * width, (height / 2 + 1) * width);
+    const margin = Math.round((width * 30) / 312);
+    // Antialiasing can shift the half-opacity edge by one pixel.
+    const left = row.findIndex((a) => a >= 128);
+    const right = row.reverse().findIndex((a) => a >= 128);
+    expect(Math.abs(left - margin)).toBeLessThanOrEqual(1);
+    expect(Math.abs(right - left)).toBeLessThanOrEqual(1);
+  }
   return `${width}x${height}`;
 }
 
@@ -166,7 +176,7 @@ describe("Thunder brand asset contract", () => {
       "256x256",
     ]);
     const icoFrames = readIcoFrames(assetPath("icons", "app", "app-icon.ico"));
-    expect(icoFrames.map(decodeRgbaPng)).toEqual([
+    expect(icoFrames.map((frame) => decodeRgbaPng(frame))).toEqual([
       "16x16",
       "24x24",
       "32x32",
@@ -176,9 +186,18 @@ describe("Thunder brand asset contract", () => {
       "256x256",
     ]);
 
+    const dockPath = resolveIconPathFromApp(
+      { getAppPath: () => ROOT },
+      "APP_ICON_DOCK",
+    );
+    expect(decodeRgbaPng(fs.readFileSync(dockPath), true)).toBe("1024x1024");
     const icnsPath = assetPath("icons", "platform", "macos", "app-icon.icns");
     expect(fs.readFileSync(icnsPath).subarray(0, 4).toString()).toBe("icns");
-    expect(new Set(readIcnsPngFrames(icnsPath).map(decodeRgbaPng))).toEqual(
+    expect(
+      new Set(
+        readIcnsPngFrames(icnsPath).map((frame) => decodeRgbaPng(frame, true)),
+      ),
+    ).toEqual(
       new Set(["32x32", "64x64", "128x128", "256x256", "512x512", "1024x1024"]),
     );
   });
@@ -243,6 +262,20 @@ describe("Thunder brand asset contract", () => {
       expect(svg).toMatch(/viewBox="[^"]+"/);
       return svg;
     });
-    expect(svgSources.join("\n")).toContain(tokens.color.primary.blue600);
+    for (const svg of svgSources) {
+      expect(svg).toContain(`d="${tokens.brand.symbolGeometry.boltPath}"`);
+      if (svg.includes('id="violet"')) {
+        expect(svg).toContain(tokens.color.identity.boltTip);
+      }
+    }
+    for (const name of ["symbol", "horizontal-logo", "favicon"]) {
+      const dir = name === "favicon" ? "" : "brand";
+      expect(
+        fs.readFileSync(
+          path.join(ROOT, "website/public", dir, name + ".svg"),
+          "utf8",
+        ),
+      ).toBe(fs.readFileSync(assetPath("brand", "svg", name + ".svg"), "utf8"));
+    }
   });
 });

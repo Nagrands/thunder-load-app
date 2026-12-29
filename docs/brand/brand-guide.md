@@ -3,11 +3,7 @@
 Thunder is a focused desktop utility for downloading media and managing local
 workflow tools. The 1.6.0 release codename is Thunder Spark.
 
-The visual direction uses a sharp electric-blue lightning symbol inside an open
-energy ring, a deep navy technical backdrop, cool white highlights, and a
-controlled cyan glow. The release slogan is:
-
-Spark ignites the future of downloads.
+Obsidian Violet combines a softly rounded lightning bolt and a download arrow on a near-black tile.
 
 ## Vision
 
@@ -43,9 +39,9 @@ runtime tools, and practical file utilities without hiding important state.
 - Use color to communicate state and hierarchy, not decoration alone.
 - Preserve calm surfaces; reserve glow for the symbol, focus, progress, and
   large release-brand surfaces.
-- Keep the core identity blue and cyan. Semantic red, green, and yellow are
+- Keep interface actions blue and cyan. Semantic red, green, and yellow are
   status colors and must not become logo accents.
-- Use the lightning symbol as the primary brand signal for Thunder Spark.
+- Use the lightning symbol as the primary brand signal for Thunder.
 - Keep copy direct, action-oriented, and specific.
 
 ## Tone Of Voice

@@ -2,13 +2,7 @@
 
 ## App Icon Geometry
 
-- Master canvas: 1024×1024 RGBA with a deep navy rounded tile.
-- App mark: a bold geometric T that flows into a downward download arrow, with
-  a small diagonal energy cut through its stem.
-- Keep the mark front-facing, high-contrast, and legible at 16 px; use the
-  Thunder blue/cyan palette without fine gradients or thin outlines.
-- Tray and brand-wordmark symbols remain separate assets and keep their own
-  platform-specific rendering rules.
+Use the 1024×1024 Obsidian Violet tile for launchers. Check the arrowhead at 16 px. Use a black alpha template for macOS status items and a high-contrast outline on Windows. Keep badges clear of the arrow.
 
 ## Style
 

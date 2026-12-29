@@ -1,28 +1,18 @@
-<svg width="64" height="64" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="title">Thunder app icon</title>
-  <desc id="desc">A bright T-shaped download arrow on a deep blue tile.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Thunder — Obsidian Violet</title>
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#302B3D"/>
-      <stop offset="1" stop-color="#17151F"/>
+    <linearGradient id="surface" x2=".28" y2="1">
+      <stop stop-color="#24223D"/>
+      <stop offset="1" stop-color="#090817"/>
     </linearGradient>
-    <radialGradient id="aura" cx="50%" cy="45%" r="60%">
-      <stop offset="0" stop-color="#8A6EFF" stop-opacity=".28"/>
-      <stop offset="1" stop-color="#8A6EFF" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#F6F1FF"/>
-      <stop offset=".42" stop-color="#B4A0FF"/>
-      <stop offset="1" stop-color="#6947DF"/>
+    <linearGradient id="violet" x1=".25" x2=".62" y2="1">
+      <stop stop-color="#ADAFFF"/>
+      <stop offset=".54" stop-color="#9573FF"/>
+      <stop offset="1" stop-color="#923CFF"/>
     </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="28"/>
-    </filter>
   </defs>
-  <rect x="72" y="72" width="880" height="880" rx="240" fill="url(#tile)"/>
-  <rect x="72" y="72" width="880" height="880" rx="240" fill="url(#aura)"/>
-  <path d="M264 224h496l-60 128H574v210h134L512 808 316 562h134V352H324z" fill="#8A6EFF" opacity=".42" filter="url(#glow)"/>
-  <path d="M264 224h496l-60 128H574v210h134L512 808 316 562h134V352H324z" fill="url(#mark)"/>
-  <path d="m456 448 118-70v32l-118 70z" fill="#241744"/>
-  <rect x="73.5" y="73.5" width="877" height="877" rx="238.5" fill="none" stroke="#B4A0FF" stroke-opacity=".16" stroke-width="3"/>
+  <rect x="2" y="2" width="252" height="252" rx="57" fill="url(#surface)"/>
+  <rect x="3" y="3" width="250" height="250" rx="56" fill="none" stroke="#DAD6FF" stroke-opacity=".09"/>
+
+  <path d="M128 38 H174 Q181 38 177 44 L145 96 Q142 101 148 101 H181 Q189 101 184 108 L145 171 Q142 176 148 176 H165 Q172 176 167 182 L132 217 Q128 221 124 217 L89 182 Q84 176 91 176 H105 Q109 176 110 172 L121 133 Q122 129 117 129 H75 Q67 129 71 122 L121 42 Q123 38 128 38 Z" fill="url(#violet)"/>
 </svg>

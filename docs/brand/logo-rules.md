@@ -2,17 +2,16 @@
 
 ## Logo System
 
-- Main logo: Thunder Spark wordmark with the lightning-circle symbol.
-- Symbol: standalone lightning bolt inside an energy ring.
+- Main logo: Thunder wordmark with the download bolt.
+- Symbol: a wide lightning bolt ending in a downward arrow.
 - Horizontal logo: symbol left, wordmark right.
 - Vertical logo: symbol above wordmark.
 - Monochrome logo: single-color mark for constrained surfaces.
 - Dark version: light mark on dark backgrounds.
 - Light version: dark mark on light backgrounds.
-- App icon and favicon: T-shaped download mark on a dark tile; see
+- App icon and favicon: violet download bolt on a dark tile; see
   [the icon guide](icon-guide.md) for its geometry.
-- Campaign templates: the same full-color mark on a dark navy field with
-  restrained blue/cyan ambient light.
+- Campaign templates: the same full-color mark on a dark field.
 
 ## Clear Space
 
@@ -30,17 +29,14 @@ Do not place text, controls, badges, or screenshots inside this area.
 
 - Stretch, rotate, or skew the logo.
 - Add unapproved shadows or outlines.
-- Change the lightning bolt angle or remove the circular energy ring.
+- Change the lightning bolt angle or remove the arrowhead.
 - Introduce amber, orange, or another decorative logo accent.
 - Place the full-color logo on low-contrast backgrounds.
 - Use the old Thunder Load wordmark for new release assets.
 
 ## Lockup Copy
 
-- Primary lockup: `THUNDER SPARK`.
-- Version chip: `1.6.0`.
-- Release tag: `SPARK`.
-- Slogan: `Spark ignites the future of downloads.`
+Use THUNDER for the product. Reserve release names and version numbers for release-specific banners.
 
 ## Source Assets
 

@@ -1,17 +1,17 @@
-# Thunder Brand Assets
+# Thunder — Obsidian Violet
 
-This folder contains the canonical reusable Thunder Spark brand kit.
+Edit the download bolt in `tokens/thunder.tokens.json` (256-unit viewBox).
+The identity colors apply to the mark and launcher tile. UI tokens are separate.
+Keep the download path ID in logo, banner and Windows tray SVGs.
 
-- `svg/` contains the symbol, favicon, logo lockups, and campaign templates.
-  Every full-color asset uses the same master bolt, open energy ring, and blue
-  palette; monochrome output preserves the same geometry without effects.
-- `tokens/` is the source of truth for identity colors, typography, geometry,
-  spacing, radii, shadows, and motion values.
-- `src/assets/webfonts/orbitron/` contains self-hosted Orbitron WOFF2
-  files used by Thunder Spark wordmarks and brand UI.
+From the repository root, with Python 3.9+ in a virtual environment:
 
-Runtime app icon outputs remain in `assets/icons/` and are generated with
-`scripts/generate_brand_icons.py`.
+```sh
+python3 -m pip install Pillow==11.3.0 resvg-py==0.2.0
+python3 scripts/generate_brand_icons.py
+```
 
-Do not edit the symbol geometry independently in a single lockup. Update the
-master path and all derivatives together, then validate every SVG as XML.
+The full build updates the standalone SVGs, launcher files, notifications,
+tray states and website copies. Social preview text uses local system fonts.
+Use `--app-only` for launcher files and their website PNG copies.
+Check the arrow and state badges at 16 px on light and dark surfaces.
