@@ -20,6 +20,24 @@ The finished file can be opened from the card within 10 seconds, then from the h
 
 ![Starting the queue and moving to the next file](assets/whats-new/1.8.1/queue.webm)
 
+## Live Preview player
+
+Watch before downloading. Use the player buttons or the ← and → keys to skip 10 seconds. The controls fade away when you stop moving the pointer.
+
+![Pausing, skipping forward 10 seconds and resuming playback in Live Preview](assets/whats-new/1.8.1/player-en.webm)
+
+## Video quality
+
+In Live Preview, click Auto next to the playback speed to choose a resolution and frame rate. Thunder remembers your choice for future videos.
+
+![Switching from Auto to 720p30 and then to 1080p60 while the video keeps playing](assets/whats-new/1.8.1/quality-en.webm)
+
+## Live Preview auto-pause
+
+Videos keep playing in the background by default. Turn on auto-pause in Downloader settings to pause when you switch apps and resume when you return.
+
+![Enabling Live Preview auto-pause in Downloader settings](assets/whats-new/1.8.1/autopause-en.webm)
+
 ## Other improvements
 
 - A new icon for macOS, Windows, and Linux — a glass lightning bolt in the shape of a download arrow.
