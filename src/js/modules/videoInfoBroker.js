@@ -99,9 +99,15 @@ function requestMetadata(
     }).catch(() => {});
   };
   const shared = !signal && !background;
-  const result = shared
-    ? invoke(channel, key)
-    : invoke(channel, key, { background, requestId });
+  const refresh = force && !previewOnly;
+  const result =
+    shared && !refresh
+      ? invoke(channel, key)
+      : invoke(channel, key, {
+          background,
+          requestId,
+          ...(refresh ? { forceRefresh: true } : {}),
+        });
   signal?.addEventListener("abort", cancel, { once: true });
   const request = Promise.resolve(result);
   request

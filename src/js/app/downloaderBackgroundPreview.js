@@ -274,14 +274,18 @@ function isPlayableLivePreviewAudioFormat(format = {}) {
   );
 }
 
-function selectYouTubeBackgroundPreview(info = {}, sourceUrl = "") {
+function selectYouTubeBackgroundPreview(
+  info = {},
+  sourceUrl = "",
+  { withFallback = false } = {},
+) {
   if (!isYouTubeUrl(sourceUrl)) return null;
   if (info?.is_live || info?.was_live) return null;
 
   const formats = Array.isArray(info?.formats) ? info.formats : [];
   const poster = pickPoster(info);
 
-  const candidate = formats
+  const candidates = formats
     .filter((format) => isPlayablePreviewFormat(format))
     .map((format) => {
       const container = normalizeContainer(format);
@@ -295,11 +299,21 @@ function selectYouTubeBackgroundPreview(info = {}, sourceUrl = "") {
         score: scorePreviewFormat(format, container),
       };
     })
-    .sort((left, right) => right.score - left.score)[0];
+    .sort((left, right) => right.score - left.score);
+  const [candidate] = candidates;
 
   if (!candidate) return null;
+  const alternate =
+    withFallback &&
+    (candidates.find(
+      (f) => f.src !== candidate.src && f.container !== candidate.container,
+    ) ||
+      candidates.find((f) => f.src !== candidate.src));
 
   return {
+    ...(alternate
+      ? { fallback: { src: alternate.src, mime: alternate.mime } }
+      : {}),
     src: candidate.src,
     poster: candidate.poster,
     mime: candidate.mime,

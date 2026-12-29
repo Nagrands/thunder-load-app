@@ -139,7 +139,7 @@ function initUrlInputHandler() {
   let hasInteracted = false;
   let previewRequestId = 0;
   let dragDepth = 0;
-  let backgroundRecoveryInFlight = false;
+  let backgroundRecoveryInFlight = null;
   let livePreviewButton = null;
   let currentLivePreview = null;
   let needsPreviewStream = false;
@@ -817,7 +817,7 @@ function initUrlInputHandler() {
 
   const syncBackgroundPreview = async (data) => {
     const pageUrl =
-      data?.webpage_url || data?.original_url || lastPreviewUrl || "";
+      lastPreviewUrl || data?.webpage_url || data?.original_url || "";
     if (data?.success && data?.backgroundPreview?.src) {
       await applyDownloaderBackgroundPreview(data.backgroundPreview, {
         pageUrl,
@@ -850,9 +850,12 @@ function initUrlInputHandler() {
   const shouldWarmupFullInfo = (data) =>
     Boolean(
       data?.success &&
-      (data.title || data.name) &&
-      (data.thumbnail ||
-        (Array.isArray(data.thumbnails) && data.thumbnails.length)) &&
+      (((data.title || data.name) &&
+        (data.thumbnail ||
+          (Array.isArray(data.thumbnails) && data.thumbnails.length))) ||
+        (detectPreviewHost(data) === "YouTube" &&
+          !data.backgroundPreview?.src &&
+          !data.playlistCount)) &&
       (!Array.isArray(data.formats) || data.formats.length === 0) &&
       (!Array.isArray(data.entries) || data.entries.length <= 1),
     );
@@ -904,26 +907,23 @@ function initUrlInputHandler() {
 
   const refreshBackgroundPreview = async () => {
     const url = normalizeUrlInput(urlInput.value).trim();
-    if (!url || backgroundRecoveryInFlight) return;
-
-    backgroundRecoveryInFlight = true;
+    const requestId = previewRequestId;
+    if (!url || backgroundRecoveryInFlight === requestId) return;
+    backgroundRecoveryInFlight = requestId;
+    const isCurrent = () =>
+      requestId === previewRequestId &&
+      normalizeUrlInput(urlInput.value).trim() === url &&
+      !document.getElementById("preview-card")?.hidden;
     try {
-      const data = await fetchPreviewInfo(url, { force: true });
-      if (!data?.success) {
-        clearDownloaderBackgroundPreview();
-        hideDownloaderLivePreview();
-        livePreviewOpen = false;
-        syncLivePreviewButton();
-        return;
-      }
-      await syncBackgroundPreview(data);
+      // Persistent previews have no stream URLs. Refresh full metadata once.
+      const data = await getVideoInfo(url, { force: true, background: true });
+      if (isCurrent() && data?.success && data.backgroundPreview?.src)
+        await syncBackgroundPreview(data);
     } catch {
-      clearDownloaderBackgroundPreview();
-      hideDownloaderLivePreview();
-      livePreviewOpen = false;
-      syncLivePreviewButton();
+      // Background playback must not interrupt the foreground player.
     } finally {
-      backgroundRecoveryInFlight = false;
+      if (backgroundRecoveryInFlight === requestId)
+        backgroundRecoveryInFlight = null;
     }
   };
 

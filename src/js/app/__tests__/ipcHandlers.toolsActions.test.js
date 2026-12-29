@@ -1167,6 +1167,32 @@ describe("ipcHandlers tools quick actions", () => {
     await previewPromise;
   });
 
+  test("background recovery bypasses cached URLs and provides a second stream", async () => {
+    const { CHANNELS } = require("../../ipc/channels");
+    const engine = require("../download/engine").createDownloadEngine();
+    const url = "https://youtu.be/demo";
+    engine.getVideoInfo.mockResolvedValueOnce({
+      formats: ["mp4", "webm"].map((ext) => ({
+        ext,
+        url: "https://cdn.example.com/video." + ext,
+        height: 480,
+        vcodec: ext === "mp4" ? "avc1" : "vp9",
+      })),
+    });
+    initHandlers();
+    const result = await handlers[CHANNELS.GET_VIDEO_INFO](null, url, {
+      forceRefresh: true,
+      background: true,
+    });
+    expect(engine.getVideoInfo).toHaveBeenCalledWith(url, expect.anything(), {
+      background: true,
+      forceRefresh: true,
+    });
+    expect(result.backgroundPreview.fallback.src).toBe(
+      "https://cdn.example.com/video.webm",
+    );
+  });
+
   test("get-video-info includes backgroundPreview for playable YouTube sources", async () => {
     const { CHANNELS } = require("../../ipc/channels");
     const download = require("../download/engine").createDownloadEngine();

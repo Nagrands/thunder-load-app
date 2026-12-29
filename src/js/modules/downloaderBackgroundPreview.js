@@ -10,6 +10,7 @@ let layerEl = null;
 let videoEls = [];
 let sourceEls = [];
 let activePreview = null;
+let disabledPreview = null;
 let activeTabId = DOWNLOADER_TAB_ID;
 let recoveryKey = "";
 let recoveryTriggered = false;
@@ -89,8 +90,17 @@ function initDownloaderBackgroundPreviewSetting() {
         toggle.checked ? "0" : "1",
       );
     } catch {}
-    if (toggle.checked) syncPlaybackState();
-    else clearDownloaderBackgroundPreview();
+    if (toggle.checked) {
+      if (disabledPreview)
+        void applyDownloaderBackgroundPreview(disabledPreview, {
+          pageUrl: disabledPreview.pageUrl,
+        });
+      else syncPlaybackState();
+    } else {
+      const current = activePreview;
+      clearDownloaderBackgroundPreview();
+      disabledPreview = current;
+    }
   });
 }
 
@@ -224,6 +234,7 @@ function clearDownloaderBackgroundPreview() {
   clearFadeInTimer();
   clearCleanupTimer();
   activePreview = null;
+  disabledPreview = null;
   recoveryKey = "";
   recoveryTriggered = false;
   pendingSlotIndex = -1;
@@ -273,6 +284,9 @@ async function applyDownloaderBackgroundPreview(preview = null, options = {}) {
   syncRefs();
   if (!isBackgroundPreviewEnabled()) {
     clearDownloaderBackgroundPreview();
+    disabledPreview = preview?.src
+      ? { ...preview, pageUrl: options.pageUrl }
+      : null;
     return false;
   }
   if (videoEls.length < 2 || sourceEls.length < 2 || !preview?.src) {
@@ -284,7 +298,8 @@ async function applyDownloaderBackgroundPreview(preview = null, options = {}) {
     typeof options?.pageUrl === "string" && options.pageUrl.trim()
       ? options.pageUrl.trim()
       : "";
-  const nextRecoveryKey = [pageUrl, preview.src].filter(Boolean).join("::");
+  disabledPreview = null;
+  const nextRecoveryKey = pageUrl || preview.src;
   const shouldResetRecovery = nextRecoveryKey !== recoveryKey;
   const resumeTime = shouldCarryPlaybackPosition(pageUrl)
     ? getSlotCurrentTime(currentSlotIndex)
@@ -300,7 +315,11 @@ async function applyDownloaderBackgroundPreview(preview = null, options = {}) {
   }
 
   const currentSource = getSource(currentSlotIndex)?.getAttribute("src") || "";
-  if (currentSource && currentSource === preview.src && currentSlotIndex >= 0) {
+  if (
+    currentSource &&
+    currentSource === preview.src &&
+    getVideo(currentSlotIndex)?.classList.contains("is-visible")
+  ) {
     syncPlaybackState();
     setLayerActive(true);
     return true;
@@ -340,10 +359,20 @@ function handlePlaybackError(slotIndex) {
     slotIndex === currentSlotIndex || slotIndex === pendingSlotIndex;
   if (!isRelevantSlot) return;
 
+  if (pendingSlotIndex >= 0 && slotIndex !== pendingSlotIndex) return;
+  clearFadeInTimer();
   pauseVideo(slotIndex);
   getVideo(slotIndex)?.classList.remove("is-ready", "is-visible");
   if (slotIndex === currentSlotIndex) {
     setLayerActive(false);
+  }
+  if (
+    activePreview?.fallback?.src &&
+    activePreview.fallback.src !== activePreview.src
+  ) {
+    const { fallback, pageUrl, poster } = activePreview;
+    void applyDownloaderBackgroundPreview({ ...fallback, poster }, { pageUrl });
+    return;
   }
   dispatchRecoveryRequest();
 }
@@ -366,6 +395,10 @@ function initDownloaderBackgroundPreview() {
   videoEls.forEach((videoEl, index) => {
     videoEl.addEventListener("loadeddata", () => handleLoadedData(index));
     videoEl.addEventListener("error", () => handlePlaybackError(index));
+    // With <source> children Chromium reports an unavailable URL on the child.
+    getSource(index)?.addEventListener("error", () =>
+      handlePlaybackError(index),
+    );
   });
   document.addEventListener("visibilitychange", syncPlaybackState);
   window.addEventListener("focus", syncPlaybackState);

@@ -96,7 +96,9 @@ function formatVideoInfoResponse(
     title: info?.title || "",
     duration: Number(info?.duration || 0),
     thumbnail: selectThumbnail(info),
-    backgroundPreview: selectYouTubeBackgroundPreview(previewInfo, sourceUrl),
+    backgroundPreview: selectYouTubeBackgroundPreview(previewInfo, sourceUrl, {
+      withFallback: true,
+    }),
     livePreview: selectYouTubeLivePreview(previewInfo, sourceUrl),
     ...getPlaylistMetadata(info),
     uploader: info?.uploader || info?.channel || "",

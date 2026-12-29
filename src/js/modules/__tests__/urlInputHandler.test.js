@@ -1370,6 +1370,11 @@ describe("urlInputHandler", () => {
     );
     await flushPromises();
 
+    expect(getVideoInfoMock).toHaveBeenLastCalledWith(
+      "get-video-info",
+      input.value,
+      expect.objectContaining({ forceRefresh: true }),
+    );
     expect(getVideoInfoMock).toHaveBeenCalledTimes(2);
     expect(error.classList.contains("hidden")).toBe(true);
     expect(applyDownloaderBackgroundPreviewMock).toHaveBeenLastCalledWith(

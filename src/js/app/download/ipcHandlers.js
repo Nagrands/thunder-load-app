@@ -14,6 +14,7 @@ function registerDownloadIpcHandlers({ ipcMain, runtime }) {
   });
   const metadataOptions = (options) => ({
     background: options?.background === true,
+    forceRefresh: options?.forceRefresh === true,
     requestId:
       typeof options?.requestId === "string" ? options.requestId : undefined,
   });

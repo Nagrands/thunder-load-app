@@ -270,4 +270,55 @@ describe("downloaderBackgroundPreview", () => {
       "https://www.youtube.com/watch?v=demo",
     );
   });
+
+  test("restores only the current preview on re-enable", async () => {
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.id = "settings-youtube-background-preview";
+    document.body.append(toggle);
+    moduleApi.initDownloaderBackgroundPreview();
+    moduleApi.initDownloaderBackgroundPreviewSetting();
+    const source = document.getElementById(
+      "downloader-background-video-source-a",
+    );
+    const src = "https://cdn.example.com/demo.mp4";
+    await moduleApi.applyDownloaderBackgroundPreview({ src });
+    toggle.click();
+    expect(source.hasAttribute("src")).toBe(false);
+    toggle.click();
+    expect(source.src).toBe(src);
+    toggle.click();
+    moduleApi.clearDownloaderBackgroundPreview();
+    toggle.click();
+    expect(source.hasAttribute("src")).toBe(false);
+  });
+
+  test("uses a fallback on source error and limits refreshes per page", async () => {
+    moduleApi.initDownloaderBackgroundPreview();
+    const source = document.getElementById(
+      "downloader-background-video-source-a",
+    );
+    const options = { pageUrl: "https://youtu.be/demo" };
+    const fallback = {
+      src: "https://cdn.example.com/demo.webm",
+      mime: "video/webm",
+    };
+    const recover = jest.fn();
+    window.addEventListener(moduleApi.RECOVERY_EVENT, recover);
+    await moduleApi.applyDownloaderBackgroundPreview(
+      { src: "https://cdn.example.com/demo.mp4", fallback },
+      options,
+    );
+    source.dispatchEvent(new Event("error"));
+    expect(source.src).toBe(fallback.src);
+    expect(recover).not.toHaveBeenCalled();
+    source.dispatchEvent(new Event("error"));
+    await moduleApi.applyDownloaderBackgroundPreview(
+      { src: "https://cdn.example.com/refreshed.mp4" },
+      options,
+    );
+    source.dispatchEvent(new Event("error"));
+    expect(recover).toHaveBeenCalledTimes(1);
+    window.removeEventListener(moduleApi.RECOVERY_EVENT, recover);
+  });
 });

@@ -63,7 +63,12 @@ function createDownloadRuntime(options = {}) {
 
   async function requestMetadata(
     url,
-    { previewOnly = false, background = false, requestId } = {},
+    {
+      previewOnly = false,
+      background = false,
+      forceRefresh = false,
+      requestId,
+    } = {},
   ) {
     if (disposed)
       return { success: false, error: "Download runtime is disposed" };
@@ -81,7 +86,10 @@ function createDownloadRuntime(options = {}) {
     try {
       const info = previewOnly
         ? await engine.getVideoPreview(normalizedUrl, token, { background })
-        : await engine.getVideoInfo(normalizedUrl, token, { background });
+        : await engine.getVideoInfo(normalizedUrl, token, {
+            background,
+            ...(forceRefresh ? { forceRefresh: true } : {}),
+          });
       return formatVideoInfoResponse(info, normalizedUrl, {
         includeFormats: !previewOnly,
       });
