@@ -523,6 +523,56 @@ body #main-view {
       box-shadow: none;
     }
   }
+  .pulse-deck > #download-queue-info {
+    gap: 5px;
+    @media (min-width: 1000px) {
+      padding: 8px 12px;
+    }
+    #queue-batches:empty {
+      display: none;
+    }
+    .queue-sections {
+      gap: 8px;
+    }
+    .queue-section {
+      gap: 3px;
+    }
+    .queue-section__header {
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 3px 4px;
+      span {
+        min-width: 0;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: rgba(var(--color-accent-rgb), 0.12);
+        color: var(--color-accent);
+        font-size: 12px;
+      }
+    }
+
+    // Share the toolbar with a single section and scroll its rows independently.
+    &:has(> #queue-batches:empty + .queue-list:not(.hidden) .queue-section:only-child) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      .queue-header {
+        grid-area: 1 / 2;
+      }
+      .queue-list,
+      .queue-sections,
+      .queue-section {
+        display: contents;
+      }
+      .queue-section__header {
+        grid-area: 1 / 1;
+        flex-wrap: wrap;
+      }
+      .queue-items {
+        grid-column: 1 / -1;
+        max-height: 480px;
+        overflow: auto;
+      }
+    }
+  }
   #queue-list .queue-card {
     .queue-card__title {
       color: var(--color-text-main);
@@ -542,7 +592,7 @@ body #main-view {
     border-bottom: 1px solid var(--color-border);
     border-radius: 0;
     background: transparent;
-    padding: 10px 4px;
+    padding: 6px 4px;
     box-shadow: none;
     &--active {
       position: relative;
@@ -566,7 +616,7 @@ body #main-view {
           transparent
         );
       }
-      padding: 16px;
+      padding: 10px 12px;
       border-radius: 15px;
       border: 1px solid rgba(var(--color-accent-rgb), 0.3);
       background:
@@ -637,8 +687,7 @@ body #main-view {
   background: transparent;
   border: none;
   box-shadow: none;
-  #open-history,
-  #open-last-video {
+  #open-history {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -654,9 +703,6 @@ body #main-view {
   }
   #open-history .downloads-toolbar__label {
     display: inline;
-  }
-  #open-last-video:disabled {
-    display: none;
   }
   &:not(:has(button:not(:disabled))) {
     display: none;

@@ -311,6 +311,19 @@
             </span>
 
           </div>
+          <button
+            id="open-last-video"
+            data-shortcut-action="downloads.last.open"
+            type="button"
+            aria-label="Открыть последнее скачанное видео"
+            data-i18n-aria="actions.openLast"
+            title="Последнее видео"
+            data-i18n-title="actions.lastVideo"
+            disabled
+          >
+            <i data-lucide="circle-play" aria-hidden="true"></i>
+            <span data-i18n="actions.lastVideo">Последнее видео</span>
+          </button>
 
         </div>
 
@@ -867,20 +880,6 @@
     </div>
     <div class="downloads-toolbar__actions">
       <button id="pulse-queue" hidden type="button" aria-expanded="false" aria-controls="download-queue-info"><i data-lucide="list-video"></i><span data-i18n="pulse.queue">Очередь</span><span id="queue-summary">0</span></button>
-      <button
-        id="open-last-video"
-        data-shortcut-action="downloads.last.open"
-        class="queue-action-button queue-action-button--ghost"
-        type="button"
-        aria-label="Открыть последнее скачанное видео"
-        data-i18n-aria="actions.openLast"
-        title="Последнее видео"
-        data-i18n-title="actions.lastVideo"
-        disabled
-      >
-        <i class="fa fa-play" aria-hidden="true"></i>
-        <span class="downloads-toolbar__label" data-i18n="actions.lastVideo">Последнее видео</span>
-      </button>
       <button
         id="open-history"
         data-shortcut-action="history.open"

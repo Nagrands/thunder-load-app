@@ -275,7 +275,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   }
   .preview-submit {
     justify-content: center;
-    gap: 22px;
+    flex-wrap: wrap;
+    gap: 6px 16px;
     margin-top: 22px;
     display: flex;
     .profile-editor {
@@ -285,6 +286,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       display: block;
     }
     summary,
+    #open-last-video,
     .download-destination {
       display: flex;
       align-items: center;
@@ -298,15 +300,32 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       min-height: 36px;
       font: 550 16px system-ui;
     }
+    #open-last-video {
+      gap: 8px;
+      color: var(--color-text-main);
+      cursor: pointer;
+      border-radius: 0 8px 8px 0;
+      &:disabled {
+        display: none;
+      }
+      &:hover {
+        color: var(--color-accent);
+        background: var(--hero-fill);
+      }
+    }
     summary svg {
       width: 17px;
     }
     summary strong {
       color: var(--color-accent);
     }
+    #open-last-video,
     .download-destination {
       border-left: 1px solid var(--color-border);
       padding-left: 28px;
+      align-self: stretch;
+    }
+    .download-destination {
       max-width: 45%;
     }
     #download-destination-path {
@@ -565,12 +584,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   #download-queue-info .queue-header {
     justify-content: flex-end;
   }
-  .downloads-toolbar #open-last-video:enabled {
-    justify-self: start;
-  }
-  .downloads-toolbar #open-last-video:disabled {
-    display: none;
-  }
   .downloads-toolbar #pulse-queue {
     &[hidden] {
       display: none !important;
@@ -608,9 +621,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       max-height: calc(100dvh - 320px);
       overflow: auto;
     }
-  }
-  &:not(:has(#pulse-queue[aria-expanded="true"])) #open-last-video {
-    display: none;
   }
   @media (max-width: 930px) {
     .wg-glass > header {
