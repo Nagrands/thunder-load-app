@@ -460,6 +460,14 @@
       <button id="preview-live-close" type="button" class="preview-live-player-modal__close" aria-label="Закрыть live preview" data-i18n-aria="input.url.preview.liveClose" title="Закрыть live preview" data-i18n-title="input.url.preview.liveClose"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
     <div class="live-feedback" hidden aria-hidden="true"><i></i><span></span></div>
+    <div class="live-status" role="status" hidden></div>
+    <div class="live-error" role="alert" hidden>
+      <strong data-i18n="input.url.preview.failed">Не удалось воспроизвести видео</strong>
+      <div>
+        <button type="button" id="preview-live-retry" data-i18n="input.url.preview.retry">Повторить</button>
+        <button type="button" id="preview-live-choose" data-i18n="input.url.preview.choose">Выбрать качество</button>
+      </div>
+    </div>
     <div class="live-controls">
       <div class="live-track">
         <input id="preview-live-seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="Позиция воспроизведения" data-i18n-aria="input.url.preview.seek">
@@ -472,6 +480,7 @@
         <button type="button" id="preview-live-mute" aria-label="Отключить звук" data-i18n-aria="input.url.preview.mute"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
         <input id="preview-live-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Громкость" data-i18n-aria="input.url.preview.volume">
         <span class="live-time"><span>0:00</span> / <span>–:––</span></span>
+        <select id="preview-live-quality" aria-label="Качество видео" data-i18n-aria="input.url.preview.quality" hidden></select>
         <select id="preview-live-speed" aria-label="Скорость воспроизведения" data-i18n-aria="input.url.preview.speed">
           <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
         </select>
@@ -2228,6 +2237,16 @@
                               <span class="settings-control__meta">
                                 <strong data-i18n="settings.downloader.youtubeBackgroundPreview.title">Фоновое видео YouTube</strong>
                                 <small data-i18n="settings.downloader.youtubeBackgroundPreview.hint">Воспроизводить видео-превью на фоне при вставке ссылки.</small>
+                              </span>
+                            </label>
+                          </li>
+                          <li class="settings-control">
+                            <input type="checkbox" id="settings-live-autopause" />
+                            <label for="settings-live-autopause">
+                              <i class="fa-solid fa-circle-pause" aria-hidden="true"></i>
+                              <span class="settings-control__meta">
+                                <strong data-i18n="settings.downloader.livePause.title">Автопауза Live Preview</strong>
+                                <small data-i18n="settings.downloader.livePause.hint">Ставить видео на паузу при уходе из Thunder и продолжать при возвращении.</small>
                               </span>
                             </label>
                           </li>

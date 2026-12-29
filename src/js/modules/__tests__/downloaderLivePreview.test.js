@@ -206,26 +206,51 @@ describe("downloaderLivePreview", () => {
     expect(panel.classList.contains("hidden")).toBe(true);
   });
 
-  test("pauses live preview when window becomes hidden", async () => {
-    api.initDownloaderLivePreview();
-    await api.openDownloaderLivePreview(
-      {
-        src: "https://cdn.example.com/live.mp4",
-        mime: "video/mp4",
-      },
-      { pageUrl: "https://www.youtube.com/watch?v=demo" },
-    );
-
+  test("background playback is the default even when hidden", async () => {
+    jest.useFakeTimers();
+    await open();
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
       value: "hidden",
     });
     document.dispatchEvent(new Event("visibilitychange"));
-
-    expect(pauseMock).toHaveBeenCalled();
+    jest.advanceTimersByTime(600);
+    expect(el("video").paused).toBe(false);
   });
 
-  test("dispatches one-shot retry event before closing on repeated playback errors", async () => {
+  test("auto-pause ignores fullscreen blur and only resumes its own pauses", async () => {
+    jest.useFakeTimers();
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      '<input type="checkbox" id="settings-live-autopause">',
+    );
+    await open(true);
+    require("../livePreviewFocus.js").initLivePauseSetting();
+    document.getElementById("settings-live-autopause").click();
+    const focus = (value) => {
+      document.hasFocus.mockReturnValue(value);
+      window.dispatchEvent(new Event(value ? "focus" : "blur"));
+    };
+    focus(false);
+    document.dispatchEvent(new Event("fullscreenchange"));
+    focus(true);
+    jest.advanceTimersByTime(500);
+    expect(el("audio").paused).toBe(false);
+    focus(false);
+    jest.advanceTimersByTime(500);
+    expect(el("audio").paused).toBe(true);
+    focus(true);
+    jest.advanceTimersByTime(500);
+    expect(el("audio").paused).toBe(false);
+    key(" ");
+    focus(false);
+    jest.advanceTimersByTime(500);
+    focus(true);
+    jest.advanceTimersByTime(500);
+    expect(el("audio").paused).toBe(true);
+  });
+
+  test("requests one refresh on simultaneous playback errors", async () => {
     api.initDownloaderLivePreview();
     const retryListener = jest.fn();
     window.addEventListener(api.RETRY_EVENT, retryListener);
@@ -404,24 +429,159 @@ describe("downloaderLivePreview", () => {
     expect(key("f")).toBe(true);
   });
 
-  test("recovers both tracks once with the audio position and original rate", async () => {
-    const pageUrl = "https://example.com/demo";
-    await open(true, { pageUrl });
+  const variants = [
+    { src: "low.mp4", height: 360, fps: 30 },
+    { src: "middle.mp4", height: 720, fps: 60, audioSrc: "sound.m4a" },
+    { src: "high.mp4", height: 1080, fps: 30 },
+  ];
+  async function openVariants(index = 0) {
+    api.initDownloaderLivePreview();
+    await api.openDownloaderLivePreview(
+      { ...variants[index], qualities: variants },
+      { pageUrl: "demo" },
+    );
+  }
+  function select(value) {
+    el("quality").value = value;
+    el("quality").dispatchEvent(new Event("change"));
+  }
+  function ready(media) {
+    Object.defineProperty(media, "readyState", {
+      configurable: true,
+      value: 4,
+    });
+    media.dispatchEvent(new Event("canplay"));
+  }
+  function staged(tag) {
+    return loadMock.mock.contexts
+      .filter((m) => m.localName === tag && !m.isConnected)
+      .at(-1);
+  }
+  test("keeps the most recent seek, speed, mute and pause during a split handoff", async () => {
+    await openVariants();
+    const previous = el("video");
+    select("720p60");
+    const next = staged("video");
+    const audio = staged("audio");
+    expect(next.muted).toBe(true);
+    expect(audio.muted).toBe(true);
+    ready(next);
+    expect(previous.paused).toBe(false);
+    previous.currentTime = 165;
+    key("m");
+    key(" ");
     el("speed").value = "1.5";
     el("speed").dispatchEvent(new Event("change"));
-    el("audio").currentTime = 37;
-    const retry = jest.fn();
-    window.addEventListener(api.RETRY_EVENT, retry);
-    el("audio").dispatchEvent(new Event("error"));
-    const detail = retry.mock.calls[0][0].detail;
-    expect(detail).toMatchObject({ resumeTime: 37, resumeRate: 1.5 });
-    await open(true, { pageUrl, ...detail, retry: true });
-    expect(el("video").currentTime).toBe(37);
-    expect(el("video").playbackRate).toBe(1.5);
-    el("video").dispatchEvent(new Event("error"));
-    expect(retry).toHaveBeenCalledTimes(1);
+    ready(audio);
+    await Promise.resolve();
+    expect(el("video")).toBe(next);
+    expect(el("audio")).toBe(audio);
+    expect(audio.currentTime).toBe(165);
+    expect(next.currentTime).toBe(165);
+    expect(audio.paused).toBe(true);
+    expect(audio.muted).toBe(true);
+    expect(audio.playbackRate).toBe(1.5);
+    api.hideDownloaderLivePreview();
+    await openVariants();
+    expect(el("quality").value).toBe("720p60");
+  });
+  test("waits for the new seek target when it is outside the prepared buffer", async () => {
+    await openVariants();
+    select("1080p30");
+    const previous = el("video");
+    const next = staged("video");
+    previous.currentTime = 47;
+    Object.defineProperties(next, {
+      buffered: { value: { length: 1, start: () => 0, end: () => 3 } },
+      duration: { value: 90 },
+    });
+    ready(next);
+    await Promise.resolve();
+    expect(el("video")).toBe(previous);
+    expect(next.currentTime).toBe(47);
+    next.dispatchEvent(new Event("seeked"));
+    await Promise.resolve();
+    expect(el("video")).toBe(next);
+  });
+
+  test("retains a working stream if a manual choice fails, including a failed refresh", async () => {
+    await openVariants();
+    const previous = el("video");
+    window.addEventListener(
+      api.RETRY_EVENT,
+      (event) => event.detail.complete(null),
+      { once: true },
+    );
+    select("1080p30");
+    staged("video").dispatchEvent(new Event("error"));
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(el("video")).toBe(previous);
+    expect(previous.paused).toBe(false);
+    expect(document.querySelector(".live-error").hidden).toBe(true);
+    expect(el("quality").value).toBe("auto");
+  });
+
+  test("cancels previous preparations on selection and on close", async () => {
+    await openVariants();
+    select("720p60");
+    const old = staged("video");
+    select("1080p30");
+    const current = staged("video");
+    expect(old.querySelector("source").hasAttribute("src")).toBe(false);
+    ready(old);
+    ready(current);
+    await Promise.resolve();
+    expect(el("video")).toBe(current);
+    select("360p30");
+    const cancelled = staged("video");
+    api.hideDownloaderLivePreview();
+    ready(cancelled);
+    await Promise.resolve();
     expect(el("player").classList.contains("hidden")).toBe(true);
+    expect(cancelled.paused).toBe(true);
+  });
+  test("refreshes once and falls back without changing saved quality", async () => {
+    localStorage.setItem(
+      "thunder.livePreview.quality",
+      JSON.stringify({ height: 1080, fps: 30 }),
+    );
+    await openVariants(2);
+    const retry = jest.fn((event) => event.detail.complete(null));
+    window.addEventListener(api.RETRY_EVENT, retry);
+    el("video").currentTime = 37;
+    el("video").dispatchEvent(new Event("error"));
+    await Promise.resolve();
+    ready(staged("video"));
+    ready(staged("audio"));
+    await Promise.resolve();
+    expect(el("quality").value).toBe("720p60");
+    expect(el("audio").currentTime).toBe(37);
+    el("audio").dispatchEvent(new Event("error"));
+    staged("video").dispatchEvent(new Event("error"));
+    await Promise.resolve();
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(el("player").classList.contains("is-open")).toBe(true);
+    expect(document.querySelector(".live-error").hidden).toBe(false);
+    expect(
+      JSON.parse(localStorage.getItem("thunder.livePreview.quality")).height,
+    ).toBe(1080);
+    el("retry").click();
+    expect(retry).toHaveBeenCalledTimes(2);
     window.removeEventListener(api.RETRY_EVENT, retry);
+  });
+  test("prefers resolution over FPS, then lower resolution or nearest higher", () => {
+    const { qualityOrder } = require("../livePreviewQuality.js");
+    expect(qualityOrder(variants, { height: 1080, fps: 60 })[0].height).toBe(
+      1080,
+    );
+    expect(qualityOrder(variants, { height: 900, fps: 60 })[0].height).toBe(
+      720,
+    );
+    expect(qualityOrder(variants, { height: 240, fps: 60 })[0].height).toBe(
+      360,
+    );
   });
 
   test("corrects drift after metadata arrives without restarting an active seek", async () => {
@@ -438,8 +598,7 @@ describe("downloaderLivePreview", () => {
     video.seeking = false;
     audio.dispatchEvent(new Event("timeupdate"));
     expect(video.currentTime).toBe(20.33);
-    window.dispatchEvent(new Event("blur"));
-    expect(video.paused).toBe(true);
-    expect(audio.paused).toBe(true);
+    expect(video.paused).toBe(false);
+    expect(audio.paused).toBe(false);
   });
 });

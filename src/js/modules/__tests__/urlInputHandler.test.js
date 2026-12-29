@@ -1177,7 +1177,7 @@ describe("urlInputHandler", () => {
     expect(hideDownloaderLivePreviewMock).toHaveBeenCalled();
   });
 
-  test("live preview retry refreshes current preview and reopens player", async () => {
+  test("live preview retry returns fresh streams without reopening player", async () => {
     const { input } = getState();
     const listener = jest.fn();
     window.addEventListener("downloader:live-preview-open", listener);
@@ -1212,27 +1212,18 @@ describe("urlInputHandler", () => {
     jest.advanceTimersByTime(600);
     await flushPromises();
 
+    const complete = jest.fn();
     window.dispatchEvent(
       new CustomEvent("downloader:live-preview-retry", {
-        detail: {
-          url: "https://www.youtube.com/watch?v=demo",
-          resumeTime: 28.5,
-          resumeRate: 1.5,
-        },
+        detail: { url: input.value, complete },
       }),
     );
     await flushPromises();
-
     expect(getVideoInfoMock).toHaveBeenCalledTimes(2);
-    expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener.mock.calls[0][0].detail.preview.src).toContain(
-      "demo-live-2",
+    expect(listener).not.toHaveBeenCalled();
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ src: expect.stringContaining("demo-live-2") }),
     );
-    expect(listener.mock.calls[0][0].detail.options).toMatchObject({
-      resumeTime: 28.5,
-      resumeRate: 1.5,
-      retry: true,
-    });
   });
 
   test("non-YouTube preview keeps the default downloader background", async () => {

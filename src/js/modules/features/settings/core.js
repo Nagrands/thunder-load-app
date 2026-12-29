@@ -49,6 +49,7 @@ import {
 } from "./ytDlpCookiesSettings.js";
 import { initWebControlSettings } from "./webControlSettings.js";
 import { initDiagnosticsSettings } from "./diagnosticsSettings.js";
+import { initLivePauseSetting } from "../../livePreviewFocus.js";
 import { initDownloaderBackgroundPreviewSetting } from "../../downloaderBackgroundPreview.js";
 import {
   logRendererError,
@@ -81,6 +82,7 @@ async function initSettings() {
 
   initDownloadQualityProfileSettings();
   initDownloaderBackgroundPreviewSetting();
+  initLivePauseSetting();
 
   (function initDownloadParallelLimit() {
     const segment = document.getElementById(

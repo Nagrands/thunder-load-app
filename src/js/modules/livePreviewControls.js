@@ -8,7 +8,7 @@ function formatTime(seconds) {
   return prefix + ":" + two(seconds);
 }
 
-export function bindLiveControls(dialog, video, player, signal) {
+export function bindLiveControls(dialog, video, player, signal, manualAction) {
   const { clock } = player;
   const find = (selector) => dialog.querySelector(selector);
   const control = (id) => find("#preview-live-" + id);
@@ -100,6 +100,7 @@ export function bindLiveControls(dialog, video, player, signal) {
     reveal();
   }
   function togglePlay() {
+    manualAction();
     if (clock.paused) {
       if (clock.ended) player.seek(0);
       player.play();
@@ -126,13 +127,15 @@ export function bindLiveControls(dialog, video, player, signal) {
     }
   }
 
-  on(video, "resize", () => {
+  function resize() {
     if (video.videoWidth && video.videoHeight)
       dialog.style.setProperty(
         "--live-ratio",
         String(video.videoWidth / video.videoHeight),
       );
-  });
+  }
+  resize();
+  on(video, "resize", resize);
   on(toggle, "click", togglePlay);
   on(control("back"), "click", () => jump(-10));
   on(control("forward"), "click", () => jump(10));
@@ -183,7 +186,8 @@ export function bindLiveControls(dialog, video, player, signal) {
     dialog,
     "wheel",
     (event) => {
-      if (event.ctrlKey || !event.deltaY || event.target === speed) return;
+      if (event.ctrlKey || !event.deltaY || event.target?.matches?.("select"))
+        return;
       event.preventDefault();
       event.stopPropagation();
       changeVolume(event.deltaY < 0 ? 5 : -5);
@@ -231,7 +235,7 @@ export function bindLiveControls(dialog, video, player, signal) {
       }
       if (event.defaultPrevented) return;
       if (
-        (event.target === speed &&
+        (event.target?.matches?.("select") &&
           (key.startsWith("Arrow") || key === " " || /^[0-9]$/.test(key))) ||
         (event.target?.matches?.("input") && key.startsWith("Arrow")) ||
         (key === " " && event.target?.matches?.("button"))

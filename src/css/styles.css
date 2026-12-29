@@ -13856,6 +13856,55 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
   top: 50%;
   transform: translateY(-46%);
 }
+.preview-live-player-modal .live-error:not([hidden]),
+.preview-live-player-modal .live-status:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  border-radius: 14px;
+  background: rgba(16, 16, 25, 0.9215686275);
+  padding: 12px 16px;
+  text-align: center;
+  font: 500 14px system-ui;
+  width: max-content;
+  max-width: 94%;
+  box-sizing: border-box;
+}
+.preview-live-player-modal .live-status:not([hidden]) {
+  pointer-events: none;
+  top: 65%;
+  font-size: 12px;
+  padding: 7px 12px;
+}
+.preview-live-player-modal .live-error {
+  z-index: 1;
+}
+.preview-live-player-modal .live-error strong {
+  color: white;
+}
+.preview-live-player-modal .live-error div {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.preview-live-player-modal .live-error button {
+  width: auto;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.1254901961);
+}
+.preview-live-player-modal .live-error button:first-child {
+  background: var(--live-accent);
+  color: #171124;
+}
+.preview-live-player-modal .live-error button:hover {
+  filter: brightness(1.15);
+}
+.preview-live-player-modal #preview-live-quality,
 .preview-live-player-modal #preview-live-speed {
   width: 54px;
   border-radius: 12px;
@@ -13863,8 +13912,18 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
   text-align: center;
   color-scheme: dark;
 }
+.preview-live-player-modal #preview-live-quality option,
 .preview-live-player-modal #preview-live-speed option {
   background: #191822;
+}
+.preview-live-player-modal #preview-live-quality {
+  width: 78px;
+  font-size: 13px;
+  color: #e4deff;
+  background: rgba(255, 255, 255, 0.0823529412);
+}
+.preview-live-player-modal #preview-live-quality:hover {
+  background: rgba(255, 255, 255, 0.1882352941);
 }
 .preview-live-player-modal .live-time {
   white-space: nowrap;
@@ -13941,7 +14000,7 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
 .preview-live-player-modal .live-feedback span:empty {
   display: none;
 }
-@container (max-width: 550px) {
+@container (max-width: 620px) {
   .preview-live-player-modal button {
     height: 30px;
     width: 30px;
@@ -13959,7 +14018,22 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
     gap: 1px;
   }
 }
-@container (max-width: 420px) {
+@container (max-width: 490px) {
+  .preview-live-player-modal #preview-live-quality {
+    width: 64px;
+    font-size: 12px;
+  }
+  .preview-live-player-modal .live-error:not([hidden]) {
+    top: 42%;
+    padding: 8px;
+    font-size: 12px;
+  }
+  .preview-live-player-modal .live-error button {
+    font-size: 11px;
+  }
+  .preview-live-player-modal .live-status:not([hidden]) {
+    top: 43%;
+  }
   .preview-live-player-modal .live-row {
     flex-wrap: wrap;
   }
@@ -13968,7 +14042,8 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
     width: 100%;
     text-align: left;
   }
-  .preview-live-player-modal #preview-live-speed {
+  .preview-live-player-modal #preview-live-quality,
+  .preview-live-player-modal #preview-live-quality[hidden] + #preview-live-speed {
     margin-left: auto;
   }
   .preview-live-player-modal #preview-live-volume {

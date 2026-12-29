@@ -942,6 +942,55 @@
       transform: translateY(-46%);
     }
   }
+  .live-error:not([hidden]),
+  .live-status:not([hidden]) {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+    border-radius: 14px;
+    background: #101019eb;
+    padding: 12px 16px;
+    text-align: center;
+    font: 500 14px system-ui;
+    width: max-content;
+    max-width: 94%;
+    box-sizing: border-box;
+  }
+  .live-status:not([hidden]) {
+    pointer-events: none;
+    top: 65%;
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+  .live-error {
+    z-index: 1;
+    strong {
+      color: white;
+    }
+    div {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    button {
+      width: auto;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      background: #ffffff20;
+    }
+    button:first-child {
+      background: var(--live-accent);
+      color: #171124;
+    }
+    button:hover {
+      filter: brightness(1.15);
+    }
+  }
+  #preview-live-quality,
   #preview-live-speed {
     width: 54px;
     border-radius: 12px;
@@ -950,6 +999,15 @@
     color-scheme: dark;
     option {
       background: #191822;
+    }
+  }
+  #preview-live-quality {
+    width: 78px;
+    font-size: 13px;
+    color: #e4deff;
+    background: #ffffff15;
+    &:hover {
+      background: #ffffff30;
     }
   }
   .live-time {
@@ -1031,7 +1089,7 @@
       display: none;
     }
   }
-  @container (max-width: 550px) {
+  @container (max-width: 620px) {
     button {
       height: 30px;
       width: 30px;
@@ -1049,7 +1107,22 @@
       gap: 1px;
     }
   }
-  @container (max-width: 420px) {
+  @container (max-width: 490px) {
+    #preview-live-quality {
+      width: 64px;
+      font-size: 12px;
+    }
+    .live-error:not([hidden]) {
+      top: 42%;
+      padding: 8px;
+      font-size: 12px;
+    }
+    .live-error button {
+      font-size: 11px;
+    }
+    .live-status:not([hidden]) {
+      top: 43%;
+    }
     .live-row {
       flex-wrap: wrap;
     }
@@ -1058,7 +1131,8 @@
       width: 100%;
       text-align: left;
     }
-    #preview-live-speed {
+    #preview-live-quality,
+    #preview-live-quality[hidden] + #preview-live-speed {
       margin-left: auto;
     }
     #preview-live-volume {
@@ -1067,7 +1141,7 @@
       max-width: 72px;
     }
     #preview-live-title {
-    color: #fff;
+      color: #fff;
       -webkit-line-clamp: 1;
     }
     .live-controls::before {

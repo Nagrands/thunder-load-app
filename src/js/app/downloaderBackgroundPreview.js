@@ -332,87 +332,58 @@ function selectYouTubeLivePreview(info = {}, sourceUrl = "") {
   const formats = Array.isArray(info?.formats) ? info.formats : [];
   const poster = pickPoster(info);
 
-  const candidate = formats
-    .filter((format) => isPlayableLivePreviewFormat(format))
-    .map((format) => {
-      const container = normalizeContainer(format);
-      return {
-        src: String(format.url).trim(),
-        poster,
-        mime: getMimeType(format, container),
-        container,
-        width: Number(format?.width || 0) || null,
-        height: Number(format?.height || 0) || null,
-        score: scoreLivePreviewFormat(format, container),
-      };
-    })
-    .sort((left, right) => right.score - left.score)[0];
-
-  if (!candidate) {
-    const video = formats
-      .filter(
-        (format) =>
-          isPlayablePreviewFormat(format) &&
-          String(format?.vcodec || "")
-            .trim()
-            .toLowerCase() !== "none" &&
-          String(format?.acodec || "")
-            .trim()
-            .toLowerCase() === "none",
+  const audio = formats
+    .filter(isPlayableLivePreviewAudioFormat)
+    .sort(
+      (a, b) =>
+        Number(b.ext !== "webm") - Number(a.ext !== "webm") ||
+        Number(b.abr || 0) - Number(a.abr || 0),
+    )[0];
+  const streams = [];
+  for (const format of formats) {
+    const split = format?.acodec === "none";
+    if (split) {
+      if (
+        !audio ||
+        !isPlayablePreviewFormat(format) ||
+        !format.vcodec ||
+        format.vcodec === "none"
       )
-      .map((format) => ({ format, container: normalizeContainer(format) }))
-      .sort(
-        (a, b) =>
-          scoreLivePreviewFormat(a.format, a.container) -
-          scoreLivePreviewFormat(b.format, b.container),
-      )
-      .pop();
-    const audio = formats
-      .filter(isPlayableLivePreviewAudioFormat)
-      .sort((a, b) => {
-        const containerScore = (f) =>
-          ["m4a", "mp4"].includes(String(f.ext || "").toLowerCase()) ? 2 : 1;
-        return (
-          containerScore(a) - containerScore(b) ||
-          Number(a.abr || 0) - Number(b.abr || 0)
-        );
-      })
-      .pop();
-    if (!video || !audio) return null;
-    const audioContainer =
-      String(audio.ext || "")
-        .trim()
-        .toLowerCase() ||
-      (String(audio.mime_type || "")
-        .toLowerCase()
-        .includes("webm")
-        ? "webm"
-        : "m4a");
-    const audioMime = String(audio.mime_type || "").startsWith("audio/")
-      ? String(audio.mime_type).split(";")[0]
-      : audioContainer === "webm"
-        ? "audio/webm"
-        : "audio/mp4";
-    return {
-      src: String(video.format.url).trim(),
-      poster,
-      mime: getMimeType(video.format, video.container),
-      container: video.container,
-      width: Number(video.format.width || 0) || null,
-      height: Number(video.format.height || 0) || null,
-      audioSrc: String(audio.url).trim(),
-      audioMime,
+        continue;
+    } else if (!isPlayableLivePreviewFormat(format)) continue;
+    const container = normalizeContainer(format);
+    const stream = {
+      src: String(format.url).trim(),
+      mime: getMimeType(format, container),
+      container,
+      width: Number(format.width) || null,
+      height: Number(format.height) || null,
+      fps: Math.round(Number(format.fps)) || null,
     };
+    if (split) {
+      stream.audioSrc = String(audio.url).trim();
+      stream.audioMime = String(audio.mime_type || "").startsWith("audio/")
+        ? audio.mime_type.split(";")[0]
+        : audio.ext === "webm"
+          ? "audio/webm"
+          : "audio/mp4";
+    }
+    streams.push({ stream, score: scoreLivePreviewFormat(format, container) });
   }
-
-  return {
-    src: candidate.src,
-    poster: candidate.poster,
-    mime: candidate.mime,
-    container: candidate.container,
-    width: candidate.width,
-    height: candidate.height,
-  };
+  // Keep the existing fast-start preference for combined streams.
+  streams.sort(
+    (a, b) =>
+      Number(!!a.stream.audioSrc) - Number(!!b.stream.audioSrc) ||
+      b.score - a.score,
+  );
+  if (!streams.length) return null;
+  const variants = new Map();
+  for (const { stream } of streams) {
+    if (!stream.height) continue;
+    const key = [stream.height, stream.fps].join(":");
+    if (!variants.has(key)) variants.set(key, stream);
+  }
+  return { ...streams[0].stream, poster, qualities: [...variants.values()] };
 }
 
 module.exports = {

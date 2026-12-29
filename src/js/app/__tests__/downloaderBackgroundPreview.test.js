@@ -174,7 +174,11 @@ describe("selectYouTubeBackgroundPreview", () => {
       "https://www.youtube.com/watch?v=demo",
     );
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
+      qualities: [
+        { height: 360, fps: null },
+        { height: 1080, fps: null },
+      ],
       src: "https://rr1---sn.example.googlevideo.com/videoplayback?itag=18",
       poster: "https://i.ytimg.com/vi/demo/maxresdefault.jpg",
       mime: "video/mp4",
@@ -342,4 +346,39 @@ describe("selectYouTubeBackgroundPreview", () => {
       }),
     );
   });
+});
+
+test("lists combined and paired qualities, grouping duplicate codecs at the same FPS", () => {
+  const stream = {
+    url: "https://cdn.example/video",
+    ext: "mp4",
+    height: 1080,
+    fps: 30,
+    vcodec: "avc1",
+    acodec: "none",
+  };
+  const result = selectYouTubeLivePreview(
+    {
+      formats: [
+        { ...stream, acodec: "aac", height: 360 },
+        stream,
+        { ...stream, ext: "webm", vcodec: "vp9" },
+        { ...stream, fps: 59.94 },
+        { ...stream, fps: 120, protocol: "m3u8" },
+        {
+          ext: "m4a",
+          acodec: "aac",
+          vcodec: "none",
+          url: "https://cdn.example/audio",
+        },
+      ],
+    },
+    "https://youtu.be/test",
+  );
+  expect(result.height).toBe(360);
+  expect(result.qualities).toHaveLength(3);
+  expect(result.qualities.filter((q) => q.audioSrc)).toMatchObject([
+    { height: 1080, fps: 30 },
+    { height: 1080, fps: 60 },
+  ]);
 });

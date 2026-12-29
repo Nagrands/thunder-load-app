@@ -1230,7 +1230,10 @@ describe("ipcHandlers tools quick actions", () => {
       width: 640,
       height: 360,
     });
-    expect(result.livePreview).toEqual({
+    expect(result.livePreview).toMatchObject({
+      qualities: expect.arrayContaining([
+        expect.objectContaining({ height: 360 }),
+      ]),
       src: "https://rr1---sn.example.googlevideo.com/videoplayback?itag=18",
       poster: "https://i.ytimg.com/vi/demo/hqdefault.jpg",
       mime: "video/mp4",
