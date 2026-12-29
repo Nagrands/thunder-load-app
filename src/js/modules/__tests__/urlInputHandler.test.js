@@ -1217,6 +1217,7 @@ describe("urlInputHandler", () => {
         detail: {
           url: "https://www.youtube.com/watch?v=demo",
           resumeTime: 28.5,
+          resumeRate: 1.5,
         },
       }),
     );
@@ -1227,7 +1228,11 @@ describe("urlInputHandler", () => {
     expect(listener.mock.calls[0][0].detail.preview.src).toContain(
       "demo-live-2",
     );
-    expect(listener.mock.calls[0][0].detail.options.resumeTime).toBe(28.5);
+    expect(listener.mock.calls[0][0].detail.options).toMatchObject({
+      resumeTime: 28.5,
+      resumeRate: 1.5,
+      retry: true,
+    });
   });
 
   test("non-YouTube preview keeps the default downloader background", async () => {

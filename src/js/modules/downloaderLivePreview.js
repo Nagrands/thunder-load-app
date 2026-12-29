@@ -1,3 +1,5 @@
+import { createLivePlayback } from "./livePreviewPlayback.js";
+import { bindLiveControls } from "./livePreviewControls.js";
 import {
   acquireBodyScrollLock,
   releaseBodyScrollLock,
@@ -20,7 +22,8 @@ let durationBadgeEl = null;
 let hasInitialized = false;
 let currentPageUrl = "";
 let retryTriggered = false;
-let pendingResumeTime = null;
+let session = null;
+let playback = null;
 let lastFocusedElement = null;
 const DOWNLOADER_LIVE_PREVIEW_SCROLL_LOCK_OWNER = "downloader-live-preview";
 const DEFAULT_TITLE = "Live preview";
@@ -57,26 +60,19 @@ function emitState(isOpen) {
   );
 }
 
-function pauseLivePreview() {
-  for (const media of [videoEl, audioEl]) {
-    try {
-      media?.pause();
-    } catch {}
-  }
-}
-
-function getCurrentPlaybackTime() {
-  if (!videoEl) return null;
-  const value = Number(
-    audioEl && !audioEl.hidden ? audioEl.currentTime : videoEl.currentTime,
-  );
-  return Number.isFinite(value) && value > 0 ? value : null;
+function endSession() {
+  session?.abort();
+  session = null;
+  playback?.pause();
+  playback = null;
+  if (dialogEl && document.fullscreenElement === dialogEl)
+    document.exitFullscreen().catch(() => {});
 }
 
 function resetPlayerState() {
   if (!videoEl || !sourceEl) return;
-  pauseLivePreview();
-  videoEl.controls = true;
+  endSession();
+  videoEl.controls = false;
   videoEl.muted = false;
   if (audioEl) {
     audioEl.hidden = true;
@@ -107,6 +103,7 @@ function syncPlayerMeta(preview = {}, options = {}) {
 
   if (titleEl) {
     titleEl.textContent = displayTitle;
+    titleEl.title = displayTitle;
   }
   panelEl?.setAttribute("aria-label", displayTitle);
   videoEl?.setAttribute("aria-label", displayTitle);
@@ -115,9 +112,8 @@ function syncPlayerMeta(preview = {}, options = {}) {
   metaEl?.classList.toggle("hidden", !(source || duration));
 }
 
-function focusFirstDialogControl() {
-  const target =
-    closeButtonEl || dialogEl?.querySelector(FOCUSABLE_SELECTOR) || dialogEl;
+function focusDialog() {
+  const target = dialogEl || closeButtonEl;
   try {
     target?.focus?.();
   } catch {}
@@ -136,14 +132,14 @@ function handleFocusTrap(event) {
 
   if (!focusable.length) {
     event.preventDefault();
-    focusFirstDialogControl();
+    focusDialog();
     return;
   }
 
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
   const active = document.activeElement;
-  if (event.shiftKey && active === first) {
+  if (event.shiftKey && (active === first || active === dialogEl)) {
     event.preventDefault();
     last.focus();
     return;
@@ -183,7 +179,7 @@ function hideDownloaderLivePreview(options = {}) {
   syncBodyScrollLock();
   currentPageUrl = "";
   retryTriggered = false;
-  pendingResumeTime = null;
+
   resetPlayerState();
   syncPlayerMeta();
   emitState(false);
@@ -201,19 +197,16 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
     return false;
   }
 
+  if (!options.retry && !panelEl.classList.contains("is-open")) {
+    lastFocusedElement =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+  }
   resetPlayerState();
-  lastFocusedElement =
-    document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-
-  currentPageUrl =
-    typeof options?.pageUrl === "string" ? options.pageUrl.trim() : "";
-  retryTriggered = false;
-  pendingResumeTime = Number.isFinite(Number(options?.resumeTime))
-    ? Number(options.resumeTime)
-    : null;
-
+  session = new AbortController();
+  currentPageUrl = options.pageUrl?.trim() || "";
+  retryTriggered = options.retry === true;
   if (preview.poster) {
     videoEl.setAttribute("poster", preview.poster);
   }
@@ -223,79 +216,40 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
     sourceEl.type = preview.mime;
   }
   const separateAudio = Boolean(preview.audioSrc && audioEl);
-  videoEl.controls = !separateAudio;
-  videoEl.muted = separateAudio;
-  videoEl.defaultMuted = separateAudio;
-  videoEl.volume = 1;
   if (separateAudio) {
-    audioEl.hidden = false;
-    audioEl.classList.remove("hidden");
+    audioEl.controls = false;
     audioEl.src = preview.audioSrc;
-    audioEl.volume = 1;
-    audioEl.muted = false;
-    audioEl.setAttribute(
-      "aria-label",
-      `${String(options?.title || preview?.title || DEFAULT_TITLE)} audio controls`,
-    );
-    if (preview.audioMime) audioEl.setAttribute("type", preview.audioMime);
     audioEl.load();
   }
   videoEl.load();
-  // `load()` resets media state in Chromium; reapply the audible state before
-  // starting the newly selected stream.
-  videoEl.defaultMuted = separateAudio;
-  videoEl.muted = separateAudio;
-  videoEl.volume = 1;
-  // Start playback while the open button's user activation is still active.
-  // Focus and modal work below can otherwise cause Chromium to reject audio
-  // playback under its autoplay policy.
-  let playAttempt;
-  try {
-    playAttempt = videoEl.play();
-  } catch {}
-  let audioPlayAttempt;
-  if (separateAudio) {
-    try {
-      audioPlayAttempt = audioEl.play();
-    } catch {}
-  }
-  if (pendingResumeTime && pendingResumeTime > 0) {
-    try {
-      videoEl.currentTime = pendingResumeTime;
-    } catch {}
-    if (separateAudio) {
-      try {
-        audioEl.currentTime = pendingResumeTime;
-      } catch {}
-    }
-  }
-  pendingResumeTime = null;
+  playback = createLivePlayback(
+    videoEl,
+    separateAudio ? audioEl : null,
+    options,
+    session.signal,
+  );
+  bindLiveControls(dialogEl, videoEl, playback, session.signal);
+  const started = playback.play();
 
   panelEl.classList.remove("hidden");
   panelEl.classList.add("is-open");
   panelEl.setAttribute("aria-hidden", "false");
   syncBodyScrollLock();
   emitState(true);
-  focusFirstDialogControl();
+  focusDialog();
 
-  if (playAttempt && typeof playAttempt.catch === "function") {
-    await playAttempt.catch(() => {});
-  }
-  if (audioPlayAttempt && typeof audioPlayAttempt.catch === "function") {
-    await audioPlayAttempt.catch(() => {});
-  }
-
+  await started;
   return true;
 }
 
 function handlePlaybackError() {
+  if (!playback) return;
   if (!currentPageUrl || retryTriggered) {
-    hideDownloaderLivePreview({ restoreFocus: false });
+    hideDownloaderLivePreview({ restoreFocus: true });
     return;
   }
-
-  retryTriggered = true;
-  pauseLivePreview();
+  const { currentTime, playbackRate } = playback.clock;
+  endSession();
   panelEl?.classList.add("hidden");
   panelEl?.classList.remove("is-open");
   panelEl?.setAttribute("aria-hidden", "true");
@@ -305,34 +259,37 @@ function handlePlaybackError() {
     new CustomEvent(RETRY_EVENT, {
       detail: {
         url: currentPageUrl,
-        resumeTime: getCurrentPlaybackTime(),
+        resumeTime: currentTime,
+        resumeRate: playbackRate,
       },
     }),
   );
 }
 
-function handleVisibilityPause() {
-  if (
-    document.visibilityState === "hidden" ||
-    (typeof document.hasFocus === "function" && !document.hasFocus())
-  ) {
-    pauseLivePreview();
+function handleVisibilityPause(event) {
+  if (event.type === "blur" || document.visibilityState === "hidden") {
+    playback?.pause();
   }
 }
 
 function handleEscapeClose(event) {
-  if (!panelEl?.classList.contains("is-open")) return;
+  if (!panelEl?.isConnected || !panelEl.classList.contains("is-open")) return;
   if (event.key === "Tab") {
     handleFocusTrap(event);
     return;
   }
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || event.repeat) return;
+  if (document.fullscreenElement === dialogEl) {
+    event.preventDefault();
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
   event.preventDefault();
   hideDownloaderLivePreview({ restoreFocus: true });
 }
 
 function handleOverlayPointerDown(event) {
-  if (!panelEl?.classList.contains("is-open")) return;
+  if (!panelEl?.isConnected || !panelEl.classList.contains("is-open")) return;
   if (event.target !== panelEl) return;
   hideDownloaderLivePreview({ restoreFocus: true });
 }
@@ -348,51 +305,13 @@ function initDownloaderLivePreview() {
 
   videoEl.addEventListener("error", handlePlaybackError);
   audioEl?.addEventListener("error", handlePlaybackError);
-  videoEl.addEventListener("play", () => {
-    if (audioEl && !audioEl.hidden && audioEl.paused)
-      audioEl.play().catch(() => {});
-  });
-  videoEl.addEventListener("pause", () => {
-    if (audioEl && !audioEl.hidden && !audioEl.paused) audioEl.pause();
-  });
-  audioEl?.addEventListener("play", () => {
-    if (videoEl && videoEl.paused) videoEl.play().catch(() => {});
-  });
-  audioEl?.addEventListener("pause", () => {
-    if (videoEl && !videoEl.paused) videoEl.pause();
-  });
-  audioEl?.addEventListener("timeupdate", () => {
-    if (
-      !videoEl ||
-      audioEl.hidden ||
-      !Number.isFinite(audioEl.currentTime) ||
-      !Number.isFinite(videoEl.currentTime)
-    )
-      return;
-    if (Math.abs(audioEl.currentTime - videoEl.currentTime) > 0.35) {
-      try {
-        videoEl.currentTime = audioEl.currentTime;
-      } catch {}
-    }
-  });
-  audioEl?.addEventListener("seeking", () => {
-    if (
-      videoEl &&
-      audioEl &&
-      !audioEl.hidden &&
-      Math.abs(videoEl.currentTime - audioEl.currentTime) > 0.35
-    ) {
-      try {
-        videoEl.currentTime = audioEl.currentTime;
-      } catch {}
-    }
-  });
   document.addEventListener("visibilitychange", handleVisibilityPause);
-  document.addEventListener("keydown", handleEscapeClose);
+  document.addEventListener("keydown", handleEscapeClose, true);
   window.addEventListener("blur", handleVisibilityPause);
   panelEl.addEventListener("mousedown", handleOverlayPointerDown);
 
   window.addEventListener(PLAY_EVENT, async (event) => {
+    if (!panelEl?.isConnected) return;
     await openDownloaderLivePreview(
       event?.detail?.preview || null,
       event?.detail?.options || {},

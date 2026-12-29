@@ -925,9 +925,20 @@ function initUrlInputHandler() {
     }
   };
 
-  const refreshLivePreview = async (requestedUrl = "", resumeTime = null) => {
+  const refreshLivePreview = async (requestedUrl, resumeTime, resumeRate) => {
     const url = normalizeUrlInput(urlInput.value).trim();
-    if (!url || (requestedUrl && requestedUrl !== url)) return;
+    if (
+      !url ||
+      (requestedUrl &&
+        requestedUrl !== url &&
+        requestedUrl !== currentLivePreview?.pageUrl)
+    )
+      return;
+    const previous = currentLivePreview;
+    const stale = () =>
+      previous !== currentLivePreview ||
+      livePreviewOpen ||
+      normalizeUrlInput(urlInput.value).trim() !== url;
 
     try {
       let data = await fetchPreviewInfo(url, { force: true });
@@ -939,6 +950,7 @@ function initUrlInputHandler() {
         const fullInfo = await getVideoInfo(url);
         if (fullInfo?.success) data = fullInfo;
       }
+      if (stale()) return;
       const playablePreview = data?.livePreview;
       if (!data?.success || !playablePreview?.src) {
         currentLivePreview = null;
@@ -963,13 +975,16 @@ function initUrlInputHandler() {
         new CustomEvent(LIVE_PREVIEW_PLAY_EVENT, {
           detail: {
             preview: currentLivePreview,
-            options: buildLivePreviewOptions(currentLivePreview, {
-              resumeTime,
-            }),
+            options: {
+              ...buildLivePreviewOptions(currentLivePreview, { resumeTime }),
+              retry: true,
+              resumeRate,
+            },
           },
         }),
       );
     } catch {
+      if (stale()) return;
       currentLivePreview = null;
       needsPreviewStream = false;
       livePreviewOpen = false;
@@ -1241,6 +1256,7 @@ function initUrlInputHandler() {
     await refreshLivePreview(
       requestedUrl,
       Number.isFinite(resumeTime) ? resumeTime : null,
+      event?.detail?.resumeRate ?? 1,
     );
   };
   window.addEventListener(
