@@ -13,7 +13,7 @@ jest.mock("electron", () => {
   class MockBrowserWindow {
     constructor() {
       this._events = {};
-      this.webContents = { send: jest.fn() };
+      this.webContents = { send: jest.fn(), openDevTools: jest.fn() };
       this.isVisible = jest.fn(() => false);
       this.isMinimized = jest.fn(() => true);
       this.show = jest.fn();
@@ -133,6 +133,32 @@ describe("tray runtime behavior", () => {
     });
   }
 
+  test("opens detached DevTools on explicit --dev launch", () => {
+    setPlatform("darwin");
+    const app = Object.assign(new EventEmitter(), {
+      getName: () => "Thunder",
+      getVersion: () => "1.3.6",
+      getAppPath: () => "/tmp/app",
+      dock: { setIcon: jest.fn(), setMenu: jest.fn() },
+    });
+    const args = jest.replaceProperty(process, "argv", [
+      ...process.argv,
+      "--dev",
+    ]);
+    try {
+      const win = createWindow(app, createStore({}), "/tmp");
+      expect(win.webContents.openDevTools).toHaveBeenCalledWith({
+        mode: "detach",
+      });
+      expect(
+        require("electron").BrowserWindow.mock.calls[0][0].webPreferences
+          .devTools,
+      ).toBe(true);
+    } finally {
+      args.restore();
+    }
+  });
+
   test("handles click/double-click/right-click and refresh events on windows tray", async () => {
     setPlatform("win32");
     const app = new EventEmitter();
@@ -147,7 +173,6 @@ describe("tray runtime behavior", () => {
     const store = createStore({ downloadPath: "/tmp/downloads" });
 
     const mainWindow = createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -163,10 +188,11 @@ describe("tray runtime behavior", () => {
         minWidth: 800,
         minHeight: 500,
         icon: expect.objectContaining({ isEmpty: expect.any(Function) }),
-        webPreferences: expect.objectContaining({}),
+        webPreferences: expect.objectContaining({ devTools: false }),
       }),
     );
 
+    expect(mainWindow.webContents.openDevTools).not.toHaveBeenCalled();
     const tray = Tray.mock.results[0].value;
     mainWindow.isVisible.mockReturnValue(false);
     tray.handlers.click();
@@ -210,7 +236,6 @@ describe("tray runtime behavior", () => {
     app.dock = { setIcon: jest.fn(), setMenu: jest.fn() };
 
     createWindow(
-      false,
       app,
       createStore({ downloadPath: "/tmp/downloads" }),
       "/tmp/downloads",
@@ -257,7 +282,6 @@ describe("tray runtime behavior", () => {
     const store = createStore({ downloadPath: "/tmp/downloads" });
 
     createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -312,7 +336,6 @@ describe("tray runtime behavior", () => {
     });
 
     const mainWindow = createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -342,7 +365,6 @@ describe("tray runtime behavior", () => {
     const store = createStore({ downloadPath: "/tmp/downloads" });
 
     const firstWindow = createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -353,7 +375,6 @@ describe("tray runtime behavior", () => {
       () => true,
     );
     const secondWindow = createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -393,7 +414,6 @@ describe("tray runtime behavior", () => {
     });
 
     const mainWindow = createWindow(
-      false,
       app,
       store,
       "/tmp/downloads",
@@ -426,7 +446,6 @@ describe("tray runtime behavior", () => {
     app.dock = { setIcon: jest.fn(), setMenu: jest.fn() };
 
     const mainWindow = createWindow(
-      false,
       app,
       createStore({ minimizeInsteadOfClose: false }),
       "/tmp/downloads",

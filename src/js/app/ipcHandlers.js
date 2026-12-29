@@ -71,7 +71,6 @@ const spawn = (command, args, options) =>
       : "process",
   });
 const { registerUiSettingsIpcHandlers } = require("./uiSettingsIpcHandlers");
-const { registerUpdateDevIpcHandlers } = require("./updateDevIpcHandlers");
 const { registerWhatsNewIpcHandlers } = require("./whatsNewIpcHandlers");
 const { registerWgUnlockIpcHandlers } = require("./wgUnlockIpcHandlers");
 const { registerWireGuardConfigIpcHandlers } = require("./wgunlock");
@@ -705,8 +704,6 @@ function setupIpcHandlers(dependencies) {
     dispatchPendingWhatsNew,
     clearPendingWhatsNewVersion,
   });
-
-  registerUpdateDevIpcHandlers({ ipcMain, mainWindow, getAppVersion });
 
   registerFileShellIpcHandlers({
     ipcMain,

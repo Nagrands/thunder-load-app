@@ -1620,15 +1620,6 @@
   white-space: nowrap;
 }
 
-.settings-developer-gate {
-  display: grid;
-  gap: 9px;
-  padding: 12px;
-  border: 1px solid var(--settings-border);
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
 .settings-diagnostics {
   display: grid;
   gap: 14px;
@@ -1638,36 +1629,6 @@
   grid-template-columns: 1fr;
 }
 
-.settings-developer-gate__label,
-.settings-developer-gate__status {
-  color: var(--settings-muted);
-  font-size: 11px;
-}
-
-.settings-developer-gate__controls {
-  display: flex;
-  gap: 8px;
-}
-
-.settings-developer-gate__input {
-  min-width: 0;
-  flex: 1 1 auto;
-  height: 38px;
-  box-sizing: border-box;
-  padding: 0 11px;
-  border: 1px solid var(--settings-border);
-  border-radius: 10px;
-  outline: none;
-  background: rgba(2, 8, 17, 0.42);
-  color: var(--settings-copy);
-
-  &:focus-visible {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.14);
-  }
-}
-
-.settings-developer-gate__button,
 .settings-action-group button {
   display: inline-flex;
   align-items: center;
@@ -1935,8 +1896,7 @@ body.low-effects .settings-shell-sidebar {
   .settings-control-list--closing .submenu {
     grid-column: auto;
   }
-  .settings-control--split,
-  .settings-developer-gate__controls {
+  .settings-control--split {
     flex-wrap: wrap;
   }
   .settings-control__actions,

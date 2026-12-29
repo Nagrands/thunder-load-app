@@ -99,7 +99,6 @@ describe("toolsView quick actions", () => {
     renderToolsInfo.mockClear();
     refreshToolsInfoState.mockClear();
     localStorage.clear();
-    delete window.__thunder_dev_tools_unlocked__;
     document.body.innerHTML = "";
     converterProgressHandler = null;
 

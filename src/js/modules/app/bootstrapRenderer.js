@@ -36,11 +36,9 @@ import { initAppearance } from "../appearance.js";
 import { initializeTheme } from "../themeManager.js";
 import { initializeFontSize } from "../fontSizeManager.js";
 import { initLowEffectsFromStore } from "../effectsMode.js";
-import { initDeveloperModeSidebarVisibility } from "../developerModeSidebar.js";
 import { initPageBackgroundMode } from "../pageBackgroundMode.js";
 import { initScrollLockRepair } from "../scrollLockRepair.js";
 import { initScrollbarVisibility } from "../scrollbarVisibility.js";
-import { syncDeveloperModeState } from "../developerMode.js";
 import { initShortcutEditor } from "../features/settings/shortcutEditor.js";
 import { initI18n, t } from "../i18n.js";
 import { registerTabs } from "./registerTabs.js";
@@ -81,7 +79,6 @@ async function runCriticalInitialization(mainView) {
 
   const disposeI18nListener = registerI18nListeners(tabs);
 
-  initDeveloperModeSidebarVisibility();
   initDownloaderSelectionCard();
   const batchReviewRuntime = initBatchReviewController();
   initUrlInputHandler();
@@ -173,6 +170,8 @@ function cleanupLegacyRandomizerStorage() {
 function cleanupLegacyToolsSettings() {
   const MIGRATION_KEY = "migration.toolsSettingsRemoved.v1";
   try {
+    localStorage.removeItem("developerToolsUnlocked");
+    localStorage.removeItem("developerDisableDownloaderTab");
     if (localStorage.getItem(MIGRATION_KEY) === "1") return;
     [
       "wgUnlockDisabled",
@@ -207,7 +206,6 @@ export async function startRenderer() {
     applyPlatformClass();
     cleanupLegacyRandomizerStorage();
     cleanupLegacyToolsSettings();
-    syncDeveloperModeState();
     initI18n();
     initTrayStateSync();
     document.title = t("app.title");

@@ -32,12 +32,6 @@ In Live Preview, click Auto next to the playback speed to choose a resolution an
 
 ![Switching from Auto to 720p30 and then to 1080p60 while the video keeps playing](assets/whats-new/1.8.1/quality-en.webm)
 
-## Live Preview auto-pause
-
-Videos keep playing in the background by default. Turn on auto-pause in Downloader settings to pause when you switch apps and resume when you return.
-
-![Enabling Live Preview auto-pause in Downloader settings](assets/whats-new/1.8.1/autopause-en.webm)
-
 ## Find a setting
 
 <!-- en-only -->

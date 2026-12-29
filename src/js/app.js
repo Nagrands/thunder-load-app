@@ -68,7 +68,6 @@ const { createDownloadRuntime } = require("./app/download/runtime.js");
 const store = new ElectronStore();
 const diagnosticsLogger = configureDiagnosticsLogger({ app, store, log });
 const mainLogger = diagnosticsLogger.createScope("Main");
-const isDev = process.argv.includes("--dev");
 processSupervisor.setLogger(diagnosticsLogger);
 const shutdownCoordinator = new ShutdownCoordinator({ logger: mainLogger });
 
@@ -339,7 +338,6 @@ if (!app.requestSingleInstanceLock()) {
     // Create the main application window
     mainWindow = startupMetrics.measure("create main window", () =>
       createWindow(
-        isDev,
         app,
         store,
         downloadPath,
@@ -351,11 +349,6 @@ if (!app.requestSingleInstanceLock()) {
         mainLogger,
       ),
     );
-
-    // DevTools noticeably increase GPU usage; keep them closed in production
-    if (isDev || process.env.OPEN_DEVTOOLS === "1") {
-      mainWindow.webContents.openDevTools({ mode: "detach" });
-    }
 
     dependencies.mainWindow = mainWindow;
     webControlServer = createWebControlServer({

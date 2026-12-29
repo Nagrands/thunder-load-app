@@ -170,18 +170,6 @@ export const settingsTranslations = {
     "settings.other.title": "Другие настройки",
     "settings.other.hint":
       "Дополнительные параметры для детальной настройки поведения приложения.",
-    "settings.developer.title": "Для разработчика",
-    "settings.developer.hint":
-      "Введите секретное слово, чтобы активировать скрытые функции.",
-    "settings.developer.secret.label": "Секретное слово",
-    "settings.developer.secret.placeholder": "Введите слово",
-    "settings.developer.activate": "Активировать",
-    "settings.developer.deactivate": "Отключить",
-    "settings.developer.status.disabled": "Функции разработчика выключены",
-    "settings.developer.status.enabled": "Функции разработчика активированы",
-    "settings.developer.unlock.success": "Режим разработчика включён",
-    "settings.developer.lock.success": "Режим разработчика отключён",
-    "settings.developer.unlock.error": "Неверное секретное слово",
     "settings.shortcuts.title": "Горячие клавиши",
     "settings.shortcuts.hint":
       "Назначайте сочетания для действий приложения. Изменения применяются сразу.",
@@ -481,17 +469,6 @@ export const settingsTranslations = {
     "settings.other.title": "Other settings",
     "settings.other.hint":
       "Additional parameters for fine‑tuning app behavior.",
-    "settings.developer.title": "Developer",
-    "settings.developer.hint": "Unlock hidden functions.",
-    "settings.developer.secret.label": "Secret word",
-    "settings.developer.secret.placeholder": "Enter word",
-    "settings.developer.activate": "Unlock",
-    "settings.developer.deactivate": "Disable",
-    "settings.developer.status.disabled": "Developer functions are disabled",
-    "settings.developer.status.enabled": "Developer functions are enabled",
-    "settings.developer.unlock.success": "Developer mode enabled",
-    "settings.developer.lock.success": "Developer mode disabled",
-    "settings.developer.unlock.error": "Invalid secret word",
     "settings.shortcuts.title": "Shortcuts",
     "settings.shortcuts.hint":
       "Assign shortcuts to app actions. Changes take effect immediately.",

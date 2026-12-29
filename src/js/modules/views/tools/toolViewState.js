@@ -1,17 +1,9 @@
-import {
-  DEVELOPER_TOOLS_UNLOCK_GLOBAL_KEY,
-  readDeveloperModeEnabled,
-} from "../../developerMode.js";
-
 function createToolViewState() {
   const state = {
     currentToolView: "launcher",
     toolsPlatformInfo: { isWindows: false, platform: "" },
-    developerToolsUnlocked: false,
     isWindowsPlatform: false,
   };
-
-  const readDeveloperToolsUnlocked = () => readDeveloperModeEnabled();
 
   const setPlatformInfo = (info = {}) => {
     state.toolsPlatformInfo = {
@@ -19,16 +11,7 @@ function createToolViewState() {
       platform: String(info?.platform || ""),
     };
     state.isWindowsPlatform = !!state.toolsPlatformInfo.isWindows;
-    state.developerToolsUnlocked = readDeveloperToolsUnlocked();
     return state.toolsPlatformInfo;
-  };
-
-  const setDeveloperToolsUnlocked = (enabled) => {
-    state.developerToolsUnlocked = !!enabled;
-    try {
-      window[DEVELOPER_TOOLS_UNLOCK_GLOBAL_KEY] = state.developerToolsUnlocked;
-    } catch {}
-    return state.developerToolsUnlocked;
   };
 
   const isToolAvailable = (toolView) => {
@@ -56,9 +39,6 @@ function createToolViewState() {
     get currentToolView() {
       return state.currentToolView;
     },
-    get developerToolsUnlocked() {
-      return state.developerToolsUnlocked;
-    },
     get isWindowsPlatform() {
       return state.isWindowsPlatform;
     },
@@ -67,10 +47,8 @@ function createToolViewState() {
     },
     isToolAvailable,
     persistCurrentToolView,
-    readDeveloperToolsUnlocked,
     resolveInitialToolView,
     setCurrentToolView,
-    setDeveloperToolsUnlocked,
     setPlatformInfo,
   };
 }

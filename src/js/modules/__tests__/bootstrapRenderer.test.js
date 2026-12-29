@@ -72,6 +72,7 @@ describe("bootstrapRenderer", () => {
   });
 
   test("marks body ready after critical init and defers non-critical modules", async () => {
+    localStorage.setItem("developerToolsUnlocked", "true");
     localStorage.setItem("developerDisableDownloaderTab", "true");
     let idleCallback = null;
     window.requestIdleCallback = jest.fn((cb) => {
@@ -210,6 +211,7 @@ describe("bootstrapRenderer", () => {
     ].forEach((key) => localStorage.setItem(key, "true"));
     await startRenderer();
 
+    expect(localStorage.getItem("developerToolsUnlocked")).toBeNull();
     expect(localStorage.getItem("developerDisableDownloaderTab")).toBeNull();
     expect(localStorage.getItem("migration.toolsSettingsRemoved.v1")).toBe("1");
     [

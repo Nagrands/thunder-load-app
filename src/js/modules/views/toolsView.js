@@ -889,10 +889,7 @@ export default function renderToolsView() {
     const sidebarToggle = getEl("tools-sidebar-toggle", view);
     const sidebarNavigation = getEl("tools-sidebar-navigation", view);
 
-    const applyDeveloperToolsAvailability = () => {
-      toolState.setDeveloperToolsUnlocked(
-        toolState.readDeveloperToolsUnlocked(),
-      );
+    const syncToolAvailability = () => {
       if (
         !openBackupBtn ||
         !launcherAvailableGrid ||
@@ -960,19 +957,8 @@ export default function renderToolsView() {
       return !!modal && !modal.classList.contains("hidden");
     };
 
-    cleanup.onWindowEvent("tools:developer-unlock-changed", (event) => {
-      const enabled = !!event?.detail?.enabled;
-      toolState.setDeveloperToolsUnlocked(enabled);
-      applyDeveloperToolsAvailability();
-      if (!isToolAvailable(toolState.currentToolView)) {
-        setToolView("launcher", { persist: false, focusLauncher: true });
-      } else if (toolState.currentToolView === "launcher") {
-        setToolView("launcher", { persist: false });
-      }
-    });
-
     cleanup.onWindowEvent("backup:toggleDisabled", () => {
-      applyDeveloperToolsAvailability();
+      syncToolAvailability();
       if (!isToolAvailable(toolState.currentToolView)) {
         setToolView("launcher", { persist: false, focusLauncher: true });
       }
@@ -1358,7 +1344,7 @@ export default function renderToolsView() {
       registerCleanup: cleanup.addCleanup,
     });
 
-    applyDeveloperToolsAvailability();
+    syncToolAvailability();
   };
 
   const handleSend = () => {
@@ -1551,9 +1537,6 @@ export default function renderToolsView() {
           isWindows: false,
           platform: "",
         },
-      );
-      toolState.setDeveloperToolsUnlocked(
-        toolState.readDeveloperToolsUnlocked(),
       );
       const requestedToolView =
         consumeRequestedToolsView() || toolState.resolveInitialToolView();

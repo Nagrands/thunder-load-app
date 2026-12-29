@@ -234,7 +234,6 @@ function buildTrayMenuTemplate({
 }
 
 function createWindow(
-  isDev,
   app,
   store,
   downloadPath,
@@ -284,6 +283,8 @@ function createWindow(
     source: iconImage ? "window" : "platform-default",
   });
 
+  const devTools =
+    process.argv.includes("--dev") || process.env.OPEN_DEVTOOLS === "1";
   const mainWindow = new BrowserWindow({
     titleBarStyle: "hiddenInset",
     x: mainWindowState.x,
@@ -302,11 +303,11 @@ function createWindow(
       enableRemoteModule: false,
       nodeIntegration: false,
       sandbox: true,
-      devTools: isDev,
-      additionalArguments: isDev ? ["--thunder-dev-mode"] : [],
+      devTools,
     },
   });
   activeMainWindow = mainWindow;
+  if (devTools) mainWindow.webContents.openDevTools({ mode: "detach" });
   if (iconImage && typeof mainWindow.setIcon === "function") {
     mainWindow.setIcon(iconImage);
   }
@@ -431,7 +432,7 @@ function createWindow(
   }
 
   if (isMacPlatform()) {
-    createAppMenu(isDev, app);
+    createAppMenu(app, devTools);
 
     const dockIconCandidates = [macPng, macIcns, appPng];
     const dockImg = loadNativeImageFrom(dockIconCandidates);
@@ -604,7 +605,7 @@ function disposeWindowRuntime() {
   trayIconController.reset();
 }
 
-function createAppMenu(isDev, app) {
+function createAppMenu(app, devTools) {
   const isMac = isMacPlatform();
   const template = [
     ...(isMac
@@ -650,8 +651,9 @@ function createAppMenu(isDev, app) {
     {
       label: "Вид",
       submenu: [
-        { role: "toggledevtools", visible: isDev },
-        { type: "separator" },
+        ...(devTools
+          ? [{ role: "toggledevtools" }, { type: "separator" }]
+          : []),
         { role: "resetzoom" },
         { role: "zoomin" },
         { role: "zoomout" },

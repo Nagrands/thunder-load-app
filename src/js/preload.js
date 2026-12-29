@@ -6,7 +6,7 @@
  * around IPC communication between renderer and main process.
  *
  * Responsibilities:
- *  - Restricts IPC channel access using whitelist (or allows all in dev mode)
+ *  - Restricts IPC channel access using whitelist
  *  - Defines safe wrappers for `invoke`, `send`, `on`, `once`
  *  - Provides compatibility for legacy channel names
  *  - Exposes tools management API (versions, updates, location handling)
@@ -182,10 +182,6 @@ try {
     "update-downloaded",
     "update-error",
     "update-message",
-    "update:dev-open",
-    "update:dev-progress",
-    "update:dev-downloaded",
-    "update:dev-error",
     "backup:getPrograms",
     "backup:savePrograms",
     "backup:run",
@@ -391,7 +387,6 @@ try {
   /** @type {ElectronBridge} */
   const electronAPI = {
     mainQueue: true,
-    isDev: process.argv.includes("--thunder-dev-mode"),
     // Совместимость со старым API
     invoke: safeInvoke,
     on: safeOn,

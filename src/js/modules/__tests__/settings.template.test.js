@@ -92,7 +92,8 @@ describe("settings template structure", () => {
 
     expect(html).toContain('id="settings-diagnostics-debug-toggle"');
     expect(html).toContain('id="settings-diagnostics-export"');
-    const developerStart = html.indexOf('data-settings-search-id="developer"');
+    expect(html).not.toContain("settings-developer-");
+    expect(html).not.toContain('data-window-action="reload"');
     const diagnosticsStart = html.indexOf(
       'data-settings-search-id="diagnostics"',
     );
@@ -110,7 +111,7 @@ describe("settings template structure", () => {
       diagnosticsSectionEnd,
     );
 
-    expect(developerStart).toBeLessThan(diagnosticsStart);
+    expect(diagnosticsStart).toBeGreaterThan(-1);
     expect(diagnosticsStart).toBeLessThan(configurationStart);
     expect(diagnosticsHtml).toContain(
       'class="settings-card settings-card--diagnostics"',

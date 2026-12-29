@@ -3,7 +3,6 @@ import TabSystem from "../tabSystem.js";
 describe("TabSystem", () => {
   beforeEach(() => {
     localStorage.clear();
-    delete window.__thunder_dev_tools_unlocked__;
     document.body.innerHTML = `
       <div class="group-menu"></div>
       <div id="main-view"></div>

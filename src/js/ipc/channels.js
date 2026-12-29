@@ -152,12 +152,6 @@ const CHANNELS = Object.freeze({
   UPDATE_ERROR: "update-error",
   UPDATE_MESSAGE: "update-message",
 
-  // Dev helpers (debug only)
-  UPDATE_DEV_OPEN: "update:dev-open",
-  UPDATE_DEV_PROGRESS: "update:dev-progress",
-  UPDATE_DEV_DOWNLOADED: "update:dev-downloaded",
-  UPDATE_DEV_ERROR: "update:dev-error",
-
   // Backup tool
   BACKUP_GET_PROGRAMS: "backup:getPrograms",
   BACKUP_SAVE_PROGRAMS: "backup:savePrograms",

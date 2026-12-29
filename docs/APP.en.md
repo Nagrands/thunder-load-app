@@ -66,7 +66,7 @@ Settings control:
 - download quality behavior and parallel limit;
 - clipboard/window behavior;
 - Downloader tool-status visibility;
-- developer-only tool visibility.
+- detailed logging and diagnostic export.
 
 ### Keyboard Shortcuts
 

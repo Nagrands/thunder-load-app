@@ -196,7 +196,6 @@ describe("download profile integration", () => {
     jest.resetModules();
     localStorage.clear();
     global.window = global.window || {};
-    delete window.__thunder_dev_tools_unlocked__;
     window.electron = {
       invoke: jest.fn().mockResolvedValue({ success: true }),
       on: jest.fn(),
@@ -218,132 +217,6 @@ describe("download profile integration", () => {
       expect(document.getElementById("downloader-profile").value).toBe(value);
     },
   );
-});
-
-describe("developer tools gate", () => {
-  beforeEach(() => {
-    jest.resetModules();
-    localStorage.clear();
-    global.window = global.window || {};
-    delete window.__thunder_dev_tools_unlocked__;
-    window.electron = {
-      invoke: jest.fn().mockResolvedValue({ success: true }),
-      on: jest.fn(),
-      send: jest.fn(),
-    };
-  });
-
-  const renderDevGateDom = () => {
-    document.body.innerHTML = `
-      <div id="other-settings">
-        <input id="settings-developer-secret-input" />
-        <button id="settings-developer-activate-button" type="button"></button>
-        <small id="settings-developer-status"></small>
-      </div>`;
-  };
-
-  it("activates developer tools with correct secret word", async () => {
-    renderDevGateDom();
-    const events = [];
-    window.addEventListener("tools:developer-unlock-changed", (event) => {
-      events.push(event.detail);
-    });
-
-    const mod = require("../settings");
-    await mod.initSettings?.();
-
-    const input = document.getElementById("settings-developer-secret-input");
-    const button = document.getElementById(
-      "settings-developer-activate-button",
-    );
-    const status = document.getElementById("settings-developer-status");
-    input.value = "thunder-dev";
-    button?.click();
-
-    expect(window.__thunder_dev_tools_unlocked__).toBe(true);
-    expect(localStorage.getItem("developerToolsUnlocked")).toBe("true");
-    expect(button?.textContent).toBe("settings.developer.deactivate");
-    expect(status?.textContent).toBe("settings.developer.status.enabled");
-    expect(events).toEqual(expect.arrayContaining([{ enabled: true }]));
-    expect(
-      window.electron.invoke.mock.calls.some(
-        (args) =>
-          args[0] === "toast" &&
-          args[1] === "settings.developer.unlock.success" &&
-          args[2] === "success",
-      ),
-    ).toBe(true);
-  });
-
-  it("restores persisted developer state on init", async () => {
-    renderDevGateDom();
-    localStorage.setItem("developerToolsUnlocked", "true");
-
-    const mod = require("../settings");
-    await mod.initSettings?.();
-
-    expect(window.__thunder_dev_tools_unlocked__).toBe(true);
-    expect(
-      document.getElementById("settings-developer-activate-button")
-        ?.textContent,
-    ).toBe("settings.developer.deactivate");
-    expect(
-      document.getElementById("settings-developer-status")?.textContent,
-    ).toBe("settings.developer.status.enabled");
-  });
-
-  it("does not activate developer tools with invalid secret", async () => {
-    renderDevGateDom();
-    const mod = require("../settings");
-    await mod.initSettings?.();
-
-    const input = document.getElementById("settings-developer-secret-input");
-    const button = document.getElementById(
-      "settings-developer-activate-button",
-    );
-    const status = document.getElementById("settings-developer-status");
-    input.value = "wrong";
-    button?.click();
-
-    expect(window.__thunder_dev_tools_unlocked__).not.toBe(true);
-    expect(button?.textContent).toBe("settings.developer.activate");
-    expect(status?.textContent).toBe("settings.developer.status.disabled");
-    expect(
-      window.electron.invoke.mock.calls.some(
-        (args) =>
-          args[0] === "toast" &&
-          args[1] === "settings.developer.unlock.error" &&
-          args[2] === "error",
-      ),
-    ).toBe(true);
-  });
-
-  it("disables developer tools on second click when already enabled", async () => {
-    renderDevGateDom();
-    const mod = require("../settings");
-    await mod.initSettings?.();
-
-    const input = document.getElementById("settings-developer-secret-input");
-    const button = document.getElementById(
-      "settings-developer-activate-button",
-    );
-    const status = document.getElementById("settings-developer-status");
-    input.value = "thunder-dev";
-    button?.click();
-    button?.click();
-
-    expect(window.__thunder_dev_tools_unlocked__).toBe(false);
-    expect(button?.textContent).toBe("settings.developer.activate");
-    expect(status?.textContent).toBe("settings.developer.status.disabled");
-    expect(
-      window.electron.invoke.mock.calls.some(
-        (args) =>
-          args[0] === "toast" &&
-          args[1] === "settings.developer.lock.success" &&
-          args[2] === "success",
-      ),
-    ).toBe(true);
-  });
 });
 
 describe("download parallel limit toggle", () => {
@@ -816,6 +689,7 @@ describe("network status setting removal", () => {
   });
 
   it("does not export removed module, Backup, or WG preferences", async () => {
+    localStorage.setItem("developerToolsUnlocked", "true");
     localStorage.setItem("developerDisableDownloaderTab", "true");
     const mod = require("../settings");
     const config = await mod.__test_collectCurrentConfig();
@@ -882,6 +756,7 @@ describe("network status setting removal", () => {
   });
 
   it("ignores legacy Downloader config and removes its storage key", async () => {
+    localStorage.setItem("developerToolsUnlocked", "true");
     localStorage.setItem("developerDisableDownloaderTab", "true");
     const mod = require("../settings");
 
@@ -891,6 +766,7 @@ describe("network status setting removal", () => {
       },
     });
 
+    expect(localStorage.getItem("developerToolsUnlocked")).toBeNull();
     expect(localStorage.getItem("developerDisableDownloaderTab")).toBeNull();
   });
 

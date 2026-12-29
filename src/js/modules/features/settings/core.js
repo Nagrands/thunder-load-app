@@ -35,7 +35,6 @@ import {
   clearOpenSettingsHandlers,
   onOpenSettings,
 } from "./openSettingsBus.js";
-import { initDeveloperToolsGate } from "./developerToolsGate.js";
 import { initDownloadQualityProfileSettings } from "./downloadQualityProfileSettings.js";
 import { initLanguageDropdown } from "./languageDropdown.js";
 import {
@@ -77,8 +76,6 @@ async function initSettings() {
 
   // UI language dropdown (custom)
   initLanguageDropdown();
-
-  initDeveloperToolsGate();
 
   initDownloadQualityProfileSettings();
   initDownloaderBackgroundPreviewSetting();
@@ -870,6 +867,7 @@ async function applyConfig(config, options = {}) {
   } catch {}
 
   try {
+    localStorage.removeItem("developerToolsUnlocked");
     localStorage.removeItem("developerDisableDownloaderTab");
   } catch {}
 
