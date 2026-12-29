@@ -15009,6 +15009,7 @@ html[data-mode=light] #history-container {
 .history-row.selected {
   background: var(--history-tint);
   box-shadow: inset 3px 0 var(--color-accent);
+  border-radius: var(--border-radius);
 }
 .history-row:has(.history-row__checkbox:focus-visible) {
   outline: 2px solid var(--color-accent);
@@ -15023,9 +15024,9 @@ html[data-mode=light] #history-container {
 .history-row__main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-  padding-block: 4px;
+  padding-block: 12px;
 }
 .history-row__thumb {
   position: relative;
@@ -15214,7 +15215,6 @@ html[data-mode=light] #history-container {
   padding: 10px;
   background: var(--history-soft);
   border-radius: 10px;
-  margin-bottom: 6px;
 }
 .history-row__details.is-open {
   display: block;
@@ -21184,7 +21184,6 @@ video {
   color: #fff;
   background: rgba(var(--color-accent-rgb), 0.12);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-  transform: translateY(-1px);
 }
 .downloads-toolbar .queue-action-button:active:not(:disabled) {
   transform: translateY(0);
@@ -32595,7 +32594,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   box-shadow: none;
   opacity: 1;
   color: var(--color-text-main);
-  font: 700 16px system-ui;
+  font-size: 16px;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -32924,7 +32924,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   border: none;
   border-top: 1px solid var(--color-border);
   background: transparent;
-  border-radius: 0;
   box-shadow: none;
 }
 #downloader-view .downloads-toolbar :is(#pulse-queue, #open-history) svg {
@@ -33019,7 +33018,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .pulse-deck #download-queue-info:not(.hidden) {
   animation: hero-enter 0.18s ease-out;
 }
-#downloader-view :focus-visible:not(#url) {
+#downloader-view :focus-visible:not(#url, #filter-input) {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

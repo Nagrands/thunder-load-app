@@ -178,7 +178,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       box-shadow: none;
       opacity: 1;
       color: var(--color-text-main);
-      font: 700 16px system-ui;
+      font-size: 16px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -512,7 +513,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     border: none;
     border-top: 1px solid var(--color-border);
     background: transparent;
-    border-radius: 0;
     box-shadow: none;
     svg {
       color: var(--color-accent);
@@ -608,7 +608,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   .pulse-deck #download-queue-info:not(.hidden) {
     animation: hero-enter 0.18s ease-out;
   }
-  :focus-visible:not(#url) {
+  :focus-visible:not(#url, #filter-input) {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }

@@ -454,6 +454,7 @@
   &.selected {
     background: var(--history-tint);
     box-shadow: inset 3px 0 var(--color-accent);
+    border-radius: var(--border-radius);
   }
   &:has(.history-row__checkbox:focus-visible) {
     outline: 2px solid var(--color-accent);
@@ -468,9 +469,9 @@
   &__main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     min-width: 0;
-    padding-block: 4px;
+    padding-block: 12px;
   }
   &__thumb {
     position: relative;
@@ -647,7 +648,6 @@
   padding: 10px;
   background: var(--history-soft);
   border-radius: 10px;
-  margin-bottom: 6px;
   &.is-open {
     display: block;
   }

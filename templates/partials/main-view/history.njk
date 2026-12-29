@@ -128,6 +128,180 @@
             >занято</span
           >
         </div>
+        <div class="history-controls">
+          <div class="history-search-filters-card">
+            <div class="history-search-wrapper history-input-wrapper">
+              <i
+                id="icon-filter-search"
+                class="search-icon"
+                data-lucide="search"
+              ></i>
+              <input
+                type="text"
+                id="filter-input"
+                placeholder="Поиск по истории"
+                aria-label="Поиск по истории"
+                data-i18n-placeholder="history.search.placeholder"
+                data-i18n-aria="history.search.aria"
+              />
+              <button
+                id="clear-filter-input"
+                class="history-action-button hidden"
+                aria-label="Очистить поиск"
+                data-hint="Сбросить поисковый запрос"
+                data-i18n-aria="history.search.clear"
+                data-i18n-hint="history.search.clearHint"
+              >
+                <i data-lucide="x"></i>
+              </button>
+            </div>
+            <div class="history-sort">
+              <select
+                id="history-sort-key"
+                class="history-filter-select"
+                aria-label="Сортировка"
+                data-i18n-aria="history.sort.by.label"
+              >
+                <option value="date" data-i18n="history.sort.by.date">
+                  По дате
+                </option>
+                <option value="size" data-i18n="history.sort.by.size">
+                  По размеру
+                </option>
+                <option value="quality" data-i18n="history.sort.by.quality">
+                  По качеству
+                </option>
+                <option value="source" data-i18n="history.sort.by.source">
+                  По источнику
+                </option>
+              </select>
+              <button
+                id="sort-button"
+                class="history-action-button"
+                aria-label="Сортировка"
+                data-hint="Сменить порядок сортировки"
+                data-i18n-aria="history.sort"
+                data-i18n-hint="history.sortHint"
+              >
+                <i data-lucide="arrow-down-wide-narrow"></i>
+              </button>
+            </div>
+            <div class="history-filters-card" id="history-filters-card">
+              <button
+                id="history-filters-toggle"
+                class="history-filters-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="history-filters-body"
+                data-i18n-aria="history.filters.toggle"
+              >
+                <span
+                  class="history-filters-title"
+                  data-i18n="history.filters.title"
+                  >Фильтры</span
+                >
+                <i data-lucide="list-filter"></i>
+                <span
+                  id="history-active-filters-count"
+                  class="history-active-filters-count hidden"
+                  aria-live="polite"
+                ></span>
+              </button>
+              <div id="history-filters-body" class="history-filters-body" hidden>
+                <div class="history-filter-pill history-filter-pill--status">
+                  <i data-lucide="circle-check-big"></i>
+                  <div class="history-filter-meta">
+                    <span data-i18n="history.filter.status.label">Состояние</span>
+                    <select
+                      id="history-status-filter"
+                      class="history-filter-select"
+                      aria-label="Фильтр по состоянию"
+                      data-i18n-aria="history.filter.status.label"
+                    >
+                      <option value="all" data-i18n="history.filter.status.all">
+                        Все
+                      </option>
+                      <option
+                        value="available"
+                        data-i18n="history.filter.status.available"
+                      >
+                        Доступные
+                      </option>
+                      <option
+                        value="missing"
+                        data-i18n="history.filter.status.missing"
+                      >
+                        Файл удалён
+                      </option>
+                      <option
+                        value="error"
+                        data-i18n="history.filter.status.error"
+                      >
+                        Ошибки
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="history-filter-pill">
+                  <i data-lucide="globe"></i>
+                  <div class="history-filter-meta">
+                    <span data-i18n="history.filter.source.label">Источник</span>
+                    <select
+                      id="history-source-filter"
+                      class="history-filter-select"
+                      aria-label="Фильтр по источнику"
+                      data-i18n-aria="history.filter.source"
+                    >
+                      <option value="" data-i18n="history.filter.source.all">
+                        Все источники
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="history-filter-pill history-filter-pill--type">
+                  <i data-lucide="layers-3"></i>
+                  <div class="history-filter-meta">
+                    <div class="history-filter-label">
+                      <span data-i18n="history.sort.mode.label">Тип</span>
+                    </div>
+                    <select
+                      id="history-sort-mode"
+                      class="history-filter-select"
+                      aria-label="Тип медиа"
+                      data-i18n-aria="history.sort.mode.label"
+                    >
+                      <option value="video" data-i18n="history.sort.mode.video">
+                        Видео
+                      </option>
+                      <option value="audio" data-i18n="history.sort.mode.audio">
+                        Аудио
+                      </option>
+                      <option value="mixed" data-i18n="history.sort.mode.mixed">
+                        Смешано
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <button
+                  id="history-reset-filters"
+                  class="history-filter-reset hidden"
+                  type="button"
+                  aria-label="Сбросить фильтры"
+                  title="Сбросить активные фильтры"
+                  data-bs-toggle="tooltip"
+                  data-bs-placement="top"
+                  data-hint="Сбросить активные фильтры"
+                  data-i18n-aria="history.filters.reset"
+                  data-i18n-title="history.filters.resetHint"
+                  data-i18n-hint="history.filters.resetHint"
+                >
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <button
           id="refresh-button"
           class="history-action-button"
@@ -276,180 +450,6 @@
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="history-controls">
-        <div class="history-search-filters-card">
-          <div class="history-search-wrapper history-input-wrapper">
-            <i
-              id="icon-filter-search"
-              class="search-icon"
-              data-lucide="search"
-            ></i>
-            <input
-              type="text"
-              id="filter-input"
-              placeholder="Поиск по истории"
-              aria-label="Поиск по истории"
-              data-i18n-placeholder="history.search.placeholder"
-              data-i18n-aria="history.search.aria"
-            />
-            <button
-              id="clear-filter-input"
-              class="history-action-button hidden"
-              aria-label="Очистить поиск"
-              data-hint="Сбросить поисковый запрос"
-              data-i18n-aria="history.search.clear"
-              data-i18n-hint="history.search.clearHint"
-            >
-              <i data-lucide="x"></i>
-            </button>
-          </div>
-          <div class="history-sort">
-            <select
-              id="history-sort-key"
-              class="history-filter-select"
-              aria-label="Сортировка"
-              data-i18n-aria="history.sort.by.label"
-            >
-              <option value="date" data-i18n="history.sort.by.date">
-                По дате
-              </option>
-              <option value="size" data-i18n="history.sort.by.size">
-                По размеру
-              </option>
-              <option value="quality" data-i18n="history.sort.by.quality">
-                По качеству
-              </option>
-              <option value="source" data-i18n="history.sort.by.source">
-                По источнику
-              </option>
-            </select>
-            <button
-              id="sort-button"
-              class="history-action-button"
-              aria-label="Сортировка"
-              data-hint="Сменить порядок сортировки"
-              data-i18n-aria="history.sort"
-              data-i18n-hint="history.sortHint"
-            >
-              <i data-lucide="arrow-down-wide-narrow"></i>
-            </button>
-          </div>
-          <div class="history-filters-card" id="history-filters-card">
-            <button
-              id="history-filters-toggle"
-              class="history-filters-toggle"
-              type="button"
-              aria-expanded="false"
-              aria-controls="history-filters-body"
-              data-i18n-aria="history.filters.toggle"
-            >
-              <span
-                class="history-filters-title"
-                data-i18n="history.filters.title"
-                >Фильтры</span
-              >
-              <i data-lucide="list-filter"></i>
-              <span
-                id="history-active-filters-count"
-                class="history-active-filters-count hidden"
-                aria-live="polite"
-              ></span>
-            </button>
-            <div id="history-filters-body" class="history-filters-body" hidden>
-              <div class="history-filter-pill history-filter-pill--status">
-                <i data-lucide="circle-check-big"></i>
-                <div class="history-filter-meta">
-                  <span data-i18n="history.filter.status.label">Состояние</span>
-                  <select
-                    id="history-status-filter"
-                    class="history-filter-select"
-                    aria-label="Фильтр по состоянию"
-                    data-i18n-aria="history.filter.status.label"
-                  >
-                    <option value="all" data-i18n="history.filter.status.all">
-                      Все
-                    </option>
-                    <option
-                      value="available"
-                      data-i18n="history.filter.status.available"
-                    >
-                      Доступные
-                    </option>
-                    <option
-                      value="missing"
-                      data-i18n="history.filter.status.missing"
-                    >
-                      Файл удалён
-                    </option>
-                    <option
-                      value="error"
-                      data-i18n="history.filter.status.error"
-                    >
-                      Ошибки
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="history-filter-pill">
-                <i data-lucide="globe"></i>
-                <div class="history-filter-meta">
-                  <span data-i18n="history.filter.source.label">Источник</span>
-                  <select
-                    id="history-source-filter"
-                    class="history-filter-select"
-                    aria-label="Фильтр по источнику"
-                    data-i18n-aria="history.filter.source"
-                  >
-                    <option value="" data-i18n="history.filter.source.all">
-                      Все источники
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <div class="history-filter-pill history-filter-pill--type">
-                <i data-lucide="layers-3"></i>
-                <div class="history-filter-meta">
-                  <div class="history-filter-label">
-                    <span data-i18n="history.sort.mode.label">Тип</span>
-                  </div>
-                  <select
-                    id="history-sort-mode"
-                    class="history-filter-select"
-                    aria-label="Тип медиа"
-                    data-i18n-aria="history.sort.mode.label"
-                  >
-                    <option value="video" data-i18n="history.sort.mode.video">
-                      Видео
-                    </option>
-                    <option value="audio" data-i18n="history.sort.mode.audio">
-                      Аудио
-                    </option>
-                    <option value="mixed" data-i18n="history.sort.mode.mixed">
-                      Смешано
-                    </option>
-                  </select>
-                </div>
-              </div>
-              <button
-                id="history-reset-filters"
-                class="history-filter-reset hidden"
-                type="button"
-                aria-label="Сбросить фильтры"
-                title="Сбросить активные фильтры"
-                data-bs-toggle="tooltip"
-                data-bs-placement="top"
-                data-hint="Сбросить активные фильтры"
-                data-i18n-aria="history.filters.reset"
-                data-i18n-title="history.filters.resetHint"
-                data-i18n-hint="history.filters.resetHint"
-              >
-                <i data-lucide="rotate-ccw"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <div class="history-columns">
         <span data-i18n="history.table.name">Название</span>
         <span class="history-format" data-i18n="history.table.format"
