@@ -13,7 +13,6 @@ import { updateButtonState } from "./state.js";
 import { isDownloaderAvailable } from "./downloaderAvailability.js";
 import { t } from "./i18n.js";
 import { showToast } from "./toast.js";
-import { formatDownloadErrorToast } from "./downloadErrorUi.js";
 import {
   RECOVERY_EVENT,
   applyDownloaderBackgroundPreview,
@@ -38,7 +37,6 @@ const pasteButton = document.getElementById("paste-url");
 const selectFolderButton = document.getElementById("select-folder");
 const sourceLinkButton = document.getElementById("url-source-link");
 const openBatchButton = document.getElementById("open-batch-review");
-const urlErrorEl = document.getElementById("url-inline-error");
 const previewSpinner = document.getElementById("url-preview-spinner");
 const helperTextEl = document.getElementById("url-helper-text");
 const helperStatusEl = helperTextEl?.closest(".url-input-statusline");
@@ -136,7 +134,6 @@ function initUrlInputHandler() {
 
   let previewTimer = null;
   let lastPreviewUrl = "";
-  let hasInteracted = false;
   let previewRequestId = 0;
   let dragDepth = 0;
   let backgroundRecoveryInFlight = null;
@@ -161,10 +158,7 @@ function initUrlInputHandler() {
         { service: getServiceLabel() },
         "checking",
       );
-    } else if (
-      (!urlErrorEl || urlErrorEl.classList.contains("hidden")) &&
-      helperStatusEl?.dataset.state === "checking"
-    ) {
+    } else if (helperStatusEl?.dataset.state === "checking") {
       setHelperText(getIdleHelperKey());
     }
   };
@@ -177,36 +171,17 @@ function initUrlInputHandler() {
     return { normalized, hasValue, isValid };
   };
 
-  const showInlineError = (
-    messageKey = "input.url.error.invalidOrUnsupported",
-  ) => {
+  const showUrlError = (helperKey) => {
     wrapperEl?.classList.add("is-invalid");
     wrapperEl?.classList.remove("is-valid");
     setStateClass("is-invalid", true);
     setStateClass("is-valid", false);
-    setHelperText("input.url.helper.invalid", {}, "error");
-    if (!urlErrorEl) return;
-    urlErrorEl.textContent = t(messageKey);
-    urlErrorEl.classList.remove("hidden");
+    setHelperText(helperKey, {}, "error");
   };
 
-  const showInlineErrorText = (message) => {
-    wrapperEl?.classList.add("is-invalid");
-    wrapperEl?.classList.remove("is-valid");
-    setStateClass("is-invalid", true);
-    setStateClass("is-valid", false);
-    setHelperText("input.url.helper.unsupported", {}, "error");
-    if (!urlErrorEl) return;
-    urlErrorEl.textContent = String(message || "");
-    urlErrorEl.classList.remove("hidden");
-  };
-
-  const hideInlineError = () => {
+  const clearUrlError = () => {
     wrapperEl?.classList.remove("is-invalid");
     setStateClass("is-invalid", false);
-    if (!urlErrorEl) return;
-    urlErrorEl.textContent = "";
-    urlErrorEl.classList.add("hidden");
   };
 
   const normalizeInputValue = () => {
@@ -227,24 +202,14 @@ function initUrlInputHandler() {
     );
     setStateClass("is-valid", validation.hasValue && validation.isValid);
     syncShellState(validation.normalized);
-    if (showError && !validation.isValid) {
-      if (!validation.hasValue) {
-        if (errorOnEmpty) {
-          showInlineError("input.url.error.empty");
-        } else {
-          hideInlineError();
-        }
-      } else if (!isValidUrl(validation.normalized)) {
-        showInlineError("input.url.error.invalid");
-      } else if (!isSupportedUrl(validation.normalized)) {
-        showInlineError("input.url.error.unsupported");
-      } else {
-        showInlineError();
-      }
-    } else if (!showError || validation.isValid || !hasInteracted) {
-      hideInlineError();
-    }
-    if (!showError || validation.isValid || !hasInteracted) {
+    if (
+      showError &&
+      !validation.isValid &&
+      (validation.hasValue || errorOnEmpty)
+    ) {
+      showUrlError("input.url.helper.invalid");
+    } else {
+      clearUrlError();
       setHelperText(getIdleHelperKey());
     }
     updateButtonState();
@@ -535,7 +500,7 @@ function initUrlInputHandler() {
         detail: { info: data, url: previewUrl || urlInput.value.trim() },
       }),
     );
-    hideInlineError();
+    clearUrlError();
     previewTitleEl.textContent = data.title || "";
     const thumbnailSrc = String(
       data.thumbnail ||
@@ -978,9 +943,8 @@ function initUrlInputHandler() {
       const data = await fetchPreviewInfo(url, { force });
       if (currentRequest !== previewRequestId || urlInput.value.trim() !== url)
         return;
-      const fetchError = !data?.success ? formatDownloadErrorToast(data) : "";
-      if (fetchError) {
-        showInlineErrorText(fetchError);
+      if (!data?.success) {
+        showUrlError("input.url.helper.unsupported");
         renderPreview(null);
         clearFullInfoWarmup();
         return;
@@ -1031,7 +995,6 @@ function initUrlInputHandler() {
     syncUrlUiState({ showError: false });
     // Если поле пустое — моментально скрываем превью без ожидания debounce
     if (val === "") {
-      hasInteracted = false;
       if (previewTimer) clearTimeout(previewTimer);
       cancelStalePreviewRequest("");
       clearFullInfoWarmup();
@@ -1071,7 +1034,6 @@ function initUrlInputHandler() {
   });
   urlInput.addEventListener("blur", () => {
     normalizeInputValue();
-    hasInteracted = true;
     syncUrlUiState({ showError: true, errorOnEmpty: false });
     toggleButtons();
   });
@@ -1083,14 +1045,13 @@ function initUrlInputHandler() {
 
     if (e.key === "Escape") {
       e.preventDefault();
-      hasInteracted = false;
       urlInput.value = "";
       lastPreviewUrl = "";
       clearFullInfoWarmup();
       livePreviewOpen = false;
       setPreviewLoading(false);
       renderPreview(null);
-      hideInlineError();
+      clearUrlError();
       toggleButtons();
       updateButtonState();
       syncShellState("");
@@ -1100,7 +1061,6 @@ function initUrlInputHandler() {
 
     if (e.key !== "Enter") return;
     normalizeInputValue();
-    hasInteracted = true;
     const validation = syncUrlUiState({ showError: true, errorOnEmpty: true });
     if (!validation.isValid) {
       e.preventDefault();
@@ -1133,7 +1093,6 @@ function initUrlInputHandler() {
   clearButton.addEventListener("click", () => {
     resetBatchReview("clear");
     urlInput.value = "";
-    hasInteracted = false;
     toggleButtons();
     // Немедленно скрываем превью
     lastPreviewUrl = "";
@@ -1141,7 +1100,7 @@ function initUrlInputHandler() {
     livePreviewOpen = false;
     setPreviewLoading(false);
     renderPreview(null);
-    hideInlineError();
+    clearUrlError();
     updateButtonState();
     syncShellState("");
     setHelperText("input.url.helper");
@@ -1155,10 +1114,9 @@ function initUrlInputHandler() {
       await openBatchFromText(text, "clipboard");
       return;
     }
-    hasInteracted = false;
     urlInput.value = normalizeUrlInput(text.trim());
     toggleButtons();
-    hideInlineError();
+    clearUrlError();
     urlInput.dispatchEvent(new Event("input", { bubbles: true })); // запускаем реакцию
     urlInput.dispatchEvent(new Event("force-preview"));
     urlInput.focus();
@@ -1179,7 +1137,6 @@ function initUrlInputHandler() {
   sourceLinkButton?.addEventListener("click", async () => {
     const normalized = normalizeUrlInput(urlInput.value).trim();
     if (!normalized || !isValidUrl(normalized) || !isSupportedUrl(normalized)) {
-      hasInteracted = true;
       syncUrlUiState({ showError: true, errorOnEmpty: true });
       return;
     }
@@ -1283,9 +1240,8 @@ function initUrlInputHandler() {
         if (extractBatchUrls(text).length > 1) {
           void openBatchFromText(text, "drop");
         } else if (text) {
-          hasInteracted = false;
           urlInput.value = normalizeUrlInput(text);
-          hideInlineError();
+          clearUrlError();
           urlInput.dispatchEvent(new Event("input", { bubbles: true }));
           urlInput.dispatchEvent(new Event("force-preview"));
           urlInput.focus();

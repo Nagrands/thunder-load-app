@@ -170,6 +170,18 @@ describe("batch review controller", () => {
     expect(audio.primary).toBe("M4A");
     expect(audio.full).toContain("#140");
     expect(audio.secondary).toBe("AAC");
+    const mp3 = qualityCaption(
+      {
+        kind: "audio",
+        source: "mp3",
+        title: "MP3",
+        meta: "Best available audio",
+        fmt: { abr: 131.732 },
+      },
+      (key, { rate }) => (key === "batch.rate" ? rate + " kbps" : key),
+    );
+    expect(mp3.secondary).toBe("132 kbps");
+    expect(mp3.full).toContain("Best available audio");
     const video = qualityCaption(
       {
         kind: "video",

@@ -521,5 +521,11 @@ export function qualityCaption(option, t) {
     size?.bytes && (size.approximate ? "≈ " : "") + formatBytes(size.bytes),
     fmt.format_id && "#" + fmt.format_id,
   );
+  if (kind === "audio" && source === "mp3") {
+    const rate = toFiniteNumber(fmt.abr) || toFiniteNumber(fmt.tbr);
+    secondary = rate
+      ? t("batch.rate", { rate: Math.round(rate) })
+      : normalizeCodec(fmt.acodec);
+  }
   return { primary, secondary: secondary || "", full };
 }

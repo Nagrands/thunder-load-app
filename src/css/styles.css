@@ -13392,20 +13392,6 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
   color: #ff9a9a;
 }
 
-.url-inline-error {
-  margin-top: 0;
-  padding: 0 14px 2px;
-  width: 100%;
-  font-size: 12px;
-  line-height: 1.35;
-  color: #ff8f8f;
-  text-wrap: pretty;
-}
-
-.url-inline-error.hidden {
-  display: none !important;
-}
-
 #preview-card.preview-card,
 .preview-card.preview-card {
   position: relative;
@@ -32421,6 +32407,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .link-row:has(#url:not(:placeholder-shown)) {
   border-color: rgba(var(--color-accent-rgb), 0.58);
 }
+#downloader-view .link-row:has(#url:not(:placeholder-shown)) .link-actions {
+  display: none;
+}
 #downloader-view .link-row:has(#url:focus:not(:placeholder-shown)) {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--hero-fill), 0 4px 24px rgba(var(--color-accent-rgb), 0.12);
@@ -32435,7 +32424,13 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   background: transparent;
   border: none;
   box-shadow: none;
-  padding: 0 4px 0 12px;
+  padding: 0 4px 0 0;
+}
+#downloader-view .link-row .url-input-leading {
+  min-width: 0;
+}
+#downloader-view .link-row .url-input-leading__icon {
+  margin-left: 0;
 }
 #downloader-view .link-row #url:focus {
   outline: none;
@@ -33032,23 +33027,29 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options .downloader-quality-field__copy {
   position: absolute;
-  top: 10px;
+  top: 8px;
   left: 14px;
   z-index: 1;
   pointer-events: none;
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options .downloader-quality-field__label {
-  font: 550 12px system-ui;
+  font: 600 12px/16px system-ui;
   color: var(--color-accent);
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options .settings-cookies-select__trigger {
   text-align: left;
-  height: auto;
-  min-height: 84px;
+  box-sizing: border-box;
+  height: 80px;
+  min-width: 0;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-bg-secondary);
   justify-content: space-between;
-  padding: 26px 13px 10px;
+  padding: 25px 13px 9px;
+}
+#downloader-view #preview-card:not([hidden]) #pulse-options .settings-cookies-select__trigger:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 1px;
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options .settings-cookies-select__trigger:hover, #downloader-view #preview-card:not([hidden]) #pulse-options .settings-cookies-select__trigger[aria-expanded=true] {
   border-color: var(--color-accent);
@@ -33057,8 +33058,13 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   display: block;
   text-align: left;
   font: 650 16px/1.35 system-ui;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  min-width: 0;
+}
+#downloader-view #preview-card:not([hidden]) #pulse-options [data-quality-label],
+#downloader-view #preview-card:not([hidden]) #pulse-options [data-quality-label] small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options [data-quality-label] small {
   display: block;

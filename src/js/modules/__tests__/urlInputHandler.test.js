@@ -42,7 +42,6 @@ const buildDom = () => {
             <button id="open-folder" type="button"></button>
           </nav>
         </div>
-        <div id="url-inline-error" class="url-inline-error hidden"></div>
       </div>
       <div id="preview-card" class="preview-card" style="display:none;">
         <div class="preview-card__thumb preview-media">
@@ -91,7 +90,6 @@ const flushPromises = async () => {
 const getState = () => ({
   input: document.getElementById("url"),
   wrapper: document.querySelector(".url-input-wrapper"),
-  error: document.getElementById("url-inline-error"),
   pasteBtn: document.getElementById("paste-url"),
   clearBtn: document.getElementById("clear-url"),
   previewCard: document.getElementById("preview-card"),
@@ -281,11 +279,11 @@ describe("urlInputHandler", () => {
   });
 
   test("does not show inline error while typing before blur/enter", () => {
-    const { input, error, wrapper, actionRow } = getState();
+    const { input, helperText, wrapper, actionRow } = getState();
     input.value = "http://";
     input.dispatchEvent(new Event("input", { bubbles: true }));
 
-    expect(error.classList.contains("hidden")).toBe(true);
+    expect(helperText.parentElement.dataset.state).not.toBe("error");
     expect(wrapper.classList.contains("is-invalid")).toBe(false);
     expect(actionRow.hidden).toBe(false);
   });
@@ -335,17 +333,17 @@ describe("urlInputHandler", () => {
   });
 
   test("shows inline error on blur for invalid URL", () => {
-    const { input, error, wrapper } = getState();
+    const { input, helperText, wrapper } = getState();
     input.value = "http://";
     input.dispatchEvent(new Event("blur", { bubbles: true }));
 
-    expect(error.classList.contains("hidden")).toBe(false);
-    expect(error.textContent).toContain("Ссылка введена некорректно");
+    expect(helperText.parentElement.dataset.state).toBe("error");
+    expect(helperText.textContent).toBe("input.url.helper.invalid");
     expect(wrapper.classList.contains("is-invalid")).toBe(true);
   });
 
   test("shows error and does not trigger download on Enter with invalid URL", () => {
-    const { input, error, downloadBtn } = getState();
+    const { input, helperText, downloadBtn } = getState();
     const clickSpy = jest.spyOn(downloadBtn, "click");
     downloadBtn.disabled = false;
     input.value = "http://";
@@ -355,7 +353,7 @@ describe("urlInputHandler", () => {
     );
 
     expect(clickSpy).not.toHaveBeenCalled();
-    expect(error.classList.contains("hidden")).toBe(false);
+    expect(helperText.parentElement.dataset.state).toBe("error");
   });
 
   test("Shift+Enter triggers queue-only mode", () => {
@@ -397,15 +395,15 @@ describe("urlInputHandler", () => {
   });
 
   test("hides error and invalid style when URL becomes valid", () => {
-    const { input, error, wrapper } = getState();
+    const { input, helperText, wrapper } = getState();
     input.value = "http://";
     input.dispatchEvent(new Event("blur", { bubbles: true }));
-    expect(error.classList.contains("hidden")).toBe(false);
+    expect(helperText.parentElement.dataset.state).toBe("error");
 
     input.value = "https://example.com/video";
     input.dispatchEvent(new Event("input", { bubbles: true }));
 
-    expect(error.classList.contains("hidden")).toBe(true);
+    expect(helperText.parentElement.dataset.state).not.toBe("error");
     expect(wrapper.classList.contains("is-invalid")).toBe(false);
     expect(wrapper.classList.contains("is-valid")).toBe(true);
   });
@@ -748,8 +746,8 @@ describe("urlInputHandler", () => {
     expect(spinner.classList.contains("hidden")).toBe(true);
   });
 
-  test("shows auth-required inline error for preview fetch failures", async () => {
-    const { input, error, previewCard } = getState();
+  test("shows the URL hint on authentication failure for preview fetch failures", async () => {
+    const { input, helperText, previewCard } = getState();
     getVideoInfoMock.mockResolvedValueOnce({
       success: false,
       errorCode: "AUTH_REQUIRED",
@@ -761,15 +759,15 @@ describe("urlInputHandler", () => {
     jest.advanceTimersByTime(600);
     await flushPromises();
 
-    expect(error.classList.contains("hidden")).toBe(false);
-    expect(error.textContent).toContain("требует авторизации");
+    expect(helperText.parentElement.dataset.state).toBe("error");
+    expect(helperText.textContent).toBe("input.url.helper.unsupported");
     expect(previewCard.style.display).toBe("none");
     expect(clearDownloaderBackgroundPreviewMock).toHaveBeenCalled();
     expect(hideDownloaderLivePreviewMock).toHaveBeenCalled();
   });
 
-  test("shows neutral network-timeout inline error for non-YouTube preview failures", async () => {
-    const { input, error, previewCard } = getState();
+  test("shows the URL hint on timeout for non-YouTube preview failures", async () => {
+    const { input, helperText, previewCard } = getState();
     getVideoInfoMock.mockResolvedValueOnce({
       success: false,
       errorCode: "NETWORK_TIMEOUT",
@@ -781,16 +779,13 @@ describe("urlInputHandler", () => {
     jest.advanceTimersByTime(600);
     await flushPromises();
 
-    expect(error.classList.contains("hidden")).toBe(false);
-    expect(error.textContent).toBe(
-      "Не удалось получить данные от источника. Проверьте подключение и повторите попытку.",
-    );
-    expect(error.textContent).not.toContain("YouTube");
+    expect(helperText.parentElement.dataset.state).toBe("error");
+    expect(helperText.textContent).toBe("input.url.helper.unsupported");
     expect(previewCard.style.display).toBe("none");
   });
 
   test("Escape clears input, preview and inline error", () => {
-    const { input, error, wrapper, previewCard } = getState();
+    const { input, helperText, wrapper, previewCard } = getState();
     input.value = "bad-url";
     input.dispatchEvent(new Event("blur", { bubbles: true }));
     previewCard.style.display = "block";
@@ -801,7 +796,7 @@ describe("urlInputHandler", () => {
 
     expect(input.value).toBe("");
     expect(previewCard.style.display).toBe("none");
-    expect(error.classList.contains("hidden")).toBe(true);
+    expect(helperText.parentElement.dataset.state).not.toBe("error");
     expect(wrapper.classList.contains("is-invalid")).toBe(false);
     expect(clearDownloaderBackgroundPreviewMock).toHaveBeenCalled();
     expect(hideDownloaderLivePreviewMock).toHaveBeenCalled();
@@ -1327,7 +1322,7 @@ describe("urlInputHandler", () => {
   });
 
   test("background recovery refreshes current YouTube preview without showing an error", async () => {
-    const { input, error } = getState();
+    const { input, helperText } = getState();
     getVideoInfoMock
       .mockResolvedValueOnce({
         success: true,
@@ -1372,7 +1367,7 @@ describe("urlInputHandler", () => {
       expect.objectContaining({ forceRefresh: true }),
     );
     expect(getVideoInfoMock).toHaveBeenCalledTimes(2);
-    expect(error.classList.contains("hidden")).toBe(true);
+    expect(helperText.parentElement.dataset.state).not.toBe("error");
     expect(applyDownloaderBackgroundPreviewMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         src: "https://rr1---sn.example.googlevideo.com/videoplayback?id=demo-2",

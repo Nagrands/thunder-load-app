@@ -99,6 +99,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       border-color 220ms ease;
     &:has(#url:not(:placeholder-shown)) {
       border-color: rgba(var(--color-accent-rgb), 0.58);
+      .link-actions {
+        display: none;
+      }
     }
     &:has(#url:focus:not(:placeholder-shown)) {
       border-color: var(--color-accent);
@@ -116,7 +119,13 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       background: transparent;
       border: none;
       box-shadow: none;
-      padding: 0 4px 0 12px;
+      padding: 0 4px 0 0;
+    }
+    .url-input-leading {
+      min-width: 0;
+    }
+    .url-input-leading__icon {
+      margin-left: 0;
     }
     #url:focus {
       outline: none;
