@@ -12733,11 +12733,11 @@ body.is-mac .top-bar {
   gap: 8px;
 }
 .pulse-bar .pulse-brand {
-  font: 740 19px/1 system-ui;
   letter-spacing: -0.04em;
 }
 .pulse-bar .pulse-brand__name {
   font-family: var(--font-brand);
+  color: color-mix(in srgb, var(--color-accent), black 10%);
   letter-spacing: 0.07em;
 }
 .pulse-bar button,
@@ -16838,7 +16838,7 @@ dialog.upd-flyover :is(.btn-primary, .whats-primary-action),
   display: block;
   margin: 20px auto 0;
   width: min(260px, 100%);
-  background: #6545cf;
+  background: color-mix(in srgb, var(--color-accent), black 70%);
   color: white;
   font-size: 15px;
   font-weight: 600;
@@ -32169,7 +32169,7 @@ body #main-view {
 :root {
   --hero-bg: var(--color-bg-main);
   --hero-link: var(--color-accent);
-  --hero-fill: rgba(var(--color-accent-rgb), 0.13);
+  --hero-fill: rgba(var(--color-accent-rgb), 0.09);
 }
 
 :root[data-theme=dark]:not([data-mode=light], [data-holiday-theme]) {
@@ -32260,9 +32260,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--color-text-main) 22%, transparent);
-  border-radius: 19px;
-  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius);
+  padding: 4px;
   background: color-mix(in srgb, var(--hero-bg), white 3%);
   transition: box-shadow 220ms ease, border-color 220ms ease;
 }
@@ -32674,7 +32674,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   gap: 12px;
   color: var(--color-text-main);
   width: 100%;
-  font: 700 18px system-ui;
+  font: 600 18px system-ui;
+  font-family: var(--font-brand);
+  letter-spacing: 0.07em;
   padding: 0 12px;
   height: 50px;
   border: none;

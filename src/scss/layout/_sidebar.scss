@@ -172,11 +172,12 @@ body.is-mac .top-bar {
     gap: 8px;
   }
   .pulse-brand {
-    font: 740 19px/1 system-ui;
+    // font: 740 19px/1 system-ui;
     letter-spacing: -0.04em;
   }
   .pulse-brand__name {
     font-family: var(--font-brand);
+    color: color-mix(in srgb, var(--color-accent), black 10%);
     letter-spacing: 0.07em;
   }
   button,

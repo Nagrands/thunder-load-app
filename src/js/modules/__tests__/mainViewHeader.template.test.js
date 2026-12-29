@@ -71,7 +71,9 @@ describe("main view header template", () => {
     expect(footerHtml).toContain('id="downloader-advanced-formats"');
     expect(redesignedShellHtml).toContain('id="enqueue-button"');
     expect(redesignedShellHtml).toContain('id="download-button"');
-    expect(template).not.toContain('id="open-last-video"');
+    expect(template.slice(destinationStart, dropZoneStart)).toContain(
+      'id="open-last-video"',
+    );
     expect(template).not.toContain('id="open-folder"');
 
     const generatedHtml = fs.readFileSync(
@@ -82,12 +84,13 @@ describe("main view header template", () => {
       generatedHtml.indexOf('class="url-entry-shell"'),
     );
     expect(generatedHtml).toContain('class="url-input-secondary"');
+    expect(generatedHtml.match(/id="open-last-video"/g)).toHaveLength(1);
 
     const queueTemplate = fs.readFileSync(
       path.resolve(process.cwd(), "templates/partials/main-view/queue.njk"),
       "utf8",
     );
-    expect(queueTemplate).toContain('id="open-last-video"');
+    expect(queueTemplate).not.toContain('id="open-last-video"');
     expect(queueTemplate).toContain('id="download-cancel"');
     expect(queueTemplate).toContain('data-i18n="actions.cancelDownload.short"');
     expect(queueTemplate).toContain('id="download-cancel-count"');
