@@ -164,7 +164,14 @@ export default function renderDownloader(wrapper) {
     }
     if (downloadsToolbar) glass.append(downloadsToolbar);
     if (queueStart) glass.append(queueStart);
-    if (queueInfo) deck.append(queueInfo);
+    if (queue && queueInfo) {
+      const queueDeck = document.createElement("div");
+      queueDeck.className = "pulse-deck";
+      queueDeck.append(queueInfo);
+      queue.after(queueDeck);
+    } else if (queueInfo) {
+      deck.append(queueInfo);
+    }
     if (historySection) deck.append(historySection);
     glass.append(deck);
 

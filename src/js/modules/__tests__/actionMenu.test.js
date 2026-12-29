@@ -2,6 +2,28 @@ import { createActionMenu } from "../actionMenu.js";
 import { createQueueActionMenu } from "../features/queue/actionMenu.js";
 
 describe("action menu", () => {
+  test("queue menu escapes the scroll container and flips above a low trigger", () => {
+    document.body.innerHTML = '<main><button>Menu</button></main>';
+    const root = document.querySelector("main");
+    const trigger = root.querySelector("button");
+    const top = window.innerHeight - 40;
+    trigger.getBoundingClientRect = () => ({ top, bottom: top + 30, right: 400 });
+    const controller = createQueueActionMenu({ root, onAction: jest.fn() });
+    const menu = controller.element;
+    Object.defineProperties(menu, {
+      offsetWidth: { value: 250 },
+      offsetHeight: { value: 160 },
+    });
+    controller.open({}, trigger);
+    expect(menu.parentElement).toBe(document.body);
+    expect(menu.getAttribute("popover")).toBe("manual");
+    expect(menu.style.left).toBe("150px");
+    expect(menu.style.top).toBe(`${top - 166}px`);
+    root.dispatchEvent(new Event("scroll"));
+    expect(menu.hidden).toBe(true);
+    controller.dispose();
+  });
+
   test("supports dynamic state, keyboard navigation and focus restoration", () => {
     document.body.innerHTML =
       '<main id="root"><button id="trigger">Menu</button></main>';

@@ -594,6 +594,9 @@ body #main-view {
     background: transparent;
     padding: 6px 4px;
     box-shadow: none;
+    &:last-child:not(.queue-card--active) {
+      border-bottom: 0;
+    }
     &--active {
       position: relative;
       isolation: isolate;

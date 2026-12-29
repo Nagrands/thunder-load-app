@@ -2667,10 +2667,6 @@ function initDownloadButton() {
             isLast: index === total - 1,
           },
           actionButton,
-          {
-            x: actionButton.getBoundingClientRect().right,
-            y: actionButton.getBoundingClientRect().bottom,
-          },
         );
         applyLucideIcons();
         return;

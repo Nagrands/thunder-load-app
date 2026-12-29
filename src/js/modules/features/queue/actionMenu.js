@@ -25,6 +25,7 @@ const ITEMS = [
 function createQueueActionMenu({ root, onAction }) {
   return createActionMenu({
     root,
+    viewport: true,
     className: "queue-action-menu action-menu",
     dataUi: "queue-action-menu",
     headerKey: "queue.menu.title",

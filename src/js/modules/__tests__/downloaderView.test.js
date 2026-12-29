@@ -17,6 +17,8 @@ const buildWrapper = () => {
     <section class="downloads-toolbar" aria-label="Quick access">
       <div class="downloads-toolbar__title"><strong>Downloads</strong></div>
       <div class="downloads-toolbar__actions">
+      <button id="pulse-queue"></button>
+      <button id="open-history"></button>
       <button id="open-last-video"></button>
       <button id="open-folder"></button>
       </div>
@@ -116,7 +118,12 @@ describe("downloaderView Pulse", () => {
     expect(
       wrapper.querySelector(".wg-glass > #queue-start-indicator"),
     ).not.toBeNull();
-    expect(queueInfo.nextElementSibling.id).toBe("history-container");
+    const queueDeck = queueInfo.parentElement;
+    expect(queueDeck.previousElementSibling.id).toBe("pulse-queue");
+    expect(queueDeck.nextElementSibling.id).toBe("open-history");
+    expect(
+      wrapper.querySelector(".wg-glass > .pulse-deck > #history-container"),
+    ).not.toBeNull();
     expect(queueInfo.querySelector("#queue-start-button")).not.toBeNull();
     expect(queueInfo.querySelector("#queue-pause-button")).not.toBeNull();
     expect(queueInfo.querySelector("#queue-clear-button")).not.toBeNull();

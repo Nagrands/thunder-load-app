@@ -516,7 +516,10 @@
 .queue-action-menu {
   --queue-menu-border: rgba(148, 184, 229, 0.18);
   --queue-menu-muted: rgba(204, 220, 241, 0.56);
-  position: absolute;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
   z-index: 50;
   display: grid;
   gap: 2px;

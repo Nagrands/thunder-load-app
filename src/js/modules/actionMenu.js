@@ -31,8 +31,24 @@ function positionMenu(menu, root, point = {}) {
   menu.style.top = `${top}px`;
 }
 
+function positionViewportMenu(menu, trigger) {
+  const anchor = trigger.getBoundingClientRect();
+  const gap = 6;
+  const edge = 8;
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  const below = anchor.bottom + gap;
+  const above = anchor.top - gap - height;
+  const maxTop = window.innerHeight - height - edge;
+  const top = below <= maxTop ? below : above;
+  const left = Math.min(anchor.right - width, window.innerWidth - width - edge);
+  menu.style.left = `${Math.max(edge, left)}px`;
+  menu.style.top = `${Math.max(edge, Math.min(top, maxTop))}px`;
+}
+
 function createActionMenu({
   root,
+  viewport = false,
   items = [],
   className = "action-menu",
   dataUi = "action-menu",
@@ -110,13 +126,28 @@ function createActionMenu({
     }
     menu.appendChild(button);
   });
-  root.appendChild(menu);
+  if (viewport) {
+    menu.setAttribute("popover", "manual");
+    document.body.appendChild(menu);
+  } else {
+    root.appendChild(menu);
+  }
 
   let context = null;
   let trigger = null;
 
+  function handleViewportChange(event) {
+    if (event.target === menu) return;
+    close();
+  }
+
   function close({ restoreFocus = false } = {}) {
     if (menu.hidden) return;
+    if (viewport) {
+      window.removeEventListener("scroll", handleViewportChange, true);
+      window.removeEventListener("resize", handleViewportChange);
+      menu.hidePopover?.();
+    }
     menu.hidden = true;
     menu.removeAttribute("style");
     if (restoreFocus) trigger?.focus?.();
@@ -150,8 +181,15 @@ function createActionMenu({
       button.setAttribute("aria-label", label);
     });
     menu.hidden = false;
-    positionMenu(menu, root, point);
-    getFocusableItems(menu)[0]?.focus();
+    if (viewport) {
+      menu.showPopover?.();
+      positionViewportMenu(menu, trigger);
+      window.addEventListener("scroll", handleViewportChange, true);
+      window.addEventListener("resize", handleViewportChange);
+    } else {
+      positionMenu(menu, root, point);
+    }
+    getFocusableItems(menu)[0]?.focus({ preventScroll: true });
   }
 
   function handleDocumentClick(event) {
@@ -205,6 +243,7 @@ function createActionMenu({
     open,
     close,
     dispose() {
+      close();
       document.removeEventListener("click", handleDocumentClick);
       menu.removeEventListener("keydown", handleKeydown);
       menu.remove();
