@@ -5,6 +5,7 @@
  * Handles communication with the Electron main process via contextBridge.
  */
 
+import { showInfo } from "./toast.js";
 import { t } from "./i18n.js";
 import { createUpdateFlyoverView } from "./updateFlyoverView.js";
 
@@ -14,58 +15,17 @@ const UP_TO_DATE_HIDE_DELAY_MS = 1800;
 
 let updateFlyover = null;
 let updateInfo = { current: null, next: null };
-let resizeBound = false;
+let stage = "idle";
+let background = false;
+let percent = 0;
 let upToDateHideTimer = null;
-let updateReady = false;
+let installFailed = false;
 
 function clearUpToDateTimer() {
   if (upToDateHideTimer) {
     clearTimeout(upToDateHideTimer);
     upToDateHideTimer = null;
   }
-}
-
-function getNumberSetting(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null || raw === undefined) return fallback;
-    const value = Number(raw);
-    return Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function getTailShiftPx() {
-  return getNumberSetting("updFlyoverTailShiftPx", 0);
-}
-
-function getFlyoverXOffset() {
-  return getNumberSetting("updFlyoverXOffsetPx", -8);
-}
-
-function getVersionBadge() {
-  return (
-    document.querySelector(".version-container") ||
-    document.getElementById("app-version-label")
-  );
-}
-
-function removeUpdateIndicator() {
-  try {
-    getVersionBadge()?.querySelector(".update-indicator")?.remove();
-  } catch {}
-}
-
-function ensureUpdateIndicator() {
-  try {
-    const badge = getVersionBadge();
-    if (badge && !badge.querySelector(".update-indicator")) {
-      const dot = document.createElement("span");
-      dot.className = "update-indicator";
-      badge.appendChild(dot);
-    }
-  } catch {}
 }
 
 function formatProgress(progress) {
@@ -84,6 +44,11 @@ function formatProgress(progress) {
   const normalizedPercent = Math.max(0, Math.min(100, Number(percent) || 0));
   const parts = [`${Math.round(normalizedPercent)}%`];
 
+  if (total > 0)
+    parts.push(
+      [transferred, total].map((n) => (n / 1048576).toFixed(1)).join(" / ") +
+        " MB",
+    );
   if (bytesPerSecond > 0) {
     const units = ["B/s", "KB/s", "MB/s", "GB/s"];
     let unitIndex = 0;
@@ -158,173 +123,113 @@ function getErrorCopy(type, rawError) {
   };
 }
 
-function positionFlyover() {
-  const anchor = document.getElementById("app-version-label");
-  const flyoverElement = updateFlyover?.getElement();
-  if (!anchor || !flyoverElement) return;
-
-  const rect = anchor.getBoundingClientRect();
-  const viewportWidth =
-    window.innerWidth || document.documentElement.clientWidth || 0;
-  const viewportHeight =
-    window.innerHeight || document.documentElement.clientHeight || 0;
-  const gap = 8;
-  const maxEdgePadding = 12;
-  const estimatedWidth = flyoverElement.offsetWidth || 380;
-  const estimatedHeight = flyoverElement.offsetHeight || 220;
-  const unclampedLeft = rect.left + getFlyoverXOffset();
-  const maxLeft = Math.max(
-    maxEdgePadding,
-    viewportWidth - estimatedWidth - maxEdgePadding,
-  );
-  const left = Math.min(Math.max(maxEdgePadding, unclampedLeft), maxLeft);
-  const availableBelow = viewportHeight - rect.bottom - gap;
-  const availableAbove = rect.top - gap;
-  const shouldOpenAbove =
-    availableBelow < estimatedHeight && availableAbove > availableBelow;
-  const top = shouldOpenAbove
-    ? Math.max(maxEdgePadding, rect.top - estimatedHeight - gap)
-    : Math.max(maxEdgePadding, rect.bottom + gap);
-
-  flyoverElement.style.left = `${Math.round(left)}px`;
-  flyoverElement.style.top = `${Math.round(top)}px`;
-  flyoverElement.dataset.placement = shouldOpenAbove ? "top" : "bottom";
-
-  try {
-    const flyoverRect = flyoverElement.getBoundingClientRect();
-    const tailLeft = Math.max(
-      12,
-      Math.min(
-        rect.left + rect.width / 2 - left - 6 + getTailShiftPx(),
-        flyoverRect.width - 24,
-      ),
-    );
-    flyoverElement.style.setProperty(
-      "--tail-left",
-      `${Math.round(tailLeft)}px`,
-    );
-  } catch {}
-}
-
-function setReadyBadgeVisible(visible) {
-  updateReady = visible;
-  updateFlyover?.setReadyBadgeVisible(visible);
-}
-
 function ensureFlyover() {
   if (!updateFlyover) {
     updateFlyover = createUpdateFlyoverView({
-      onStart: async () => {
-        clearUpToDateTimer();
-        setReadyBadgeVisible(false);
-        const result = await window.electron?.invoke?.("download-update");
-        if (result && result.success === false) {
-          showErrorPanel(result.error, "download");
-          return;
-        }
-        showProgressPanel(0);
-      },
+      onStart: startDownload,
+      onRetry: startDownload,
       onRestart: async () => {
-        clearUpToDateTimer();
-        const result = await window.electron?.invoke?.("restart-app");
-        if (result && result.success === false) {
-          setReadyBadgeVisible(true);
-          showErrorPanel(result.error, "install");
-          return;
+        try {
+          const result = await electron.invoke("restart-app");
+          if (result?.success === false) throw new Error(result.error);
+          updateFlyover.setReadyBadgeVisible(false);
+        } catch (error) {
+          showErrorPanel(error.message, "install");
         }
-        setReadyBadgeVisible(false);
       },
-      onRetry: async () => {
-        clearUpToDateTimer();
-        const result = await window.electron?.invoke?.("download-update");
-        if (result && result.success === false) {
-          showErrorPanel(result.error, "download");
-          return;
-        }
-        showProgressPanel(0);
+      onClose: () => {
+        background = true;
+        syncBadge();
       },
       onReadyBadgeClick: () => {
-        openFlyover();
-        updateFlyover.switchState("done");
-        updateFlyover.focusPrimaryAction("done");
+        background = false;
+        if (installFailed) stage = "done";
+        display(stage);
       },
     });
+    updateFlyover.ensure();
   }
-
-  updateFlyover.ensure();
-  updateFlyover.setReadyBadgeVisible(updateReady);
-
-  if (!resizeBound) {
-    resizeBound = true;
-    window.addEventListener("resize", positionFlyover);
-  }
-
   return updateFlyover;
 }
 
-function openFlyover() {
-  ensureFlyover();
-  updateFlyover.open();
-  positionFlyover();
+function syncBadge() {
+  const visible =
+    installFailed ||
+    stage === "done" ||
+    (background && ["progress", "error", "available"].includes(stage));
+  updateFlyover.setReadyBadgeVisible(
+    visible,
+    installFailed ? "done" : stage,
+    percent,
+  );
+}
+
+function display(next) {
+  clearUpToDateTimer();
+  const view = ensureFlyover();
+  stage = next;
+  if (!background && !view.isOpen()) view.open();
+  view.switchState(stage);
+  view.setVersions(updateInfo);
+  syncBadge();
+}
+
+async function startDownload() {
+  if (stage === "progress") return;
+  installFailed = false;
+  showProgressPanel(0);
+  try {
+    const result = await electron.invoke("download-update");
+    if (result?.success === false) throw new Error(result.error);
+  } catch (error) {
+    showErrorPanel(error.message, "download");
+  }
 }
 
 function showAvailable() {
-  clearUpToDateTimer();
-  openFlyover();
-  ensureUpdateIndicator();
-  setReadyBadgeVisible(false);
-  updateFlyover.switchState("available");
-  updateFlyover.setVersions(updateInfo);
+  if (["progress", "done"].includes(stage)) return;
+  background = false;
+  installFailed = false;
+  display("available");
 }
 
 function showCheckingPanel() {
-  clearUpToDateTimer();
-  openFlyover();
-  removeUpdateIndicator();
-  updateFlyover.switchState("checking");
+  if (["progress", "done"].includes(stage)) return;
+  background = false;
+  display("checking");
 }
 
 function showUpToDatePanel() {
-  clearUpToDateTimer();
-  openFlyover();
-  removeUpdateIndicator();
-  updateFlyover.switchState("up-to-date");
+  display("up-to-date");
   upToDateHideTimer = window.setTimeout(() => {
-    if (updateFlyover?.getElement()?.dataset.state === "up-to-date") {
-      updateFlyover.close();
-    }
+    if (stage === "up-to-date") updateFlyover.close();
     upToDateHideTimer = null;
   }, UP_TO_DATE_HIDE_DELAY_MS);
 }
 
 function showProgressPanel(progress) {
-  clearUpToDateTimer();
-  openFlyover();
-  removeUpdateIndicator();
-  setReadyBadgeVisible(false);
-  updateFlyover.switchState("progress");
-  updateFlyover.setVersions(updateInfo);
+  if (stage === "done") return;
   const formatted = formatProgress(progress);
+  percent = Math.round(formatted.percent);
+  if (stage !== "progress") display("progress");
+  else syncBadge();
   updateFlyover.setProgressValue(formatted.percent);
   updateFlyover.setProgressLabel(formatted.label);
 }
 
 function showDownloadedPanel() {
-  clearUpToDateTimer();
-  openFlyover();
-  removeUpdateIndicator();
-  setReadyBadgeVisible(true);
-  updateFlyover.switchState("done");
-  updateFlyover.focusPrimaryAction("done");
+  if (stage === "done") return;
+  display("done");
+  if (background)
+    showInfo(t("update.flyover.done.body"), t("update.flyover.done.title"));
 }
 
 function showErrorPanel(error, forcedType = "") {
-  clearUpToDateTimer();
-  openFlyover();
-  removeUpdateIndicator();
-  const copy = getErrorCopy(classifyErrorType(error, forcedType), error);
-  updateFlyover.switchState("error");
-  updateFlyover.setError(copy);
+  installFailed = forcedType === "install";
+  display("error");
+  updateFlyover.setError(
+    getErrorCopy(classifyErrorType(error, forcedType), error),
+  );
 }
 
 function handleUpdateMessage(message) {

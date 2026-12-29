@@ -91,7 +91,7 @@ describe("whatsNew presentation slides", () => {
     localStorage.setItem("uiLanguage", "ru");
   });
 
-  test("builds overview and feature slides from release notes table", async () => {
+  test("builds only feature slides from release notes table", async () => {
     const mod = await importWithDomMocks();
     const slides = mod.__test_buildSlidesFromHtml(
       [
@@ -109,13 +109,8 @@ describe("whatsNew presentation slides", () => {
       "1.6.0",
     );
 
-    expect(slides).toHaveLength(3);
+    expect(slides).toHaveLength(2);
     expect(slides[0]).toMatchObject({
-      type: "overview",
-      titleText: "Thunder Spark — 1.6.0",
-      featureCount: 2,
-    });
-    expect(slides[1]).toMatchObject({
       type: "feature",
       bodyHtml: "Новый бренд без редизайна рабочих экранов",
     });
@@ -160,10 +155,7 @@ describe("whatsNew presentation slides", () => {
     expect(modal.style.display).toBe("flex");
     expect(modal.getAttribute("aria-hidden")).toBe("false");
     expect(document.body.classList.contains("modal-overlay-active")).toBe(true);
-    expect(content.textContent).toContain("Thunder Spark — 1.6.0");
-    expect(dots).toHaveLength(3);
-
-    modal.querySelector('[data-ui="whats-next"]').click();
+    expect(dots).toHaveLength(2);
     expect(content.textContent).toContain("Первое");
     const featureBody = content.querySelector(".whats-feature-body");
     const featureTitle = content.querySelector(".whats-slide--feature h2");
@@ -171,10 +163,10 @@ describe("whatsNew presentation slides", () => {
     expect(featureBody.tabIndex).toBe(0);
     expect(featureBody.getAttribute("aria-labelledby")).toBe(featureTitle.id);
 
-    dots[2].click();
+    dots[1].click();
     expect(content.textContent).toContain("Второе");
     expect(modal.querySelector('[data-ui="whats-continue"]').textContent).toBe(
-      "Закрыть",
+      "Готово",
     );
 
     modal.querySelector('[data-ui="whats-continue"]').click();
@@ -183,6 +175,56 @@ describe("whatsNew presentation slides", () => {
     expect(document.body.classList.contains("modal-overlay-active")).toBe(
       false,
     );
+  });
+
+  test("loops only the active video and releases it on navigation", async () => {
+    const play = jest
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockResolvedValue();
+    const pause = jest
+      .spyOn(HTMLMediaElement.prototype, "pause")
+      .mockImplementation(() => {});
+    const load = jest
+      .spyOn(HTMLMediaElement.prototype, "load")
+      .mockImplementation(() => {});
+    try {
+      window.electron = {
+        invoke: jest.fn(async () => ({
+          version: "1",
+          cards: [
+            {
+              title: "Demo",
+              bodyHtml: "<p>Text</p>",
+              media: { src: "file:///demo.webm", video: true, alt: "Example" },
+            },
+            {
+              title: "Other improvements",
+              summary: true,
+              bodyHtml: "<ul><li>Fix</li></ul>",
+            },
+          ],
+        })),
+        onShowWhatsNew: jest.fn(),
+      };
+      (await importWithDomMocks()).initWhatsNewModal();
+      window.electron.onShowWhatsNew.mock.calls[0][0]("1");
+      await Promise.resolve();
+      await Promise.resolve();
+      const video = document.querySelector("video");
+      expect(video.loop && video.muted).toBe(true);
+      expect(play).toHaveBeenCalledTimes(1);
+      document.querySelector('[data-ui="whats-next"]').click();
+      expect(pause).toHaveBeenCalled();
+      expect(load).toHaveBeenCalled();
+      expect(video.hasAttribute("src")).toBe(false);
+      expect(
+        document.querySelector(".whats-slide--summary").textContent,
+      ).toContain("Fix");
+    } finally {
+      play.mockRestore();
+      pause.mockRestore();
+      load.mockRestore();
+    }
   });
 
   test("template keeps accessible label and carousel hooks", () => {

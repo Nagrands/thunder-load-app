@@ -64,6 +64,20 @@ describe("whatsNewIpcHandlers", () => {
     };
   }
 
+  test("delivers offline media with localized cards and a final summary", async () => {
+    const { CHANNELS } = register();
+    const folder = path.join(appPath, "assets/whats-new/1.6.0");
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, "demo.webm"), "fixture");
+    fs.writeFileSync(
+      path.join(appPath, "whats-new.en.md"),
+      "<!-- version: 1.6.0 -->\n## Queue\nDemo\n![Queue](assets/whats-new/1.6.0/demo.webm)\n## Other improvements\n- Fix",
+    );
+    const result = await handlers[CHANNELS.GET_WHATS_NEW](null, "en");
+    expect(result.cards[0].media).toMatchObject({ video: true, alt: "Queue" });
+    expect(result.cards[1].summary).toBe(true);
+    expect(result.changes[0]).not.toContain("assets/");
+  });
   test("registers whats-new channels without rendering markdown", () => {
     const { marked } = require("marked");
     const { CHANNELS, ipcMain } = register();

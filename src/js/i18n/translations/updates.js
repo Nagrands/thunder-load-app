@@ -1,5 +1,9 @@
 export const updatesTranslations = {
   ru: {
+    "update.background": "Свернуть в фон",
+    "whatsnew.pause": "Пауза",
+    "whatsnew.play": "Воспроизвести",
+
     "update.available.title": "Новое обновление",
     "update.available.body":
       "Доступно новое обновление. Хотите загрузить сейчас?",
@@ -50,11 +54,15 @@ export const updatesTranslations = {
       "Обновление уже загружено, но приложение не смогло перейти к установке.",
     "update.flyover.error.retry": "Повторить",
     "update.flyover.error.dismiss": "Закрыть",
-    "update.readyBadge.label": "Готово к перезапуску",
+    "update.readyBadge.label": "Установить",
     "update.readyBadge.aria":
       "Обновление загружено и готово к установке после перезапуска",
   },
   en: {
+    "update.background": "Run in background",
+    "whatsnew.pause": "Pause",
+    "whatsnew.play": "Play",
+
     "update.available.title": "Update available",
     "update.available.body": "A new update is available. Download now?",
     "update.available.download": "Download",
@@ -103,7 +111,7 @@ export const updatesTranslations = {
       "The update is already downloaded, but the app could not continue to install it.",
     "update.flyover.error.retry": "Retry",
     "update.flyover.error.dismiss": "Dismiss",
-    "update.readyBadge.label": "Ready to restart",
+    "update.readyBadge.label": "Install",
     "update.readyBadge.aria":
       "The update has been downloaded and is ready to install after restart",
   },

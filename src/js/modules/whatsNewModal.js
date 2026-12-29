@@ -58,8 +58,12 @@ let currentIndex = INITIAL_SLIDE_INDEX;
 function sanitizeWhatsNewHtml(html) {
   const purifier = window?.DOMPurify || globalThis?.DOMPurify;
   if (!purifier || typeof purifier.sanitize !== "function") {
-    console.warn("[WhatsNew] DOMPurify is not available; rendering raw HTML.");
-    return html;
+    console.warn(
+      "[WhatsNew] DOMPurify is not available; rendering plain text.",
+    );
+    const fallback = document.createElement("span");
+    fallback.textContent = html;
+    return fallback.innerHTML;
   }
   return purifier.sanitize(html, {
     ALLOWED_TAGS: WHATSNEW_ALLOWED_TAGS,
@@ -71,12 +75,6 @@ function sanitizeWhatsNewHtml(html) {
 
 function getModalElement(selector) {
   return whatsNewModal?.querySelector(selector) || null;
-}
-
-function getTextContent(html) {
-  const template = document.createElement("template");
-  template.innerHTML = html || "";
-  return (template.content.textContent || "").trim();
 }
 
 function parseSafeDocument(htmlParts = []) {
@@ -123,24 +121,21 @@ function buildSlidesFromHtml(htmlParts = [], version = "") {
     ];
   }
 
-  return [
-    {
-      id: "overview",
-      type: "overview",
-      titleText: releaseTitle,
-      subtitleText: t("modal.whatsNew.subtitle"),
-      featureCount: featureSlides.length,
-      previewItems: featureSlides.slice(0, 2).map((slide) => ({
-        titleHtml: slide.titleHtml,
-        bodyText: getTextContent(slide.bodyHtml),
-      })),
-    },
-    ...featureSlides,
-  ];
+  return featureSlides;
+}
+
+function stopVideo() {
+  const video = whatsNewContent?.querySelector("video");
+  if (!video) return;
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
 }
 
 function closeWhatsNewModal() {
   if (!whatsNewModal) return;
+  stopVideo();
+  whatsNewModal.close?.();
   whatsNewModal.style.display = "none";
   whatsNewModal.setAttribute("aria-hidden", "true");
   releaseOverlayActive(WHATS_NEW_MODAL_OVERLAY_OWNER);
@@ -148,6 +143,7 @@ function closeWhatsNewModal() {
 
 function openWhatsNewModal() {
   if (!whatsNewModal) return;
+  if (!whatsNewModal.open) whatsNewModal.showModal?.();
   whatsNewModal.style.display = "flex";
   whatsNewModal.style.flexWrap = "wrap";
   whatsNewModal.style.justifyContent = "center";
@@ -156,90 +152,72 @@ function openWhatsNewModal() {
   acquireOverlayActive(WHATS_NEW_MODAL_OVERLAY_OWNER);
 }
 
-function updateHeaderMeta() {
-  const countEl = getModalElement('[data-ui="whats-slide-count"]');
-  const summaryEl = getModalElement('[data-ui="whats-slide-summary"]');
-  const total = Math.max(slides.length, 1);
-  const current = Math.min(currentIndex + 1, total);
-  if (countEl) {
-    countEl.textContent = t("whatsnew.slideCounter", { current, total });
+function mountMedia(article, media) {
+  const frame = document.createElement("div");
+  frame.className = "whats-media";
+  const node = document.createElement(media.video ? "video" : "img");
+  frame.append(node);
+  article.prepend(frame);
+  node.addEventListener("error", () => frame.remove(), { once: true });
+  if (!media.video) {
+    node.alt = media.alt;
+    node.src = media.src;
+    return;
   }
-  if (summaryEl) {
-    const featureCount = slides.find(
-      (slide) => slide.type === "overview",
-    )?.featureCount;
-    summaryEl.textContent =
-      typeof featureCount === "number"
-        ? t("whatsnew.changesCount", { count: featureCount })
-        : t("modal.whatsNew");
+  node.setAttribute("aria-label", media.alt);
+  node.muted = true;
+  node.loop = true;
+  node.playsInline = true;
+  const toggle = document.createElement("button");
+  toggle.className = "whats-toggle";
+  function refresh() {
+    toggle.setAttribute(
+      "aria-label",
+      t(node.paused ? "whatsnew.play" : "whatsnew.pause"),
+    );
+    toggle.innerHTML = node.paused
+      ? '<i aria-hidden="true" class="fas fa-play"></i>'
+      : '<i aria-hidden="true" class="fas fa-pause"></i>';
   }
-}
-
-function renderOverviewSlide(slide) {
-  const preview = slide.previewItems
-    .map(
-      (item) => `
-        <li class="whats-overview-item">
-          <span class="whats-overview-icon" aria-hidden="true">
-            <i class="fa-solid fa-bolt"></i>
-          </span>
-          <span>
-            <strong>${item.titleHtml}</strong>
-            <small>${item.bodyText}</small>
-          </span>
-        </li>
-      `,
-    )
-    .join("");
-
-  return `
-    <article class="whats-slide whats-slide--overview">
-      <div class="whats-slide-kicker">${t("modal.whatsNew")}</div>
-      <h2>${slide.titleText}</h2>
-      <p>${slide.subtitleText}</p>
-      <ul class="whats-overview-list">${preview}</ul>
-    </article>
-  `;
-}
-
-function renderFeatureSlide(slide) {
-  const titleId = `whats-slide-title-${slide.id}`;
-  return `
-    <article class="whats-slide whats-slide--feature">
-      <div class="whats-slide-kicker">${t("modal.whatsNew")}</div>
-      <h2 id="${titleId}">${slide.titleHtml}</h2>
-      <div class="whats-feature-body" role="region" aria-labelledby="${titleId}" tabindex="0">${slide.bodyHtml}</div>
-    </article>
-  `;
-}
-
-function renderFallbackSlide(slide) {
-  const titleId = `whats-slide-title-${slide.id}`;
-  return `
-    <article class="whats-slide whats-slide--fallback">
-      <div class="whats-slide-kicker">${t("modal.whatsNew")}</div>
-      <h2 id="${titleId}">${slide.titleText}</h2>
-      <div class="whats-feature-body" role="region" aria-labelledby="${titleId}" tabindex="0">${slide.bodyHtml}</div>
-    </article>
-  `;
+  const play = () => node.play().catch(refresh);
+  toggle.onclick = () => (node.paused ? play() : node.pause());
+  node.onplay = node.onpause = refresh;
+  frame.append(toggle);
+  refresh();
+  node.src = media.src;
+  play();
 }
 
 function renderCurrentSlide() {
-  if (!whatsNewContent || slides.length === 0) return;
-  const slide = slides[currentIndex] || slides[INITIAL_SLIDE_INDEX];
-  const slideHtml =
-    slide.type === "overview"
-      ? renderOverviewSlide(slide)
-      : slide.type === "feature"
-        ? renderFeatureSlide(slide)
-        : renderFallbackSlide(slide);
-  whatsNewContent.innerHTML = slideHtml;
+  if (!whatsNewContent || !slides.length) return;
+  stopVideo();
+  const slide = slides[currentIndex];
+  const article = document.createElement("article");
+  article.className = "whats-slide whats-slide--" + slide.type;
+  const title = document.createElement("h2");
+  title.id = "whats-slide-title-" + currentIndex;
+  if (slide.titleHtml) title.innerHTML = slide.titleHtml;
+  else title.textContent = slide.titleText;
+  const body = document.createElement("div");
+  body.className = "whats-feature-body";
+  body.tabIndex = 0;
+  body.setAttribute("role", "region");
+  body.setAttribute("aria-labelledby", title.id);
+  body.innerHTML = slide.bodyHtml;
+  article.append(title, body);
+  whatsNewContent.replaceChildren(article);
+  whatsNewContent.scrollTop = 0;
+  if (slide.media) mountMedia(article, slide.media);
 }
 
 function renderDots() {
   const dotsEl = getModalElement('[data-ui="whats-dots"]');
   if (!dotsEl) return;
+  const focused = dotsEl.contains(document.activeElement);
   dotsEl.innerHTML = "";
+  const footer = getModalElement(".whats-slide-footer");
+  if (footer) footer.hidden = slides.length < 2;
+  if (slides.length < 2) return;
   slides.forEach((slide, index) => {
     const dot = document.createElement("button");
     dot.type = "button";
@@ -262,6 +240,7 @@ function renderDots() {
       setCurrentSlide(index);
     });
     dotsEl.appendChild(dot);
+    if (focused && index === currentIndex) dot.focus();
   });
 }
 
@@ -285,7 +264,7 @@ function renderPresentation() {
   currentIndex = Math.min(currentIndex, Math.max(slides.length - 1, 0));
   renderCurrentSlide();
   renderDots();
-  updateHeaderMeta();
+
   updateControls();
 }
 
@@ -326,15 +305,27 @@ async function showWhatsNew(version) {
 
     if (data.version !== version) {
       console.warn(
-        `Версия в whatsNew.json (${data.version}) не соответствует текущей версии приложения (${version}).`,
+        `Версия в описании выпуска (${data.version}) не соответствует текущей версии приложения (${version}).`,
       );
       return;
     }
 
-    slides = buildSlidesFromHtml(data.changes || [], data.version);
+    const heading = getModalElement("#whats-new-title");
+    if (heading) heading.textContent = t("modal.whatsNew");
+    const versionEl = getModalElement(".whats-version");
+    if (versionEl) versionEl.textContent = data.version;
+    slides = data.cards?.length
+      ? data.cards.map((card) => ({
+          type: card.summary ? "summary" : "feature",
+          titleText: card.title,
+          bodyHtml: sanitizeWhatsNewHtml(card.bodyHtml),
+          media: card.media,
+        }))
+      : buildSlidesFromHtml(data.changes || [], data.version);
     currentIndex = INITIAL_SLIDE_INDEX;
-    renderPresentation();
     openWhatsNewModal();
+    renderPresentation();
+    getModalElement('[data-ui="whats-continue"]')?.focus();
 
     try {
       await window.electron.invoke("whats-new:ack", data.version);
@@ -383,6 +374,14 @@ function initWhatsNewModal() {
     closeWhatsNewBtn.addEventListener("click", closeWhatsNewModal);
   }
 
+  whatsNewModal?.addEventListener("modal:close-request", (event) => {
+    event.preventDefault();
+    closeWhatsNewModal();
+  });
+  whatsNewModal?.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeWhatsNewModal();
+  });
   bindPresentationControls();
 
   window.addEventListener("click", (event) => {

@@ -1,3 +1,4 @@
+const { parseCards, textOnly } = require("./releaseCards");
 // src/js/app/whatsNewIpcHandlers.js
 
 const fs = require("fs");
@@ -42,6 +43,17 @@ function registerWhatsNewIpcHandlers({
       log.info(`Reading the file: ${finalPath}`);
       const markdown = await fs.promises.readFile(finalPath, "utf-8");
       const version = parseWhatsNewVersion(markdown) || (await getAppVersion());
+      const cards = parseCards(markdown, version, app.getAppPath());
+      if (cards.length)
+        return {
+          version,
+          source: "markdown",
+          changes: [renderMarkdown(textOnly(markdown))],
+          cards: cards.map(({ body, ...card }) => ({
+            ...card,
+            bodyHtml: renderMarkdown(body),
+          })),
+        };
       const html = renderMarkdown(markdown);
       return { version, changes: [html], source: "markdown" };
     } catch (error) {

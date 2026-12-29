@@ -1,5 +1,5 @@
       <!-- What's New Modal -->
-      <div
+      <dialog
         id="whats-new-modal"
         class="whats-modal"
         role="dialog"
@@ -15,33 +15,16 @@
           >
             Что нового?
           </h2>
-          <div class="whats-modal-hero" aria-hidden="true">
-            <div class="whats-modal-code-text">
-              const thunder = await update();
-              queue.map((item) => item.ready);
-              spark.ignite(downloads);
-            </div>
-            <div class="whats-modal-orb">
-              <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-            </div>
-          </div>
+          <span class="whats-version"></span>
           <button
             class="close-whats-new"
             aria-label="Закрыть"
             data-i18n-aria="modal.close"
             data-ui="whats-close"
           >
-            &times;
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg>
           </button>
           <section class="whats-presentation" data-ui="whats-presentation">
-            <div class="whats-slide-meta">
-              <span class="whats-slide-count" data-ui="whats-slide-count">
-                1 из 1
-              </span>
-              <span class="whats-slide-summary" data-ui="whats-slide-summary">
-                <span data-i18n="modal.whatsNew">Что нового?</span>
-              </span>
-            </div>
             <div
               id="whats-new-content"
               class="whats-slide-viewport"
@@ -84,4 +67,4 @@
             </button>
           </section>
         </div>
-      </div>
+      </dialog>

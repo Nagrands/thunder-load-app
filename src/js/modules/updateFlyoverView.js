@@ -2,17 +2,22 @@ import { applyI18n, t } from "./i18n.js";
 import { registerDismissibleOverlay } from "./overlayManager.js";
 
 function createUpdateFlyoverView({
+  onClose,
   onStart,
   onRestart,
   onRetry,
   onReadyBadgeClick,
 } = {}) {
+  let previousFocus;
   let element = null;
   let readyBadge = null;
   let unregisterOverlay = null;
 
   function close() {
-    if (!element) return;
+    if (!isOpen()) return;
+    element.close?.();
+    onClose?.();
+    previousFocus?.focus?.();
     element.classList.remove("is-visible");
     element.style.display = "none";
   }
@@ -32,13 +37,18 @@ function createUpdateFlyoverView({
       }
       return element.querySelector("#upd-dismiss");
     }
-    return null;
+    return (
+      element.querySelector(".state-" + stateName + " .upd-secondary") ||
+      element.querySelector("#upd-close")
+    );
   }
 
   function focusPrimaryAction(stateName) {
     const button = getPrimaryAction(stateName);
     if (!button || typeof button.focus !== "function") return;
-    requestAnimationFrame(() => button.focus());
+    requestAnimationFrame(() => {
+      if (isOpen() && element.dataset.state === stateName) button.focus();
+    });
   }
 
   function switchState(name) {
@@ -49,7 +59,11 @@ function createUpdateFlyoverView({
       .forEach((stateEl) => (stateEl.style.display = "none"));
     const active = element.querySelector(`.state-${name}`);
     if (active) active.style.display = "block";
-    if (["available", "done"].includes(name)) {
+    element.setAttribute(
+      "aria-label",
+      active?.querySelector("h3")?.textContent || "Thunder",
+    );
+    if (name !== "error") {
       focusPrimaryAction(name);
     }
   }
@@ -61,31 +75,17 @@ function createUpdateFlyoverView({
     badge.className = "upd-ready-badge";
     badge.dataset.ui = "update-ready-badge";
     badge.style.display = "none";
-    badge.innerHTML = `
-      <span class="upd-ready-badge__dot" aria-hidden="true"></span>
-      <span
-        class="upd-ready-badge__label"
-        data-i18n="update.readyBadge.label"
-      >${t("update.readyBadge.label")}</span>
-    `;
-    badge.setAttribute("data-i18n-aria", "update.readyBadge.aria");
-    badge.setAttribute("aria-label", t("update.readyBadge.aria"));
     badge.addEventListener("click", () => {
       if (typeof onReadyBadgeClick === "function") onReadyBadgeClick();
     });
     getVersionBadgeHost()?.appendChild(badge);
     readyBadge = badge;
-    applyI18n(readyBadge);
-
-    window.addEventListener("i18n:changed", () => {
-      if (readyBadge) applyI18n(readyBadge);
-    });
-
     return readyBadge;
   }
 
   function getVersionBadgeHost() {
     return (
+      document.querySelector("[data-update-host]") ||
       document.querySelector(".version-container") ||
       document.getElementById("app-version-label")
     );
@@ -94,12 +94,16 @@ function createUpdateFlyoverView({
   function ensure() {
     if (element) return element;
 
-    element = document.createElement("div");
+    element = document.createElement("dialog");
+    element.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      close();
+    });
     element.className = "upd-flyover";
     element.dataset.ui = "update-flyover";
     element.style.display = "none";
     element.innerHTML = `
-      <button id="upd-close" class="upd-close" data-ui="update-close" aria-label="${t("modal.close")}" data-i18n-aria="modal.close">&times;</button>
+      <button id="upd-close" class="upd-close" data-ui="update-close" aria-label="${t("modal.close")}" data-i18n-aria="modal.close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg></button>
       <div class="state state-checking" data-ui="update-state-checking" role="status" aria-live="polite" style="display:none">
         <h3 class="hdr" data-i18n="update.flyover.checking.title">${t("update.flyover.checking.title")}</h3>
         <div class="muted" data-i18n="update.flyover.checking.body">${t("update.flyover.checking.body")}</div>
@@ -147,6 +151,15 @@ function createUpdateFlyoverView({
         </div>
       </div>`;
 
+    for (const name of ["available", "progress", "done"]) {
+      const button = document.createElement("button");
+      button.className = "upd-secondary";
+      button.dataset.i18n =
+        name === "progress" ? "update.background" : "update.available.later";
+      button.textContent = t(button.dataset.i18n);
+      button.addEventListener("click", close);
+      element.querySelector(".state-" + name).append(button);
+    }
     document.body.appendChild(element);
     applyI18n(element);
 
@@ -180,7 +193,9 @@ function createUpdateFlyoverView({
 
   function open() {
     const node = ensure();
+    previousFocus = document.activeElement;
     node.style.display = "block";
+    node.showModal?.();
     requestAnimationFrame(() => node.classList.add("is-visible"));
     return node;
   }
@@ -219,9 +234,25 @@ function createUpdateFlyoverView({
     focusPrimaryAction("error");
   }
 
-  function setReadyBadgeVisible(visible) {
+  function setReadyBadgeVisible(visible, stage, percent) {
     const badge = ensureReadyBadge();
     badge.style.display = visible ? "inline-flex" : "none";
+    badge.dataset.state = stage;
+    const label =
+      stage === "progress"
+        ? percent + "%"
+        : t(
+            stage === "available"
+              ? "update.flyover.available.action"
+              : stage === "error"
+                ? "update.error.title"
+                : "update.readyBadge.label",
+          );
+    badge.textContent = label;
+    badge.setAttribute(
+      "aria-label",
+      stage === "progress" ? t("update.progress") + " " + label : label,
+    );
   }
 
   return {

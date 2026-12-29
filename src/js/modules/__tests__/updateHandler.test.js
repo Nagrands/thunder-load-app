@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
 
+jest.mock("../toast.js", () => ({ showInfo: jest.fn() }));
 jest.mock("../i18n.js", () => ({
   applyI18n: jest.fn(),
   t: jest.fn((key) => key),
@@ -82,34 +83,28 @@ describe("updateHandler", () => {
       flyover?.querySelector("[data-i18n='update.flyover.available.action']")
         ?.textContent,
     ).toBe("update.flyover.available.action");
-    expect(document.querySelector(".update-indicator")).toBeTruthy();
     expect(document.activeElement?.id).toBe("upd-start");
-    expect(document.querySelector(".upd-flyover")?.dataset.placement).toBe(
-      "top",
-    );
+    expect(flyover.tagName).toBe("DIALOG");
   });
 
-  test("opens flyover below anchor when there is not enough room above", async () => {
+  test("keeps background progress quiet and only prompts once", async () => {
     const { initUpdateHandler } = await import("../updateHandler.js");
-    const anchor = document.getElementById("app-version-label");
-    Object.defineProperty(anchor, "getBoundingClientRect", {
-      configurable: true,
-      value: () => ({
-        left: 40,
-        top: 24,
-        bottom: 54,
-        width: 72,
-        height: 30,
-        right: 112,
-      }),
-    });
-
     initUpdateHandler();
-    getHandler("update-available")?.("Update available");
-
-    expect(document.querySelector(".upd-flyover")?.dataset.placement).toBe(
-      "bottom",
-    );
+    getHandler("update-progress")(10);
+    document.querySelector(".state-progress .upd-secondary").click();
+    const anchor = document.querySelector("#app-version-label");
+    anchor.focus();
+    getHandler("update-progress")(60);
+    const badge = document.querySelector(".upd-ready-badge");
+    expect(badge.textContent).toBe("60%");
+    getHandler("update-downloaded")();
+    getHandler("update-downloaded")();
+    expect(require("../toast.js").showInfo).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(anchor);
+    expect(document.querySelector(".upd-flyover").style.display).toBe("none");
+    badge.click();
+    expect(document.querySelector(".upd-flyover").style.display).toBe("block");
+    expect(window.electron.invoke).not.toHaveBeenCalledWith("restart-app");
   });
 
   test("shows checking then up-to-date and auto-hides", async () => {

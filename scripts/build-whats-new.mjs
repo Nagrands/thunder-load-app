@@ -1,3 +1,4 @@
+import cards from "../src/js/app/releaseCards.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -34,7 +35,7 @@ export function stripVersionHtmlComment(markdown = "") {
 }
 
 function demoteTitleHeading(markdown = "") {
-  return String(markdown).replace(/^#\s+/m, "### ");
+  return cards.textOnly(String(markdown)).replace(/^#\s+/m, "### ");
 }
 
 export function buildGitHubReleaseNotes(ruNotes, enNotes) {
@@ -127,6 +128,13 @@ function main() {
     );
   }
 
+  const shapes = [ruResult, enResult].map(({ releaseNotes, version }) =>
+    cards
+      .parseCards(releaseNotes, version, root, true)
+      .map((card) => [card.summary, card.media?.video]),
+  );
+  if (JSON.stringify(shapes[0]) !== JSON.stringify(shapes[1]))
+    fail("Release cards differ between RU and EN");
   writeFileAtomic(
     githubReleaseNotesPath,
     buildGitHubReleaseNotes(ruResult.releaseNotes, enResult.releaseNotes),
