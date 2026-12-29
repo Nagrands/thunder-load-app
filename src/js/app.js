@@ -347,7 +347,7 @@ if (!app.requestSingleInstanceLock()) {
         ytDlpPath,
         ffmpegPath,
         fileExists,
-        () => downloadRuntime?.isBusy?.() || false,
+        () => downloadRuntime.getActiveCount() > 0,
         mainLogger,
       ),
     );

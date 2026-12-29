@@ -60,6 +60,27 @@ function createFixture({ parallelLimit = 2 } = {}) {
 }
 
 describe("download runtime", () => {
+  test("a deferred job reserves the destination without counting as an active download", async () => {
+    const { runtime } = createFixture();
+    const queue = runtime.enableQueue({});
+    try {
+      queue.command({ type: "init", jobs: [] });
+      expect(runtime.getActiveCount()).toBe(0);
+      queue.command({
+        type: "add",
+        jobs: [
+          { url: "https://example.com/a", quality: "Source", deferred: true },
+        ],
+      });
+      await Promise.resolve();
+      expect(runtime.isBusy()).toBe(true);
+      expect(runtime.getActiveCount()).toBe(0);
+      expect(queue.view().jobs).toHaveLength(1);
+    } finally {
+      await runtime.dispose();
+    }
+  });
+
   test("holds the dependency guard through concurrent metadata and download requests", async () => {
     const { runtime, engine } = createFixture();
     const media = deferred();
@@ -156,6 +177,7 @@ describe("download runtime", () => {
     secondMedia.resolve("/tmp/b.mp4");
     await Promise.all([first, second]);
     expect(runtime.isBusy()).toBe(false);
+    expect(runtime.getActiveCount()).toBe(0);
   });
 
   test("cancels an in-flight metadata token", async () => {
