@@ -1,39 +1,27 @@
 # Документация Thunder
 
-Карта документов и краткие конвенции оформления.
+## Начать работу
 
-## Основные документы
+- **Обзор приложения** — [Русский](README.ru.md) · [English](../README.md) · [Українська](README.uk.md)
+- **Руководство на сайте** — [Русский](https://nagrands.github.io/thunder-load-app/ru/docs/) · [English](https://nagrands.github.io/thunder-load-app/en/docs/)
+- **Помощь** — [первая загрузка](https://nagrands.github.io/thunder-load-app/ru/docs/first-launch/) · [частые вопросы](https://nagrands.github.io/thunder-load-app/ru/docs/faq/)
 
-- `README.md` — основное описание проекта, сборки и команды разработки.
-- `docs/brand/brand-guide.md` — бренд‑основа Thunder Spark.
-- `docs/brand/logo-rules.md` — правила использования логотипа.
-- `docs/brand/color-guide.md` — официальная палитра и роли цветов.
-- `docs/brand/typography-guide.md` — типографика и масштаб текста.
-- `docs/brand/icon-guide.md` — язык иконок.
-- `docs/brand/naming-convention.md` — правила именования продукта и ассетов.
-- `docs/brand/release-naming.md` — коды релизов начиная с Thunder Spark.
-- `docs/APP.ru.md` — актуальное руководство по возможностям приложения.
-- `docs/APP.en.md` — application guide in English.
-- `docs/WORKFLOW.ru.md` — рабочий процесс разработки и выпуска.
-- `docs/WORKFLOW.en.md` — англоязычная версия workflow.
-- `docs/DOCS.ru.md` — методология D.O.C.S. (RU) для выполнения задач.
-- `docs/DOCS.en.md` — D.O.C.S. methodology (EN).
-- `docs/IMPROVEMENTS_WORKFLOW.ru.md` — процесс улучшений.
-- `docs/IMPROVEMENTS_WORKFLOW.en.md` — improvements workflow (EN).
-- `docs/README.ru.md` — краткое описание проекта (RU).
-- `docs/README.uk.md` — краткое описание проекта (UK).
-- `docs/icons.md` — структура и правила именования иконок.
-- `docs/APP*.md` — пользовательские сценарии всех разделов приложения.
+## Изменить приложение
 
-## Документация вкладок
+- [Найти код функции и связанные документы](../AGENTS.md)
+- [Запустить проект, проверить изменения и собрать приложение](WORKFLOW.ru.md) · [English](WORKFLOW.en.md)
+- [Разобраться в работе загрузчика](tab/Downloader_Tab.md) · [Посмотреть замеры](DOWNLOADER_PERFORMANCE.ru.md)
+- [Проверить инструменты на Windows и macOS](tab/Tools_Platform_QA.md)
+- [Обновить сайт](../website/README.md) · [Подготовить «Что нового»](WHATS_NEW.ru.md)
 
-- `docs/tab/Downloader_Tab.md`
-- `docs/tab/Tools_Platform_QA.md`
+## Оформление
 
-`Backup` больше не является отдельной вкладкой: инструмент открывается из раздела
-`Инструменты`. Пользовательские сценарии всех разделов описаны в `docs/APP*.md`.
+[Стиль Thunder](brand/brand-guide.md) · [Логотип](brand/logo-rules.md) · [Палитра](brand/color-guide.md) · [Шрифты](brand/typography-guide.md) · [Дизайн иконок](brand/icon-guide.md) · [Файлы иконок](icons.md) · [Названия](brand/naming-convention.md) · [Имена выпусков](brand/release-naming.md)
 
-## Конвенции стиля
+## Архив исследований
 
-- Заголовки без эмодзи.
-- Технические термины допустимы (UI, IPC), но старайтесь использовать русские эквиваленты при первом упоминании.
+Здесь сохранены исходные замеры, принятые решения и оставшиеся проверки. Перед повторным использованием сверьте выводы с текущим кодом.
+
+- [Оптимизация запуска](STARTUP_OPTIMIZATION_PLAN.ru.md)
+- [Стабильность Thunder 1.6.0](TECHNICAL_STABILITY_AUDIT.ru.md)
+- [Интерфейс Thunder 1.6.0](UX_POLISH_AUDIT.ru.md)

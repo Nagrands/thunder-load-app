@@ -1,98 +1,31 @@
-# Рабочий процесс проекта Thunder
+# Разработка и выпуск Thunder
 
-Короткий файл для понимания, что где находится, и какие действия обычно делают при разработке и выпуске.
+[English](WORKFLOW.en.md) · [Карта функций и правила обновления документации](../AGENTS.md) · [Сайт](../website/README.md)
 
-## Что это за проект
+## Запуск
 
-Thunder — Electron‑приложение для загрузки и воспроизведения видео/аудио и
-управления сопутствующими инструментами (yt‑dlp, ffmpeg, Deno).
+Установите Node.js и версию pnpm из package.json. В корне проекта выполните `pnpm install`, затем `pnpm start`. Для доступа к инструментам разработчика используйте `pnpm run dev`. У сайта отдельный package.json и свои зависимости.
 
-## Методология изменений D.O.C.S.
+## Работа над изменением (D.O.C.S.)
 
-- Все задачи выполняются по циклу `D.O.C.S.`: `Discover → Organize → Check → Share`.
-- Подробный регламент: `docs/DOCS.ru.md`.
-- Для любых пользовательских изменений обязательно обновлять `whats-new.md` и `whats-new.en.md`.
+1. **Изучите задачу (Discover).** Воспроизведите проблему. Запишите ожидаемый результат и затронутые модули в задаче или рабочих заметках.
+2. **Составьте план (Organize).** Определите шаги и проверки. Если меняется формат данных, продумайте перенос и откат. Используйте существующие модули и отделяйте посторонние правки.
+3. **Проверьте результат (Check).** Добавьте тесты для изменённой логики. Выполните проверки из таблицы. Просмотрите изменения, права доступа и обмен данными между процессами. Пройдите основной сценарий с клавиатуры на обоих языках.
+4. **Опишите изменения (Share).** Внесите правки в документацию вместе с кодом по [списку проверок](../AGENTS.md#documentation-is-part-of-every-change). В pull request укажите результаты и ограничения. Отделяйте независимые изменения в коммитах. Пример названия — `docs(site): explain queue recovery`.
 
-## Основные папки
+## Сборка и проверки
 
-- `src/` — исходники приложения (main/renderer, стили, шаблоны).
-- `templates/` — Nunjucks‑шаблоны, из них собирается `src/index.html`.
-- `assets/` — иконки, изображения, ресурсы.
-- `docs/` — документация.
-- `scripts/` — служебные скрипты для сборки.
+| Что изменилось | Команды из корня проекта |
+| --- | --- |
+| Шаблоны Nunjucks | `pnpm run templates:build` обновляет HTML, включая `src/index.html`. Во время работы используйте `pnpm run templates:watch`. |
+| Стили SCSS | `pnpm run css:build` или `pnpm run css:watch` |
+| Приложение | `pnpm run check` запускает линтер и Jest. Для поиска ошибок по отдельности выполните `pnpm run lint` и `pnpm test`. |
+| Сайт | В папке `website/` выполните `pnpm test`, `pnpm run build`, затем `pnpm run test:links`. |
 
-## Где править UI
+Системные функции проверяйте в собранном приложении на целевой ОС. Для меню в области уведомлений Windows проверьте обе темы, масштаб, расположение панели задач, несколько мониторов, управление с клавиатуры, закрытие при потере фокуса и по Escape, а также запасное системное меню.
 
-- HTML генерируется из `templates/` → итоговый файл `src/index.html`.
-- Перед запуском/сборкой выполните `pnpm run templates:build`, иначе правки
-  в шаблонах не попадут в `src/index.html`.
+## Выпуск
 
-## Где править логику
+При изменении поведения обновите оба файла «Что нового» в корне. Сверьте номер в первой строке и заголовке с package.json. Выполните `pnpm run whats-new:build` и проверьте `build/github-release-notes.md`. Нажмите на версию Thunder и проверьте оба языка. Приложение читает исходные файлы Markdown. [Как добавить изображения и видео](WHATS_NEW.ru.md).
 
-- Main‑процесс: `src/js/app/`.
-- Renderer‑процесс:
-  - точка входа: `src/js/renderer.js` (только инициализация);
-  - UI‑логика: `src/js/modules/`;
-  - orchestration/bootstrap: `src/js/modules/app/`;
-  - feature‑модули: `src/js/modules/features/` (например, `history`, `settings`);
-  - совместимые фасады для старых импортов: `src/js/modules/history.js`, `src/js/modules/settings.js`;
-  - общие модули: `src/js/modules/shared/` и legacy‑модули в `src/js/modules/`.
-- IPC и preload: `src/js/app/ipcHandlers.js`, `src/js/ipc/channels.js`, `src/js/preload.js`.
-
-### Windows tray-панель
-
-- `src/js/app/windowsTrayMenu.js` управляет отдельным frameless `BrowserWindow`,
-  позиционированием, singleton lifecycle и нативным fallback.
-- `templates/pages/windows-tray-menu.njk`,
-  `src/scss/components/_windows-tray-menu.scss` и
-  `src/js/modules/windowsTrayMenu.js` владеют разметкой, стилями и UI-логикой.
-- IPC проходит через `windowsTrayMenuIpcHandlers.js`, централизованные каналы и
-  минимальный sandboxed preload. Реальные пути renderer не получает.
-
-## Быстрый старт разработки
-
-1. `pnpm install`
-2. `pnpm start`
-
-## Шаблоны
-
-- Один раз: `pnpm run templates:build`
-- В режиме наблюдения: `pnpm run templates:watch`
-
-## Стили
-
-- Один раз: `pnpm run css:build`
-- В режиме наблюдения: `pnpm run css:watch`
-
-## Проверки и тесты
-
-- `pnpm test` — unit‑тесты (Jest).
-- `pnpm run lint` — базовый линт (ESLint).
-- - `pnpm run check` — единая команда (lint + Jest).
-- Логи `console.log` подавляются в тестах через `src/js/tests/setupTests.js`.
-
-## Сборка
-
-- `pnpm run build` — сборка под текущую платформу.
-- `pnpm run build-mac` / `pnpm run build-linux` — платформенные сборки.
-- - Изменения tray-панели требуют packaged Windows smoke для светлой/тёмной темы,
-    DPI, разных положений taskbar, нескольких мониторов, blur/Escape и клавиатуры.
-
-## Что нового (WhatsNew)
-
-- Источник истины — корневой `whats-new.md`.
-- Приложение читает `whats-new.md` (и `whats-new.en.md`) напрямую из корня.
-- Скрипт `pnpm run whats-new:build` генерирует только release notes в `build/`.
-- Версия в Markdown должна совпадать с `package.json`.
-- Окно «Что нового» автоматически показывается после обновления версии.
-- Окно можно открыть вручную кликом по версии в интерфейсе.
-- После показа версия считается просмотренной.
-
-## Что важно помнить
-
-- В проекте включены `contextIsolation` и `sandbox` — не ломайте модель безопасности.
-- Не подключайте внешние CDN без сильной причины (в Electron это риск).
-
-## Workflow улучшений
-
-Используйте последовательность из `docs/IMPROVEMENTS_WORKFLOW.ru.md`.
+Команда `pnpm run build` собирает приложение для текущей системы, `pnpm run build-mac` создаёт DMG, а `pnpm run build-linux` — AppImage. [Автоматическая сборка выпусков](../.github/workflows/release.yml) охватывает macOS и Windows.

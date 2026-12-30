@@ -2,7 +2,7 @@
 
 Beginning with version 1.6.0, major releases use official codenames.
 
-## Current Release
+## Release history
 
 | Version | Codename | Public Name   |
 | ------- | -------- | ------------- |

@@ -1,19 +1,25 @@
 ---
 title: Tools
-description: Hash Check, Media Inspector, and Backup.
+description: Compare files, inspect audio tracks or create a backup.
 locale: en
 section: tools
 order: 4
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
-## Workspace
+## Check a file
 
-Tools are always available and do not require a separate module switch in Settings.
+Open **Tools → Hash Check**. Choose a file and paste the expected checksum if you have one. Use the same algorithm as the publisher. You can also compare two files or copy a recent result.
 
-## Included tools
+## Find out why a video is silent
 
-- **Hash Check** calculates checksums and compares files.
-- **Media Inspector** displays containers, streams, codecs, bitrate, HDR, and subtitles through `ffprobe`.
-- **Backup** uses profiles, filters, and system archiving tools.
+Open the file in **Media Inspector** and look for an audio track. Check the video format, codecs, bitrate, HDR and subtitles here too. If the file cannot be analyzed, check ffprobe in the tool manager.
+
+## Convert a file
+
+Choose **Format Converter** to save an audio or video file in another format. Check the output folder before starting.
+
+## Create a backup
+
+Open **Backup**, choose the source and destination and set filters to skip unwanted files. Save the profile for next time. Review the checks before starting, then check the log for skipped files or errors.

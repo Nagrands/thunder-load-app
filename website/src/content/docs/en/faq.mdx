@@ -5,7 +5,7 @@ locale: en
 section: support
 order: 10
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
 ## Thunder cannot analyze a link
@@ -18,15 +18,20 @@ Check that FFmpeg and ffprobe are installed. Media Inspector uses ffprobe to ide
 
 ## The installer reports an unknown publisher
 
-Current Windows and macOS builds are not signed. Use only files from the official GitHub Release and compare the SHA-256 shown on the download page.
+Current Windows and macOS builds are not signed. Use only files from the official GitHub Release and compare the SHA-256 checksum if the download page provides one.
 
 ## Where is data stored?
 
 - macOS: `~/Library/Application Support/Thunder Load`
 - Windows: `%APPDATA%/Thunder Load`
+- Linux: `~/.config/Thunder Load`
 
 The historical folder name is preserved for update compatibility.
 
 ## How do I report a bug?
 
-Copy diagnostics from Settings and create an issue in the GitHub repository. Remove private paths, links, and cookies before posting.
+Copy diagnostics from Settings and [report the problem on GitHub](https://github.com/Nagrands/thunder-load-app/issues/new). Remove private paths, links, and cookies before posting.
+
+## Where is the Linux download?
+
+You can build an AppImage from source. If Thunder cannot find FFmpeg or ffprobe, install them with your system package manager.

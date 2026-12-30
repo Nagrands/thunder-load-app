@@ -2,7 +2,13 @@
 
 Static Astro site for the Thunder product, documentation, downloads, releases, and blog.
 
+## Update a guide
+
+Edit matching files under `src/content/docs/en/` and `src/content/docs/ru/`. Keep the same slug, section and order. Set `updatedAt` to the revision date. Use the labels in Thunder, give the steps in order and tell readers where to find the result. Check both versions after building. Link to these articles from the project overviews.
+
 ## Local development
+
+Run these commands from `website/`.
 
 ```sh
 pnpm install

@@ -25,7 +25,6 @@ assignees: ""
 ## C — Check
 
 - [ ] `pnpm run lint`
-- [ ] `pnpm run typecheck:player` (if Player/main media code changed)
 - [ ] `pnpm test`
 - [ ] `pnpm run check`
 - [ ] `pnpm run templates:build` (if `templates/*.njk` changed)
@@ -37,5 +36,8 @@ assignees: ""
 ## S — Share
 
 - [ ] Update `whats-new.md` and `whats-new.en.md` (if user-facing)
-- [ ] Update docs (if process/architecture changed)
+- [ ] Checked affected documentation against the change. List updated pages or explain why no edits were needed.
+- [ ] Updated both site guides (EN/RU) for changed behavior and all affected overviews (EN/RU/UK).
+- [ ] Updated the root `AGENTS.md` feature map, documentation index and both workflow guides where responsibilities or rules changed.
+- [ ] For site edits, ran `pnpm test`, `pnpm run build` and `pnpm run test:links` in `website/`.
 - Notes for reviewers/users:

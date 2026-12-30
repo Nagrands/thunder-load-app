@@ -1,26 +1,20 @@
 ---
 title: Media converter
-description: Convert a local audio or video file with FFmpeg.
+description: Save a local recording in another format and check the new file.
 locale: en
 section: tools
 order: 5
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
-## Prepare
+## Convert a recording
 
-Converter needs a working `ffmpeg`. If it is unavailable, open the tool manager and install or reinstall FFmpeg.
+1. Open **Tools → Format Converter** and select one audio or video file.
+2. Choose the output format. The options depend on that format.
+3. Pick a folder with enough space for a second copy.
+4. Start the conversion. Your original stays in place.
 
-## Convert a file
+## Check the copy
 
-1. Choose one local audio or video file.
-2. Select an output format and available options.
-3. Check the destination path.
-4. Start the operation and wait for completion.
-
-The source file is not changed. Make sure you have enough free disk space before processing large media.
-
-## Verify the result
-
-Open the finished file in your preferred media app or use Media Inspector to verify its container, codecs, and tracks.
+Play the new file and check the sound. Open it in Media Inspector to see which tracks were saved. If conversion is unavailable, install or reinstall FFmpeg in the tool manager.

@@ -1,24 +1,21 @@
 ---
 title: Tool manager
-description: Install and update yt-dlp, FFmpeg, ffprobe, and Deno inside Thunder.
+description: Install missing tools, check for updates and repair a failed installation.
 locale: en
 section: tools
 order: 7
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
-## Managed dependencies
+## Check what is missing
 
-Thunder manages `yt-dlp`, `ffmpeg`, `ffprobe`, and Deno. The overall status tells you whether dependencies are ready.
+Open the tool manager and check the status beside each name. Thunder uses yt-dlp and Deno to work with links, FFmpeg to combine or convert tracks and ffprobe to inspect files.
 
-## Operations
+## Restore a tool
 
-- inspect availability and versions;
-- install a missing tool;
-- check for updates;
-- reinstall safely;
-- move the managed directory;
-- reset manager state.
+1. Install any missing tools. If a site stops working, check for updates to yt-dlp first.
+2. If a tool still fails, reinstall just that tool. Thunder tries to keep the previous copy when the new one fails its checks.
+3. Check the status again and repeat the original action.
 
-Reinstallation has rollback protection: when a new copy fails validation, Thunder attempts to keep the previous working binary.
+Use the manager to move the tools folder or reset its state. Choose the downloads folder separately in Settings.

@@ -5,18 +5,16 @@ locale: en
 section: getting-started
 order: 2
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
 ## Initial setup
 
 On first launch, Thunder asks for your language, downloads folder, and managed tools location. You can change all of them later in Settings.
 
-## Prepare the tools
+## Install missing tools
 
-Thunder uses `yt-dlp`, `ffmpeg`, `ffprobe`, and Deno for downloads and media processing. Open the tool manager, check the overall status, and install missing components.
-
-Each tool updates independently. If a reinstall fails, Thunder attempts to preserve the previous working version.
+Open the tool manager. Install the missing components and wait for the checks to finish. Thunder keeps these tools in their own folder. Your files go to the downloads folder.
 
 ## Your first download
 
@@ -26,3 +24,5 @@ Each tool updates independently. If a reinstall fails, Thunder attempts to prese
 4. Add the task to the queue or start immediately.
 
 Thunder preserves the download queue and history after restart.
+
+When the download finishes, open History and use the folder action beside the entry to find your file.

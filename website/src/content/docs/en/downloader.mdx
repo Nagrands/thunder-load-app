@@ -1,31 +1,33 @@
 ---
 title: Downloader
-description: Links, quality choices, queues, subtitles, and download history.
+description: Preview a video, save a playlist and find a finished download.
 locale: en
 section: downloader
 order: 3
 draft: false
-updatedAt: 2026-07-30
+updatedAt: 2026-12-30
 ---
 
-## Add a link
+## Choose what to save
 
-Type, paste, or drop a link into Downloader. After analysis, Thunder shows the title, preview, and available quality choices.
+Paste or drop a link into Downloader. Wait for the title and available formats. For everyday playback, choose **Video** with sound. Choose **Video only** for a silent track, **Audio** to keep the original sound or **MP3** for a converted copy. If subtitles are available, select a language to save an SRT file.
 
-## Choose the output
+Save a quality profile to reuse your choice. If the source lacks that resolution, check the alternative on the card before starting.
 
-- **Video** creates a ready-to-play file with audio.
-- **Video only** keeps the source video stream.
-- **Audio** keeps the source audio track.
-- **MP3** creates a converted audio version.
-- **Subtitles** saves the selected track as `.srt`.
+## Watch before downloading
 
-The actual choices depend on the source and current `yt-dlp` version.
+When Live Preview is available, press ← or → to skip ten seconds. Open **Auto** beside playback speed to change the preview resolution and frame rate. This choice applies to playback. Use the download profile to choose the saved file’s quality.
 
-## Queue
+## Download several items
 
-Tasks can start immediately or stay in the persistent queue. Thunder prevents duplicates and runs up to two downloads in parallel, depending on your setting.
+1. Paste several links or a playlist. Select the items you want.
+2. Choose a shared profile. Adjust individual items if you need different audio, video or subtitles. Manual choices survive changes to the shared profile.
+3. Start now or add the selection to the queue. Start the queue when ready. Thunder saves it between sessions and adjusts the number of active tasks within the limits in Settings.
 
-## History
+If a task fails, open its card to retry or remove it. When a download finishes, open it from the card within ten seconds or find it later in History.
 
-History supports search, source filters, sorting, repeat download, file and folder actions, and CSV/JSON export. Removing a history record and deleting a local file are separate actions.
+## Find a file
+
+Search by title or filter by source, then sort by date, size or quality. Open the file, its folder or the original page. You can also download it again or export the list as CSV or JSON.
+
+To keep the file on disk, remove only the history entry. Check the confirmation before deleting a local file. Use Undo when offered.
