@@ -36,6 +36,9 @@ jobs:
       - name: Install deps
         run: pnpm ci
 
+      - name: Validate release notes and media before publishing
+        run: pnpm run whats-new:build
+
       - name: Build & Publish (macOS)
         if: runner.os == 'macOS'
         env:

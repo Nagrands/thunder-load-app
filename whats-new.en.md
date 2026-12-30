@@ -6,31 +6,31 @@
 
 Select a permanent profile and download in one click. If the resolution is unavailable, the card will show a replacement.
 
-![Selecting a 720p profile and starting the download](assets/whats-new/1.8.1/downloader.webm)
+![Selecting a 720p profile and starting the download](assets/whats-new/1.8.2/downloader.webm)
 
 ## Multiple links
 
 Select files under the input field. The general profile saves the parameters you changed manually.
 
-![Inserting three links and adding two selected files to the queue](assets/whats-new/1.8.1/multiple-links.webm)
+![Inserting three links and adding two selected files to the queue](assets/whats-new/1.8.2/multiple-links.webm)
 
 ## Queue
 
 The finished file can be opened from the card within 10 seconds, then from the history. Errors remain until repeated or deleted.
 
-![Starting the queue and moving to the next file](assets/whats-new/1.8.1/queue.webm)
+![Starting the queue and moving to the next file](assets/whats-new/1.8.2/queue.webm)
 
 ## Live Preview player
 
 Watch before downloading. Use the player buttons or the ← and → keys to skip 10 seconds. The controls fade away when you stop moving the pointer.
 
-![Pausing, skipping forward 10 seconds and resuming playback in Live Preview](assets/whats-new/1.8.1/player-en.webm)
+![Pausing, skipping forward 10 seconds and resuming playback in Live Preview](assets/whats-new/1.8.2/player-en.webm)
 
 ## Video quality
 
 In Live Preview, click Auto next to the playback speed to choose a resolution and frame rate. Thunder remembers your choice for future videos.
 
-![Switching from Auto to 720p30 and then to 1080p60 while the video keeps playing](assets/whats-new/1.8.1/quality-en.webm)
+![Switching from Auto to 720p30 and then to 1080p60 while the video keeps playing](assets/whats-new/1.8.2/quality-en.webm)
 
 ## Find a setting
 
@@ -38,7 +38,7 @@ In Live Preview, click Auto next to the playback speed to choose a resolution an
 
 Click the magnifying glass in Settings and type FFmpeg. Select the result to open Parallel tasks and jump straight to the FFmpeg limit.
 
-![Searching for FFmpeg in Settings and opening its limit under Parallel tasks](assets/whats-new/1.8.1/settings-en.webm)
+![Searching for FFmpeg in Settings and opening its limit under Parallel tasks](assets/whats-new/1.8.2/settings-en.webm)
 
 ## Other improvements
 

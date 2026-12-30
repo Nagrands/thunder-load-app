@@ -20,6 +20,7 @@ What changed and why.
 - [ ] `pnpm run lint`
 - [ ] `pnpm test`
 - [ ] `pnpm run check`
+- [ ] `pnpm run whats-new:build` (when changing the version, release notes or media)
 - [ ] `pnpm run templates:build` (if `templates/*.njk` changed)
 - [ ] `pnpm run css:build` (if `src/scss/*.scss` changed)
 - [ ] Manual sanity check completed for key user flow

@@ -28,4 +28,4 @@ For system integration, test the packaged app on the target OS. For the Windows 
 
 Update both root release notes for changes users will see. Match the version marker and heading to package.json. Run `pnpm run whats-new:build` and inspect `build/github-release-notes.md`. Open the version in Thunder and check both languages. The app reads the Markdown files directly. See the [media guide](WHATS_NEW.ru.md) for attachment rules.
 
-Use `pnpm run build` for the current platform, `pnpm run build-mac` for DMG or `pnpm run build-linux` for AppImage. The [release workflow](../.github/workflows/release.yml) packages macOS and Windows.
+Use `pnpm run build` for the current platform, `pnpm run build-mac` for DMG or `pnpm run build-linux` for AppImage. The [release workflow](../.github/workflows/release.yml) checks both release notes and their media before packaging macOS and Windows. Keep media in `assets/whats-new/<version>/` and update both Markdown files when bumping the version.

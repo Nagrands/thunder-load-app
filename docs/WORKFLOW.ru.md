@@ -28,4 +28,4 @@
 
 При изменении поведения обновите оба файла «Что нового» в корне. Сверьте номер в первой строке и заголовке с package.json. Выполните `pnpm run whats-new:build` и проверьте `build/github-release-notes.md`. Нажмите на версию Thunder и проверьте оба языка. Приложение читает исходные файлы Markdown. [Как добавить изображения и видео](WHATS_NEW.ru.md).
 
-Команда `pnpm run build` собирает приложение для текущей системы, `pnpm run build-mac` создаёт DMG, а `pnpm run build-linux` — AppImage. [Автоматическая сборка выпусков](../.github/workflows/release.yml) охватывает macOS и Windows.
+Команда `pnpm run build` собирает приложение для текущей системы, `pnpm run build-mac` создаёт DMG, а `pnpm run build-linux` — AppImage. [Автоматическая сборка выпусков](../.github/workflows/release.yml) проверяет оба описания и вложения до упаковки macOS и Windows. При смене версии перенесите вложения в `assets/whats-new/<версия>/` и обновите пути в обоих файлах Markdown.

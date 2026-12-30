@@ -7,6 +7,17 @@ function readVersionFromMarkdown(markdown = "") {
 }
 
 describe("whats-new version", () => {
+  test.each(["whats-new.md", "whats-new.en.md"])(
+    "%s uses valid media for the current release",
+    (file) => {
+      const root = path.resolve(__dirname, "../../../..");
+      const { version } = require("../../../../package.json");
+      const { parseCards } = require("../releaseCards");
+      const markdown = fs.readFileSync(path.join(root, file), "utf8");
+      parseCards(markdown, version, root, true);
+    },
+  );
+
   test("matches package.json", () => {
     const root = path.resolve(__dirname, "../../../..");
     const pkg = JSON.parse(
