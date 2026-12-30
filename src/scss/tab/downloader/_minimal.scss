@@ -3,7 +3,7 @@
   --hero-link: var(--color-accent);
   --hero-fill: rgba(var(--color-accent-rgb), 0.09);
 }
-:root[data-theme="dark"]:not([data-mode="light"], [data-holiday-theme]) {
+:root[data-theme="dark"]:not([data-mode="light"]) {
   --hero-bg: #0b101b;
   --hero-link: #42defa;
 }
@@ -680,7 +680,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       padding: 10px 0 16px;
     }
     .preview-submit {
-      margin-top: 5px;
+      margin-top: 12px;
     }
     .pulse-deck {
       max-height: calc(100dvh - 320px);

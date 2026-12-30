@@ -1,7 +1,6 @@
 import { initAppearance } from "../appearance.js";
 
 jest.mock("../i18n.js", () => ({ t: (key) => key }));
-jest.mock("../themeManager.js", () => ({ dismissHolidayTheme: jest.fn() }));
 
 const root = document.documentElement;
 const originalMatchMedia = window.matchMedia;

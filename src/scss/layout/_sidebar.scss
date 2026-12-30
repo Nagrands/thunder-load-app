@@ -179,6 +179,7 @@ body.is-mac .top-bar {
     font-family: var(--font-brand);
     color: color-mix(in srgb, var(--color-accent), black 10%);
     letter-spacing: 0.07em;
+    text-transform: uppercase;
   }
   button,
   .group-menu,
@@ -200,6 +201,8 @@ body.is-mac .top-bar {
   }
   #app-version-label {
     font-size: 12px;
+    font-family: var(--font-brand);
+    letter-spacing: 0.09em;
     opacity: 0.76;
     background: none;
     padding: 0;

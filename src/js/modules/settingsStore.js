@@ -1,6 +1,6 @@
 // src/js/modules/settingsStore.js
 
-import { dismissHolidayTheme, getTheme as tmGetTheme } from "./themeManager.js";
+import { getTheme as tmGetTheme } from "./themeManager.js";
 import {
   setFontSize as fsSetFontSize,
   getFontSize as fsGetFontSize,
@@ -32,7 +32,6 @@ export async function setTheme(theme) {
         throw new Error(result.error || "Failed to persist theme");
       }
     }
-    dismissHolidayTheme();
     localStorage.setItem("theme", theme);
     document.documentElement.setAttribute("data-theme", theme);
     emit("theme", { value: theme });

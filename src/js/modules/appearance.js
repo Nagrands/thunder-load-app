@@ -1,5 +1,4 @@
 import { t } from "./i18n.js";
-import { dismissHolidayTheme } from "./themeManager.js";
 
 const modes = ["light", "dark", "system"];
 const accents = {
@@ -75,7 +74,6 @@ export function initAppearance() {
           button.ariaLabel = button.title = t(button.dataset.i18nAria);
         }
         button.onclick = () => {
-          dismissHolidayTheme();
           localStorage.setItem(key, value);
           sync();
         };
