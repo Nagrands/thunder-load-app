@@ -11505,9 +11505,7 @@
   --app-bg-gradient: linear-gradient(180deg, rgba(231, 240, 252, 0.032) 0%, rgba(231, 240, 252, 0.014) 24%, rgba(231, 240, 252, 0) 56%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(3, 7, 13, 0) 0%, rgba(3, 7, 13, 0.2) 72%, rgba(3, 7, 13, 0.31) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.64;
   --color-youtube: #ff6868;
   --color-twitch: #a78bff;
   --color-vkvideo: #2d9cff;
@@ -11576,11 +11574,6 @@
     var(--color-bg-secondary)
   );
   --app-bg-base-wash: var(--app-bg-gradient);
-  --app-bg-page-aura: radial-gradient(
-    circle at 50% 50%,
-    transparent 0%,
-    transparent 100%
-  );
   --color-accent-rgb:
     107,
     188,
@@ -11639,9 +11632,7 @@
   --app-bg-gradient: linear-gradient(180deg, rgba(219, 235, 255, 0.03) 0%, rgba(219, 235, 255, 0.013) 22%, rgba(219, 235, 255, 0) 54%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(4, 10, 20, 0) 0%, rgba(4, 10, 20, 0.18) 72%, rgba(4, 10, 20, 0.28) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.62;
   --color-youtube: #ff6157;
   --color-twitch: #9e60fc;
   --color-vkvideo: #0a84ff;
@@ -11707,9 +11698,7 @@
   --app-bg-gradient: linear-gradient(180deg, rgba(228, 255, 244, 0.028) 0%, rgba(228, 255, 244, 0.012) 22%, rgba(228, 255, 244, 0) 54%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(5, 14, 11, 0) 0%, rgba(5, 14, 11, 0.18) 72%, rgba(5, 14, 11, 0.28) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.62;
   --color-youtube: #ff6b72;
   --color-twitch: #8b7bff;
   --color-vkvideo: #2dcf88;
@@ -11775,9 +11764,7 @@
   --app-bg-gradient: linear-gradient(180deg, rgba(255, 236, 225, 0.028) 0%, rgba(255, 236, 225, 0.012) 22%, rgba(255, 236, 225, 0) 54%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(17, 7, 16, 0) 0%, rgba(17, 7, 16, 0.16) 72%, rgba(17, 7, 16, 0.26) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.6;
   --color-youtube: #ff6b6b;
   --color-twitch: #c084fc;
   --color-vkvideo: #fb923c;
@@ -11843,9 +11830,7 @@
   --app-bg-gradient: linear-gradient(180deg, rgba(248, 239, 255, 0.034) 0%, rgba(248, 239, 255, 0.014) 24%, rgba(248, 239, 255, 0) 56%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(7, 4, 14, 0) 0%, rgba(7, 4, 14, 0.2) 72%, rgba(7, 4, 14, 0.3) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.64;
   --color-youtube: #ff739b;
   --color-twitch: #b987ff;
   --color-vkvideo: #8b5cf6;
@@ -11911,9 +11896,7 @@ html[data-holiday-theme=active] {
   --app-bg-gradient: linear-gradient(180deg, rgba(226, 194, 139, 0.035) 0%, rgba(226, 194, 139, 0.014) 24%, rgba(226, 194, 139, 0) 56%);
   --app-bg-pattern: none;
   --app-bg-vignette: radial-gradient(132% 108% at 50% 100%, rgba(5, 11, 6, 0) 0%, rgba(5, 11, 6, 0.2) 72%, rgba(5, 11, 6, 0.31) 100%);
-  --app-bg-blend: normal;
   --app-bg-size: cover;
-  --app-bg-opacity: 0.64;
   --color-youtube: #ff6868;
   --color-twitch: #a78bff;
   --color-vkvideo: #2d9cff;
@@ -12363,25 +12346,9 @@ body {
   color: var(--color-text-main);
   position: relative;
   user-select: none;
-  --app-bg-alpha: var(--app-bg-opacity, 1);
-  --app-bg-image: url("../../assets/img/background.jpg");
-  background-image: radial-gradient(120% 90% at 16% 8%, rgba(var(--thunder-electric-rgb), 0.16), transparent 48%), radial-gradient(90% 70% at 88% 12%, rgba(var(--thunder-spark-rgb), 0.08), transparent 52%), var(--app-bg-vignette), var(--app-bg-page-aura), var(--app-bg-image);
-  background-position: center, center, center, center, center;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  background-size: cover, cover, cover, cover, cover;
-  background-blend-mode: var(--app-bg-blend);
-  background-attachment: fixed, fixed, fixed, fixed, fixed;
   opacity: 1;
   font-size: 14px;
   line-height: 1.5;
-}
-
-body[data-page-mode=downloader] {
-  --app-bg-image: url("../../assets/img/background-downloader.jpg");
-}
-
-body[data-page-mode=tools] {
-  --app-bg-image: url("../../assets/img/background-tools.jpg");
 }
 
 body.modal-scroll-lock {
@@ -12492,7 +12459,6 @@ body.low-effects * {
 }
 
 body.low-effects {
-  --app-bg-alpha: 0.42;
   background-image: var(--app-bg-vignette), var(--app-bg-base-wash) !important;
   background-repeat: no-repeat, no-repeat !important;
   background-size: cover, cover !important;
@@ -31202,10 +31168,6 @@ body button:focus-visible {
     flex: 1;
   }
 }
-html body {
-  background-image: none;
-}
-
 #tools-launcher .tools-launcher-button i {
   color: var(--color-text-main);
 }

@@ -76,7 +76,7 @@ WINDOWS_TRAY_NAMES = {
     "error": "tray-error.ico",
     "offline": "tray-offline.ico",
 }
-MACOS_TRAY_SIZES = (16, 18, 22)
+MACOS_TRAY_SIZE = 18
 WINDOWS_TRAY_SIZES = (16, 20, 24, 32, 48)
 
 
@@ -308,12 +308,10 @@ def save_tray_ico(images: list[Image.Image], path: Path) -> None:
 def build_tray_icons() -> None:
     for state in TRAY_STATES:
         basename = MACOS_TRAY_NAMES[state]
-        for size in MACOS_TRAY_SIZES:
-            suffix = "" if size == 18 else f"-{size}"
-            save_png(create_macos_template(size, state), TRAY_DIR / f"{basename}{suffix}.png")
+        for scale, suffix in ((1, ""), (2, "@2x")):
             save_png(
-                create_macos_template(size * 2, state),
-                TRAY_DIR / f"{basename}{suffix}@2x.png",
+                create_macos_template(MACOS_TRAY_SIZE * scale, state),
+                TRAY_DIR / f"{basename}{suffix}.png",
             )
 
         frames = [create_windows_tray_icon(size, state) for size in WINDOWS_TRAY_SIZES]

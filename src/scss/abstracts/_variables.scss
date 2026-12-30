@@ -132,9 +132,7 @@ $themes: (
         rgba(3, 7, 13, 0.2) 72%,
         rgba(3, 7, 13, 0.31) 100%
       ),
-    app-bg-blend: normal,
     app-bg-size: cover,
-    app-bg-opacity: 0.64,
     color-youtube: #ff6868,
     color-twitch: #a78bff,
     color-vkvideo: #2d9cff,
@@ -225,9 +223,7 @@ $themes: (
         rgba(17, 7, 16, 0.16) 72%,
         rgba(17, 7, 16, 0.26) 100%
       ),
-    app-bg-blend: normal,
     app-bg-size: cover,
-    app-bg-opacity: 0.6,
     color-youtube: #ff6b6b,
     color-twitch: #c084fc,
     color-vkvideo: #fb923c,
@@ -302,9 +298,7 @@ $themes: (
         rgba(4, 10, 20, 0.18) 72%,
         rgba(4, 10, 20, 0.28) 100%
       ),
-    app-bg-blend: normal,
     app-bg-size: cover,
-    app-bg-opacity: 0.62,
     color-youtube: #ff6157,
     color-twitch: #9e60fc,
     color-vkvideo: #0a84ff,
@@ -379,9 +373,7 @@ $themes: (
         rgba(5, 14, 11, 0.18) 72%,
         rgba(5, 14, 11, 0.28) 100%
       ),
-    app-bg-blend: normal,
     app-bg-size: cover,
-    app-bg-opacity: 0.62,
     color-youtube: #ff6b72,
     color-twitch: #8b7bff,
     color-vkvideo: #2dcf88,
@@ -457,9 +449,7 @@ $themes: (
         rgba(7, 4, 14, 0.2) 72%,
         rgba(7, 4, 14, 0.3) 100%
       ),
-    app-bg-blend: normal,
     app-bg-size: cover,
-    app-bg-opacity: 0.64,
     color-youtube: #ff739b,
     color-twitch: #b987ff,
     color-vkvideo: #8b5cf6,
@@ -607,11 +597,6 @@ $holiday-theme: map.merge(
     var(--color-bg-secondary)
   );
   --app-bg-base-wash: var(--app-bg-gradient);
-  --app-bg-page-aura: radial-gradient(
-    circle at 50% 50%,
-    transparent 0%,
-    transparent 100%
-  );
   --color-accent-rgb:
     #{color.channel(theme-value(dark, color-accent), "red", $space: rgb)},
     #{color.channel(theme-value(dark, color-accent), "green", $space: rgb)},

@@ -26,7 +26,7 @@
 - Иконки tray:
   - macOS Template Images: `trayTemplate.png`, `trayActiveTemplate.png`,
     `trayPausedTemplate.png`, `trayErrorTemplate.png`, `trayOfflineTemplate.png`
-    и соответствующие `@2x`/размерные варианты;
+    размером 18 × 18 и пары `@2x` размером 36 × 36 для Retina;
   - Windows multi-size ICO: `tray.ico`, `tray-active.ico`, `tray-paused.ico`,
     `tray-error.ico`, `tray-offline.ico`.
 - Иконки уведомлений:
