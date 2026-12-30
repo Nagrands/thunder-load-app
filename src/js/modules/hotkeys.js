@@ -81,10 +81,10 @@ const toggleTheme = async () => {
 };
 
 const activateDownload = () => tabSystemReference?.activateTab("download");
-const activateTools = () => tabSystemReference?.activateTab("wireguard");
+const activateTools = () => tabSystemReference?.activateTab("tools");
 const activateBackup = () => {
   requestToolsView("backup");
-  tabSystemReference?.activateTab("wireguard");
+  tabSystemReference?.activateTab("tools");
 };
 
 const clickAfterClosingModals = (element) => {

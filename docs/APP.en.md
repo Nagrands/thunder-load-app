@@ -21,7 +21,6 @@ The Tools launcher contains:
 
 | Tool             | Purpose                                                                                      | Platform notes                                      |
 | ---------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| WG Unlock        | Apply and inspect WireGuard-related recovery settings                                        | Windows and macOS flows differ                      |
 | Hash Check       | Calculate hashes, compare files, and reuse recent results                                    | Cross-platform                                      |
 | Media Inspector  | Read container, stream, codec, bitrate, HDR, and subtitle data through `ffprobe`             | Requires `ffprobe`                                  |
 | Format Converter | Convert one local audio or video file through `ffmpeg`                                       | Requires `ffmpeg`                                   |

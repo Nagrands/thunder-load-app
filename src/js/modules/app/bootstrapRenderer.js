@@ -172,6 +172,9 @@ function cleanupLegacyToolsSettings() {
   try {
     localStorage.removeItem("developerToolsUnlocked");
     localStorage.removeItem("developerDisableDownloaderTab");
+    ["toolsWgAdvancedOpen", "wg-log-v2", "wg-log", "wg-last-send-time"].forEach(
+      (key) => localStorage.removeItem(key),
+    );
     if (localStorage.getItem(MIGRATION_KEY) === "1") return;
     [
       "wgUnlockDisabled",

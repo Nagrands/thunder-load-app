@@ -438,7 +438,7 @@ export function initSettingsModal() {
     const radios = document.querySelectorAll('input[name="defaultTab"]');
     const currentDefaultTab = await getDefaultTab();
     const resolvedDefaultTab =
-      currentDefaultTab === "backup" ? "wireguard" : currentDefaultTab;
+      currentDefaultTab === "backup" ? "tools" : currentDefaultTab;
     radios.forEach((radio) => {
       radio.checked = radio.value === resolvedDefaultTab;
       radio.addEventListener("change", (e) => setDefaultTab(e.target.value));

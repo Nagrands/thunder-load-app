@@ -203,6 +203,10 @@ describe("bootstrapRenderer", () => {
     const preloader = document.getElementById("app-preloader");
     [
       "wgUnlockDisabled",
+      "toolsWgAdvancedOpen",
+      "wg-log-v2",
+      "wg-log",
+      "wg-last-send-time",
       "backupDisabled",
       "toolsRememberLastView",
       "toolsLastView",
@@ -216,6 +220,10 @@ describe("bootstrapRenderer", () => {
     expect(localStorage.getItem("migration.toolsSettingsRemoved.v1")).toBe("1");
     [
       "wgUnlockDisabled",
+      "toolsWgAdvancedOpen",
+      "wg-log-v2",
+      "wg-log",
+      "wg-last-send-time",
       "backupDisabled",
       "toolsRememberLastView",
       "toolsLastView",

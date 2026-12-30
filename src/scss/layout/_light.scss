@@ -386,8 +386,6 @@ html:root[data-mode="light"] {
     .bk-select-menu,
     .tools-sidebar,
     .tools-launcher-button,
-    .wg-card,
-    .wg-section,
     .bk-row
   ) {
     background: white;
@@ -461,7 +459,7 @@ html:root[data-mode="light"] {
   #tools-launcher .tools-launcher-button__desc {
     color: var(--color-quality);
   }
-  #wireguard-view-wrapper {
+  #tools-view-wrapper {
     .tools-card,
     .hash-file-card,
     .hash-result-panel,
@@ -469,8 +467,7 @@ html:root[data-mode="light"] {
     .hash-compare-panel,
     .converter-panel,
     .media-inspector-state__surface,
-    .media-inspector-stream-card,
-    .wg-side-panel {
+    .media-inspector-stream-card {
       --inspector-line: var(--color-border);
       --inspector-surface: var(--color-bg-main);
       background: white;
@@ -518,14 +515,6 @@ html:root[data-mode="light"] {
     }
     .is-success {
       color: var(--light-success);
-    }
-    #wg-send:enabled {
-      background: var(--color-accent);
-      color: white;
-    }
-    #wg-send:disabled {
-      background: var(--button-disabled-bg);
-      color: var(--button-disabled);
     }
     .backup-view {
       --bk-surface-bg: white;

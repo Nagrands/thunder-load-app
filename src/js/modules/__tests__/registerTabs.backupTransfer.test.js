@@ -103,7 +103,7 @@ describe("registerTabs backup transfer", () => {
     expect(addTabMock).toHaveBeenCalledTimes(2);
     expect(addTabMock.mock.calls.map(([id]) => id)).toEqual([
       "download",
-      "wireguard",
+      "tools",
     ]);
     expect(renderBackupMock).not.toHaveBeenCalled();
   });
@@ -114,7 +114,7 @@ describe("registerTabs backup transfer", () => {
     await registerTabs(document.getElementById("main-view"));
 
     expect(requestToolsViewMock).toHaveBeenCalledWith("backup");
-    expect(activateTabMock).toHaveBeenCalledWith("wireguard");
+    expect(activateTabMock).toHaveBeenCalledWith("tools");
     expect(document.getElementById("open-history").style.display).toBe("none");
   });
 
@@ -181,7 +181,7 @@ describe("registerTabs backup transfer", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    expect(wrapper.id).toBe("wireguard-view-wrapper");
+    expect(wrapper.id).toBe("tools-view-wrapper");
     expect(renderToolsViewMock).toHaveBeenCalledTimes(1);
     expect(applyI18nMock).toHaveBeenCalledWith(wrapper);
   });

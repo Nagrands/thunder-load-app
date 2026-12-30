@@ -805,7 +805,8 @@
   list-style: none;
   transition: background var(--settings-duration-fast) ease;
   &:hover {
-    background: var(--settings-surface-raised);
+    // background: var(--settings-surface-raised);
+    border-bottom: 1px solid var(--color-accent);
   }
 
   > input[type="checkbox"],
@@ -1359,7 +1360,8 @@
   }
 
   &:hover {
-    background: var(--settings-surface-raised);
+    // background: var(--settings-surface-raised);
+    border-bottom: 1px solid var(--color-accent);
   }
 
   &:focus-visible {

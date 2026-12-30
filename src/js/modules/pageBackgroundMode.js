@@ -1,12 +1,11 @@
 const TAB_MODE_MAP = {
   download: "downloader",
-  wireguard: "tools",
+  tools: "tools",
   backup: "backup",
 };
 
 const TOOL_MODE_MAP = {
   launcher: "tools",
-  wg: "tools",
   hash: "tools",
   "media-inspector": "tools",
   backup: "backup",

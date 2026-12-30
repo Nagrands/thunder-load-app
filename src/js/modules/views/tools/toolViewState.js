@@ -20,7 +20,6 @@ function createToolViewState() {
     if (toolView === "backup") return true;
     return (
       toolView === "launcher" ||
-      toolView === "wg" ||
       toolView === "hash" ||
       toolView === "downloader-tools"
     );

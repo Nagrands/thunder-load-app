@@ -66,7 +66,6 @@ See the [current development notes](whats-new.en.md) or [published release notes
 | Media Inspector    | Inspect containers, codecs, streams, bitrates, HDR, and subtitles with FFprobe.  |
 | Hash Check         | Calculate file hashes and compare files.                                         |
 | Backup             | Configure reusable archive profiles, filters, and destinations.                  |
-| WG Unlock          | Inspect and apply WireGuard recovery settings; behavior differs by platform.     |
 
 ## Get started
 

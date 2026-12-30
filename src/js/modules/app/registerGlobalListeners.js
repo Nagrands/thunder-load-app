@@ -5,7 +5,7 @@ export function registerI18nListeners(tabs) {
     applyI18n(document);
     document.title = t("app.title");
     tabs.setTabLabel("download", t("tabs.download"));
-    tabs.setTabLabel("wireguard", t("tabs.tools"));
+    tabs.setTabLabel("tools", t("tabs.tools"));
   };
   window.addEventListener("i18n:changed", onChanged);
   return () => window.removeEventListener("i18n:changed", onChanged);

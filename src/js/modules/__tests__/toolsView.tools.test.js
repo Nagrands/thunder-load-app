@@ -222,14 +222,6 @@ describe("toolsView quick actions", () => {
       send: jest.fn(),
       ipcRenderer: {
         invoke: jest.fn(async (channel) => {
-          if (channel === "wg-get-config") {
-            return {
-              ip: "127.0.0.1",
-              rPort: 51820,
-              lPort: 56132,
-              msg: ")",
-            };
-          }
           if (channel === "backup:getPrograms") {
             return { success: true, programs: [] };
           }
@@ -272,7 +264,7 @@ describe("toolsView quick actions", () => {
     expect(
       el.querySelector("#tools-launcher")?.classList.contains("hidden"),
     ).toBe(false);
-    expect(el.querySelector("#tools-open-wg")).not.toBeNull();
+    expect(el.querySelector("#tools-open-wg")).toBeNull();
     expect(el.querySelector("#tools-open-hash")).not.toBeNull();
     expect(el.querySelector("#tools-open-downloader-tools")).not.toBeNull();
   });
@@ -300,21 +292,13 @@ describe("toolsView quick actions", () => {
     );
     expect(el.querySelector('[data-ui="tools-entrance-root"]')).not.toBeNull();
     expect(el.querySelectorAll('[data-ui="tools-launcher-card"]').length).toBe(
-      6,
+      5,
     );
     expect(
       el
         .querySelector(".tools-launcher-section-title")
         ?.getAttribute("data-i18n"),
     ).toBe("tools.launcher.availableTitle");
-  });
-
-  test("does not render the WG Unlock tips card", async () => {
-    const el = await renderView();
-
-    expect(el.querySelector(".wg-meta-tips")).toBeNull();
-    expect(el.querySelector("#wg-tips-text")).toBeNull();
-    expect(el.querySelector("#wg-tip-toggle")).toBeNull();
   });
 
   test("keeps tool navigation inside the tools view", async () => {
@@ -355,7 +339,7 @@ describe("toolsView quick actions", () => {
   test("shows total tools counter for macos", async () => {
     const el = await renderView();
     expect(el.querySelector("#tools-launcher-tools-count")?.textContent).toBe(
-      "tools.launcher.totalLabel: 6",
+      "tools.launcher.totalLabel: 5",
     );
   });
 
@@ -572,7 +556,6 @@ describe("toolsView quick actions", () => {
   test("does not render launcher hotkey labels", async () => {
     const el = await renderView();
     expect(el.querySelector("#tools-launcher-hotkeys")).toBeNull();
-    expect(el.querySelector("#tools-launcher-shortcut-wg")).toBeNull();
     expect(el.querySelector("#tools-launcher-shortcut-hash")).toBeNull();
   });
 
@@ -599,7 +582,7 @@ describe("toolsView quick actions", () => {
     const el = await renderView();
     expect(
       el.querySelectorAll(".tools-launcher-grid .tools-launcher-button").length,
-    ).toBe(6);
+    ).toBe(5);
     expect(el.querySelector("#tools-open-media-inspector")).not.toBeNull();
     expect(
       el.querySelector("#tools-launcher-unavailable-section"),
@@ -611,18 +594,16 @@ describe("toolsView quick actions", () => {
     ).toBe(true);
   });
 
-  test("cleans up ipc listeners when the tools view is hidden", async () => {
+  test("releases the scroll lock when the tools view is hidden", async () => {
     const el = await renderView();
     await openTool(el, "hash");
     el.querySelector("#hash-open-howto")?.click();
     await nextTick();
 
     expect(document.documentElement.style.overflow).toBe("hidden");
-    expect(window.electron.ipcRenderer.removeListener).not.toHaveBeenCalled();
 
     el.dispatchEvent(new CustomEvent("tools:view-hidden", { bubbles: true }));
 
-    expect(window.electron.ipcRenderer.removeListener).toHaveBeenCalled();
     expect(document.documentElement.style.overflow).toBe("");
   });
 
@@ -1210,20 +1191,6 @@ describe("toolsView quick actions", () => {
     expect(el.textContent).not.toContain("quickActions.soon");
   });
 
-  test("opens WG view from launcher and marks its sidebar item current", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-    expect(
-      el.querySelector("#tools-launcher")?.classList.contains("hidden"),
-    ).toBe(true);
-    expect(
-      el.querySelector('[data-tool-view="wg"]')?.classList.contains("hidden"),
-    ).toBe(false);
-    expect(
-      el.querySelector('[data-tool-nav="wg"]')?.getAttribute("aria-current"),
-    ).toBe("page");
-  });
-
   test("all tools sidebar item returns to launcher", async () => {
     const el = await renderView();
     await openTool(el, "hash");
@@ -1236,12 +1203,12 @@ describe("toolsView quick actions", () => {
 
   test("keeps the sidebar visible and hides the launcher hero in a tool", async () => {
     const el = await renderView();
-    await openTool(el, "wg");
+    await openTool(el, "hash");
     expect(
       el.querySelector("#tools-launcher-header")?.classList.contains("hidden"),
     ).toBe(true);
     expect(
-      el.querySelector('[data-tool-nav="wg"]')?.getAttribute("aria-current"),
+      el.querySelector('[data-tool-nav="hash"]')?.getAttribute("aria-current"),
     ).toBe("page");
     el.querySelector('[data-tool-nav="launcher"]')?.click();
     await nextTick();
@@ -1264,7 +1231,7 @@ describe("toolsView quick actions", () => {
   test("escape in tool view returns to launcher", async () => {
     const el = await renderView();
     await openTool(el, "hash");
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     root?.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
@@ -1281,7 +1248,7 @@ describe("toolsView quick actions", () => {
     openMenu.dataset.toolMenu = "ytDlp";
     el.querySelector('[data-tool-view="downloader-tools"]')?.append(openMenu);
 
-    el.querySelector("#wireguard-view")?.dispatchEvent(
+    el.querySelector("#tools-view")?.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
     await nextTick();
@@ -1296,7 +1263,7 @@ describe("toolsView quick actions", () => {
   test("Esc key variant in tool view returns to launcher", async () => {
     const el = await renderView();
     await openTool(el, "hash");
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     root?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "Esc",
@@ -1312,7 +1279,7 @@ describe("toolsView quick actions", () => {
 
   test("launcher arrow navigation moves focus to next tool", async () => {
     const el = await renderView();
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     const downloaderToolsBtn = el.querySelector("#tools-open-downloader-tools");
     const mediaConverterBtn = el.querySelector("#tools-open-media-converter");
     downloaderToolsBtn?.focus();
@@ -1328,9 +1295,9 @@ describe("toolsView quick actions", () => {
 
   test("launcher arrow navigation supports reverse wrap", async () => {
     const el = await renderView();
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     const downloaderToolsBtn = el.querySelector("#tools-open-downloader-tools");
-    const wgBtn = el.querySelector("#tools-open-wg");
+    const lastButton = el.querySelector("#tools-open-media-inspector");
     downloaderToolsBtn?.focus();
     root?.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -1339,12 +1306,12 @@ describe("toolsView quick actions", () => {
       }),
     );
     await nextTick();
-    expect(document.activeElement).toBe(wgBtn);
+    expect(document.activeElement).toBe(lastButton);
   });
 
   test("does not switch tools with Alt+2", async () => {
     const el = await renderView();
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     root?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "2",
@@ -1364,7 +1331,7 @@ describe("toolsView quick actions", () => {
     await openTool(el, "hash");
     const expectedInput = el.querySelector("#hash-expected");
     expectedInput?.focus();
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     root?.dispatchEvent(
       new KeyboardEvent("keydown", {
         key: "1",
@@ -1377,9 +1344,6 @@ describe("toolsView quick actions", () => {
     expect(
       el.querySelector('[data-tool-view="hash"]')?.classList.contains("hidden"),
     ).toBe(false);
-    expect(
-      el.querySelector('[data-tool-view="wg"]')?.classList.contains("hidden"),
-    ).toBe(true);
   });
 
   test("hash how-to modal opens and can navigate slides", async () => {
@@ -1422,7 +1386,7 @@ describe("toolsView quick actions", () => {
     const el = await renderView();
     await openTool(el, "hash");
 
-    const root = el.querySelector("#wireguard-view");
+    const root = el.querySelector("#tools-view");
     const openBtn = el.querySelector("#hash-open-howto");
     const modal = el.querySelector("#hash-howto-modal");
     const closeBtn = el.querySelector("#hash-howto-close");
@@ -1460,185 +1424,6 @@ describe("toolsView quick actions", () => {
 
     expect(modal?.classList.contains("hidden")).toBe(true);
     expect(document.documentElement.style.overflow).toBe("");
-  });
-
-  test("wg how-to modal opens and can navigate slides", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const openBtn = el.querySelector("#wg-open-howto");
-    const modal = el.querySelector("#wg-howto-modal");
-    const track = el.querySelector("#wg-howto-track");
-    const prevBtn = el.querySelector("#wg-howto-prev");
-    const nextBtn = el.querySelector("#wg-howto-next");
-
-    openBtn.click();
-    await nextTick();
-
-    expect(modal?.classList.contains("hidden")).toBe(false);
-    expect(modal?.getAttribute("aria-hidden")).toBe("false");
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    expect(prevBtn?.disabled).toBe(true);
-    expect(nextBtn?.disabled).toBe(false);
-    expect(track?.style.transform).toBe("translateX(-0%)");
-
-    nextBtn.click();
-    await nextTick();
-    expect(prevBtn?.disabled).toBe(false);
-    expect(track?.style.transform).toBe("translateX(-100%)");
-
-    nextBtn.click();
-    nextBtn.click();
-    await nextTick();
-    expect(nextBtn?.disabled).toBe(true);
-    expect(track?.style.transform).toBe("translateX(-300%)");
-    expect(openBtn?.getAttribute("title")).toBe("tools.wg.howto.open");
-    expect(
-      el.querySelector("#wg-howto-close")?.getAttribute("aria-label"),
-    ).toBe("tools.wg.howto.close");
-  });
-
-  test("wg how-to modal closes by Escape and returns focus", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const root = el.querySelector("#wireguard-view");
-    const openBtn = el.querySelector("#wg-open-howto");
-    const modal = el.querySelector("#wg-howto-modal");
-    const closeBtn = el.querySelector("#wg-howto-close");
-
-    openBtn.focus();
-    openBtn.click();
-    await nextTick();
-
-    expect(document.activeElement).toBe(closeBtn);
-    root?.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        key: "Escape",
-        bubbles: true,
-      }),
-    );
-    await nextTick();
-
-    expect(modal?.classList.contains("hidden")).toBe(true);
-    expect(document.activeElement).toBe(openBtn);
-    expect(document.documentElement.style.overflow).toBe("");
-  });
-
-  test("wg how-to modal closes on overlay click", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const openBtn = el.querySelector("#wg-open-howto");
-    const modal = el.querySelector("#wg-howto-modal");
-
-    openBtn.click();
-    await nextTick();
-
-    modal?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
-    await nextTick();
-
-    expect(modal?.classList.contains("hidden")).toBe(true);
-    expect(document.documentElement.style.overflow).toBe("");
-  });
-
-  test("renders WG quick hierarchy with primary and secondary actions", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const quickCard = el.querySelector(".tools-card-wg-quick");
-    const primarySend = quickCard?.querySelector("#wg-send");
-    const secondaryLabel = quickCard?.querySelector(
-      ".tools-card__secondary-label",
-    );
-    const secondaryActions = quickCard?.querySelector(
-      ".tools-card__secondary-actions",
-    );
-
-    expect(primarySend).not.toBeNull();
-    expect(secondaryLabel?.textContent).toBe("wg.actions.more");
-    expect(secondaryActions?.querySelector("#wg-reset")).not.toBeNull();
-    expect(
-      secondaryActions?.querySelector("#wg-open-config-file"),
-    ).not.toBeNull();
-    expect(secondaryActions?.querySelector("#wg-help")).toBeNull();
-    expect(
-      el.querySelector("#wg-log-filter-errors")?.getAttribute("title"),
-    ).toBe("wg.log.filter.errorsOff");
-    expect(el.querySelector("#wg-log-autoscroll")?.getAttribute("title")).toBe(
-      "wg.log.autoscroll.on",
-    );
-  });
-
-  test("keeps WG advanced collapsed by default", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const btn = el.querySelector("#tools-wg-advanced-toggle");
-    const panel = el.querySelector("#tools-wg-advanced-panel");
-    expect(btn?.getAttribute("aria-expanded")).toBe("false");
-    expect(panel?.classList.contains("is-collapsed")).toBe(true);
-    expect(panel?.classList.contains("is-open")).toBe(false);
-    expect(panel?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  test("toggles WG advanced panel and persists state", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const btn = el.querySelector("#tools-wg-advanced-toggle");
-    const panel = el.querySelector("#tools-wg-advanced-panel");
-    const ip = el.querySelector("#wg-ip");
-
-    btn.click();
-    expect(panel.classList.contains("is-open")).toBe(true);
-    expect(btn.getAttribute("aria-expanded")).toBe("true");
-    expect(panel.getAttribute("aria-hidden")).toBe("false");
-    expect(localStorage.getItem("toolsWgAdvancedOpen")).toBe("1");
-    expect(document.activeElement).toBe(ip);
-
-    btn.click();
-    expect(panel.classList.contains("is-collapsed")).toBe(true);
-    expect(btn.getAttribute("aria-expanded")).toBe("false");
-    expect(panel.getAttribute("aria-hidden")).toBe("true");
-    expect(localStorage.getItem("toolsWgAdvancedOpen")).toBe("0");
-    expect(document.activeElement).toBe(btn);
-  });
-
-  test("does not send WG request on Enter inside hash input", async () => {
-    const el = await renderView();
-    await openTool(el, "hash");
-
-    const hashExpected = el.querySelector("#hash-expected");
-    hashExpected.focus();
-    hashExpected.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-    );
-    await nextTick();
-
-    const sendCalls = window.electron.ipcRenderer.invoke.mock.calls.filter(
-      ([channel]) => channel === "wg-send-udp",
-    );
-    expect(sendCalls).toHaveLength(0);
-  });
-
-  test("sends WG request on Enter inside WG form", async () => {
-    const el = await renderView();
-    await openTool(el, "wg");
-
-    const toggle = el.querySelector("#tools-wg-advanced-toggle");
-    const wgIp = el.querySelector("#wg-ip");
-    toggle.click();
-    wgIp.focus();
-    wgIp.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-    );
-    await nextTick();
-
-    const sendCalls = window.electron.ipcRenderer.invoke.mock.calls.filter(
-      ([channel]) => channel === "wg-send-udp",
-    );
-    expect(sendCalls).toHaveLength(1);
   });
 
   test("keeps hash copy disabled in idle state", async () => {

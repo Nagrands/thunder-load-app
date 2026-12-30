@@ -96,7 +96,7 @@ describe("hotkeys backup transfer", () => {
     expect(requestToolsView).toHaveBeenCalledTimes(1);
     expect(requestToolsView).toHaveBeenCalledWith("backup");
     expect(tabs.activateTab).toHaveBeenCalledTimes(1);
-    expect(tabs.activateTab).toHaveBeenCalledWith("wireguard");
+    expect(tabs.activateTab).toHaveBeenCalledWith("tools");
   });
 
   test("Ctrl+, toggles settings through its lifecycle", async () => {

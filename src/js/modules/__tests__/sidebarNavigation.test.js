@@ -162,7 +162,7 @@ describe("sidebarNavigation", () => {
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
     window.dispatchEvent(
-      new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }),
+      new CustomEvent("tabs:activated", { detail: { id: "tools" } }),
     );
 
     expect(

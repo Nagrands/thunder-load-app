@@ -72,8 +72,6 @@ const spawn = (command, args, options) =>
   });
 const { registerUiSettingsIpcHandlers } = require("./uiSettingsIpcHandlers");
 const { registerWhatsNewIpcHandlers } = require("./whatsNewIpcHandlers");
-const { registerWgUnlockIpcHandlers } = require("./wgUnlockIpcHandlers");
-const { registerWireGuardConfigIpcHandlers } = require("./wgunlock");
 const {
   registerWindowsTrayMenuIpcHandlers,
 } = require("./windowsTrayMenuIpcHandlers");
@@ -706,6 +704,7 @@ function setupIpcHandlers(dependencies) {
   });
 
   registerFileShellIpcHandlers({
+    store,
     ipcMain,
     app,
     shell,
@@ -1382,8 +1381,6 @@ function setupIpcHandlers(dependencies) {
     exec("open -a Terminal");
   });
 
-  registerWgUnlockIpcHandlers({ ipcMain, app, dialog, shell });
-  registerWireGuardConfigIpcHandlers(ipcMain);
 
   registerAppUpdateIpcHandlers({ ipcMain, autoUpdater });
   const shortcutService = configureShortcutService({ store, mainWindow });

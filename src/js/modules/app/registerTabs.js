@@ -19,10 +19,10 @@ function createWrappers(mainView) {
   downloaderWrapper.id = "downloader-view";
   downloaderWrapper.className = "view-wrapper tab-view downloader-view";
 
-  const wireguardWrapper = document.createElement("div");
-  wireguardWrapper.id = "wireguard-view-wrapper";
-  wireguardWrapper.className = "view-wrapper tab-view";
-  wireguardWrapper.style.display = "none";
+  const toolsWrapper = document.createElement("div");
+  toolsWrapper.id = "tools-view-wrapper";
+  toolsWrapper.className = "view-wrapper tab-view";
+  toolsWrapper.style.display = "none";
 
   Array.from(mainView.children).forEach((child) => {
     if (!child.matches(GLOBAL_SELECTOR)) {
@@ -31,20 +31,20 @@ function createWrappers(mainView) {
   });
 
   mainView.prepend(downloaderWrapper);
-  mainView.appendChild(wireguardWrapper);
-  return { downloaderWrapper, wireguardWrapper };
+  mainView.appendChild(toolsWrapper);
+  return { downloaderWrapper, toolsWrapper };
 }
 
-function disposeToolsWrapperContent(wireguardWrapper) {
+function disposeToolsWrapperContent(toolsWrapper) {
   toolsRenderVersion += 1;
-  const toolsView = wireguardWrapper?.firstElementChild;
+  const toolsView = toolsWrapper?.firstElementChild;
   if (!toolsView) return;
   try {
     toolsView.dispatchEvent(
       new CustomEvent("tools:view-hidden", { bubbles: true }),
     );
   } catch {}
-  wireguardWrapper.replaceChildren();
+  toolsWrapper.replaceChildren();
 }
 
 let downloaderToolsStatusModulePromise = null;
@@ -83,34 +83,34 @@ function initializeDownloaderToolsStatus() {
     });
 }
 
-async function renderToolsTab(wireguardWrapper) {
+async function renderToolsTab(toolsWrapper) {
   try {
     const renderVersion = ++toolsRenderVersion;
-    const shouldAppend = !wireguardWrapper.hasChildNodes();
-    if (!wireguardWrapper.hasChildNodes()) {
+    const shouldAppend = !toolsWrapper.hasChildNodes();
+    if (!toolsWrapper.hasChildNodes()) {
       const { default: renderToolsView } = await loadToolsViewModule();
       if (
-        !wireguardWrapper.isConnected ||
+        !toolsWrapper.isConnected ||
         !shouldAppend ||
         renderVersion !== toolsRenderVersion
       ) {
         return;
       }
-      if (wireguardWrapper.hasChildNodes()) {
-        applyI18n(wireguardWrapper);
+      if (toolsWrapper.hasChildNodes()) {
+        applyI18n(toolsWrapper);
         return;
       }
-      wireguardWrapper.appendChild(renderToolsView());
+      toolsWrapper.appendChild(renderToolsView());
     }
-    applyI18n(wireguardWrapper);
+    applyI18n(toolsWrapper);
   } catch (error) {
     console.error("[Startup] Tools view lazy render failed:", error);
   }
 }
 
 async function ensureInitialTabReady(tabId, wrappers) {
-  if (tabId === "wireguard") {
-    await renderToolsTab(wrappers.wireguardWrapper);
+  if (tabId === "tools") {
+    await renderToolsTab(wrappers.toolsWrapper);
     return;
   }
 }
@@ -141,17 +141,17 @@ export async function registerTabs(mainView) {
   );
 
   tabs.addTab(
-    "wireguard",
+    "tools",
     t("tabs.tools"),
     "fa-solid fa-screwdriver-wrench",
     () => {
-      void renderToolsTab(wrappers.wireguardWrapper);
-      return wrappers.wireguardWrapper;
+      void renderToolsTab(wrappers.toolsWrapper);
+      return wrappers.toolsWrapper;
     },
     {
       onShow: () => showHistory(false),
       onHide: () => {
-        disposeToolsWrapperContent(wrappers.wireguardWrapper);
+        disposeToolsWrapperContent(wrappers.toolsWrapper);
       },
     },
   );
@@ -160,8 +160,8 @@ export async function registerTabs(mainView) {
   const requestedToolView = defaultTab === "backup" ? "backup" : "";
   const resolvedDefaultTab =
     defaultTab === "backup"
-      ? "wireguard"
-      : ["download", "wireguard"].includes(defaultTab)
+      ? "tools"
+      : ["download", "tools"].includes(defaultTab)
         ? defaultTab
         : "download";
   const tabToActivate = resolvedDefaultTab;

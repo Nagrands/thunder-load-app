@@ -44,6 +44,7 @@ describe("fileShellIpcHandlers", () => {
     const downloadPath = overrides.downloadPath || root;
 
     registerFileShellIpcHandlers({
+      store: overrides.store || new Map(),
       ipcMain,
       app,
       shell,
@@ -85,14 +86,34 @@ describe("fileShellIpcHandlers", () => {
     });
   });
 
-  test("opens config folder and creates wireguard config", () => {
+  test("cleans only the retired config inside the app profile on startup", () => {
+    const profile = path.join(root, "userData");
+    fs.mkdirSync(profile);
+    const config = path.join(profile, "wireguard.conf");
+    const external = path.join(root, "wireguard.conf");
+    const other = path.join(profile, "other.conf");
+    for (const file of [config, external, other])
+      fs.writeFileSync(file, "custom");
+
+    const store = new Map([["defaultTab", "wireguard"]]);
+    register({ store });
+    expect(store.get("defaultTab")).toBe("tools");
+    expect(fs.existsSync(config)).toBe(false);
+    fs.writeFileSync(config, "new file");
+    register({ store });
+    expect(fs.readFileSync(config, "utf8")).toBe("new file");
+    expect(fs.readFileSync(external, "utf8")).toBe("custom");
+    expect(fs.readFileSync(other, "utf8")).toBe("custom");
+  });
+
+  test("opens config folder without recreating the retired config", () => {
     const { CHANNELS, app, shell } = register();
 
     const result = handlers[CHANNELS.OPEN_CONFIG_FOLDER]();
 
     expect(result).toEqual({ success: true });
     expect(fs.existsSync(path.join(app.getPath(), "wireguard.conf"))).toBe(
-      true,
+      false,
     );
     expect(shell.openPath).toHaveBeenCalledWith(app.getPath());
   });

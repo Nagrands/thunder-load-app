@@ -64,17 +64,12 @@ alias: Проверка Tools на Windows и macOS
 - Проверить контейнер, потоки, кодеки, предупреждения, копирование отчета и открытие папки.
 - При недоступном `ffprobe` должен отображаться понятный dependency error.
 
-7. **WG Unlock**
-
-- Проверить загрузку текущей конфигурации, preview изменений и запуск поддерживаемого сценария.
-- Убедиться, что платформенные команды и подсказки соответствуют текущей ОС.
-
-8. **Backup**
+7. **Backup**
 
 - Создать профиль, выполнить префлайт и запустить резервное копирование.
 - Проверить лог, открытие source/destination, фильтры, bulk actions и обработку ошибок.
 
-9. **Регресс устойчивости**
+8. **Регресс устойчивости**
 
 - 5-10 раз открыть/закрыть `Settings` и `Tools`, переключать вкладки.
 - Убедиться, что нет визуальных вспышек, утечек слушателей и повторной привязки обработчиков.
@@ -92,7 +87,6 @@ alias: Проверка Tools на Windows и macOS
 | Tools location flow                           |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Hash tool                                     |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Media Inspector                               |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
-| WG Unlock                                     |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Backup                                        |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 | Reopen stability (5-10 циклов)                |                  | PASS/FAIL        |                | PASS/FAIL      |                    |
 
@@ -100,4 +94,4 @@ alias: Проверка Tools на Windows и macOS
 
 1. Инструменты открываются и основные сценарии работают на обеих ОС.
 2. `#tools-info` стабильно обновляет состояние без полного перерендеринга.
-3. Нет платформенных регрессий для WG Unlock, hash, media inspector, Backup, location и update сценариев.
+3. Нет платформенных регрессий для hash, media inspector, Backup, location и update сценариев.

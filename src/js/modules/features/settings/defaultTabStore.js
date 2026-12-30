@@ -1,5 +1,5 @@
 function normalizeDefaultTabId(tabId) {
-  return tabId === "backup" ? "wireguard" : tabId;
+  return ["backup", "wireguard"].includes(tabId) ? "tools" : tabId;
 }
 
 const getDefaultTab = () => window.electron.invoke("get-default-tab");

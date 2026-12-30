@@ -6,7 +6,25 @@ const path = require("path");
 const log = require("electron-log");
 const { CHANNELS } = require("../ipc/channels");
 
+function migrateLegacyToolsProfile(app, store) {
+  const marker = "migration.toolsProfile.v2";
+  if (store.get(marker)) return;
+  if (store.get("defaultTab") === "wireguard") {
+    store.set("defaultTab", "tools");
+  }
+  try {
+    fs.unlinkSync(path.join(app.getPath("userData"), "wireguard.conf"));
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      log.warn("Legacy config cleanup failed", error);
+      return;
+    }
+  }
+  store.set(marker, true);
+}
+
 function registerFileShellIpcHandlers({
+  store,
   ipcMain,
   app,
   shell,
@@ -16,6 +34,12 @@ function registerFileShellIpcHandlers({
   isValidUrl,
   normalizeUrl,
 }) {
+  try {
+    migrateLegacyToolsProfile(app, store);
+  } catch (error) {
+    log.warn("Tools profile migration failed", error);
+  }
+
   ipcMain.handle("open-external", (_e, url) => {
     if (typeof url === "string" && url.startsWith("https://")) {
       shell.openExternal(url);
@@ -24,13 +48,9 @@ function registerFileShellIpcHandlers({
 
   ipcMain.handle(CHANNELS.OPEN_CONFIG_FOLDER, () => {
     const folderPath = app.getPath("userData");
-    const filePath = path.join(folderPath, "wireguard.conf");
     try {
       if (!fs.existsSync(folderPath)) {
         fs.mkdirSync(folderPath, { recursive: true });
-      }
-      if (!fs.existsSync(filePath)) {
-        fs.writeFileSync(filePath, "", "utf8");
       }
       shell.openPath(folderPath);
       return { success: true };

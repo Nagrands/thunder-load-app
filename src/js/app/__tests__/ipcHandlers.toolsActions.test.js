@@ -718,7 +718,7 @@ describe("ipcHandlers tools quick actions", () => {
     expect(shell.showItemInFolder).not.toHaveBeenCalled();
     expect(
       fs.existsSync(path.join(userDataPath, "wireguard.conf")),
-    ).toBeTruthy();
+    ).toBeFalsy();
   });
 
   test("check-app-updates triggers a manual updater check", async () => {

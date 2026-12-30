@@ -13,7 +13,7 @@ describe("pageBackgroundMode", () => {
     expect(document.body.dataset.pageMode).toBe("downloader");
 
     window.dispatchEvent(
-      new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }),
+      new CustomEvent("tabs:activated", { detail: { id: "tools" } }),
     );
     expect(document.body.dataset.pageMode).toBe("tools");
 
@@ -33,7 +33,7 @@ describe("pageBackgroundMode", () => {
 
     initPageBackgroundMode();
     window.dispatchEvent(
-      new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }),
+      new CustomEvent("tabs:activated", { detail: { id: "tools" } }),
     );
 
     window.dispatchEvent(
@@ -56,7 +56,7 @@ describe("pageBackgroundMode", () => {
 
     initPageBackgroundMode();
     window.dispatchEvent(
-      new CustomEvent("tabs:activated", { detail: { id: "wireguard" } }),
+      new CustomEvent("tabs:activated", { detail: { id: "tools" } }),
     );
     window.dispatchEvent(
       new CustomEvent("tools:view-changed", {

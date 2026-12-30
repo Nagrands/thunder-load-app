@@ -132,13 +132,6 @@ const CHANNELS = Object.freeze({
   TOOLS_CONVERTER_CANCEL: "tools:converterCancel",
   TOOLS_CONVERTER_PROGRESS: "tools:converterProgress",
   DIALOG_CHOOSE_TOOLS_DIR: "dialog:choose-tools-dir",
-  WG_OPEN_CONFIG_FOLDER: "wg-open-config-folder",
-  WG_OPEN_NETWORK_SETTINGS: "open-network-settings",
-  WG_EXPORT_LOG: "wg-export-log",
-  WG_GET_CONFIG: "wg-get-config",
-  WG_SET_CONFIG: "wg-set-config",
-  WG_RESET_CONFIG_DEFAULTS: "wg-reset-config-defaults",
-  WG_SEND_UDP: "wg-send-udp",
 
   // Update window events
   UPDATE_STATE_EVENT: "update:state",
