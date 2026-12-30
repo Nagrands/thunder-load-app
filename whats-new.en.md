@@ -4,6 +4,8 @@
 
 ## Downloader
 
+Expand the pinned batch summary in the queue to retry failed checks. Use **⋯** for more actions. Progress stays in the queue and no longer covers the URL field.
+
 Select the summary above the list to add links without losing your selection. The magnifying glass opens search and filters. Set quality and subtitles in the shared profile or use **⋯** for individual videos.
 
 Paste playlists and individual videos together. Select groups or individual entries in the new inline panel. Choose quality and folder, then start downloading while checks continue. Thunder skips duplicates. Available entries depend on yt-dlp and the service.

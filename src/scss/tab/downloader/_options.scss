@@ -229,31 +229,45 @@
       justify-content: center;
     }
   }
-  #queue-batches section {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 12px;
-    border-bottom: 1px solid var(--color-border);
-    font: 500 13px system-ui;
-    progress {
-      accent-color: var(--hero-link);
-      width: 100px;
-      height: 6px;
+  #queue-batches {
+    display: contents;
+    > section:first-child {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: var(--color-bg-secondary);
+      color: var(--color-accent);
     }
-    > div {
-      width: 100%;
+    section {
       display: flex;
-      gap: 6px;
+      min-width: 0;
       align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--color-border);
+      font: 550 13px system-ui;
     }
-    span {
-      margin-right: auto;
+    section > span,
+    section > button[aria-expanded] {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      min-width: 0;
+      color: inherit;
+      background: transparent;
+      padding-inline: 0;
+    }
+    button[aria-expanded]::before {
+      content: "▸ ";
+    }
+    button[aria-expanded="true"]::before {
+      content: "▾ ";
+    }
+    button[aria-haspopup] {
+      font-size: 17px;
+      padding: 4px 9px;
     }
   }
   #queue-batches button,

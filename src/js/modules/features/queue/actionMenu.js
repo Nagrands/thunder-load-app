@@ -50,3 +50,20 @@ function createQueueActionMenu({ root, onAction }) {
 }
 
 export { createQueueActionMenu };
+
+let overflowMenu;
+export function openQueueOverflow(trigger, items) {
+  overflowMenu?.dispose();
+  overflowMenu = createActionMenu({
+    root: document.body,
+    viewport: true,
+    className: "queue-action-menu action-menu",
+    dataUi: "queue-overflow",
+    items,
+    onAction(id) {
+      trigger.focus({ preventScroll: true });
+      if (trigger.isConnected) items.find((item) => item.id === id)?.run();
+    },
+  });
+  overflowMenu.open({}, trigger);
+}

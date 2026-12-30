@@ -4206,7 +4206,7 @@ describe("downloadManager parallel pool", () => {
   });
 });
 
-describe("downloadManager pool loading toast", () => {
+describe("downloadManager inline progress", () => {
   const deferred = () => {
     let resolve;
     const promise = new Promise((res) => {
@@ -4263,7 +4263,7 @@ describe("downloadManager pool loading toast", () => {
     global.window = global.window || {};
   });
 
-  it("uses one toast for parallel downloads and closes after the last active job", async () => {
+  it("keeps parallel downloads inside the queue", async () => {
     await jest.isolateModulesAsync(async () => {
       const first = deferred();
       const second = deferred();
@@ -4288,11 +4288,7 @@ describe("downloadManager pool loading toast", () => {
       const firstPromise = initiateDownload("https://example.com/a", "Source");
       const secondPromise = initiateDownload("https://example.com/b", "Source");
 
-      expect(showLoading).toHaveBeenCalledTimes(1);
-      expect(showLoading).toHaveBeenCalledWith(
-        "download.loading.message",
-        "download.loading.title",
-      );
+      expect(showLoading).not.toHaveBeenCalled();
 
       first.resolve({ cancelled: true });
       await firstPromise;
@@ -4300,11 +4296,11 @@ describe("downloadManager pool loading toast", () => {
 
       second.resolve({ cancelled: true });
       await secondPromise;
-      expect(close).toHaveBeenCalledTimes(1);
+      expect(showLoading).not.toHaveBeenCalled();
     });
   });
 
-  it("updates one toast for single and parallel progress stages", async () => {
+  it("uses the inline meter for progress", async () => {
     await jest.isolateModulesAsync(async () => {
       const first = deferred();
       const second = deferred();
@@ -4337,10 +4333,7 @@ describe("downloadManager pool loading toast", () => {
           detail: { jobId: firstJobId, progress: 25, phase: "download" },
         }),
       );
-      expect(update).toHaveBeenLastCalledWith(
-        'download.loading.stage.download.message:{"progress":25}',
-        "download.loading.stage.download.title",
-      );
+      expect(showLoading).not.toHaveBeenCalled();
 
       const secondPromise = initiateDownload("https://example.com/b", "Source");
       const secondJobId = activeJobs(state).find(
@@ -4351,10 +4344,7 @@ describe("downloadManager pool loading toast", () => {
           detail: { jobId: secondJobId, progress: 75, phase: "finalize" },
         }),
       );
-      expect(update).toHaveBeenLastCalledWith(
-        'download.loading.parallel.message:{"progress":50,"preparing":0,"downloading":1,"finalizing":1}',
-        'download.loading.parallel.title:{"count":2}',
-      );
+      expect(showLoading).not.toHaveBeenCalled();
 
       first.resolve({ cancelled: true });
       second.resolve({ cancelled: true });
@@ -4430,7 +4420,7 @@ describe("downloadManager pool loading toast", () => {
     },
   );
 
-  it("keeps the same toast during queue handoff", async () => {
+  it("keeps progress inline during queue handoff", async () => {
     await jest.isolateModulesAsync(async () => {
       const first = deferred();
       const second = deferred();
@@ -4461,101 +4451,15 @@ describe("downloadManager pool loading toast", () => {
       await firstPromise;
       await Promise.resolve();
 
-      expect(showLoading).toHaveBeenCalledTimes(1);
+      expect(showLoading).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       expect(notify).toHaveBeenCalledTimes(1);
 
       second.resolve({ cancelled: true });
       await Promise.resolve();
       await Promise.resolve();
-      expect(close).toHaveBeenCalledTimes(1);
+      expect(showLoading).not.toHaveBeenCalled();
       expect(notify).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it("does not reopen a manually dismissed toast until the next session", async () => {
-    await jest.isolateModulesAsync(async () => {
-      const downloads = [deferred(), deferred(), deferred()];
-      let downloadIndex = 0;
-      const controllers = [];
-      const showLoading = jest.fn(() => {
-        const toast = document.createElement("div");
-        toast.className = "toast toast-loading";
-        toast.innerHTML = '<button class="toast-close"></button>';
-        document.body.appendChild(toast);
-        const controller = {
-          close: jest.fn(() => toast.remove()),
-          update: jest.fn(),
-        };
-        controllers.push(controller);
-        return controller;
-      });
-      window.electron = {
-        invoke: jest.fn((channel) => {
-          if (channel === "download-video") {
-            const current = downloads[downloadIndex];
-            downloadIndex += 1;
-            return current.promise;
-          }
-          return Promise.resolve({});
-        }),
-        ipcRenderer: { invoke: jest.fn() },
-        on: jest.fn(),
-      };
-      mockDependencies(showLoading);
-
-      const { initiateDownload } = require("../downloadManager");
-      const firstPromise = initiateDownload("https://example.com/a", "Source");
-      document.querySelector(".toast-loading .toast-close").click();
-      const secondPromise = initiateDownload("https://example.com/b", "Source");
-      expect(showLoading).toHaveBeenCalledTimes(1);
-
-      downloads[0].resolve({ cancelled: true });
-      downloads[1].resolve({ cancelled: true });
-      await Promise.all([firstPromise, secondPromise]);
-
-      const thirdPromise = initiateDownload("https://example.com/c", "Source");
-      expect(showLoading).toHaveBeenCalledTimes(2);
-      downloads[2].resolve({ cancelled: true });
-      await thirdPromise;
-      expect(controllers[1].close).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it("allows final success after the loading toast was manually dismissed", async () => {
-    await jest.isolateModulesAsync(async () => {
-      const active = deferred();
-      const showLoading = jest.fn(() => {
-        const toast = document.createElement("div");
-        toast.className = "toast toast-loading";
-        toast.innerHTML = '<button class="toast-close"></button>';
-        document.body.appendChild(toast);
-        return {
-          close: jest.fn(() => toast.remove()),
-          update: jest.fn(),
-        };
-      });
-      window.electron = {
-        invoke: jest.fn((channel) => {
-          if (channel === "download-video") return active.promise;
-          return Promise.resolve({});
-        }),
-        ipcRenderer: { invoke: jest.fn() },
-        on: jest.fn(),
-      };
-      mockDependencies(showLoading);
-
-      const { notify } = require("../toast");
-      const { initiateDownload } = require("../downloadManager");
-      const promise = initiateDownload("https://example.com/a", "Source");
-      document.querySelector(".toast-loading .toast-close").click();
-      active.resolve({ success: true, filePath: "/tmp/a.mp4" });
-      await promise;
-
-      expect(showLoading).toHaveBeenCalledTimes(1);
-      expect(notify).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "success", duration: 5500 }),
-      );
     });
   });
 
@@ -4563,27 +4467,30 @@ describe("downloadManager pool loading toast", () => {
     ["success", { ok: true }],
     ["error", { error: true, errorCode: "UNKNOWN", retryable: true }],
     ["cancel", { cancelled: true }],
-  ])("closes the toast after %s ends the session", async (_label, response) => {
-    await jest.isolateModulesAsync(async () => {
-      const close = jest.fn();
-      const showLoading = jest.fn(() => ({ close, update: jest.fn() }));
-      window.electron = {
-        invoke: jest.fn(async (channel) => {
-          if (channel === "download-video") return response;
-          return {};
-        }),
-        ipcRenderer: { invoke: jest.fn() },
-        on: jest.fn(),
-      };
-      mockDependencies(showLoading);
+  ])(
+    "keeps the toast hidden after %s ends the session",
+    async (_label, response) => {
+      await jest.isolateModulesAsync(async () => {
+        const close = jest.fn();
+        const showLoading = jest.fn(() => ({ close, update: jest.fn() }));
+        window.electron = {
+          invoke: jest.fn(async (channel) => {
+            if (channel === "download-video") return response;
+            return {};
+          }),
+          ipcRenderer: { invoke: jest.fn() },
+          on: jest.fn(),
+        };
+        mockDependencies(showLoading);
 
-      const { initiateDownload } = require("../downloadManager");
-      await initiateDownload("https://example.com/result", "Source");
-      expect(close).toHaveBeenCalledTimes(1);
-    });
-  });
+        const { initiateDownload } = require("../downloadManager");
+        await initiateDownload("https://example.com/result", "Source");
+        expect(showLoading).not.toHaveBeenCalled();
+      });
+    },
+  );
 
-  it("closes the toast when active jobs are reset by pause or cancel", async () => {
+  it("keeps the toast hidden when active jobs are reset by pause or cancel", async () => {
     await jest.isolateModulesAsync(async () => {
       const active = deferred();
       const close = jest.fn();
@@ -4607,7 +4514,7 @@ describe("downloadManager pool loading toast", () => {
         "Source",
       );
       resetDownloadUiState({ suppressAutoPump: true });
-      expect(close).toHaveBeenCalledTimes(1);
+      expect(showLoading).not.toHaveBeenCalled();
       const { notify } = require("../toast");
       expect(notify).not.toHaveBeenCalled();
 

@@ -23300,13 +23300,15 @@ video {
   gap: 2px;
   min-width: 0;
 }
+.queue-action-menu button > .action-menu__label:only-child {
+  grid-column: 1/-1;
+}
 .queue-action-menu button .action-menu__label {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 0.8rem;
   font-weight: 650;
   line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
 }
 .queue-action-menu button .action-menu__description {
   overflow: hidden;
@@ -23657,6 +23659,10 @@ video {
     transition: none;
   }
 }
+.queue-card--error .queue-card__meta > span {
+  overflow-wrap: anywhere;
+}
+
 @container downloader-preview (max-width: 820px) {
   .downloader-selection-card__footer {
     display: grid;
@@ -31775,7 +31781,21 @@ body #main-view {
   box-shadow: none;
 }
 #downloader-view .pulse-deck > #download-queue-info {
-  gap: 5px;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#downloader-view .pulse-deck > #download-queue-info .queue-list,
+#downloader-view .pulse-deck > #download-queue-info .queue-items,
+#downloader-view .pulse-deck > #download-queue-info .queue-section,
+#downloader-view .pulse-deck > #download-queue-info .queue-sections {
+  min-width: 0;
+}
+#downloader-view .pulse-deck > #download-queue-info .queue-list {
+  max-height: none;
+  overflow: visible;
+}
+#downloader-view .pulse-deck > #download-queue-info .queue-header:not(:has(button:not(.hidden, [hidden]))) {
+  display: none;
 }
 @media (min-width: 1000px) {
   #downloader-view .pulse-deck > #download-queue-info {
@@ -31821,8 +31841,7 @@ body #main-view {
 }
 #downloader-view .pulse-deck > #download-queue-info:has(> #queue-batches:empty + .queue-list:not(.hidden) .queue-section:only-child) .queue-items {
   grid-column: 1/-1;
-  max-height: 480px;
-  overflow: auto;
+  min-width: 0;
 }
 #downloader-view #queue-list .queue-card .queue-card__title {
   color: var(--color-text-main);
@@ -32496,6 +32515,20 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view #history-volume {
   font: 450 15px system-ui;
 }
+#downloader-view #pulse-queue[aria-expanded=true] #pulse-progress {
+  display: none;
+}
+#downloader-view #pulse-queue #queue-summary {
+  min-width: 0;
+  letter-spacing: normal;
+  white-space: normal;
+}
+#downloader-view #pulse-queue #pulse-progress strong {
+  white-space: nowrap;
+}
+#downloader-view #pulse-queue #pulse-progress progress {
+  min-width: 0;
+}
 #downloader-view #queue-summary.has-errors {
   color: #ffb277;
 }
@@ -32570,7 +32603,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   box-shadow: none;
 }
 #downloader-view #pulse-queue[aria-expanded=true] + .pulse-deck {
-  margin-block: 6px 12px;
+  margin-block: 0 8px;
 }
 #downloader-view #pulse-queue:not([aria-expanded=true]) + .pulse-deck,
 #downloader-view #history-container[aria-hidden=true] {
@@ -32883,32 +32916,46 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view #batch-review-panel.is-folded .batch-review-panel__summary {
   justify-content: center;
 }
+#downloader-view #queue-batches {
+  display: contents;
+}
+#downloader-view #queue-batches > section:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--color-bg-secondary);
+  color: var(--color-accent);
+}
 #downloader-view #queue-batches section {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 12px;
-  border-bottom: 1px solid var(--color-border);
-  font: 500 13px system-ui;
-}
-#downloader-view #queue-batches section progress {
-  accent-color: var(--hero-link);
-  width: 100px;
-  height: 6px;
-}
-#downloader-view #queue-batches section > div {
-  width: 100%;
-  display: flex;
   gap: 6px;
-  align-items: center;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--color-border);
+  font: 550 13px system-ui;
 }
-#downloader-view #queue-batches section span {
-  margin-right: auto;
+#downloader-view #queue-batches section > span,
+#downloader-view #queue-batches section > button[aria-expanded] {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
+  color: inherit;
+  background: transparent;
+  padding-inline: 0;
+}
+#downloader-view #queue-batches button[aria-expanded]::before {
+  content: "▸ ";
+}
+#downloader-view #queue-batches button[aria-expanded=true]::before {
+  content: "▾ ";
+}
+#downloader-view #queue-batches button[aria-haspopup] {
+  font-size: 17px;
+  padding: 4px 9px;
 }
 #downloader-view #queue-batches button,
 #downloader-view #batch-review-panel :is([data-action=edit-links],

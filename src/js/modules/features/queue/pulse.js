@@ -36,7 +36,11 @@ export function paintActivity(jobs, formatBytes) {
     0,
   );
   details.textContent = [
-    value === null ? "" : value + "%",
+    value === null
+      ? count === 1
+        ? t("queue.stage." + (jobs[0].stage || "prepare"))
+        : t("pulse.active") + " · " + count
+      : value + "%",
     speed ? formatBytes(speed) + t("pulse.second") : "",
   ]
     .filter(Boolean)

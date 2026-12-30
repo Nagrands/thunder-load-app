@@ -55,20 +55,20 @@ function createSavedCardMarkup(item) {
 
 function createErrorCardMarkup(item) {
   const secondary = item.secondaryAction
-    ? `<button type="button" class="queue-card__text-action" data-queue-action="${item.secondaryAction.id}" data-job-id="${escapeHtml(item.id)}">${escapeHtml(item.secondaryAction.label)}</button>`
+    ? `<button type="button" class="queue-card__text-action" title="${escapeHtml(item.secondaryAction.label)}" aria-label="${escapeHtml(item.secondaryAction.label)}" ${item.historyRecovery ? 'data-queue-reveal-recovery="1"' : ""} data-queue-action="${item.secondaryAction.id}" data-job-id="${escapeHtml(item.id)}">${escapeHtml(item.secondaryAction.label)}</button>`
     : "";
   const retry = item.retryLabel
     ? `<button type="button" class="queue-card__text-action is-primary" data-queue-action="retry" data-queue-retry-failed="1" data-job-id="${escapeHtml(item.id)}" title="${escapeHtml(item.retryLabel)}" aria-label="${escapeHtml(item.retryLabel)}"${item.retryable ? "" : " disabled"}>${escapeHtml(item.retryLabel)}</button>`
     : "";
   const recovery = item.historyRecovery
-    ? `${actionButton("open-recovery", "play", item.openLabel, { id: item.id })}${actionButton("reveal-recovery", "folder-open", item.revealLabel, { id: item.id })}`
+    ? `${actionButton("open-recovery", "play", item.openLabel, { id: item.id })}`
     : "";
   return `<li class="queue-card queue-item queue-card--error" role="listitem" data-job-id="${escapeHtml(item.id)}">
     <span class="queue-card__error-icon" aria-hidden="true"><i data-lucide="triangle-alert"></i></span>
-    <div class="queue-card__content"><strong class="queue-card__title">${escapeHtml(item.reasonLabel)}</strong><div class="queue-card__meta"><span>${escapeHtml(item.title)}</span><span class="queue-quality-chip">${escapeHtml(item.kindQuality)}</span>${item.retryDelay ? `<span>${escapeHtml(item.retryDelay)}</span>` : ""}</div>
+    <div class="queue-card__content"><strong class="queue-card__title">${escapeHtml(item.reasonLabel)}</strong><div class="queue-card__meta"><span title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span><span class="queue-quality-chip">${escapeHtml(item.kindQuality)}</span>${item.retryDelay ? `<span>${escapeHtml(item.retryDelay)}</span>` : ""}</div>
       <details class="queue-card__error-detail"><summary>${escapeHtml(item.detailsLabel)}</summary><p>${escapeHtml(item.errorMessage || item.reasonLabel)}</p></details>
     </div>
-    <div class="queue-card__error-actions queue-item-actions">${recovery}${secondary}${retry}${actionButton("remove-error", "x", item.removeLabel, { id: item.id })}</div>
+    <div class="queue-card__error-actions queue-item-actions">${secondary || retry}${actionButton("error-menu", "ellipsis", item.menuLabel, { id: item.id })}<span hidden>${recovery}${secondary ? retry : ""}${actionButton("remove-error", "x", item.removeLabel, { id: item.id })}</span></div>
   </li>`;
 }
 

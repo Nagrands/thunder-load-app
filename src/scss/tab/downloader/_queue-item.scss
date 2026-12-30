@@ -352,3 +352,6 @@
     transition: none;
   }
 }
+.queue-card--error .queue-card__meta > span {
+  overflow-wrap: anywhere;
+}

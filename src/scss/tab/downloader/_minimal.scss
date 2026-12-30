@@ -527,6 +527,20 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   #history-volume {
     font: 450 15px system-ui;
   }
+  #pulse-queue[aria-expanded="true"] #pulse-progress {
+    display: none;
+  }
+  #pulse-queue #queue-summary {
+    min-width: 0;
+    letter-spacing: normal;
+    white-space: normal;
+  }
+  #pulse-queue #pulse-progress strong {
+    white-space: nowrap;
+  }
+  #pulse-queue #pulse-progress progress {
+    min-width: 0;
+  }
   #queue-summary.has-errors {
     color: #ffb277;
   }
@@ -602,7 +616,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     box-shadow: none;
   }
   #pulse-queue[aria-expanded="true"] + .pulse-deck {
-    margin-block: 6px 12px;
+    margin-block: 0 8px;
   }
   #pulse-queue:not([aria-expanded="true"]) + .pulse-deck,
   #history-container[aria-hidden="true"] {

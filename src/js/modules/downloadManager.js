@@ -1,10 +1,11 @@
+import { openQueueOverflow } from "./features/queue/actionMenu.js";
 // src/js/modules/downloadManager.js
 
 import { historyContainer } from "./domElements.js";
 import { renderBatchStatus } from "./features/queue/batchStatus.js";
 import { state, updateButtonState } from "./state.js";
 import { paintActivity } from "./features/queue/pulse.js";
-import { notify, showLoading, showToast } from "./toast.js";
+import { notify, showToast } from "./toast.js";
 import { addNewEntryToHistory, getHistoryData } from "./history.js";
 import {
   loadHistoryEntries,
@@ -143,130 +144,6 @@ const queueActionMenu = queueInfo
 let queueItemIdCounter = 1;
 const queueTitleRequestsInFlight = new Map();
 const cancellingDownloadJobIds = new Set();
-let downloadPoolLoadingToast = null;
-let downloadPoolLoadingToastElement = null;
-let downloadPoolToastDismissed = false;
-let downloadPoolSessionActive = false;
-function beginDownloadPoolSession() {
-  downloadPoolSessionActive = true;
-  downloadPoolToastDismissed = false;
-}
-
-function getDownloadPoolToastContent() {
-  const activeItems = getActiveDownloadJobs(state);
-  if (activeItems.length <= 1) {
-    const current = activeItems[0];
-    const rawStage = current?.stage || "prepare";
-    // yt-dlp reports stream-specific phases, while toast translations use
-    // the broader prepare/download/finalize stages.
-    const stage = ["video", "audio", "subtitle"].includes(rawStage)
-      ? "download"
-      : ["prepare", "download", "finalize"].includes(rawStage)
-        ? rawStage
-        : "prepare";
-    const progress = Math.round(
-      Math.max(0, Math.min(100, Number(current?.progress) || 0)),
-    );
-    if (stage === "prepare" && progress === 0) {
-      return {
-        title: t("download.loading.title"),
-        message: t("download.loading.message"),
-      };
-    }
-    return {
-      title: t(`download.loading.stage.${stage}.title`),
-      message: t(`download.loading.stage.${stage}.message`, { progress }),
-    };
-  }
-
-  const progressTotal = activeItems.reduce(
-    (total, item) =>
-      total + Math.max(0, Math.min(100, Number(item.progress) || 0)),
-    0,
-  );
-  const stageCounts = activeItems.reduce(
-    (counts, item) => {
-      const stage =
-        item.stage === "download" || item.stage === "finalize"
-          ? item.stage
-          : "prepare";
-      counts[stage] += 1;
-      return counts;
-    },
-    { prepare: 0, download: 0, finalize: 0 },
-  );
-  return {
-    title: t("download.loading.parallel.title", {
-      count: activeItems.length,
-    }),
-    message: t("download.loading.parallel.message", {
-      progress: Math.round(progressTotal / activeItems.length),
-      preparing: stageCounts.prepare,
-      downloading: stageCounts.download,
-      finalizing: stageCounts.finalize,
-    }),
-  };
-}
-
-function dismissDownloadPoolToast() {
-  downloadPoolToastDismissed = true;
-  downloadPoolLoadingToast = null;
-  downloadPoolLoadingToastElement = null;
-}
-
-function attachDownloadPoolToastDismissHandlers(toastElement) {
-  if (!toastElement) return;
-  toastElement
-    .querySelector(".toast-close")
-    ?.addEventListener("click", dismissDownloadPoolToast);
-  toastElement.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") dismissDownloadPoolToast();
-  });
-}
-
-function openDownloadPoolToast() {
-  if (typeof showLoading !== "function") return;
-  const content = getDownloadPoolToastContent();
-  const existingToasts = new Set(document.querySelectorAll(".toast-loading"));
-  downloadPoolLoadingToast = showLoading(content.message, content.title);
-  downloadPoolLoadingToastElement =
-    Array.from(document.querySelectorAll(".toast-loading")).find(
-      (toast) => !existingToasts.has(toast),
-    ) || null;
-  attachDownloadPoolToastDismissHandlers(downloadPoolLoadingToastElement);
-}
-
-function syncDownloadPoolToast() {
-  const activeCount = getActiveDownloadJobs(state).length;
-  if (activeCount === 0) {
-    if (!downloadPoolSessionActive) return;
-    downloadPoolLoadingToast?.close?.();
-    downloadPoolLoadingToast = null;
-    downloadPoolLoadingToastElement = null;
-    downloadPoolToastDismissed = false;
-    downloadPoolSessionActive = false;
-    return;
-  }
-
-  if (!downloadPoolSessionActive) {
-    beginDownloadPoolSession();
-  }
-  if (downloadPoolToastDismissed) return;
-  if (
-    downloadPoolLoadingToastElement &&
-    (!downloadPoolLoadingToastElement.isConnected ||
-      downloadPoolLoadingToastElement.classList.contains("hide"))
-  ) {
-    dismissDownloadPoolToast();
-    return;
-  }
-  if (!downloadPoolLoadingToast) {
-    openDownloadPoolToast();
-    return;
-  }
-  const content = getDownloadPoolToastContent();
-  downloadPoolLoadingToast.update?.(content.message, content.title);
-}
 
 const escapeQueueHtml = (value) =>
   String(value || "")
@@ -758,7 +635,6 @@ function addActiveDownload(entry) {
     stage: entry?.stage || "prepare",
   });
   syncDownloadState();
-  syncDownloadPoolToast();
 }
 
 function getCurrentDownloadSignatures() {
@@ -1061,7 +937,6 @@ function getQueueController() {
           if (buttonText) buttonText.textContent = t("actions.download");
         }
         syncDownloadState();
-        syncDownloadPoolToast();
       },
     });
   queueController = createQueueController({
@@ -1200,10 +1075,7 @@ function updateQueueDisplay() {
   const batches = state.batches || [];
   renderBatchStatus(batches, remote);
   const checking = batches.reduce((n, b) => n + b.checking, 0);
-  const issues = batches.reduce(
-    (n, b) => n + b.errors.length,
-    errorItems.length,
-  );
+  const issues = errorItems.length;
   const hasQueueItems = totalVisible > 0 || batches.length > 0;
   const queueButton = document.getElementById("pulse-queue");
   if (queueButton) {
@@ -1625,7 +1497,6 @@ function resetDownloadUiState(options = {}) {
   }
   resetProgressIndicator();
   syncDownloadState();
-  syncDownloadPoolToast();
 }
 
 const clearUrlInputAfterSubmit = () => {
@@ -2165,8 +2036,6 @@ const initiateDownload = async (url, quality, options = {}) => {
         resetProgressIndicator();
       }
     }
-
-    syncDownloadPoolToast();
   }
 };
 
@@ -2651,6 +2520,21 @@ function initDownloadButton() {
         else void revealCompletedDownload(card);
         return;
       }
+      if (action === "error-menu") {
+        const buttons = actionButton.parentElement.querySelectorAll(
+          "[hidden] button:not(:disabled)",
+        );
+        openQueueOverflow(
+          actionButton,
+          Array.from(buttons, (button) => ({
+            id: button.dataset.queueAction,
+            label: button.title || button.textContent,
+            danger: button.dataset.queueAction === "remove-error",
+            run: () => button.click(),
+          })),
+        );
+        return;
+      }
       if (action === "menu") {
         const index = findPendingQueueIndex(actionJobId);
         const total = getPendingDownloadJobs(state).length;
@@ -2975,7 +2859,6 @@ function initDownloadButton() {
 
   window.addEventListener("i18n:changed", () => {
     updateQueueDisplay();
-    syncDownloadPoolToast();
   });
 
   window.addEventListener("download:parallel-limit-changed", (event) => {
@@ -3015,7 +2898,6 @@ function initDownloadButton() {
     );
     const active = getQueueController().updateProgress(jobId, metrics);
     if (!active) return;
-    syncDownloadPoolToast();
     const now = Date.now();
     if (now - lastProgressRenderTs < PROGRESS_RENDER_THROTTLE_MS) return;
     lastProgressRenderTs = now;

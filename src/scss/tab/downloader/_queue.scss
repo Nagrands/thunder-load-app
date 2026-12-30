@@ -783,13 +783,17 @@
       min-width: 0;
     }
 
+    // Text-only actions have no icon in the first column.
+    > .action-menu__label:only-child {
+      grid-column: 1 / -1;
+    }
+
     .action-menu__label {
-      overflow: hidden;
+      overflow-wrap: anywhere;
       font-size: 0.8rem;
       font-weight: 650;
       line-height: 1.2;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
     }
 
     .action-menu__description {

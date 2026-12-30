@@ -405,7 +405,21 @@ body #main-view {
     }
   }
   .pulse-deck > #download-queue-info {
-    gap: 5px;
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    .queue-list,
+    .queue-items,
+    .queue-section,
+    .queue-sections {
+      min-width: 0;
+    }
+    .queue-list {
+      max-height: none;
+      overflow: visible;
+    }
+    .queue-header:not(:has(button:not(.hidden, [hidden]))) {
+      display: none;
+    }
     @media (min-width: 1000px) {
       padding: 8px 12px;
     }
@@ -432,8 +446,12 @@ body #main-view {
       }
     }
 
-    // Share the toolbar with a single section and scroll its rows independently.
-    &:has(> #queue-batches:empty + .queue-list:not(.hidden) .queue-section:only-child) {
+    // Share the toolbar with a single section and keep scrolling on the deck.
+    &:has(
+      > #queue-batches:empty
+        + .queue-list:not(.hidden)
+        .queue-section:only-child
+    ) {
       grid-template-columns: minmax(0, 1fr) auto;
       .queue-header {
         grid-area: 1 / 2;
@@ -449,8 +467,7 @@ body #main-view {
       }
       .queue-items {
         grid-column: 1 / -1;
-        max-height: 480px;
-        overflow: auto;
+        min-width: 0;
       }
     }
   }
