@@ -132,6 +132,7 @@ function initUrlInputHandler() {
     applyReviewResult(result, { updateInput: true });
   };
 
+  let typingTimer;
   let previewTimer = null;
   let lastPreviewUrl = "";
   let previewRequestId = 0;
@@ -1009,6 +1010,9 @@ function initUrlInputHandler() {
   });
 
   urlInput.addEventListener("input", (event) => {
+    clearTimeout(typingTimer);
+    urlInput.classList.add("is-typing");
+    typingTimer = setTimeout(() => urlInput.classList.remove("is-typing"), 800);
     if (event.isTrusted) resetBatchReview("input-change");
     if (!isDownloaderAvailable()) {
       setPreviewLoading(false);

@@ -438,6 +438,17 @@ describe("urlInputHandler", () => {
     expect(clickSpy).toHaveBeenCalledTimes(1);
   });
 
+  test("pauses the brand wave until URL input has been idle for 800 ms", () => {
+    const { input } = getState();
+    input.dispatchEvent(new Event("input"));
+    jest.advanceTimersByTime(600);
+    input.dispatchEvent(new Event("input"));
+    jest.advanceTimersByTime(600);
+    expect(input.classList.contains("is-typing")).toBe(true);
+    jest.advanceTimersByTime(200);
+    expect(input.classList.contains("is-typing")).toBe(false);
+  });
+
   test("warms full video info after a recognized preview without blocking preview render", async () => {
     const { input, previewCard } = getState();
     const previewListener = jest.fn();

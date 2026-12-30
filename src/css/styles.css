@@ -12496,7 +12496,7 @@ html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) #downlo
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) .top-bar::before,
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) .downloader-shell::before,
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) .downloader-job-summary::before,
-html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) #downloader-view .wg-glass > header::before,
+html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) #downloader-view .link-row::before,
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) #preview-card.downloader-selection-card::after,
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) .queue-card::before,
 html[data-holiday-theme=active]:not(.low-effects) body:not(.low-effects) .history-panel-shell::before,
@@ -32031,6 +32031,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   background: var(--hero-bg);
 }
 
+#downloader-view {
+  width: 100%;
+}
 #downloader-view .link-row svg,
 #downloader-view .preview-submit svg {
   height: 20px;
@@ -32063,6 +32066,18 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 #downloader-view .wg-glass:not(:has(:is(#pulse-queue, #open-history)[aria-expanded=true],
 #preview-card:not([hidden]),
+.is-reviewing-batch)) > header .downloader-brand {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+#downloader-view .wg-glass:not(:has(:is(#pulse-queue, #open-history)[aria-expanded=true],
+#preview-card:not([hidden]),
+.is-reviewing-batch)) > header .link-row:not(:has(#url.is-typing)) .downloader-brand span {
+  animation-play-state: running;
+}
+#downloader-view .wg-glass:not(:has(:is(#pulse-queue, #open-history)[aria-expanded=true],
+#preview-card:not([hidden]),
 .is-reviewing-batch)) > header .link-row {
   grid-row: 2;
 }
@@ -32079,7 +32094,67 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .url-input-wrapper--downloader {
   gap: 0;
 }
+#downloader-view .link-row,
+#downloader-view .preview-submit {
+  --bolt-top: #adafff;
+  --bolt-mid: #9573ff;
+  --bolt-tip: #923cff;
+}
+:root[data-mode=light] #downloader-view .link-row,
+:root[data-mode=light] #downloader-view .preview-submit {
+  --bolt-top: #615bd0;
+  --bolt-mid: #7042dd;
+  --bolt-tip: #7123ce;
+}
+#downloader-view .downloader-brand {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + clamp(20px, 4vh, 40px));
+  display: flex;
+  justify-content: center;
+  font: 900 clamp(32px, min(10cqi, 8vh), 76px)/1.15 var(--font-brand);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bolt-mid);
+  pointer-events: none;
+  user-select: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease, visibility 0s 180ms;
+}
+@media (forced-colors: none) {
+  #downloader-view .downloader-brand span {
+    background: linear-gradient(165deg, var(--bolt-top) 16%, var(--bolt-mid) 54%, var(--bolt-tip) 88%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+#downloader-view .downloader-brand span {
+  animation: thunder-wave 9.2s ease-in-out infinite paused;
+}
+#downloader-view .downloader-brand span:nth-child(1) {
+  animation-delay: 0ms;
+}
+#downloader-view .downloader-brand span:nth-child(2) {
+  animation-delay: 100ms;
+}
+#downloader-view .downloader-brand span:nth-child(3) {
+  animation-delay: 200ms;
+}
+#downloader-view .downloader-brand span:nth-child(4) {
+  animation-delay: 300ms;
+}
+#downloader-view .downloader-brand span:nth-child(5) {
+  animation-delay: 400ms;
+}
+#downloader-view .downloader-brand span:nth-child(6) {
+  animation-delay: 500ms;
+}
+#downloader-view .downloader-brand span:nth-child(7) {
+  animation-delay: 600ms;
+}
 #downloader-view .link-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -32276,7 +32351,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .preview-submit {
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 10px 12px;
   margin-top: 22px;
   display: flex;
 }
@@ -32291,51 +32366,50 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .preview-submit .download-destination {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: none;
-  border: 0;
-  padding: 4px 10px;
-  border-radius: 0;
-  width: auto;
-  flex: none;
-  min-height: 36px;
-  font: 550 16px system-ui;
-}
-#downloader-view .preview-submit #open-last-video {
+  --pill: var(--bolt-mid);
   gap: 8px;
   color: var(--color-text-main);
+  background: color-mix(in srgb, var(--pill) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pill) 24%, transparent);
+  padding: 5px 16px;
+  border-radius: 999px;
+  width: auto;
+  flex: none;
+  min-height: 44px;
+  font: 550 16px system-ui;
   cursor: pointer;
-  position: relative;
-  align-self: stretch;
-  margin-left: 19px;
-  border-radius: 8px;
+  transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
 }
-#downloader-view .preview-submit #open-last-video::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -19px;
-  width: 1px;
-  background: var(--color-border);
-  pointer-events: none;
+#downloader-view .preview-submit summary svg,
+#downloader-view .preview-submit #open-last-video svg,
+#downloader-view .preview-submit .download-destination svg {
+  color: var(--pill);
+  flex-shrink: 0;
+}
+#downloader-view .preview-submit summary:is(:hover, :focus-visible, :focus-within),
+#downloader-view .preview-submit #open-last-video:is(:hover, :focus-visible, :focus-within),
+#downloader-view .preview-submit .download-destination:is(:hover, :focus-visible, :focus-within) {
+  background: color-mix(in srgb, var(--pill) 16%, transparent);
+  border-color: color-mix(in srgb, var(--pill) 48%, transparent);
+  box-shadow: 0 3px 16px color-mix(in srgb, var(--pill) 12%, transparent);
+}
+#downloader-view .preview-submit #open-last-video {
+  --pill: color-mix(in srgb, var(--bolt-tip) 68%, var(--color-text-main));
 }
 #downloader-view .preview-submit #open-last-video:disabled {
   display: none;
-}
-#downloader-view .preview-submit #open-last-video:hover {
-  color: var(--color-accent);
-  background: var(--hero-fill);
 }
 #downloader-view .preview-submit summary svg {
   width: 17px;
 }
 #downloader-view .preview-submit summary strong {
-  color: var(--color-accent);
+  color: color-mix(in srgb, var(--pill) 72%, var(--color-text-main));
 }
 #downloader-view .preview-submit .download-destination {
-  border-left: 1px solid var(--color-border);
-  padding-left: 28px;
-  align-self: stretch;
-  max-width: 45%;
+  --pill: var(--bolt-top);
+  padding-left: 8px;
+  gap: 4px;
+  max-width: 35%;
 }
 #downloader-view .preview-submit #download-destination-path {
   font: 550 16px system-ui;
@@ -32343,7 +32417,10 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .preview-submit #select-folder {
   background: none;
   border: none;
-  font-size: 17px;
+  border-radius: 50%;
+}
+#downloader-view .preview-submit #select-folder:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--pill) 20%, transparent);
 }
 #downloader-view .preview-submit .download-destination__label {
   display: none;
@@ -32415,10 +32492,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 #downloader-view .is-reviewing-batch .preview-submit .profile-editor {
   display: none;
-}
-#downloader-view .is-reviewing-batch .preview-submit .download-destination {
-  border: 0;
-  padding: 0;
 }
 #downloader-view .is-reviewing-batch .batch-disclosure[aria-expanded=true] svg {
   transform: rotate(180deg);
@@ -32686,6 +32759,16 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     body .pulse-bar .group-menu:has(.menu-item.active)::after {
       transition: left 0.2s ease, width 0.2s ease;
     }
+  }
+}
+@keyframes thunder-wave {
+  0%, 6.522%, 100% {
+    translate: 0 0;
+    text-shadow: none;
+  }
+  3.261% {
+    translate: 0 -4px;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--bolt-mid) 55%, transparent);
   }
 }
 #downloader-view #preview-card:not([hidden]) #pulse-options {

@@ -4,6 +4,8 @@
 
 ## Downloader
 
+The **THUNDER** lettering above the URL field uses the colors of the app icon. Its animation pauses while you type. The name fades out when you open the preview, queue or history. Below the URL field, select the profile name to choose quality and subtitles. Select the folder icon to change the destination or its name to open the folder. **Last video** appears when a file is available to play.
+
 Expand the pinned batch summary in the queue to retry failed checks. Use **⋯** for more actions. Progress stays in the queue and no longer covers the URL field.
 
 Select the summary above the list to add links without losing your selection. The magnifying glass opens search and filters. Set quality and subtitles in the shared profile or use **⋯** for individual videos.

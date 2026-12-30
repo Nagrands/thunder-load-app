@@ -37,6 +37,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   background: var(--hero-bg);
 }
 #downloader-view {
+  width: 100%;
   .link-row svg,
   .preview-submit svg {
     height: 20px;
@@ -55,7 +56,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     width: clamp(710px, 62vw, 980px);
     padding: 24px 0 42px;
   }
-  // Balance the controls below the URL with an equal empty row above it.
+  // Balance the controls below the URL with an equal brand row above it.
   .wg-glass:not(
       :has(
         :is(#pulse-queue, #open-history)[aria-expanded="true"],
@@ -70,6 +71,14 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: 1fr auto 1fr;
+    }
+    .downloader-brand {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .link-row:not(:has(#url.is-typing)) .downloader-brand span {
+      animation-play-state: running;
     }
     .link-row {
       grid-row: 2;
@@ -86,7 +95,56 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   .url-input-wrapper--downloader {
     gap: 0;
   }
+  // Obsidian Violet stops from assets/brand/svg/symbol.svg.
+  .link-row,
+  .preview-submit {
+    --bolt-top: #adafff;
+    --bolt-mid: #9573ff;
+    --bolt-tip: #923cff;
+
+    :root[data-mode="light"] & {
+      --bolt-top: #615bd0;
+      --bolt-mid: #7042dd;
+      --bolt-tip: #7123ce;
+    }
+  }
+  .downloader-brand {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + clamp(20px, 4vh, 40px));
+    display: flex;
+    justify-content: center;
+    font: 900 clamp(32px, min(10cqi, 8vh), 76px) / 1.15 var(--font-brand);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--bolt-mid);
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 180ms ease, visibility 0s 180ms;
+
+    span {
+      @media (forced-colors: none) {
+        background: linear-gradient(
+          165deg,
+          var(--bolt-top) 16%,
+          var(--bolt-mid) 54%,
+          var(--bolt-tip) 88%
+        );
+        background-clip: text;
+        color: transparent;
+      }
+      animation: thunder-wave 9.2s ease-in-out infinite paused;
+      @for $i from 1 through 7 {
+        &:nth-child(#{$i}) {
+          animation-delay: ($i - 1) * 100ms;
+        }
+      }
+    }
+  }
   .link-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -285,7 +343,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   .preview-submit {
     justify-content: center;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 10px 12px;
     margin-top: 22px;
     display: flex;
     .profile-editor {
@@ -299,51 +357,46 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     .download-destination {
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: none;
-      border: 0;
-      padding: 4px 10px;
-      border-radius: 0;
-      width: auto;
-      flex: none;
-      min-height: 36px;
-      font: 550 16px system-ui;
-    }
-    #open-last-video {
+      --pill: var(--bolt-mid);
       gap: 8px;
       color: var(--color-text-main);
+      background: color-mix(in srgb, var(--pill) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--pill) 24%, transparent);
+      padding: 5px 16px;
+      border-radius: 999px;
+      width: auto;
+      flex: none;
+      min-height: 44px;
+      font: 550 16px system-ui;
       cursor: pointer;
-      position: relative;
-      align-self: stretch;
-      margin-left: 19px;
-      border-radius: 8px;
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0 auto 0 -19px;
-        width: 1px;
-        background: var(--color-border);
-        pointer-events: none;
+      transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
+      svg {
+        color: var(--pill);
+        flex-shrink: 0;
       }
+      &:is(:hover, :focus-visible, :focus-within) {
+        background: color-mix(in srgb, var(--pill) 16%, transparent);
+        border-color: color-mix(in srgb, var(--pill) 48%, transparent);
+        box-shadow: 0 3px 16px color-mix(in srgb, var(--pill) 12%, transparent);
+      }
+    }
+    #open-last-video {
+      --pill: color-mix(in srgb, var(--bolt-tip) 68%, var(--color-text-main));
       &:disabled {
         display: none;
-      }
-      &:hover {
-        color: var(--color-accent);
-        background: var(--hero-fill);
       }
     }
     summary svg {
       width: 17px;
     }
     summary strong {
-      color: var(--color-accent);
+      color: color-mix(in srgb, var(--pill) 72%, var(--color-text-main));
     }
     .download-destination {
-      border-left: 1px solid var(--color-border);
-      padding-left: 28px;
-      align-self: stretch;
-      max-width: 45%;
+      --pill: var(--bolt-top);
+      padding-left: 8px;
+      gap: 4px;
+      max-width: 35%;
     }
     #download-destination-path {
       font: 550 16px system-ui;
@@ -351,7 +404,10 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     #select-folder {
       background: none;
       border: none;
-      font-size: 17px;
+      border-radius: 50%;
+      &:is(:hover, :focus-visible) {
+        background: color-mix(in srgb, var(--pill) 20%, transparent);
+      }
     }
     .download-destination__label {
       display: none;
@@ -425,10 +481,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     }
     .preview-submit .profile-editor {
       display: none;
-    }
-    .preview-submit .download-destination {
-      border: 0;
-      padding: 0;
     }
     .batch-disclosure[aria-expanded="true"] svg {
       transform: rotate(180deg);
@@ -703,5 +755,17 @@ body #main-view:has(#downloader-view:not(.hidden)) {
           width 0.2s ease;
       }
     }
+  }
+}
+
+// 600ms per letter plus six 100ms offsets, then eight seconds at rest.
+@keyframes thunder-wave {
+  0%, 6.522%, 100% {
+    translate: 0 0;
+    text-shadow: none;
+  }
+  3.261% {
+    translate: 0 -4px;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--bolt-mid) 55%, transparent);
   }
 }
