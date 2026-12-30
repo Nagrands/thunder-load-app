@@ -1,39 +1,15 @@
 /** @jest-environment jsdom */
 
 function buildDom() {
-  document.body.innerHTML = `
-    <span id="downloader-output-summary">MP4 · H.264</span>
-    <div id="batch-review-panel" hidden>
-      <button class="batch-disclosure"></button><span class="batch-stack"></span>
-      <input type="file" data-ui="batch-file"><span data-ui="batch-file-error"></span>
-      <div>
-        <span data-ui="batch-review-eyebrow"></span>
-        <h2 data-ui="batch-review-title"></h2>
-        <label data-ui="batch-review-input-wrap"><textarea data-ui="batch-review-input"></textarea></label>
-        <input data-ui="batch-review-search" />
-        <button data-action="batch-review-filter" data-filter="all"></button>
-        <button data-action="batch-review-filter" data-filter="available"></button>
-        <button data-action="batch-review-filter" data-filter="problems"></button>
-        <span data-ui="batch-review-count"></span>
-        <span data-ui="batch-review-issues"></span>
-        <select data-ui="batch-review-quality"><option>1080p</option><option>720p</option><option>mp3</option></select>
-        <select data-ui="batch-review-subtitles"><option value=""></option><option>ru</option><option>en</option></select>
-        <div data-ui="batch-review-list"></div>
-        <div data-ui="batch-review-pagination"><span data-ui="batch-review-page"></span></div>
-        <button data-action="batch-review-prev"></button>
-        <button data-action="batch-review-next"></button>
-        <button data-action="batch-review-select-all"></button>
-        <button data-action="batch-review-clear"></button>
-        <button data-action="batch-review-cancel"></button>
-        <button data-action="batch-review-enqueue">
-          <span data-ui="batch-review-enqueue-label"></span>
-        </button>
-        <button data-action="batch-review-download">
-          <span data-ui="batch-review-download-label"></span>
-        </button>
-      </div>
-    </div>
-  `;
+  const template = require("node:fs").readFileSync(
+    require("node:path").resolve(
+      process.cwd(),
+      "templates/partials/main-view/batch-review.njk",
+    ),
+    "utf8",
+  );
+  document.body.innerHTML =
+    '<span id="downloader-output-summary">MP4 · H.264</span>' + template;
 }
 
 describe("batch review controller", () => {
@@ -41,15 +17,17 @@ describe("batch review controller", () => {
   let getVideoPreviewMock;
   let getVideoInfoMock;
 
-  test("folds a pasted group without changing the selection", () => {
+  test("opens a pasted group without changing the selection", () => {
     controller.openBatch({
       text: "https://example.com/a\nhttps://example.com/b",
     });
     const toggle = document.querySelector(".batch-disclosure");
-    expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(document.querySelector(".batch-stack").children).toHaveLength(2);
-    toggle.click();
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(
+      document.querySelector('[data-ui="source-summary"]').textContent,
+    ).toContain("batch.sourceLinks:{} · 2");
+    toggle.click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
     toggle.click();
     expect(
       document.querySelector('[data-action="batch-review-download"]').disabled,
@@ -73,8 +51,10 @@ describe("batch review controller", () => {
       document
         .querySelector("#batch-review-panel")
         .classList.contains("is-folded"),
-    ).toBe(true);
-    expect(document.querySelector(".batch-stack").children).toHaveLength(2);
+    ).toBe(false);
+    expect(
+      document.querySelector('[data-ui="source-summary"]').textContent,
+    ).toContain("batch.sourceLinks:{} · 2");
   });
 
   beforeEach(() => {
@@ -149,13 +129,13 @@ describe("batch review controller", () => {
             '"]',
         )
         .click();
-    edit("a");
-    edit("b");
+    edit("playlist-0");
+    edit("playlist-1");
     reject(Error("aborted"));
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(document.querySelector('input[data-item-id="a"]').checked).toBe(
-      true,
-    );
+    expect(
+      document.querySelector('input[data-item-id="playlist-0"]').checked,
+    ).toBe(true);
   });
 
   test("quality labels preserve stream IDs without guessing bitrate", () => {
@@ -327,7 +307,7 @@ describe("batch review controller", () => {
     await expect(pending).resolves.toBeNull();
   });
 
-  test("playlist mode uses a card grid and hides the source panel", async () => {
+  test("playlist mode uses compact rows and hides the source panel", async () => {
     const pending = controller.openPlaylist({
       items: [{ id: "a", url: "https://example.com/a", title: "Alpha" }],
     });
@@ -341,7 +321,7 @@ describe("batch review controller", () => {
       document
         .querySelector('[data-ui="batch-review-list"]')
         .classList.contains("batch-review-panel__list--grid"),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       document.querySelector('[data-ui="batch-review-input-wrap"]').hidden,
     ).toBe(true);
@@ -517,5 +497,96 @@ describe("batch review controller", () => {
     await pending;
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(getVideoPreviewMock).not.toHaveBeenCalled();
+  });
+
+  test("expands mixed links and retains a shared video when a group is cleared", async () => {
+    getVideoInfoMock.mockResolvedValueOnce({
+      success: true,
+      title: "Group",
+      isPlaylist: true,
+      playlistItems: [
+        { url: "https://example.org/shared", id: "same" },
+        { url: "https://example.org/other", id: "other" },
+      ],
+    });
+    const result = controller.openBatch({
+      text: "https://example.org/list\nhttps://example.org/shared",
+    });
+    await new Promise((resolve) => setTimeout(resolve, 130));
+    const groups = document.querySelectorAll('[data-action="select-group"]');
+    expect(groups).toHaveLength(2);
+    expect(document.querySelectorAll(".batch-review-item")).toHaveLength(3);
+    groups[0].click();
+    document.querySelector('[data-action="batch-review-download"]').click();
+    expect((await result).urls).toEqual(["https://example.org/shared"]);
+  });
+
+  test("editing a playlist retains its unchecked position and selects only new entries", async () => {
+    const sourceUrl = "https://example.com/playlist";
+    const pending = controller.openPlaylist({
+      sourceUrl,
+      title: "Travel",
+      items: [
+        { url: "https://example.com/a" },
+        { url: "https://example.com/b" },
+      ],
+    });
+    const q = (s) => document.querySelector(s);
+    q(".batch-review-item input").click();
+    q('[data-action="edit-links"]').click();
+    const input = q('[data-ui="batch-review-input"]');
+    expect(input.value).toBe(sourceUrl);
+    expect(q('[data-ui="batch-file"]').hidden).toBe(true);
+    input.value = "https://example.com/c";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(input.value).toBe(sourceUrl);
+    q('[data-action="edit-links"]').click();
+    input.value += "\nhttps://example.com/c";
+    q('[data-action="apply-links"]').click();
+    expect(q('[data-ui="batch-review-input-wrap"]').hidden).toBe(true);
+    q('[data-action="batch-review-download"]').click();
+    expect((await pending).urls).toEqual([
+      "https://example.com/b",
+      "https://example.com/c",
+    ]);
+  });
+  test("search and profile menus close on Escape without cancelling the batch", () => {
+    controller.openBatch({
+      text: "https://example.com/a https://example.com/b",
+    });
+    const q = (s) => document.querySelector(s);
+    const search = q('[data-action="toggle-search"]');
+    search.click();
+    expect(q("#batch-search-tools").hidden).toBe(false);
+    q('[data-action="filters"]').click();
+    const profile = q('[data-action="profile"]');
+    profile.click();
+    expect(q('[data-menu="filters"]').hidden).toBe(true);
+    expect(q('[data-menu="profile"]').hidden).toBe(false);
+    document.activeElement.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(document.activeElement).toBe(profile);
+    expect(q("#batch-review-panel").hidden).toBe(false);
+  });
+  test("a linked playlist replaces only its video source", async () => {
+    controller.openBatch({
+      text: "https://www.youtube.com/watch?v=abc&list=PLabc\nhttps://example.com/b",
+    });
+    getVideoInfoMock.mockResolvedValueOnce({
+      success: true,
+      isPlaylist: true,
+      title: "Group",
+      playlistItems: [{ url: "https://example.org/c" }],
+    });
+    document.querySelector('[data-action="open-playlist"]').click();
+    await new Promise((resolve) => setTimeout(resolve, 130));
+    expect(document.querySelector('[data-ui="batch-review-input"]').value).toBe(
+      "https://www.youtube.com/playlist?list=PLabc\nhttps://example.com/b",
+    );
+    expect(document.querySelectorAll(".batch-group")).toHaveLength(2);
   });
 });

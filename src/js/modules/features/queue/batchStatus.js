@@ -1,3 +1,4 @@
+import { formatDownloadQueueReason } from "../../downloadErrorUi.js";
 import { t } from "../../i18n.js";
 
 export function renderBatchStatus(batches, send) {
@@ -46,7 +47,9 @@ export function renderBatchStatus(batches, send) {
       const row = document.createElement("div");
       const label = document.createElement("span");
       label.textContent = "⚠ " + error.title;
-      label.title = error.title;
+      if (error.errorCode)
+        label.textContent += " · " + formatDownloadQueueReason(error);
+      label.title = label.textContent;
       row.append(label);
       control(row, "retry", error.id);
       control(row, "force", error.id);

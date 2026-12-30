@@ -32,7 +32,7 @@
 
 ## What you can do
 
-- [Preview and download](https://nagrands.github.io/thunder-load-app/en/docs/downloader/) videos, choose subtitles and apply a saved profile to a playlist. Adjust individual items before starting the queue.
+- [Preview and download](https://nagrands.github.io/thunder-load-app/en/docs/downloader/) videos, choose subtitles and apply a saved profile to a playlist. Combine playlists and individual links, then start downloads while checks continue. Adjust individual items before starting the queue.
 - Find earlier downloads, open their folders or export the list.
 - [Work with local files](https://nagrands.github.io/thunder-load-app/en/docs/tools/). Check a file, inspect its tracks, convert a recording or back up a folder.
 - [Customize Thunder](https://nagrands.github.io/thunder-load-app/en/docs/settings/). Change the theme, edit shortcuts or control downloads from a browser.

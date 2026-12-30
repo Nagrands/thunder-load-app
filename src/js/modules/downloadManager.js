@@ -2914,6 +2914,7 @@ function initDownloadButton() {
               title,
               ready,
               failed,
+              errorCode,
               mediaPayload,
               subtitlePayloads,
             }) => ({
@@ -2921,6 +2922,7 @@ function initDownloadButton() {
               title,
               ready,
               failed,
+              errorCode,
               parts: [mediaPayload, ...subtitlePayloads]
                 .filter((q) => q && !isAlreadyDownloaded(url, downloaded, q))
                 .map((quality) => ({

@@ -429,3 +429,24 @@ test("keeps media and subtitle together at capacity and cancels only this batch"
   expect(queue.view().jobs).toHaveLength(198);
   expect(queue.view().batches).toEqual([]);
 });
+
+test("a submitted playlist resolves into distinct deferred jobs", async () => {
+  const ctx = fixture({ pipeline: jest.fn() });
+  ctx.engine.getVideoInfo = jest
+    .fn()
+    .mockResolvedValueOnce({
+      entries: [
+        { url: "https://example.org/video", id: "a" },
+        { url: "https://example.org/video", id: "a" },
+        { availability: "private", id: "missing" },
+      ],
+    })
+    .mockResolvedValue({ formats: [{}] });
+  queue.command({ type: "init" });
+  queue.command({ ...makeBatch(1), deferred: true });
+  await turn();
+  await turn();
+  expect(queue.view().jobs.map((job) => job.url)).toEqual([
+    "https://example.org/video",
+  ]);
+});

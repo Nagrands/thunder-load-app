@@ -36,13 +36,16 @@ function getPlaylistMetadata(info) {
   if (Array.isArray(info?.entries) && info.entries.length) {
     const playlistItems = info.entries.map((entry, index) => {
       const rawUrl = entry?.webpage_url || entry?.url || "";
-      const youtubeId = String(entry?.id || "").trim();
-      const url = /^https?:\/\//i.test(rawUrl)
-        ? rawUrl
-        : youtubeId &&
-            /youtube/i.test(entry?.extractor || info?.extractor || "")
-          ? `https://www.youtube.com/watch?v=${youtubeId}`
-          : "";
+      const mediaId = String(entry?.id || "").trim();
+      const url =
+        URL.canParse(rawUrl) && /^https?:\/\//i.test(rawUrl)
+          ? rawUrl
+          : mediaId &&
+              /^youtube(?:$|:)/i.test(
+                entry?.ie_key || entry?.extractor || info?.extractor || "",
+              )
+            ? `https://www.youtube.com/watch?v=${encodeURIComponent(mediaId)}`
+            : "";
       const unavailableStates = new Set([
         "private",
         "needs_auth",
@@ -50,15 +53,31 @@ function getPlaylistMetadata(info) {
         "premium_only",
       ]);
       return {
-        id: youtubeId || `playlist-${index}`,
+        mediaKey:
+          mediaId && (entry?.ie_key || entry?.extractor_key || info?.extractor)
+            ? String(
+                entry?.ie_key || entry?.extractor_key || info.extractor,
+              ).toLowerCase() +
+              ":" +
+              mediaId
+            : "",
+        id: mediaId || `playlist-${index}`,
         index: index + 1,
         url,
-        title: entry?.title || entry?.name || url,
+        title: entry?.title || entry?.name || url || "#" + (index + 1),
+        reason:
+          entry?.availability === "private" ||
+          /^\[private video\]$/i.test(entry?.title || "")
+            ? "private"
+            : /deleted video/i.test(entry?.title || "")
+              ? "deleted"
+              : "",
         duration: Math.max(0, Number(entry?.duration) || 0),
         thumbnail: selectThumbnail(entry) || "",
         uploader: entry?.uploader || entry?.channel || info?.uploader || "",
         available:
           Boolean(url) &&
+          !/^(?:\[)?(?:deleted|private) video\]?$/i.test(entry?.title || "") &&
           entry?._type !== "unavailable" &&
           !unavailableStates.has(entry?.availability),
       };
@@ -100,6 +119,7 @@ function formatVideoInfoResponse(
       withFallback: true,
     }),
     livePreview: selectYouTubeLivePreview(previewInfo, sourceUrl),
+    isPlaylist: Array.isArray(info?.entries),
     ...getPlaylistMetadata(info),
     uploader: info?.uploader || info?.channel || "",
     channel: info?.channel || "",
@@ -117,4 +137,8 @@ function formatVideoInfoResponse(
   };
 }
 
-module.exports = { formatVideoInfoResponse, normalizeSubtitleTracks };
+module.exports = {
+  getPlaylistMetadata,
+  formatVideoInfoResponse,
+  normalizeSubtitleTracks,
+};

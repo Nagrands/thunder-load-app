@@ -7,10 +7,19 @@ import {
   createEditor,
   resolveItem,
 } from "./profile.js";
-import { getVideoInfo, getVideoPreview } from "../../videoInfoBroker.js";
+import { getVideoInfo } from "../../videoInfoBroker.js";
 import { createBatchMetadataLoader } from "./metadata.js";
-import { normalizePlaylistItems, parseBatchText } from "./model.js";
-import { renderBatchReviewItems } from "./view.js";
+import { createBatchPopup } from "./popup.js";
+import {
+  canonicalizeBatchUrl,
+  extractBatchUrls,
+  linkedPlaylist,
+  reconcileSources,
+  playlistRows,
+  uniqueSelection,
+  parseBatchText,
+} from "./model.js";
+import { renderEditor, renderBatchReviewItems } from "./view.js";
 
 const PAGE_SIZE = 100;
 const METADATA_DEBOUNCE_MS = 450;
@@ -62,6 +71,7 @@ function createBatchReviewController() {
       '[data-ui="batch-review-download-label"]',
     ),
   };
+  const folded = new Set();
   const state = {
     mode: "batch",
     items: [],
@@ -81,8 +91,104 @@ function createBatchReviewController() {
     previousFocus: null,
     isOpen: false,
   };
+  const actionButton = (name) =>
+    panel.querySelector('[data-action="' + name + '"]');
+  const searchTools = panel.querySelector("#batch-search-tools");
+  const sourceSummary = panel.querySelector('[data-ui="source-summary"]');
+  const profileLabel = panel.querySelector('[data-ui="profile-label"]');
+  const itemMenu = document.createElement("div");
+  itemMenu.className = "batch-popup batch-review-item__editor";
+  itemMenu.setAttribute("popover", "manual");
+  itemMenu.setAttribute("role", "dialog");
+  itemMenu.hidden = true;
+  panel.append(itemMenu);
+  let editorVersion = null;
+  const popup = createBatchPopup((menu) => {
+    if (menu === itemMenu) {
+      state.editingItemId = "";
+      editorVersion = null;
+      itemMenu.replaceChildren();
+    }
+  });
+  function syncEditor() {
+    const item = state.items.find((i) => i.id === state.editingItemId);
+    if (!item?.profileEditor) {
+      if (popup.active() === itemMenu) popup.close();
+      else popup.position();
+      return;
+    }
+    const anchor = () =>
+      elements.list.querySelector(
+        '[data-action="batch-review-edit-quality"][data-item-id="' +
+          item.id +
+          '"]',
+      );
+    if (!anchor()) {
+      popup.close();
+      state.editingItemId = "";
+      return;
+    }
+    const editor = item.profileEditor;
+    const version = JSON.stringify([
+      item.id,
+      editor.status,
+      editor.selected,
+      editor.customized,
+      editor.warning,
+    ]);
+    const opening = popup.active() !== itemMenu;
+    const focusPart = itemMenu.contains(document.activeElement)
+      ? document.activeElement.dataset.profilePart
+      : null;
+    if (version !== editorVersion) {
+      renderEditor(itemMenu, item, t);
+      itemMenu.setAttribute(
+        "aria-label",
+        t("batchReview.editor.open", { title: item.title }),
+      );
+      editorVersion = version;
+    }
+    popup.show(itemMenu, anchor);
+    if (opening || focusPart || document.activeElement === document.body) {
+      const target =
+        focusPart &&
+        itemMenu.querySelector('[data-profile-part="' + focusPart + '"]');
+      (target || itemMenu.querySelector("select,button"))?.focus({
+        preventScroll: true,
+      });
+    }
+  }
+  let editingExisting = false;
+  function showSource(editing) {
+    editingExisting = editing && state.items.length > 0;
+    panel.classList.toggle("editing-source", editing);
+    const surface = panel.querySelector(".batch-surface");
+    if (surface) surface.inert = editingExisting;
+    elements.inputWrap.hidden = !editing;
+    if (actionButton("edit-links")) actionButton("edit-links").hidden = editing;
+    if (actionButton("cancel-edit"))
+      actionButton("cancel-edit").hidden = !editingExisting;
+    if (editing) elements.input.focus();
+  }
+  function applySource() {
+    if (elements.input.value !== state.sourceText)
+      setBatchText(elements.input.value, { immediateMetadata: true });
+    showSource(!state.items.length);
+    if (state.items.length) actionButton("edit-links")?.focus();
+  }
+  function setSearch(open) {
+    if (searchTools) searchTools.hidden = !open;
+    actionButton("toggle-search")?.setAttribute("aria-expanded", String(open));
+    if (open) {
+      expandList(true);
+      elements.search.focus();
+    } else {
+      state.query = elements.search.value = "";
+      state.filter = "all";
+      state.page = 0;
+    }
+  }
   const disclosure = panel.querySelector(".batch-disclosure");
-  const stack = panel.querySelector(".batch-stack");
   function expandList(expanded) {
     panel.classList.toggle("is-folded", !expanded);
     disclosure?.setAttribute("aria-expanded", String(expanded));
@@ -105,7 +211,8 @@ function createBatchReviewController() {
         .filter(Boolean)
         .join("\n");
       setBatchText(elements.input.value, { immediateMetadata: true });
-      expandList(state.items.length < 2);
+      expandList(true);
+      showSource(!state.items.length);
       if (state.items.length >= 2) disclosure.focus();
     } catch {
       if (state.isOpen && revision === state.revision)
@@ -119,10 +226,7 @@ function createBatchReviewController() {
   let editorRequest;
   const metadataLoader = createBatchMetadataLoader({
     async getInfo(url, options) {
-      const info = await getVideoInfo(url, options).catch(() => null);
-      return info?.success || options.signal.aborted
-        ? info
-        : getVideoPreview(url, options);
+      return getVideoInfo(url, options);
     },
     onUpdate: applyMetadata,
   });
@@ -149,7 +253,45 @@ function createBatchReviewController() {
     }, METADATA_RENDER_DEBOUNCE_MS);
   }
 
-  function applyMetadata(url, info) {
+  function applyMetadata(url, info, reason) {
+    const source = state.items.find(
+      (i) => i.url === url && i.available && !i.groupId,
+    );
+    if (source && (info?.isPlaylist || info?.playlistItems?.length)) {
+      const rows = playlistRows(
+        info.playlistItems,
+        source.id,
+        info.title || source.url,
+      );
+      const checked = state.selected.delete(source.id);
+      const resolved = new Map(
+        state.items
+          .filter((i) => i.available && !i.metadataPending)
+          .map((i) => [i.url, i]),
+      );
+      if (!rows.length)
+        rows.push({
+          ...source,
+          available: false,
+          metadataPending: false,
+          reviewStatus: "unavailable",
+          title: info.title || url,
+        });
+      state.items.splice(state.items.indexOf(source), 1, ...rows);
+      for (const row of rows) {
+        row.sourceKey = source.url;
+        const known = resolved.get(row.url);
+        if (known && row.available) {
+          row.profileEditor = known.profileEditor;
+          row.metadataPending = false;
+          row.metadataFailed = known.metadataFailed;
+        }
+        if (!row.available) state.unsupported.push(row);
+        else if (checked && !row.metadataFailed) state.selected.add(row.id);
+      }
+      scheduleRender();
+      return;
+    }
     const title = String(info?.title || "").trim();
     const thumbnail = String(info?.thumbnail || "").trim();
     const duration = Math.max(0, Number(info?.duration) || 0);
@@ -158,6 +300,7 @@ function createBatchReviewController() {
     let updated = false;
     state.items.forEach((item) => {
       if (item.url !== url) return;
+      item.failureReason = reason;
       if (item.available) {
         if (info?.formats?.length && item.profileEditor?.status !== "ready") {
           item.profileEditor = createEditor(info);
@@ -263,9 +406,10 @@ function createBatchReviewController() {
   }
 
   function retry(items) {
-    metadataLoader.reset();
     for (const item of items) {
       if (!item.metadataFailed) continue;
+      metadataLoader.retry(item.url);
+      item.failureReason = null;
       item.metadataPending = true;
       item.metadataFailed = false;
       item.profileEditor = null;
@@ -292,32 +436,70 @@ function createBatchReviewController() {
     const active = document.activeElement;
     const restoreFocus = elements.list.contains(active);
     const previousScrollTop = elements.list.scrollTop;
-    const filtered = filteredItems();
+    const visible = filteredItems();
+    const groups = new Map();
+    const grouped = state.items.some((i) => i.groupId);
+    if (grouped) {
+      for (const item of state.items) {
+        const id = item.groupId || "links";
+        if (!groups.has(id))
+          groups.set(id, {
+            id,
+            title: item.groupTitle || t("batch.links"),
+            items: [],
+            collapsed: folded.has(id) && !state.query,
+          });
+        groups.get(id).items.push(item);
+      }
+    }
+    const matches = new Set(visible);
+    const filtered = grouped
+      ? [...groups.values()].flatMap((group) => {
+          const rows = group.items.filter((i) => matches.has(i));
+          return group.collapsed ? rows.slice(0, 1) : rows;
+        })
+      : visible;
+    const playlists = [...groups.values()].filter((g) => g.id !== "links");
+    const single = groups.size === 1 && playlists.length === 1;
+    if (single) {
+      elements.title.textContent = playlists[0].title;
+      playlists[0].title = t("batch.allVideos");
+    } else syncHeading();
+    if (sourceSummary) {
+      const links = state.items.filter((i) => !i.groupId).length;
+      sourceSummary.textContent =
+        [
+          links && t("batch.sourceLinks") + " · " + links,
+          playlists.length && t("batch.sourceLists") + " · " + playlists.length,
+        ]
+          .filter(Boolean)
+          .join("   /   ") || t("batch.add");
+    }
+    if (profileLabel)
+      profileLabel.textContent = [
+        elements.quality.selectedOptions[0]?.textContent,
+        elements.subtitles.value &&
+          "CC " + elements.subtitles.value.toUpperCase(),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    const chosen = uniqueSelection(state.items, state.selected);
+    const chosenSet = new Set(chosen);
+    const duplicates = new Set(
+      state.items.filter((i) => state.selected.has(i.id) && !chosenSet.has(i)),
+    );
     const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     state.page = Math.min(state.page, pageCount - 1);
     const pageItems = filtered.slice(
       state.page * PAGE_SIZE,
       (state.page + 1) * PAGE_SIZE,
     );
-    if (stack) {
-      stack.replaceChildren(
-        ...state.items.slice(0, 3).map((item) => {
-          if (!item.thumbnail) {
-            const icon = document.createElement("i");
-            icon.className = "fa-solid fa-film";
-            return icon;
-          }
-          const image = document.createElement("img");
-          image.src = item.thumbnail;
-          image.alt = "";
-          return image;
-        }),
-      );
-    }
     renderBatchReviewItems({
       container: elements.list,
+      groups,
       items: pageItems.map((item) => ({
         ...item,
+        duplicate: duplicates.has(item),
         selection:
           item.profileEditor?.status === "ready" ? item.profileEditor : null,
         profileOverride: Boolean(getItemOverride(item)),
@@ -329,7 +511,9 @@ function createBatchReviewController() {
       selected: state.selected,
       emptyKey: state.items.length
         ? "batchReview.noMatches"
-        : "batchReview.empty",
+        : state.mode === "playlist"
+          ? "batch.emptyPlaylist"
+          : "batchReview.empty",
       t,
     });
     if (restoreFocus) {
@@ -343,14 +527,12 @@ function createBatchReviewController() {
       match?.focus({ preventScroll: true });
     }
     elements.list.scrollTop = resetScroll ? 0 : previousScrollTop;
+    syncEditor();
     if (metadataEnabled) ensureBatchMetadata();
     const failed = state.items.filter((i) => i.metadataFailed).length;
     const pending = state.items.filter((i) => i.metadataPending).length;
     const many = state.items.length > 1;
     panel.classList.toggle("single-link", !many);
-    elements.search
-      .closest(".batch-review-panel__search")
-      ?.toggleAttribute("hidden", state.items.length < 6 && !state.query);
     const retryAll = panel.querySelector('[data-action="retry-errors"]');
     if (retryAll) retryAll.hidden = !failed;
     const counter = panel.querySelector(".batch-progress");
@@ -360,19 +542,25 @@ function createBatchReviewController() {
             done: state.items.length - pending,
             total: state.items.length,
           })
-        : String(state.items.length);
-    const selectedCount = state.selected.size;
+        : "";
+    const selectedCount = chosen.length;
+    const progress = panel.querySelector("progress");
+    if (progress) {
+      progress.max = state.items.length || 1;
+      progress.value = state.items.length - pending;
+      progress.hidden = !pending;
+    }
     elements.count.textContent = t("batchReview.selected", {
       selected: selectedCount,
       total: state.items.filter((item) => item.available).length,
     });
     elements.issues.textContent = t("batchReview.issues", {
-      duplicates: state.duplicates.length,
+      duplicates: state.duplicates.length + duplicates.size,
       unsupported: state.unsupported.length,
     });
     if (failed)
       elements.issues.textContent = [
-        state.duplicates.length || state.unsupported.length
+        state.duplicates.length || duplicates.size || state.unsupported.length
           ? elements.issues.textContent
           : "",
         t("batch.failures", { count: failed }),
@@ -383,7 +571,10 @@ function createBatchReviewController() {
       .closest(".batch-review-chip")
       ?.classList.toggle(
         "is-empty",
-        !failed && !state.duplicates.length && !state.unsupported.length,
+        !failed &&
+          !duplicates.size &&
+          !state.duplicates.length &&
+          !state.unsupported.length,
       );
     elements.filters.forEach((button) => {
       const active = (button.dataset.filter || "all") === state.filter;
@@ -391,10 +582,7 @@ function createBatchReviewController() {
       button.setAttribute("aria-pressed", String(active));
     });
     const isPlaylist = state.mode === "playlist";
-    elements.list.classList.toggle(
-      "batch-review-panel__list--grid",
-      isPlaylist,
-    );
+    elements.list.classList.toggle("batch-review-panel__list--grid", false);
     panel.classList.toggle("is-playlist", isPlaylist);
     elements.pagination.hidden = pageCount <= 1;
     elements.page.textContent = t("batchReview.page", {
@@ -406,9 +594,7 @@ function createBatchReviewController() {
     elements.enqueue.disabled = selectedCount === 0;
     elements.download.disabled = selectedCount === 0;
     if (elements.enqueueLabel) {
-      elements.enqueueLabel.textContent = t("batchReview.enqueueCount", {
-        count: selectedCount,
-      });
+      elements.enqueueLabel.textContent = t("batch.queueShort");
     }
     if (elements.downloadLabel) {
       elements.downloadLabel.textContent = t("batchReview.downloadCount", {
@@ -431,11 +617,8 @@ function createBatchReviewController() {
   function setBatchText(text, { immediateMetadata = false } = {}) {
     state.revision += 1;
     state.editingItemId = "";
-    const previous = new Map(
-      state.items
-        .filter((item) => item.available)
-        .map((item) => [item.url, item]),
-    );
+    popup.close();
+    folded.clear();
     const parsed = parseBatchText(text, {
       isValidUrl(url) {
         if (!isValidUrl(url)) return false;
@@ -444,49 +627,17 @@ function createBatchReviewController() {
       },
       isSupportedUrl,
     });
-    parsed.valid.forEach((item) => {
-      const old = previous.get(item.url);
-      if (old) Object.assign(item, { ...old, id: item.id, index: item.index });
-      item.metadataPending =
-        !old || old.metadataPending || old.profileEditor?.status === "loading";
-      item.metadataFailed = !!old?.metadataFailed;
-    });
-    const previousUrls = new Set(
-      state.items
-        .filter((item) => state.selected.has(item.id))
-        .map((item) => item.url),
-    );
-    if (
-      parsed.valid.length +
-        parsed.duplicates.length +
-        parsed.unsupported.length <=
-      1
-    ) {
-      state.filter = "all";
-      state.query = elements.search.value = "";
-    }
-    state.sourceText = String(text || "");
-    state.items = [
-      ...parsed.valid,
-      ...parsed.duplicates,
-      ...parsed.unsupported,
-    ].sort((left, right) => left.index - right.index);
-    state.items.forEach((item) => {
-      const editor = previous.get(item.url)?.profileEditor;
-      item.profileEditor = editor?.status === "ready" ? editor : null;
-      item.profileOverride = Boolean(getItemOverride(item));
-    });
+    const next = reconcileSources(parsed, state.items, state.selected);
+    state.items = next.rows;
+    state.selected = next.selected;
+    state.sourceText = text;
+    state.sourceUrl = "";
+    state.mode = "batch";
     state.duplicates = parsed.duplicates;
-    state.unsupported = parsed.unsupported;
-    state.selected = new Set(
-      state.items
-        .filter(
-          (item) =>
-            item.available &&
-            (!previous.has(item.url) || previousUrls.has(item.url)),
-        )
-        .map((item) => item.id),
+    state.unsupported = next.rows.filter(
+      (i) => !i.available && i.reviewStatus !== "duplicate",
     );
+    setSearch(false);
     state.page = 0;
     editorRequest?.abort();
     metadataLoader.reset();
@@ -509,6 +660,7 @@ function createBatchReviewController() {
 
   function close(result = null) {
     if (!state.isOpen) return;
+    popup.close();
     panel.inert = false;
     if (!result) committedDraft = null;
     state.isOpen = false;
@@ -539,9 +691,7 @@ function createBatchReviewController() {
 
   function submit(action) {
     if (panel.inert) return;
-    const selectedItems = state.items.filter(
-      (item) => item.available && state.selected.has(item.id),
-    );
+    const selectedItems = uniqueSelection(state.items, state.selected);
     const urls = selectedItems.map((item) => item.url);
     if (!urls.length) return;
     const itemProfiles = selectedItems.map((item) => ({
@@ -561,11 +711,12 @@ function createBatchReviewController() {
     const result = { mode: state.mode, urls, items: itemProfiles, action };
     if (window.electron?.mainQueue) {
       result.batchId = crypto.randomUUID();
+      const selectedSet = new Set(selectedItems);
       result.rows = state.items
         .filter(
           (item) =>
             item.available &&
-            (state.selected.has(item.id) ||
+            (selectedSet.has(item) ||
               (item.autoExcluded &&
                 item.metadataFailed &&
                 item.choice !== false)),
@@ -574,9 +725,11 @@ function createBatchReviewController() {
           url: item.url,
           title: item.title,
           ready:
-            item.profileEditor?.status === "ready" ||
-            (item.choice === true && item.metadataFailed),
-          failed: !!item.metadataFailed && !state.selected.has(item.id),
+            !item.metadataPending &&
+            !item.metadataFailed &&
+            item.profileEditor?.status === "ready",
+          failed: !!item.metadataFailed,
+          errorCode: item.failureReason,
           ...itemProfile(item),
         }));
       panel.inert = true;
@@ -597,11 +750,13 @@ function createBatchReviewController() {
     }
   }
 
-  function open({ mode, text = "", sourceUrl = "", items = [] }) {
+  function open({ mode, text = "", sourceUrl = "", items = [], title }) {
+    folded.clear();
     if (state.isOpen) close(null);
     committedDraft = null;
     state.isOpen = true;
     state.mode = mode;
+    setSearch(false);
     state.sourceUrl = sourceUrl;
     state.revision += 1;
     state.itemOverrides.clear();
@@ -627,9 +782,15 @@ function createBatchReviewController() {
       cancelMetadataTimer();
       cancelScheduledRender();
       metadataLoader.reset();
-      state.sourceText = "";
-      state.items = normalizePlaylistItems(items);
+      state.sourceText = elements.input.value = sourceUrl;
+      metadataEnabled = true;
+      state.items = playlistRows(
+        items,
+        "playlist",
+        title || t("batchReview.playlistTitle"),
+      );
       state.items.forEach((item) => {
+        item.sourceKey = canonicalizeBatchUrl(sourceUrl);
         item.profileEditor = null;
         item.profileOverride = false;
       });
@@ -644,10 +805,10 @@ function createBatchReviewController() {
     if (destination)
       panel.querySelector(".batch-review-panel__footer")?.prepend(destination);
     host?.classList.add("is-reviewing-batch");
-    expandList(state.items.length < 2);
+    expandList(true);
     panel.hidden = false;
-    elements.inputWrap.open = mode === "batch" && !text.trim();
-    (elements.inputWrap.open ? elements.input : elements.quality).focus();
+    showSource(mode === "batch" && !text.trim());
+    if (elements.inputWrap.hidden) actionButton("edit-links")?.focus();
     return new Promise((resolve) => {
       state.resolver = resolve;
     });
@@ -657,6 +818,49 @@ function createBatchReviewController() {
     const actionElement = event.target.closest("[data-action]");
     const action = actionElement?.dataset.action;
     if (!action) return;
+    if (action === "toggle-group") {
+      const id = actionElement.dataset.itemId;
+      if (folded.has(id)) folded.delete(id);
+      else folded.add(id);
+      state.page = 0;
+      render();
+      return;
+    }
+    if (action === "cancel-edit") {
+      elements.input.value = state.sourceText;
+      showSource(false);
+      actionButton("edit-links")?.focus();
+      return;
+    }
+    if (action === "apply-links") {
+      applySource();
+      return;
+    }
+    if (action === "toggle-search") {
+      setSearch(searchTools.hidden);
+      if (searchTools.hidden) render();
+      return;
+    }
+    if (action === "profile" || action === "filters") {
+      const menu = panel.querySelector('[data-menu="' + action + '"]');
+      if (popup.active() === menu) popup.close(true);
+      else {
+        popup.show(menu, () => actionElement);
+        menu.querySelector("button,select")?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (action === "open-playlist") {
+      const row = state.items.find(
+        (i) => i.id === actionElement.dataset.itemId,
+      );
+      const url = linkedPlaylist(row?.rawUrl);
+      if (!url) return;
+      const lines = state.sourceText.replace(row.rawUrl, url);
+      elements.input.value = lines;
+      applySource();
+      return;
+    }
     if (action === "batch-review-cancel") close(null);
     if (action === "retry-errors") retry(state.items);
     if (action === "retry-link")
@@ -664,16 +868,34 @@ function createBatchReviewController() {
         state.items.filter((item) => item.id === actionElement.dataset.itemId),
       );
     if (action === "remove-link") {
-      elements.input.value = state.items
-        .filter((item) => item.id !== actionElement.dataset.itemId)
-        .map((i) => i.rawUrl || i.url)
-        .join("\n");
-      setBatchText(elements.input.value, { immediateMetadata: true });
+      const removed = state.items.find(
+        (i) => i.id === actionElement.dataset.itemId,
+      );
+      if (removed && !removed.groupId) {
+        elements.input.value = extractBatchUrls(state.sourceText)
+          .filter((_, index) => index !== removed.index - 1)
+          .join("\n");
+        applySource();
+        return;
+      }
+      if (state.items.some((i) => i.groupId)) {
+        state.items = state.items.filter(
+          (i) => i.id !== actionElement.dataset.itemId,
+        );
+        state.unsupported = state.unsupported.filter((i) =>
+          state.items.includes(i),
+        );
+        state.duplicates = state.duplicates.filter((i) =>
+          state.items.includes(i),
+        );
+        render();
+        return;
+      }
     }
     if (action === "edit-links") {
       expandList(true);
-      elements.inputWrap.open = true;
-      elements.input.focus();
+      elements.input.value = state.sourceText;
+      showSource(true);
     }
     if (action === "import-links") fileInput?.click();
     if (action === "batch-review-download") submit("download");
@@ -712,6 +934,7 @@ function createBatchReviewController() {
       render();
     }
     if (action === "batch-review-filter") {
+      popup.close(true);
       state.filter = actionElement.dataset.filter || "all";
       state.page = 0;
       render({ resetScroll: true });
@@ -749,6 +972,21 @@ function createBatchReviewController() {
     }
   };
   const onChange = (event) => {
+    if (event.target.dataset.action === "select-group") {
+      for (const item of state.items) {
+        if (
+          (item.groupId || "links") !== event.target.dataset.itemId ||
+          !item.available ||
+          item.metadataFailed
+        )
+          continue;
+        item.choice = event.target.checked;
+        if (item.choice) state.selected.add(item.id);
+        else state.selected.delete(item.id);
+      }
+      render();
+      return;
+    }
     if (
       event.target === elements.quality ||
       event.target === elements.subtitles
@@ -795,13 +1033,45 @@ function createBatchReviewController() {
     render();
   };
   const onKeydown = (event) => {
+    if (
+      event.target === elements.input &&
+      event.key === "Enter" &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      event.preventDefault();
+      applySource();
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
+      event.stopPropagation();
+      if (popup.close(true)) return;
+      if (!elements.inputWrap.hidden && state.items.length) {
+        elements.input.value = state.sourceText;
+        showSource(false);
+        actionButton("edit-links")?.focus();
+        return;
+      }
+      if (searchTools && !searchTools.hidden) {
+        setSearch(false);
+        render();
+        actionButton("toggle-search")?.focus();
+        return;
+      }
       close(null);
       return;
     }
   };
-  const onInput = () => setBatchText(elements.input.value);
+  const onInput = (event) => {
+    if (!editingExisting) setBatchText(elements.input.value);
+    if (
+      !editingExisting &&
+      event.inputType === "insertFromPaste" &&
+      !event.isComposing &&
+      elements.input.value.trim()
+    )
+      applySource();
+  };
   const onSearch = () => {
     state.query = elements.search.value;
     state.page = 0;
@@ -809,6 +1079,7 @@ function createBatchReviewController() {
   };
   const onLanguageChanged = () => {
     if (!state.isOpen) return;
+    editorVersion = null;
     for (const item of state.items) {
       if (item.profileEditor?.status !== "ready") continue;
       item.profileEditor = createEditor(item.profileEditor.info);
@@ -818,6 +1089,7 @@ function createBatchReviewController() {
     render();
   };
   const scroll = () => {
+    if (popup.active() === itemMenu) popup.close();
     if (metadataEnabled) ensureBatchMetadata();
   };
   elements.list.addEventListener("scroll", scroll, { passive: true });
@@ -830,13 +1102,14 @@ function createBatchReviewController() {
 
   return {
     openBatch: ({ text = "" } = {}) => open({ mode: "batch", text }),
-    openPlaylist: ({ sourceUrl = "", items = [] } = {}) =>
-      open({ mode: "playlist", sourceUrl, items }),
+    openPlaylist: ({ sourceUrl = "", items = [], title } = {}) =>
+      open({ mode: "playlist", sourceUrl, items, title }),
     getDraft: () => cloneDraft(committedDraft),
     cancel: () => close(null),
     reset: resetBatchReview,
     dispose() {
       close(null);
+      itemMenu.remove();
       elements.list.removeEventListener("scroll", scroll);
       metadataLoader.dispose();
       disclosure?.removeEventListener("click", toggleList);

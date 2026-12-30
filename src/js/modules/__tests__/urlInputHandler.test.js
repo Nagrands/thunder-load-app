@@ -1376,6 +1376,42 @@ describe("urlInputHandler", () => {
     );
   });
 
+  test("opens a structured single-entry playlist in the panel", async () => {
+    const { input } = getState();
+    const items = [{ url: "https://example.com/a", title: "A" }];
+    getVideoInfoMock.mockResolvedValueOnce({
+      success: true,
+      title: "Collection",
+      isPlaylist: true,
+      playlistItems: items,
+    });
+    input.value = "https://example.com/collection";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    jest.advanceTimersByTime(600);
+    await flushPromises();
+    expect(openPlaylistReviewMock).toHaveBeenCalledWith({
+      sourceUrl: input.value,
+      title: "Collection",
+      items,
+    });
+  });
+
+  test("opens the list from a YouTube video only on request", async () => {
+    const { input } = getState();
+    getVideoInfoMock.mockResolvedValueOnce({ success: true, title: "Movie" });
+    input.value = "https://www.youtube.com/watch?v=abc&list=PLabc";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    jest.advanceTimersByTime(600);
+    await flushPromises();
+    expect(openBatchReviewMock).not.toHaveBeenCalled();
+    document.getElementById("preview-choose-items").click();
+    expect(openBatchReviewMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: "https://www.youtube.com/playlist?list=PLabc",
+      }),
+    );
+  });
+
   test("renders playlist summary and add-all action inside preview", async () => {
     const { input, previewCard, helperText } = getState();
     getVideoInfoMock.mockResolvedValueOnce({

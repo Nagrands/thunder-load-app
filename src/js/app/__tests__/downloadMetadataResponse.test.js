@@ -49,3 +49,27 @@ describe("download metadata response", () => {
     ]);
   });
 });
+
+test("flat results do not turn foreign identifiers or invalid URLs into videos", () => {
+  const data = formatVideoInfoResponse(
+    {
+      entries: [
+        { ie_key: "Vimeo", id: "42", url: "42" },
+        { ie_key: "Vimeo", id: "12", url: "https://vimeo.com/12" },
+        { id: "bad", url: "https://" },
+        null,
+        { ie_key: "Youtube", id: "abc", title: "[Deleted video]" },
+      ],
+    },
+    "https://example.org/list",
+  );
+  expect(data.isPlaylist).toBe(true);
+  expect(data.playlistItems.map((item) => item.available)).toEqual([
+    false,
+    true,
+    false,
+    false,
+    false,
+  ]);
+  expect(data.playlistItems[4].reason).toBe("deleted");
+});

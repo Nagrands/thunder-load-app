@@ -325,33 +325,33 @@
     </div>
 
     <section id="batch-review-panel" class="batch-review-panel" hidden aria-labelledby="batch-review-title">
-        <div class="batch-review-panel__header">
-      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span class="batch-stack"></span><span id="batch-review-title" data-ui="batch-review-title"></span><i data-lucide="chevron-down"></i></button>
+  <div class="batch-source">
+    <button type="button" data-action="edit-links" data-i18n-aria="batch.add"><i data-lucide="link"></i><span data-ui="source-summary"></span><i data-lucide="pencil"></i></button>
+    <div data-ui="batch-review-input-wrap" hidden>
+      <textarea data-i18n-aria="batchReview.inputLabel" data-ui="batch-review-input" rows="3" data-i18n-placeholder="batchReview.inputPlaceholder" spellcheck="false"></textarea>
+      <button type="button" data-action="cancel-edit" data-i18n-aria="modal.confirm.cancel" hidden><i data-lucide="x"></i></button>
+      <button type="button" data-action="apply-links" data-i18n-aria="batch.apply"><i data-lucide="check"></i></button>
+    </div>
+    <button type="button" data-action="import-links" data-i18n-title="hero.import" data-i18n-aria="hero.import"><i data-lucide="file-up"></i></button>
+    <input type="file" accept=".txt,text/plain" data-ui="batch-file" hidden />
+  </div>
+  <span data-ui="batch-file-error" role="alert"></span>
+  <div class="batch-surface">
+    <div class="batch-review-panel__header">
+      <button type="button" class="batch-disclosure" aria-expanded="true" aria-controls="batch-links"><span id="batch-review-title" data-ui="batch-review-title"></span><i data-lucide="chevron-down"></i></button>
       <span class="batch-progress" role="status"></span>
       <span data-ui="batch-review-eyebrow" hidden></span>
-      <button type="button" data-action="edit-links" data-i18n="batch.add"></button>
-      <button type="button" data-action="import-links" data-i18n="hero.import"></button>
+      <button type="button" data-action="toggle-search" aria-expanded="false" aria-controls="batch-search-tools" data-i18n-aria="batchReview.search"><i data-lucide="search"></i></button>
       <button type="button" class="batch-review-panel__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
     </div>
 
+    <progress hidden data-i18n-aria="batchReview.playlistTitle"></progress>
     <div class="batch-review-panel__body">
-      <details class="batch-review-panel__source" data-ui="batch-review-input-wrap">
-        <summary><span data-i18n="batchReview.inputLabel">Ссылки</span></summary>
-        <label class="batch-review-panel__input"><span data-i18n="hero.import">Импорт из TXT</span>
-          <input type="file" accept=".txt,text/plain" data-ui="batch-file" />
-          <span data-ui="batch-file-error" role="alert"></span>
-        </label>
-        <label class="batch-review-panel__input">
-          <textarea data-i18n-aria="batchReview.inputLabel" aria-label="Ссылки" data-ui="batch-review-input" rows="3" data-i18n-placeholder="batchReview.inputPlaceholder" placeholder="Вставьте по одной или несколько ссылок"></textarea>
-        </label>
-        <p class="batch-review-panel__source-hint" data-i18n="batchReview.inputHint">Вставляйте ссылки по одной или списком — результаты обновятся автоматически.</p>
-      </details>
-
       <section class="batch-review-panel__results">
         <div class="batch-review-panel__summary" aria-live="polite">
-          <span class="batch-review-chip batch-review-chip--selected">
+          <span hidden class="batch-review-chip batch-review-chip--selected">
             <i class="fa-solid fa-check-double" aria-hidden="true"></i>
             <span data-ui="batch-review-count"></span>
           </span>
@@ -359,7 +359,46 @@
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             <span data-ui="batch-review-issues"></span>
           </span>
-          <label class="batch-review-item__field">
+          <button type="button" data-action="retry-errors" data-i18n="batch.retry" hidden></button>
+          <div class="batch-review-panel__pagination" data-ui="batch-review-pagination" hidden>
+            <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
+            <span data-ui="batch-review-page"></span>
+            <button type="button" class="btn btn-secondary" data-action="batch-review-next" data-i18n="batchReview.next">Далее</button>
+          </div>
+        </div>
+
+
+        <div class="batch-review-panel__toolbar" id="batch-search-tools" hidden>
+          <input type="search" data-ui="batch-review-search" data-i18n-aria="batchReview.search" data-i18n-placeholder="batchReview.search" />
+          <button type="button" data-action="filters" aria-expanded="false" data-i18n-aria="batchReview.filtersAria"><i data-lucide="list-filter"></i></button>
+        </div>
+        <div id="batch-links" class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
+
+      </section>
+    </div>
+
+
+    <div class="batch-popup" data-menu="filters" popover="manual" hidden>
+          <div class="batch-review-panel__filters" role="group" aria-label="Фильтр ссылок" data-i18n-aria="batchReview.filtersAria">
+            <button type="button" class="batch-review-panel__filter is-active" data-action="batch-review-filter" data-filter="all" aria-pressed="true" data-i18n="batchReview.filter.all">Все</button>
+            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="available" aria-pressed="false" data-i18n="batchReview.filter.available">Доступные</button>
+            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="problems" aria-pressed="false" data-i18n="batchReview.filter.problems">С проблемами</button>
+          </div>
+
+        <div class="batch-review-panel__selection">
+          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-select-all">
+            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
+            <span data-i18n="batchReview.selectAll">Выбрать всё</span>
+          </button>
+          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-clear">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            <span data-i18n="batchReview.clear">Снять выбор</span>
+          </button>
+        </div>
+
+    </div>
+    <div class="batch-popup" role="dialog" data-i18n-aria="batchReview.editor.shared" data-menu="profile" popover="manual" hidden>
+      <label class="batch-review-item__field">
             <span data-i18n="batchReview.editor.shared">Общий профиль</span>
             <select data-ui="batch-review-quality">
               <option value="720p">MP4 · 720p</option>
@@ -379,43 +418,9 @@
               <option value="en">English</option>
             </select>
           </label>
-          <button type="button" data-action="retry-errors" data-i18n="batch.retry" hidden></button>
-        </div>
-
-        <div class="batch-review-panel__toolbar">
-          <label class="batch-review-panel__search">
-            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" data-ui="batch-review-search" data-i18n-placeholder="batchReview.search" placeholder="Поиск по названию или URL" />
-          </label>
-          <div class="batch-review-panel__filters" role="group" aria-label="Фильтр ссылок" data-i18n-aria="batchReview.filtersAria">
-            <button type="button" class="batch-review-panel__filter is-active" data-action="batch-review-filter" data-filter="all" aria-pressed="true" data-i18n="batchReview.filter.all">Все</button>
-            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="available" aria-pressed="false" data-i18n="batchReview.filter.available">Доступные</button>
-            <button type="button" class="batch-review-panel__filter" data-action="batch-review-filter" data-filter="problems" aria-pressed="false" data-i18n="batchReview.filter.problems">С проблемами</button>
-          </div>
-        </div>
-
-        <div class="batch-review-panel__selection">
-          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-select-all">
-            <i class="fa-solid fa-check-double" aria-hidden="true"></i>
-            <span data-i18n="batchReview.selectAll">Выбрать всё</span>
-          </button>
-          <button type="button" class="batch-review-panel__selection-action" data-action="batch-review-clear">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            <span data-i18n="batchReview.clear">Снять выбор</span>
-          </button>
-        </div>
-
-        <div id="batch-links" class="batch-review-panel__list" data-ui="batch-review-list" role="list"></div>
-
-        <div class="batch-review-panel__pagination" data-ui="batch-review-pagination" hidden>
-          <button type="button" class="btn btn-secondary" data-action="batch-review-prev" data-i18n="batchReview.previous">Назад</button>
-          <span data-ui="batch-review-page"></span>
-          <button type="button" class="btn btn-secondary" data-action="batch-review-next" data-i18n="batchReview.next">Далее</button>
-        </div>
-      </section>
     </div>
-
     <div class="batch-review-panel__footer">
+      <button type="button" class="btn" data-action="profile" aria-expanded="false" data-i18n-title="batchReview.editor.shared"><i data-lucide="sliders-horizontal"></i><span data-ui="profile-label"></span><i data-lucide="chevron-down"></i></button>
       <span hidden data-ui="batch-review-limit" data-i18n="batchReview.limit">В очереди может ожидать до 200 задач.</span>
       <div>
         <button type="button" class="btn btn-secondary batch-review-panel__cancel" data-action="batch-review-cancel" data-i18n="modal.confirm.cancel">Отмена</button>
@@ -429,6 +434,7 @@
         </button>
       </div>
     </div>
+  </div>
 </section>
 
   </div>

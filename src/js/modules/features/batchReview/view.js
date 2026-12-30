@@ -1,4 +1,6 @@
+import { linkedPlaylist } from "./model.js";
 import { qualityCaption } from "../../downloadQualityOptions.js";
+import { formatDownloadQueueReason } from "../../downloadErrorUi.js";
 
 function formatDuration(value) {
   const seconds = Math.max(0, Number(value) || 0);
@@ -23,20 +25,25 @@ function createSelect({ label, kind, options = [], selected = "", t }) {
   options.forEach((entry) => {
     const option = document.createElement("option");
     option.value = entry.id || "";
-    option.textContent = qualityCaption(entry, t).full;
+    const caption = qualityCaption(entry, t);
+    option.textContent = caption.full;
+    option.dataset.caption = caption.primary || caption.full;
     option.disabled = Boolean(entry.disabled);
     select.appendChild(option);
   });
   if (options.some((entry) => entry.id === selected)) select.value = selected;
-  field.append(caption, select);
+  const display = document.createElement("span");
+  display.className = "batch-format";
+  display.textContent = select.selectedOptions[0]?.dataset.caption || "";
+  display.setAttribute("aria-hidden", "true");
+  field.append(caption, display, select);
   return field;
 }
 
-function renderEditor(row, item, t) {
+export function renderEditor(panel, item, t) {
   const editor = item.profileEditor;
   if (!editor) return;
-  const panel = document.createElement("div");
-  panel.className = "batch-review-item__editor";
+  panel.replaceChildren();
   panel.dataset.itemEditor = item.id;
 
   if (editor.status === "loading") {
@@ -108,10 +115,16 @@ function renderEditor(row, item, t) {
     }
     panel.appendChild(actions);
   }
-  row.appendChild(panel);
 }
 
-function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
+function renderBatchReviewItems({
+  container,
+  items,
+  selected,
+  emptyKey,
+  t,
+  groups = new Map(),
+}) {
   container.replaceChildren();
   if (!items.length) {
     const empty = document.createElement("p");
@@ -120,7 +133,39 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
     container.appendChild(empty);
     return;
   }
+  const shown = new Set();
   items.forEach((item) => {
+    const group = groups.get(item.groupId || "links");
+    if (group && !shown.has(group.id)) {
+      shown.add(group.id);
+      const head = document.createElement("div");
+      head.className = "batch-group";
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.dataset.action = "select-group";
+      check.dataset.itemId = group.id;
+      check.setAttribute("aria-label", group.title);
+      const available = group.items.filter(
+        (i) => i.available && !i.metadataFailed,
+      );
+      const n = available.filter((i) => selected.has(i.id)).length;
+      check.disabled = !available.length;
+      check.checked = n > 0 && n === available.length;
+      check.indeterminate = n > 0 && !check.checked;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.dataset.action = "toggle-group";
+      toggle.dataset.itemId = group.id;
+      toggle.setAttribute("aria-expanded", String(!group.collapsed));
+      const arrow = document.createElement("i");
+      arrow.dataset.lucide = group.collapsed ? "chevron-right" : "chevron-down";
+      toggle.append(arrow, group.title);
+      const count = document.createElement("small");
+      count.textContent = n + " / " + group.items.length;
+      head.append(check, toggle, count);
+      container.append(head);
+    }
+    if (group?.collapsed) return;
     const row = document.createElement("div");
     row.className = "batch-review-item";
     row.setAttribute("role", "listitem");
@@ -164,13 +209,17 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
     const title = document.createElement("strong");
     title.textContent = item.title || item.url;
     const meta = document.createElement("small");
-    const status = item.metadataPending
-      ? t("batchReview.status.loading")
-      : item.metadataFailed
-        ? t("batchReview.status.metadataFailed")
-        : item.reviewStatus && item.reviewStatus !== "valid"
-          ? t(`batchReview.status.${item.reviewStatus}`)
-          : "";
+    const status = item.duplicate
+      ? t("batchReview.status.duplicate")
+      : item.reason
+        ? t("batchReview.status." + item.reason)
+        : item.metadataPending
+          ? t("batchReview.status.loading")
+          : item.metadataFailed
+            ? t("batchReview.status.metadataFailed")
+            : item.reviewStatus && item.reviewStatus !== "valid"
+              ? t(`batchReview.status.${item.reviewStatus}`)
+              : "";
     const badgeKind = item.metadataPending
       ? "loading"
       : item.metadataFailed
@@ -192,11 +241,34 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
       warning.textContent = item.warning;
       metaLine.appendChild(warning);
     }
-    if (status) {
+    if (item.available && !item.groupId && linkedPlaylist(item.rawUrl)) {
+      const link = document.createElement("button");
+      link.type = "button";
+      link.dataset.action = "open-playlist";
+      link.dataset.itemId = item.id;
+      link.textContent = t("batch.openPlaylist");
+      metaLine.append(link);
+    }
+    const indicator = document.createElement("span");
+    indicator.className = "batch-indicator";
+    if (status || item.available) {
       const badge = document.createElement("span");
       badge.className = `batch-review-item__badge batch-review-item__badge--${badgeKind}`;
-      badge.textContent = status;
-      metaLine.appendChild(badge);
+      if (item.duplicate) badge.className = "batch-review-item__badge";
+      if (!status || (item.metadataPending && !item.duplicate)) {
+        badge.className = "batch-state";
+        badge.classList.toggle("checking", !!item.metadataPending);
+        badge.textContent = item.metadataPending ? "" : "✓";
+        badge.setAttribute("role", "img");
+        badge.setAttribute("aria-label", status || t("batch.ready"));
+      } else badge.textContent = status;
+      if (item.failureReason) {
+        badge.textContent = formatDownloadQueueReason({
+          errorCode: item.failureReason,
+        });
+        badge.title = badge.textContent;
+      }
+      indicator.append(badge);
     }
     copy.append(title, metaLine);
 
@@ -229,6 +301,13 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
           (item.profileOverride ? "✎ " : "") +
           qualityCaption(option, t).primary;
     }
+    settings.setAttribute("aria-haspopup", "dialog");
+    if (!item.profileOverride) {
+      settings.title = settings.textContent;
+      const dots = document.createElement("i");
+      dots.dataset.lucide = "ellipsis";
+      settings.replaceChildren(dots);
+    }
     if (item.metadataFailed || !item.available) {
       settings.disabled = false;
       settings.dataset.action = item.available ? "retry-link" : "remove-link";
@@ -236,13 +315,15 @@ function renderBatchReviewItems({ container, items, selected, emptyKey, t }) {
       settings.setAttribute("aria-label", settings.textContent);
       settings.removeAttribute("aria-expanded");
     }
-    main.append(checkbox, thumb, copy, settings);
+    main.append(checkbox, thumb, copy, indicator, settings);
     row.appendChild(main);
-    if (item.profileEditor) renderEditor(row, item, t);
+
     row.classList.toggle("is-loading", Boolean(item.metadataPending));
     if (item.metadataPending) row.setAttribute("aria-busy", "true");
     container.appendChild(row);
   });
+  const api = window.lucide;
+  if (api?.createIcons) api.createIcons({ icons: api.icons, root: container });
 }
 
 export { renderBatchReviewItems };

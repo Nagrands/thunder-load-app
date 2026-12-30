@@ -20,7 +20,35 @@ function createMetadataQueue({ createToken, stop, run, limit }) {
 
   async function execute(job) {
     try {
-      const result = await run(job);
+      let result;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          result = await run(job);
+          break;
+        } catch (error) {
+          const message = String(
+            error?.diagnosticOutput || error?.message || "",
+          );
+          if (
+            attempt >= 2 ||
+            job.worker.cancelled ||
+            !job.clients.every((c) => c.background) ||
+            !/timed? ?out|ECONNRESET|connection (reset|aborted)|temporary failure|temporarily unavailable|HTTP Error 50[0234]|network is unreachable/i.test(
+              message,
+            )
+          )
+            throw error;
+          await new Promise((resolve) => {
+            const timer = setTimeout(resolve, 500 * 2 ** attempt);
+            job.cancelDelay = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+          });
+          delete job.cancelDelay;
+          if (job.worker.cancelled) throw error;
+        }
+      }
       if (job.worker.cancelled) throw new Error("Download cancelled");
       for (const client of job.clients) client.resolve(result);
     } catch (error) {
@@ -73,6 +101,7 @@ function createMetadataQueue({ createToken, stop, run, limit }) {
           // Keep the slot occupied and the dependency read lock held until close.
           job.clients = removed;
           void stop(job.worker);
+          job.cancelDelay?.();
           continue;
         }
         waiting.splice(waiting.indexOf(job), 1);

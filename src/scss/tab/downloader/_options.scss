@@ -85,19 +85,38 @@
     width: min(100%, 1020px);
     padding-block: 10px;
   }
+
   .is-reviewing-batch .url-entry-shell {
-    display: none;
+    display: none !important;
   }
   #batch-review-panel {
+    .batch-review-item__warning {
+      flex-basis: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 65%;
+      font-size: 11px;
+    }
+    .batch-review-item__meta {
+      flex-wrap: nowrap;
+    }
+    .batch-review-item__meta small {
+      min-width: 0;
+    }
+    .batch-state {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .batch-review-item__settings {
+      grid-column: auto;
+    }
+
     [hidden],
     .batch-review-panel__source:not([open]),
     .batch-review-panel__cancel,
     .batch-review-panel__source-hint {
       display: none !important;
-    }
-    &.is-playlist
-      :is([data-action="edit-links"], [data-action="import-links"]) {
-      display: none;
     }
     .batch-review-panel__header {
       align-items: center;
@@ -117,7 +136,7 @@
     }
     .batch-review-panel__body {
       padding: 12px 16px;
-      max-height: calc(100dvh - 300px);
+      max-height: max(180px, calc(100dvh - 340px));
       overflow: auto;
       min-height: 0;
     }
@@ -131,56 +150,24 @@
       justify-content: flex-start;
       gap: 10px;
     }
-    .batch-review-panel__summary .batch-review-item__field {
-      display: grid;
-      gap: 2px;
-      min-width: 155px;
-      border: 1px solid var(--color-border);
-      border-radius: 11px;
-      padding: 7px 12px;
-      background: var(--color-bg-main);
-      span {
-        color: var(--color-accent);
-        font: 500 12px system-ui;
-      }
-      select {
-        padding: 0;
-        min-height: 22px;
-        height: auto;
-        border: none;
-        background: transparent;
-        color: var(--color-text-main);
-        font: 600 14px system-ui;
+    .batch-review-panel__pagination {
+      margin-left: auto;
+      .btn {
+        min-height: 28px;
+        height: 28px;
+        padding: 0 10px;
+        font-size: 12px;
       }
     }
-    .batch-review-panel__toolbar:has(.batch-review-panel__search[hidden]) {
-      display: flex;
-      justify-content: flex-end;
-    }
-    &.single-link
-      :is(.batch-review-panel__toolbar, .batch-review-panel__selection) {
+    &.single-link [data-action="toggle-search"] {
       display: none;
     }
     .batch-review-panel__selection {
       gap: 6px;
     }
     @media (min-width: 760px) {
-      &:not(.is-folded):not(.single-link)
-        .batch-review-panel__results:has(.batch-review-panel__search[hidden]) {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        > * {
-          grid-column: 1 / -1;
-        }
-        .batch-review-panel__selection {
-          grid-area: 2 / 1;
-        }
-        .batch-review-panel__toolbar {
-          grid-area: 2 / 2;
-        }
-      }
       .batch-review-panel__footer {
-        flex-flow: row nowrap;
+        flex-flow: row wrap;
         .download-destination {
           width: auto;
           flex: 0 1 auto;
@@ -215,20 +202,24 @@
     .download-destination__label {
       display: none;
     }
+    #select-folder,
+    #download-destination-path {
+      color: var(--color-text-main);
+    }
     #download-destination-path {
       font: 550 14px system-ui;
     }
     .batch-review-panel__list {
-      max-height: 39vh;
-      flex-shrink: 0;
+      max-height: clamp(110px, calc(100dvh - 410px), 52vh);
+      flex-shrink: 1;
     }
     .batch-review-item__main {
-      min-height: 64px;
-      padding: 8px 12px;
+      min-height: 48px;
+      padding: 6px 12px;
     }
     .batch-review-item__thumb {
-      width: 74px;
-      height: 42px;
+      width: 58px;
+      height: 33px;
     }
     .batch-review-item__settings {
       color: var(--color-accent);

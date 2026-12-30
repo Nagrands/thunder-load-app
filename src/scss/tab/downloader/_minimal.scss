@@ -420,11 +420,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     max-width: 780px;
   }
   .is-reviewing-batch {
-    .link-row {
-      display: none;
-    }
     .batch-review-panel {
-      order: -1;
+      order: 2;
     }
     .preview-submit .profile-editor {
       display: none;
@@ -435,14 +432,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     }
     .batch-disclosure[aria-expanded="true"] svg {
       transform: rotate(180deg);
-    }
-    [data-action="batch-review-download"] {
-      background: var(--hero-fill) !important;
-      &:enabled:hover {
-        background: rgba(var(--color-accent-rgb), 0.24) !important;
-      }
-      color: var(--color-text-main);
-      border: 0;
     }
     [data-ui="batch-file-error"] {
       color: var(--color-text-main);
@@ -456,21 +445,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     background: none;
     color: var(--color-text-main);
     font: 600 16px system-ui;
-  }
-  .batch-stack {
-    display: flex;
-    padding-left: 16px;
-  }
-  .batch-stack > * {
-    width: 48px;
-    height: 34px;
-    margin-left: -16px;
-    object-fit: cover;
-    background: var(--hero-bg);
-    border-radius: 7px;
-    border: 2px solid var(--hero-bg);
-    text-align: center;
-    line-height: 30px;
   }
   .batch-review-panel.is-folded {
     background: transparent;
@@ -571,7 +545,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     flex: 1;
     min-width: 0;
     height: 6px;
-    accent-color: var(--hero-link);
+    accent-color: var(--color-accent);
   }
   .pulse-deck {
     display: block;

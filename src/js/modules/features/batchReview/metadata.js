@@ -1,6 +1,6 @@
 import { getVideoPreview } from "../../videoInfoBroker.js";
 
-const DEFAULT_CONCURRENCY = 3;
+const DEFAULT_CONCURRENCY = 2;
 
 function createBatchMetadataLoader({
   getInfo = getVideoPreview,
@@ -25,7 +25,7 @@ function createBatchMetadataLoader({
   }
 
   function pump() {
-    if (disposed) return;
+    if (disposed || globalThis.navigator?.onLine === false) return;
     while (active < limit && queue.length) {
       const url = queue.shift();
       void load(url, generation);
@@ -46,7 +46,9 @@ function createBatchMetadataLoader({
       if (token === generation) active -= 1;
     }
     if (!disposed && token === generation) {
-      onUpdate?.(url, info?.success ? info : null);
+      const reason = !info?.success && info?.errorCode;
+      if (reason) onUpdate?.(url, null, reason);
+      else onUpdate?.(url, info?.success ? info : null);
     }
     pump();
   }
@@ -62,13 +64,18 @@ function createBatchMetadataLoader({
     pump();
   }
 
+  globalThis.addEventListener?.("online", pump);
   function dispose() {
+    globalThis.removeEventListener?.("online", pump);
     if (disposed) return;
     disposed = true;
     reset();
   }
 
-  return { dispose, ensure, reset };
+  function retry(url) {
+    requested.delete(url);
+  }
+  return { dispose, ensure, reset, retry };
 }
 
 export { createBatchMetadataLoader };

@@ -1,3 +1,7 @@
+const { getPlaylistMetadata } = require("./metadataResponse");
+const {
+  classifyDownloadError,
+} = require("../../shared/downloadErrorClassifier.shared.js");
 const { randomUUID } = require("node:crypto");
 
 // Only compact, durable intent belongs here. Metadata requests are disposable.
@@ -55,6 +59,8 @@ function createBatches({ state, ctx, add, stop, commit, pump, online }) {
           id: randomUUID(),
           url: item.url,
           title: item.title,
+          errorCode:
+            typeof item.errorCode === "string" ? item.errorCode : undefined,
           parts,
           status: item.failed ? "error" : item.ready ? "ready" : "checking",
         };
@@ -107,7 +113,7 @@ function createBatches({ state, ctx, add, stop, commit, pump, online }) {
       }
     }
   }
-  async function check(row) {
+  async function check(row, batch) {
     const token = ctx.engine.createDownloadToken();
     checks.set(row.id, token);
     let info;
@@ -115,13 +121,41 @@ function createBatches({ state, ctx, add, stop, commit, pump, online }) {
       info = await ctx.dependencyAccess.use(() =>
         ctx.engine.getVideoInfo(row.url, token, { background: true }),
       );
-    } catch {
+    } catch (error) {
+      row.errorCode = classifyDownloadError(error).code;
       info = null;
     }
     if (disposed || checks.get(row.id) !== token) return;
     checks.delete(row.id);
     if (!online() || info?.code === "dependenciesBusy") return;
-    row.status = info?.formats?.length ? "ready" : "error";
+    // A user may submit a mixed paste before extraction identifies its playlists.
+    if (Array.isArray(info?.entries) && !row.parent) {
+      const seen = new Set(batch.rows.map((r) => r.url));
+      const children = [];
+      for (const entry of getPlaylistMetadata(info).playlistItems) {
+        if (!entry.available || seen.has(entry.url)) continue;
+        seen.add(entry.url);
+        children.push({
+          id: randomUUID(),
+          parent: row.id,
+          url: entry.url,
+          title: entry.title,
+          status: "checking",
+          parts: row.parts.map((part) => ({
+            ...part,
+            jobId: randomUUID(),
+            signature:
+              entry.url +
+              (part.signature.includes("::")
+                ? part.signature.slice(part.signature.indexOf("::"))
+                : "::" + part.signature),
+          })),
+        });
+      }
+      if (children.length)
+        batch.rows.splice(batch.rows.indexOf(row), 1, ...children);
+      else row.status = "error";
+    } else row.status = info?.formats?.length ? "ready" : "error";
     if (info?.title) row.title = info.title;
     commit();
     queueMicrotask(pump);
@@ -141,7 +175,7 @@ function createBatches({ state, ctx, add, stop, commit, pump, online }) {
           !checks.has(row.id) &&
           online()
         )
-          void check(row);
+          void check(row, batch);
         if (row.status !== "ready") continue;
         const fresh = row.parts.filter((p) => !signatures.has(p.signature));
         if (pending + fresh.length > 200) continue;
@@ -194,7 +228,11 @@ function createBatches({ state, ctx, add, stop, commit, pump, online }) {
         .length,
       errors: rows
         .filter((r) => r.status === "error")
-        .map((r) => ({ id: r.id, title: r.title || r.url })),
+        .map((r) => ({
+          id: r.id,
+          title: r.title || r.url,
+          errorCode: r.errorCode,
+        })),
     }));
   function dispose() {
     disposed = true;

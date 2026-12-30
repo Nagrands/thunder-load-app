@@ -587,7 +587,27 @@ function initUrlInputHandler() {
       hideDownloaderLivePreview();
     }
     syncLivePreviewButton();
-    if (count > 1) {
+    const original = new URL(urlInput.value, "https://invalid.local");
+    const listId =
+      /(^|\.)(youtube\.com|youtu\.be)$/i.test(original.hostname) &&
+      original.searchParams.get("list");
+    if (listId && original.pathname !== "/playlist") {
+      if (!chooseItemsBtn) {
+        chooseItemsBtn = document.createElement("button");
+        chooseItemsBtn.type = "button";
+        chooseItemsBtn.id = "preview-choose-items";
+        chooseItemsBtn.className = "preview-action-button";
+        previewActionsEl?.append(chooseItemsBtn);
+      }
+      chooseItemsBtn.style.display = "";
+      chooseItemsBtn.textContent = t("batch.openPlaylist");
+      chooseItemsBtn.onclick = () =>
+        openBatchFromText(
+          "https://www.youtube.com/playlist?list=" + encodeURIComponent(listId),
+        );
+      if (currentOnlyBtn) currentOnlyBtn.style.display = "none";
+      playlistMetaEl.classList.add("hidden");
+    } else if (count > 1) {
       const playlistEntries = Array.isArray(data.entries) ? data.entries : [];
       setHelperText("input.url.helper.playlistChoice");
       playlistMetaEl.innerHTML = `
@@ -947,6 +967,16 @@ function initUrlInputHandler() {
         showUrlError("input.url.helper.unsupported");
         renderPreview(null);
         clearFullInfoWarmup();
+        return;
+      }
+      if (data.isPlaylist || data.playlistItems?.length) {
+        clearFullInfoWarmup();
+        renderPreview(null);
+        void openPlaylistReview({
+          sourceUrl: url,
+          title: data.title,
+          items: data.playlistItems || [],
+        }).then((result) => applyReviewResult(result));
         return;
       }
       renderPreview(data);

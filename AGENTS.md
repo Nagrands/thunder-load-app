@@ -10,6 +10,7 @@ Paths below are relative to `src/js/`. The main process owns files, system integ
 | --- | --- | --- |
 | Open a tab | `renderer.js`, `modules/app/registerTabs.js` | `modules/views/` |
 | Paste links and choose quality | `modules/urlInputHandler.js`, `modules/downloadQualityModal.js` | `modules/features/batchReview/`, `app/download/formatSelector.js` |
+| Review playlists | `modules/features/batchReview/controller.js`, `model.js` and `popup.js` in the same folder | `app/download/metadataResponse.js`, `metadataQueue.js` and `batches.js` in the same folder |
 | Play a preview | `modules/downloaderLivePreview.js` | `modules/livePreviewControls.js`, `livePreviewQuality.js` and `livePreviewFocus.js` in the same folder |
 | Queue or retry a download | `modules/downloadManager.js`, `modules/features/queue/mainClient.js` | `app/download/mainQueue.js`, `planner.js`, `pipeline.js` and `recovery.js` |
 | Search history | `modules/features/history/` | `app/historyPreviewIpcHandlers.js` |

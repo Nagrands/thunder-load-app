@@ -66,3 +66,53 @@ describe("batch review model", () => {
     expect(parseBatchText(text).valid).toHaveLength(250);
   });
 });
+
+test("independent positions share one download across groups", () => {
+  const {
+    playlistRows,
+    uniqueSelection,
+  } = require("../features/batchReview/model.js");
+  const entry = { id: "same", url: "https://example.com/a" };
+  const rows = [
+    ...playlistRows([entry, entry], "a"),
+    ...playlistRows([entry], "b"),
+  ];
+  const selected = new Set(rows.map((i) => i.id));
+  expect(selected.size).toBe(3);
+  expect(uniqueSelection(rows, selected)).toEqual([rows[0]]);
+  selected.delete(rows[0].id);
+  selected.delete(rows[1].id);
+  expect(uniqueSelection(rows, selected)).toEqual([rows[2]]);
+});
+
+test("editing sources keeps selection per group and selects only new unique downloads", () => {
+  const {
+    playlistRows,
+    reconcileSources,
+    uniqueSelection,
+  } = require("../features/batchReview/model");
+  const sourceKey = "https://example.org/list";
+  const rows = playlistRows(
+    Array.from({ length: 37 }, (_, i) => ({ url: "https://example.org/" + i })),
+    "original",
+    "Playlist",
+  ).map((row) => ({ ...row, sourceKey }));
+  const selected = new Set(rows.slice(0, 15).map((row) => row.id));
+  const parsed = parseBatchText(
+    [
+      sourceKey,
+      ...[0, 40, 41, 42, 43].map((n) => "https://example.org/" + n),
+    ].join("\n"),
+  );
+  const next = reconcileSources(parsed, rows, selected);
+  expect(uniqueSelection(next.rows, next.selected)).toHaveLength(19);
+  expect(next.selected.has(next.rows[15].id)).toBe(false);
+  next.rows.at(-1).title = "Resolved title";
+  const reordered = reconcileSources(
+    parseBatchText("https://example.org/43\n" + sourceKey),
+    next.rows,
+    next.selected,
+  );
+  expect(reordered.rows[0].title).toBe("Resolved title");
+  expect(reordered.selected.size).toBe(16);
+});

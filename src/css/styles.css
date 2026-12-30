@@ -22204,6 +22204,382 @@ video {
     grid-column: 1/-1;
   }
 }
+.batch-review-panel progress {
+  display: block;
+  width: 100%;
+  height: 2px;
+  accent-color: var(--color-accent);
+  border: 0;
+}
+.batch-review-panel [hidden] {
+  display: none !important;
+}
+.batch-review-panel .batch-review-item__main {
+  grid-template-columns: 18px 58px minmax(0, 1fr) auto;
+  min-height: 48px;
+  padding: 6px 12px;
+}
+.batch-review-panel .batch-review-item__thumb {
+  width: 58px;
+}
+.batch-review-panel .batch-review-item__settings {
+  grid-column: auto;
+  min-width: 32px;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.batch-review-panel .batch-review-panel__footer {
+  gap: 8px;
+  justify-content: flex-start;
+  padding: 10px 14px;
+}
+.batch-review-panel .batch-review-panel__footer > div:last-child {
+  margin-left: auto;
+}
+.batch-review-panel .batch-review-panel__footer .batch-review-panel__cancel {
+  display: none;
+}
+.batch-review-panel .batch-review-panel__footer label > span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.batch-review-panel .batch-extra {
+  padding: 8px 16px;
+}
+.batch-review-panel .batch-group {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  gap: 10px;
+  background: var(--color-bg-secondary);
+}
+.batch-review-panel .batch-group input {
+  accent-color: var(--color-accent);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.batch-review-panel .batch-group button {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  color: inherit;
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+}
+.batch-review-panel .batch-group small {
+  color: var(--batch-text-secondary);
+}
+.batch-review-panel .batch-state {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.batch-review-panel .batch-state.checking {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .batch-review-panel .batch-state.checking {
+    animation: batch-check 1s linear infinite;
+  }
+}
+
+@keyframes batch-check {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#downloader-view #batch-review-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+#downloader-view #batch-review-panel .batch-source,
+#downloader-view #batch-review-panel .batch-surface,
+#downloader-view #batch-review-panel .batch-popup {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-main);
+}
+#downloader-view #batch-review-panel .batch-surface {
+  overflow: hidden;
+}
+#downloader-view #batch-review-panel .batch-source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+#downloader-view #batch-review-panel .batch-source button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  padding: 10px;
+  min-height: 40px;
+}
+#downloader-view #batch-review-panel .batch-source button:hover {
+  background: rgba(var(--color-accent-rgb), 0.1);
+}
+#downloader-view #batch-review-panel .batch-source svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+}
+#downloader-view #batch-review-panel .batch-source [data-action=edit-links],
+#downloader-view #batch-review-panel .batch-source [data-ui=batch-review-input-wrap] {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#downloader-view #batch-review-panel .batch-source [data-ui=source-summary] {
+  flex: 1;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 550;
+  white-space: pre-wrap;
+}
+#downloader-view #batch-review-panel .batch-source textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  max-height: 150px;
+  padding: 8px;
+  background: var(--color-bg-main);
+  color: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+}
+#downloader-view #batch-review-panel .batch-disclosure {
+  min-width: 0;
+  max-width: 65%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#downloader-view #batch-review-panel #batch-review-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#downloader-view #batch-review-panel .batch-disclosure svg {
+  flex: none;
+}
+#downloader-view #batch-review-panel .batch-review-panel__summary:not(:has(.batch-review-chip--issues:not(.is-empty),
+.batch-review-panel__pagination:not([hidden]),
+[data-action=retry-errors]:not([hidden]))) {
+  display: none;
+}
+#downloader-view #batch-review-panel progress {
+  appearance: none;
+  background: var(--color-border);
+}
+#downloader-view #batch-review-panel progress::-webkit-progress-bar {
+  background: var(--color-border);
+}
+#downloader-view #batch-review-panel progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+#downloader-view #batch-review-panel [data-action=toggle-search],
+#downloader-view #batch-review-panel [data-action=filters] {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  color: inherit;
+  background: transparent;
+}
+#downloader-view #batch-review-panel [data-action=toggle-search]:hover, #downloader-view #batch-review-panel [data-action=toggle-search][aria-expanded=true],
+#downloader-view #batch-review-panel [data-action=filters]:hover,
+#downloader-view #batch-review-panel [data-action=filters][aria-expanded=true] {
+  color: var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.12);
+}
+#downloader-view #batch-review-panel #batch-search-tools input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  padding: 0 12px;
+  background: var(--color-bg-main);
+  color: inherit;
+}
+#downloader-view #batch-review-panel .batch-review-item__main {
+  grid-template-columns: 18px 58px minmax(0, 1fr) auto auto;
+}
+#downloader-view #batch-review-panel .batch-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  max-width: 150px;
+  font-size: 15px;
+}
+#downloader-view #batch-review-panel .batch-review-item__badge {
+  white-space: normal;
+  height: auto;
+}
+#downloader-view #batch-review-panel .batch-review-item__meta button {
+  background: transparent;
+  color: var(--color-accent);
+  border: 0;
+  padding: 0;
+  font: 500 12px system-ui;
+  white-space: nowrap;
+}
+#downloader-view #batch-review-panel .batch-review-item__meta button:hover {
+  text-decoration: underline;
+}
+#downloader-view #batch-review-panel .batch-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  width: min(330px, 100vw - 20px);
+  overflow: auto;
+  display: grid;
+  gap: 14px;
+}
+#downloader-view #batch-review-panel .batch-popup .batch-review-item__editor-controls {
+  grid-template-columns: minmax(0, 1fr);
+}
+#downloader-view #batch-review-panel .batch-popup .batch-review-item__field {
+  font-size: 12px;
+}
+#downloader-view #batch-review-panel .batch-popup select {
+  height: 36px;
+  font-size: 13px;
+}
+#downloader-view #batch-review-panel .batch-popup .batch-review-panel__filters,
+#downloader-view #batch-review-panel .batch-popup .batch-review-panel__selection {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer .btn,
+#downloader-view #batch-review-panel .batch-review-panel__footer .download-destination {
+  height: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer .batch-review-panel__cancel {
+  display: none;
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer [data-action=profile] {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border);
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer [data-action=batch-review-download] {
+  background: var(--color-accent) !important;
+  color: contrast-color(var(--color-accent));
+  border: none;
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer [data-action=batch-review-download]:enabled:hover {
+  filter: brightness(1.09);
+}
+#downloader-view #batch-review-panel .batch-review-panel__footer svg {
+  width: 16px;
+  height: 16px;
+}
+@container (max-width:620px) {
+  #downloader-view #batch-review-panel .batch-review-panel__footer > div:last-child {
+    width: 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  #downloader-view #batch-review-panel .batch-review-item__main {
+    grid-template-columns: 18px minmax(0, 1fr) auto auto;
+    gap: 6px;
+  }
+  #downloader-view #batch-review-panel .batch-review-item__thumb {
+    display: none;
+  }
+  #downloader-view #batch-review-panel .batch-indicator {
+    max-width: 82px;
+  }
+  #downloader-view #batch-review-panel .batch-review-item__meta {
+    flex-wrap: wrap;
+  }
+}
+
+#downloader-view #batch-review-panel .batch-review-item__settings svg,
+#downloader-view #batch-review-panel .batch-group svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+}
+#downloader-view #batch-review-panel .batch-group svg {
+  margin-right: 6px;
+}
+#downloader-view #batch-review-panel .batch-review-item__editor .batch-review-item__field {
+  position: relative;
+}
+#downloader-view #batch-review-panel .batch-review-item__editor .batch-review-item__field .batch-format {
+  height: 36px;
+  line-height: 34px;
+  background: var(--color-bg-main);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0 30px 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#downloader-view #batch-review-panel .batch-review-item__editor .batch-review-item__field .batch-format::after {
+  content: "";
+  position: absolute;
+  right: 13px;
+  bottom: 16px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+}
+#downloader-view #batch-review-panel .batch-review-item__editor .batch-review-item__field:focus-within .batch-format {
+  outline: 2px solid var(--color-accent);
+}
+#downloader-view #batch-review-panel .batch-review-item__editor .batch-review-item__field select {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .download-queue-info {
   position: relative;
   display: grid;
@@ -32015,11 +32391,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   box-shadow: none;
   max-width: 780px;
 }
-#downloader-view .is-reviewing-batch .link-row {
-  display: none;
-}
 #downloader-view .is-reviewing-batch .batch-review-panel {
-  order: -1;
+  order: 2;
 }
 #downloader-view .is-reviewing-batch .preview-submit .profile-editor {
   display: none;
@@ -32030,16 +32403,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 #downloader-view .is-reviewing-batch .batch-disclosure[aria-expanded=true] svg {
   transform: rotate(180deg);
-}
-#downloader-view .is-reviewing-batch [data-action=batch-review-download] {
-  background: var(--hero-fill) !important;
-}
-#downloader-view .is-reviewing-batch [data-action=batch-review-download]:enabled:hover {
-  background: rgba(var(--color-accent-rgb), 0.24) !important;
-}
-#downloader-view .is-reviewing-batch [data-action=batch-review-download] {
-  color: var(--color-text-main);
-  border: 0;
 }
 #downloader-view .is-reviewing-batch [data-ui=batch-file-error] {
   color: var(--color-text-main);
@@ -32052,21 +32415,6 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   background: none;
   color: var(--color-text-main);
   font: 600 16px system-ui;
-}
-#downloader-view .batch-stack {
-  display: flex;
-  padding-left: 16px;
-}
-#downloader-view .batch-stack > * {
-  width: 48px;
-  height: 34px;
-  margin-left: -16px;
-  object-fit: cover;
-  background: var(--hero-bg);
-  border-radius: 7px;
-  border: 2px solid var(--hero-bg);
-  text-align: center;
-  line-height: 30px;
 }
 #downloader-view .batch-review-panel.is-folded {
   background: transparent;
@@ -32166,7 +32514,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   flex: 1;
   min-width: 0;
   height: 6px;
-  accent-color: var(--hero-link);
+  accent-color: var(--color-accent);
 }
 #downloader-view .pulse-deck {
   display: block;
@@ -32396,16 +32744,34 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   padding-block: 10px;
 }
 #downloader-view .is-reviewing-batch .url-entry-shell {
-  display: none;
+  display: none !important;
+}
+#downloader-view #batch-review-panel .batch-review-item__warning {
+  flex-basis: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 65%;
+  font-size: 11px;
+}
+#downloader-view #batch-review-panel .batch-review-item__meta {
+  flex-wrap: nowrap;
+}
+#downloader-view #batch-review-panel .batch-review-item__meta small {
+  min-width: 0;
+}
+#downloader-view #batch-review-panel .batch-state {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+#downloader-view #batch-review-panel .batch-review-item__settings {
+  grid-column: auto;
 }
 #downloader-view #batch-review-panel [hidden],
 #downloader-view #batch-review-panel .batch-review-panel__source:not([open]),
 #downloader-view #batch-review-panel .batch-review-panel__cancel,
 #downloader-view #batch-review-panel .batch-review-panel__source-hint {
   display: none !important;
-}
-#downloader-view #batch-review-panel.is-playlist :is([data-action=edit-links], [data-action=import-links]) {
-  display: none;
 }
 #downloader-view #batch-review-panel .batch-review-panel__header {
   align-items: center;
@@ -32425,7 +32791,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 #downloader-view #batch-review-panel .batch-review-panel__body {
   padding: 12px 16px;
-  max-height: calc(100dvh - 300px);
+  max-height: max(180px, 100dvh - 340px);
   overflow: auto;
   min-height: 0;
 }
@@ -32439,54 +32805,24 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   justify-content: flex-start;
   gap: 10px;
 }
-#downloader-view #batch-review-panel .batch-review-panel__summary .batch-review-item__field {
-  display: grid;
-  gap: 2px;
-  min-width: 155px;
-  border: 1px solid var(--color-border);
-  border-radius: 11px;
-  padding: 7px 12px;
-  background: var(--color-bg-main);
+#downloader-view #batch-review-panel .batch-review-panel__pagination {
+  margin-left: auto;
 }
-#downloader-view #batch-review-panel .batch-review-panel__summary .batch-review-item__field span {
-  color: var(--color-accent);
-  font: 500 12px system-ui;
+#downloader-view #batch-review-panel .batch-review-panel__pagination .btn {
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
 }
-#downloader-view #batch-review-panel .batch-review-panel__summary .batch-review-item__field select {
-  padding: 0;
-  min-height: 22px;
-  height: auto;
-  border: none;
-  background: transparent;
-  color: var(--color-text-main);
-  font: 600 14px system-ui;
-}
-#downloader-view #batch-review-panel .batch-review-panel__toolbar:has(.batch-review-panel__search[hidden]) {
-  display: flex;
-  justify-content: flex-end;
-}
-#downloader-view #batch-review-panel.single-link :is(.batch-review-panel__toolbar, .batch-review-panel__selection) {
+#downloader-view #batch-review-panel.single-link [data-action=toggle-search] {
   display: none;
 }
 #downloader-view #batch-review-panel .batch-review-panel__selection {
   gap: 6px;
 }
 @media (min-width: 760px) {
-  #downloader-view #batch-review-panel:not(.is-folded):not(.single-link) .batch-review-panel__results:has(.batch-review-panel__search[hidden]) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-  #downloader-view #batch-review-panel:not(.is-folded):not(.single-link) .batch-review-panel__results:has(.batch-review-panel__search[hidden]) > * {
-    grid-column: 1/-1;
-  }
-  #downloader-view #batch-review-panel:not(.is-folded):not(.single-link) .batch-review-panel__results:has(.batch-review-panel__search[hidden]) .batch-review-panel__selection {
-    grid-area: 2/1;
-  }
-  #downloader-view #batch-review-panel:not(.is-folded):not(.single-link) .batch-review-panel__results:has(.batch-review-panel__search[hidden]) .batch-review-panel__toolbar {
-    grid-area: 2/2;
-  }
   #downloader-view #batch-review-panel .batch-review-panel__footer {
-    flex-flow: row nowrap;
+    flex-flow: row wrap;
   }
   #downloader-view #batch-review-panel .batch-review-panel__footer .download-destination {
     width: auto;
@@ -32521,20 +32857,24 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view #batch-review-panel .download-destination__label {
   display: none;
 }
+#downloader-view #batch-review-panel #select-folder,
+#downloader-view #batch-review-panel #download-destination-path {
+  color: var(--color-text-main);
+}
 #downloader-view #batch-review-panel #download-destination-path {
   font: 550 14px system-ui;
 }
 #downloader-view #batch-review-panel .batch-review-panel__list {
-  max-height: 39vh;
-  flex-shrink: 0;
+  max-height: clamp(110px, 100dvh - 410px, 52vh);
+  flex-shrink: 1;
 }
 #downloader-view #batch-review-panel .batch-review-item__main {
-  min-height: 64px;
-  padding: 8px 12px;
+  min-height: 48px;
+  padding: 6px 12px;
 }
 #downloader-view #batch-review-panel .batch-review-item__thumb {
-  width: 74px;
-  height: 42px;
+  width: 58px;
+  height: 33px;
 }
 #downloader-view #batch-review-panel .batch-review-item__settings {
   color: var(--color-accent);

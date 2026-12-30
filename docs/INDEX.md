@@ -10,7 +10,7 @@
 
 - [Найти код функции и связанные документы](../AGENTS.md)
 - [Запустить проект, проверить изменения и собрать приложение](WORKFLOW.ru.md) · [English](WORKFLOW.en.md)
-- [Разобраться в работе загрузчика](tab/Downloader_Tab.md) · [Посмотреть замеры](DOWNLOADER_PERFORMANCE.ru.md)
+- [Как загрузчик проверяет плейлисты и управляет очередью](tab/Downloader_Tab.md) · [Посмотреть замеры](DOWNLOADER_PERFORMANCE.ru.md)
 - [Проверить инструменты на Windows и macOS](tab/Tools_Platform_QA.md)
 - [Обновить сайт](../website/README.md) · [Подготовить «Что нового»](WHATS_NEW.ru.md)
 

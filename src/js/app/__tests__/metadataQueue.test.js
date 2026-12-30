@@ -148,3 +148,21 @@ test("dropping a waiting quality request retains just the preview", async () => 
   await a;
   expect(starts[2]).toMatchObject({ key: "c", preview: true });
 });
+
+test("background subscribers share two delayed retries on transient failure", async () => {
+  jest.useFakeTimers();
+  try {
+    const { request, starts } = fixture();
+    const a = request("a");
+    starts[0].reject(new Error("connection reset"));
+    await jest.advanceTimersByTimeAsync(500);
+    const b = request("a");
+    starts[1].reject(new Error("HTTP Error 503"));
+    await jest.advanceTimersByTimeAsync(1000);
+    starts[2].resolve("ready");
+    expect(await Promise.all([a, b])).toEqual(["ready", "ready"]);
+    expect(starts).toHaveLength(3);
+  } finally {
+    jest.useRealTimers();
+  }
+});

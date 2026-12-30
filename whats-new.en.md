@@ -4,6 +4,10 @@
 
 ## Downloader
 
+Select the summary above the list to add links without losing your selection. The magnifying glass opens search and filters. Set quality and subtitles in the shared profile or use **⋯** for individual videos.
+
+Paste playlists and individual videos together. Select groups or individual entries in the new inline panel. Choose quality and folder, then start downloading while checks continue. Thunder skips duplicates. Available entries depend on yt-dlp and the service.
+
 Select a permanent profile and download in one click. If the resolution is unavailable, the card will show a replacement.
 
 ![Selecting a 720p profile and starting the download](assets/whats-new/1.8.1/downloader.webm)

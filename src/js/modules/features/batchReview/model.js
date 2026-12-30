@@ -35,7 +35,17 @@ function canonicalizeBatchUrl(value) {
     url.username = "";
     url.password = "";
     if (/(^|\.)youtube\.com$/.test(url.hostname) && url.searchParams.has("v")) {
-      url.searchParams.delete("list");
+      url.hostname = "www.youtube.com";
+      for (const param of [
+        "list",
+        "index",
+        "start_radio",
+        "pp",
+        "t",
+        "time_continue",
+      ])
+        url.searchParams.delete(param);
+      url.hash = "";
     }
     return url.toString();
   } catch {
@@ -98,6 +108,8 @@ function normalizePlaylistItems(items = []) {
       const url = canonicalizeBatchUrl(item?.url || "");
       if (!url && item?.available !== false) return null;
       return {
+        mediaKey: item?.mediaKey || "",
+        reason: item?.reason || "",
         id: String(item?.id || `playlist-${index}`),
         index: Number(item?.index) || index + 1,
         url,
@@ -118,3 +130,81 @@ export {
   normalizePlaylistItems,
   parseBatchText,
 };
+
+// Keep positions independent, even when two playlists share the same video.
+export function playlistRows(items, groupId, groupTitle) {
+  return normalizePlaylistItems(items).map((item, i) => ({
+    ...item,
+    groupId,
+    groupTitle,
+    id: groupId + "-" + i,
+    metadataPending: item.available,
+  }));
+}
+
+export function uniqueSelection(items, selected) {
+  const urls = new Set(),
+    keys = new Set();
+  return items.filter((item) => {
+    if (!item.available || !selected.has(item.id)) return false;
+    const duplicate =
+      urls.has(item.url) || Boolean(item.mediaKey && keys.has(item.mediaKey));
+    urls.add(item.url);
+    if (item.mediaKey) keys.add(item.mediaKey);
+    return !duplicate;
+  });
+}
+
+export function linkedPlaylist(rawUrl) {
+  if (!rawUrl || !URL.canParse(rawUrl)) return "";
+  const url = new URL(rawUrl);
+  const list = url.searchParams.get("list");
+  if (
+    !list ||
+    !/(^|\.)(youtube\.com|youtu\.be)$/i.test(url.hostname) ||
+    url.pathname === "/playlist"
+  )
+    return "";
+  return "https://www.youtube.com/playlist?list=" + encodeURIComponent(list);
+}
+
+// Reconcile sources before flattening. A video URL alone cannot identify
+// which playlist occurrence the user unchecked.
+export function reconcileSources(parsed, items, selected) {
+  const sources = new Map();
+  for (const row of items) {
+    if (row.groupId && !row.sourceKey) continue;
+    if (!row.groupId && !row.available) continue;
+    const key = row.sourceKey || row.url;
+    if (!sources.has(key)) sources.set(key, []);
+    sources.get(key).push(row);
+  }
+  const next = new Set();
+  const rows = [...parsed.valid, ...parsed.duplicates, ...parsed.unsupported]
+    .sort((a, b) => a.index - b.index)
+    .flatMap((source) => {
+      if (!source.available) return [source];
+      const existing = sources.get(source.url);
+      if (!existing) {
+        next.add(source.id);
+        return [{ ...source, metadataPending: true }];
+      }
+      return existing.map((old, index) => {
+        const row = old.groupId
+          ? { ...old, groupId: source.id, id: source.id + "-" + index }
+          : {
+              ...old,
+              rawUrl: source.rawUrl,
+              index: source.index,
+              id: source.id,
+            };
+        if (selected.has(old.id)) next.add(row.id);
+        if (row.profileEditor?.status === "loading") {
+          row.profileEditor = null;
+          row.metadataPending = true;
+        }
+        return row;
+      });
+    });
+  return { rows, selected: next };
+}

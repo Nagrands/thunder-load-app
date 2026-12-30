@@ -492,19 +492,6 @@ function createDownloadEngine({ store = null, planner } = {}) {
     }
   }
 
-  function isExplicitYouTubePlaylistUrl(url) {
-    try {
-      const parsed = new URL(url);
-      const host = parsed.hostname.toLowerCase();
-      if (!host.includes("youtube.com")) return false;
-      return (
-        parsed.pathname === "/playlist" && !!parsed.searchParams.get("list")
-      );
-    } catch {
-      return false;
-    }
-  }
-
   function buildYtDlpVideoInfoArgs(url, ffmpegDir = resolveRuntimeFfmpegDir()) {
     const args = [
       "-J",
@@ -518,7 +505,7 @@ function createDownloadEngine({ store = null, planner } = {}) {
     args.push(...buildYtDlpCookiesArgs(undefined, { url }));
     if (isYouTubeSingleVideoUrl(url)) {
       args.push("--no-playlist");
-    }
+    } else args.push("--flat-playlist");
     return args;
   }
 
@@ -539,7 +526,7 @@ function createDownloadEngine({ store = null, planner } = {}) {
     args.push(...buildYtDlpCookiesArgs(undefined, { url }));
     if (isYouTubeSingleVideoUrl(url)) {
       args.push("--no-playlist");
-    } else if (isExplicitYouTubePlaylistUrl(url)) {
+    } else {
       args.push("--flat-playlist");
     }
     return args;
@@ -786,7 +773,7 @@ function createDownloadEngine({ store = null, planner } = {}) {
     );
   }
 
-  async function runYtDlpVideoInfo(url, token, cacheKey) {
+  async function runYtDlpVideoInfo(url, token, cacheKey, background) {
     const processStore = getProcessStore(token);
     let lastError = null;
     for (
@@ -881,6 +868,7 @@ function createDownloadEngine({ store = null, planner } = {}) {
         lastError = error;
         if (
           isCancelled(token) ||
+          background ||
           !isYouTubeUrl(url) ||
           !String(error?.message || "").startsWith(
             "ERR_YTDLP_NETWORK_TIMEOUT:",
@@ -996,14 +984,19 @@ function createDownloadEngine({ store = null, planner } = {}) {
           .terminate(child, { reason: "metadata-unused" })
           .catch((error) => log.warn("Failed to stop metadata process", error));
     },
-    run({ url, key, worker, preview }) {
+    run({ url, key, worker, preview, clients }) {
       checkYoutubeRateLimitCooldown(url);
       // An older request may have populated the cache while a forced
       // refresh was waiting. Do not serve that result during the refresh.
       if (!preview) videoInfoCache.delete(key);
       return preview
         ? runYtDlpVideoPreview(url, worker, key)
-        : runYtDlpVideoInfo(url, worker, key);
+        : runYtDlpVideoInfo(
+            url,
+            worker,
+            key,
+            clients.every((client) => client.background),
+          );
     },
   });
 
@@ -1067,7 +1060,7 @@ function createDownloadEngine({ store = null, planner } = {}) {
       videoPreviewCache.delete(key);
     }
     const persistentPreview = getPersistentPreviewMetadata(key);
-    if (persistentPreview) {
+    if (persistentPreview && !persistentPreview.playlistCount) {
       log.info(`[download] Using persistent video preview for ${key}`);
       videoPreviewCache.set(key, {
         timestamp: Date.now(),
