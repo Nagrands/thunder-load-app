@@ -24,6 +24,7 @@ import {
   STATE_EVENT as LIVE_PREVIEW_STATE_EVENT,
   hideDownloaderLivePreview,
 } from "./downloaderLivePreview.js";
+import { liveAutoplayEnabled } from "./livePreviewFocus.js";
 import { PREVIEW_EVENT } from "./downloaderSelectionCard.js";
 import {
   openBatchReview,
@@ -128,6 +129,7 @@ function initUrlInputHandler() {
   };
 
   const openBatchFromText = async (text, source = "manual") => {
+    autoplayRequest = 0;
     const result = await openBatchReview({ text, source });
     applyReviewResult(result, { updateInput: true });
   };
@@ -141,7 +143,8 @@ function initUrlInputHandler() {
   let livePreviewButton = null;
   let currentLivePreview = null;
   let needsPreviewStream = false;
-  let livePreviewOpen = false;
+  let activePreviewUrl = "";
+  let autoplayRequest = 0;
   let fullInfoWarmupTimer = null;
   let fullInfoWarmupController;
 
@@ -351,14 +354,17 @@ function initUrlInputHandler() {
       : {}),
   });
 
-  const dispatchLivePreview = (preview) => {
+  const dispatchLivePreview = (preview, mini = false) => {
     window.dispatchEvent(
       new CustomEvent(LIVE_PREVIEW_PLAY_EVENT, {
         detail: {
           preview,
-          options: buildLivePreviewOptions(preview, {
-            pageUrl: urlInput.value.trim(),
-          }),
+          options: {
+            ...buildLivePreviewOptions(preview, {
+              pageUrl: urlInput.value.trim(),
+            }),
+            ...(mini ? { mini: true, muted: true } : {}),
+          },
         },
       }),
     );
@@ -366,6 +372,7 @@ function initUrlInputHandler() {
 
   const openCurrentLivePreview = async () => {
     if (!currentLivePreview) return;
+    autoplayRequest = 0;
     let preview = currentLivePreview;
 
     if (needsPreviewStream) {
@@ -423,7 +430,7 @@ function initUrlInputHandler() {
     }
 
     livePreviewButton.classList.remove("hidden");
-    if (livePreviewOpen) {
+    if (activePreviewUrl && activePreviewUrl === currentLivePreview.pageUrl) {
       livePreviewButton.innerHTML =
         '<i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>';
       livePreviewButton.classList.add("is-active");
@@ -469,9 +476,9 @@ function initUrlInputHandler() {
     if (!card || !previewTitleEl || !img) return;
     livePreviewButton = document.getElementById("preview-open-live");
     if (!data || !data.success) {
+      autoplayRequest = 0;
       currentLivePreview = null;
       needsPreviewStream = false;
-      livePreviewOpen = false;
       card.style.display = "none";
       card.hidden = true;
       card.classList.remove("visible");
@@ -484,7 +491,7 @@ function initUrlInputHandler() {
         livePreviewButton.onclick = null;
       }
       clearDownloaderBackgroundPreview();
-      hideDownloaderLivePreview();
+      hideDownloaderLivePreview({ preserveMini: true });
       window.dispatchEvent(
         new CustomEvent(PREVIEW_EVENT, {
           detail: { info: null, url: urlInput.value.trim() },
@@ -584,8 +591,7 @@ function initUrlInputHandler() {
       );
     }
     if (!currentLivePreview?.src) {
-      livePreviewOpen = false;
-      hideDownloaderLivePreview();
+      hideDownloaderLivePreview({ preserveMini: true });
     }
     syncLivePreviewButton();
     const original = new URL(urlInput.value, "https://invalid.local");
@@ -724,16 +730,17 @@ function initUrlInputHandler() {
     if (closeBtn && !closeBtn.dataset.bound) {
       closeBtn.dataset.bound = "1";
       closeBtn.addEventListener("click", () => {
+        autoplayRequest = 0;
+        clearFullInfoWarmup();
         currentLivePreview = null;
         needsPreviewStream = false;
-        livePreviewOpen = false;
         card.style.display = "none";
         card.hidden = true;
         card.classList.remove("visible");
         card.classList.remove("pos-top");
         setStateClass("has-preview", false);
         clearDownloaderBackgroundPreview();
-        hideDownloaderLivePreview();
+        hideDownloaderLivePreview({ preserveMini: true });
       });
     }
 
@@ -844,18 +851,39 @@ function initUrlInputHandler() {
       (!Array.isArray(data.entries) || data.entries.length <= 1),
     );
 
+  function autoplay(data, requestId) {
+    if (
+      autoplayRequest !== requestId ||
+      !liveAutoplayEnabled() ||
+      !data.livePreview?.src ||
+      !currentLivePreview ||
+      data.isPlaylist ||
+      data.playlistItems?.length ||
+      data.playlistCount > 1 ||
+      data.entries?.length > 1
+    )
+      return;
+    autoplayRequest = 0;
+    dispatchLivePreview(currentLivePreview, true);
+  }
+
   const scheduleFullInfoWarmup = (url, data, requestId = previewRequestId) => {
     clearFullInfoWarmup();
-    if (!shouldWarmupFullInfo(data)) return;
+    const resolveForPlayback =
+      autoplayRequest === requestId &&
+      needsPreviewStream &&
+      detectPreviewHost(data) === "YouTube" &&
+      !data.is_live;
+    if (!resolveForPlayback && !shouldWarmupFullInfo(data)) return;
     const normalizedUrl = normalizeUrlInput(url).trim();
     if (!normalizedUrl) return;
     const controller = new AbortController();
     fullInfoWarmupController = controller;
-    fullInfoWarmupTimer = setTimeout(async () => {
+    const fetchFullInfo = async () => {
       fullInfoWarmupTimer = null;
       try {
         const info = await getVideoInfo(normalizedUrl, {
-          background: true,
+          background: !resolveForPlayback,
           signal: controller.signal,
         });
         if (controller.signal.aborted) return;
@@ -872,6 +900,7 @@ function initUrlInputHandler() {
           return;
         }
         renderPreview(info);
+        autoplay(info, requestId);
         await syncBackgroundPreview(info);
       } catch (_) {
         const currentUrl = normalizeUrlInput(urlInput.value).trim();
@@ -886,7 +915,13 @@ function initUrlInputHandler() {
         if (fullInfoWarmupController === controller)
           fullInfoWarmupController = null;
       }
-    }, FULL_INFO_WARMUP_DELAY_MS);
+    };
+    if (resolveForPlayback) void fetchFullInfo();
+    else
+      fullInfoWarmupTimer = setTimeout(
+        fetchFullInfo,
+        FULL_INFO_WARMUP_DELAY_MS,
+      );
   };
 
   const refreshBackgroundPreview = async () => {
@@ -912,37 +947,41 @@ function initUrlInputHandler() {
   };
 
   const refreshLivePreview = async (requestedUrl, signal) => {
-    const url = normalizeUrlInput(urlInput.value).trim();
+    // A mini-player can outlive the card and the input that opened it.
+    const input = normalizeUrlInput(urlInput.value).trim();
+    const url = requestedUrl || input;
     if (
       !url ||
-      (requestedUrl &&
-        requestedUrl !== url &&
-        requestedUrl !== currentLivePreview?.pageUrl)
+      (url !== activePreviewUrl &&
+        url !== input &&
+        url !== currentLivePreview?.pageUrl)
     )
       return null;
-    const stale = () =>
-      signal?.aborted || normalizeUrlInput(urlInput.value).trim() !== url;
+    const stale = () => signal?.aborted;
     try {
       let data = await fetchPreviewInfo(url, { force: true });
       if (stale()) return null;
       if (!data?.livePreview?.src)
         data = await getVideoInfo(url, { force: true });
       if (stale() || !data?.success || !data.livePreview?.src) return null;
-      currentLivePreview = {
+      const refreshed = {
         ...data.livePreview,
         pageUrl: data.webpage_url || data.original_url || url,
         title: data.title || "",
         source: detectPreviewHost(data),
         duration: data.duration ? durationToStr(data.duration) : "",
       };
-      needsPreviewStream = false;
-      return currentLivePreview;
+      if (currentLivePreview?.pageUrl === url) {
+        currentLivePreview = refreshed;
+        needsPreviewStream = false;
+      }
+      return refreshed;
     } catch {
       return null;
     }
   };
 
-  const maybeFetchPreview = async (force = true) => {
+  const maybeFetchPreview = async (force = true, pasted = false) => {
     const url = urlInput.value.trim();
     if (!isValidUrl(url) || !isSupportedUrl(url)) {
       clearFullInfoWarmup();
@@ -950,15 +989,15 @@ function initUrlInputHandler() {
       renderPreview(null);
       return;
     }
-    if (url === lastPreviewUrl) {
+    if (!pasted && url === lastPreviewUrl) {
       setPreviewLoading(false);
       return; // не повторяем
     }
     lastPreviewUrl = url;
     const currentRequest = ++previewRequestId;
     setPreviewLoading(true);
-    hideDownloaderLivePreview();
-    livePreviewOpen = false;
+    hideDownloaderLivePreview({ preserveMini: true });
+    autoplayRequest = pasted && liveAutoplayEnabled() ? currentRequest : 0;
     syncLivePreviewButton();
     try {
       const data = await fetchPreviewInfo(url, { force });
@@ -981,6 +1020,7 @@ function initUrlInputHandler() {
         return;
       }
       renderPreview(data);
+      autoplay(data, currentRequest);
       await syncBackgroundPreview(data);
       if (currentRequest === previewRequestId)
         scheduleFullInfoWarmup(url, data, currentRequest);
@@ -996,7 +1036,7 @@ function initUrlInputHandler() {
     }
   };
 
-  urlInput.addEventListener("force-preview", async () => {
+  urlInput.addEventListener("force-preview", async (event) => {
     if (!isDownloaderAvailable()) {
       setPreviewLoading(false);
       renderPreview(null);
@@ -1006,7 +1046,7 @@ function initUrlInputHandler() {
     clearTimeout(previewTimer);
     cancelStalePreviewRequest(urlInput.value);
     lastPreviewUrl = "";
-    await maybeFetchPreview(false);
+    await maybeFetchPreview(false, event.detail?.pasted === true);
   });
 
   urlInput.addEventListener("input", (event) => {
@@ -1033,7 +1073,6 @@ function initUrlInputHandler() {
       cancelStalePreviewRequest("");
       clearFullInfoWarmup();
       lastPreviewUrl = "";
-      livePreviewOpen = false;
       setPreviewLoading(false);
       renderPreview(null);
       syncShellState("");
@@ -1051,7 +1090,7 @@ function initUrlInputHandler() {
     setPreviewLoading(true);
     if (isPasteInput) {
       previewTimer = null;
-      maybeFetchPreview();
+      maybeFetchPreview(true, true);
       return;
     }
     previewTimer = setTimeout(() => {
@@ -1082,7 +1121,6 @@ function initUrlInputHandler() {
       urlInput.value = "";
       lastPreviewUrl = "";
       clearFullInfoWarmup();
-      livePreviewOpen = false;
       setPreviewLoading(false);
       renderPreview(null);
       clearUrlError();
@@ -1131,7 +1169,6 @@ function initUrlInputHandler() {
     // Немедленно скрываем превью
     lastPreviewUrl = "";
     clearFullInfoWarmup();
-    livePreviewOpen = false;
     setPreviewLoading(false);
     renderPreview(null);
     clearUrlError();
@@ -1152,7 +1189,9 @@ function initUrlInputHandler() {
     toggleButtons();
     clearUrlError();
     urlInput.dispatchEvent(new Event("input", { bubbles: true })); // запускаем реакцию
-    urlInput.dispatchEvent(new Event("force-preview"));
+    urlInput.dispatchEvent(
+      new CustomEvent("force-preview", { detail: { pasted: true } }),
+    );
     urlInput.focus();
   });
 
@@ -1222,7 +1261,10 @@ function initUrlInputHandler() {
     );
   }
   window[LIVE_PREVIEW_STATE_HANDLER_KEY] = (event) => {
-    livePreviewOpen = !!event?.detail?.isOpen;
+    activePreviewUrl = event.detail?.isOpen
+      ? event.detail.pageUrl || currentLivePreview?.pageUrl || ""
+      : "";
+    autoplayRequest = 0;
     syncLivePreviewButton();
   };
   window.addEventListener(

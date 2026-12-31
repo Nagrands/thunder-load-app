@@ -223,7 +223,7 @@ export function bindQuality({
     if (failed) {
       error.hidden = false;
       dialog.classList.remove("is-idle");
-      retry.focus();
+      if (!dialog.parentElement.classList.contains("is-mini")) retry.focus();
     }
   }
 

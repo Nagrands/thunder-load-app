@@ -298,6 +298,7 @@ describe("settings template structure", () => {
       "quality-profile-select",
       "quality-profile-subtitles",
       "settings-youtube-background-preview",
+      "settings-live-autoplay",
       "settings-live-autopause",
     ]) {
       expect(pane.querySelector("#" + id).closest("details")).toBeNull();

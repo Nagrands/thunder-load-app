@@ -35,6 +35,11 @@
   z-index: 1001; // Выше чем top-bar (z-index: 1000)
 }
 
+// Keep both player modes accessible while settings are open.
+#preview-live-player.is-open {
+  z-index: 1002;
+}
+
 // Toast-уведомления - поверх всего
 .toast-container {
   top: calc(var(--topbar-current-height, 80px) + 8px) !important;

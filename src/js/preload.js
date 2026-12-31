@@ -85,6 +85,7 @@ try {
     "diagnostics:set-level",
     "diagnostics:export",
     "diagnostics:log",
+    "window:live-preview-playing",
     "window:get-fullscreen",
     "window:set-fullscreen",
     "window:fullscreen-changed",
@@ -441,6 +442,9 @@ try {
       onConverterProgress: (callback) =>
         safeOn("tools:converterProgress", callback),
     },
+
+    setLivePreviewPlaying: (playing) =>
+      safeSend("window:live-preview-playing", playing),
 
     fullscreen: {
       getState: () => safeInvoke("window:get-fullscreen"),

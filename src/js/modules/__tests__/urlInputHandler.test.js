@@ -206,7 +206,7 @@ describe("urlInputHandler", () => {
             return "Открыть встроенный preview-плеер со звуком";
           }
           if (key === "input.url.preview.closeLiveTitle") {
-            return "Закрыть встроенный preview-плеер со звуком";
+            return "Закрыть превью";
           }
           if (key === "input.url.preview.kicker") {
             return "Предпросмотр";
@@ -576,6 +576,117 @@ describe("urlInputHandler", () => {
       "https://youtube.com/watch?v=test",
     );
     expect(clickSpy).not.toHaveBeenCalled();
+  });
+
+  const paste = (input, url) => {
+    input.value = url;
+    input.dispatchEvent(
+      new InputEvent("input", { inputType: "insertFromPaste", bubbles: true }),
+    );
+  };
+  const playable = {
+    success: true,
+    title: "Example",
+    livePreview: { src: "https://example.com/live.mp4" },
+  };
+  test.each(["button", "native"])(
+    "opens a muted mini-player once on %s paste",
+    async (method) => {
+      const { input, pasteBtn, clearBtn } = getState();
+      const listener = jest.fn();
+      window.addEventListener("downloader:live-preview-open", listener);
+      getVideoInfoMock.mockResolvedValue(playable);
+      if (method === "button") pasteBtn.click();
+      else paste(input, "https://youtube.com/watch?v=test");
+      await flushPromises();
+      await flushPromises();
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener.mock.calls[0][0].detail.options).toMatchObject({
+        mini: true,
+        muted: true,
+      });
+      clearBtn.click();
+      expect(hideDownloaderLivePreviewMock).toHaveBeenLastCalledWith({
+        preserveMini: true,
+      });
+      window.removeEventListener("downloader:live-preview-open", listener);
+    },
+  );
+  test("resolves a poster once and ignores its stale stream after replacement", async () => {
+    const { input } = getState();
+    const listener = jest.fn();
+    window.addEventListener("downloader:live-preview-open", listener);
+    let resolve;
+    getVideoInfoMock.mockImplementation((channel, url) => {
+      if (channel === "get-video-info" && url.endsWith("first"))
+        return new Promise((done) => {
+          resolve = done;
+        });
+      if (channel === "get-video-preview")
+        return Promise.resolve({ success: true, title: "poster" });
+      return Promise.resolve(playable);
+    });
+    paste(input, "https://youtube.com/watch?v=first");
+    await flushPromises();
+    await flushPromises();
+    paste(input, "https://youtube.com/watch?v=second");
+    await flushPromises();
+    await flushPromises();
+    resolve(playable);
+    await flushPromises();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener.mock.calls[0][0].detail.options.pageUrl).toContain(
+      "second",
+    );
+    window.removeEventListener("downloader:live-preview-open", listener);
+  });
+  test("refreshes the playing stream after clearing the card without restoring the URL", async () => {
+    const { input, clearBtn } = getState();
+    const url = "https://youtube.com/watch?v=mini";
+    getVideoInfoMock.mockResolvedValue(playable);
+    paste(input, url);
+    await flushPromises();
+    window.dispatchEvent(
+      new CustomEvent("downloader:live-preview-state", {
+        detail: { isOpen: true, pageUrl: url },
+      }),
+    );
+    clearBtn.click();
+    const complete = jest.fn();
+    window.dispatchEvent(
+      new CustomEvent("downloader:live-preview-retry", {
+        detail: { url, complete },
+      }),
+    );
+    await flushPromises();
+    await flushPromises();
+    expect(complete).toHaveBeenCalledWith(
+      expect.objectContaining({ src: playable.livePreview.src }),
+    );
+    expect(input.value).toBe("");
+    expect(getState().previewCard.hidden).toBe(true);
+  });
+
+  test("skips autoplay on opt-out, ordinary input, forced refresh and playlists", async () => {
+    const { input } = getState();
+    const listener = jest.fn();
+    window.addEventListener("downloader:live-preview-open", listener);
+    getVideoInfoMock.mockResolvedValue(playable);
+    localStorage.setItem("thunder.livePreview.autoplay", "0");
+    paste(input, "https://youtube.com/watch?v=test");
+    await flushPromises();
+    localStorage.removeItem("thunder.livePreview.autoplay");
+    input.value = "https://youtube.com/watch?v=typed";
+    input.dispatchEvent(new Event("input"));
+    jest.advanceTimersByTime(600);
+    await flushPromises();
+    input.dispatchEvent(new Event("force-preview"));
+    await flushPromises();
+    getVideoInfoMock.mockResolvedValue({ ...playable, isPlaylist: true });
+    paste(input, "https://youtube.com/playlist?list=demo");
+    await flushPromises();
+    expect(listener).not.toHaveBeenCalled();
+    window.removeEventListener("downloader:live-preview-open", listener);
   });
 
   test("starts preview immediately after native paste without debounce delay", async () => {

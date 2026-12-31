@@ -6,6 +6,24 @@ function registerUiSettingsIpcHandlers({ ipcMain, mainWindow, store }) {
   ipcMain.on(CHANNELS.WINDOW_MINIMIZE, () => mainWindow?.minimize?.());
   ipcMain.on(CHANNELS.WINDOW_CLOSE, () => mainWindow?.close?.());
 
+  // Chromium suspends silent video (including the picture of a split
+  // stream) when a window is occluded, even during native fullscreen.
+  const contents = mainWindow?.webContents;
+  let playing = false;
+  function setPlaying(active) {
+    if (active === playing || !contents || contents.isDestroyed()) return;
+    playing = active;
+    contents.setBackgroundThrottling(!active);
+  }
+  ipcMain.on(CHANNELS.LIVE_PREVIEW_PLAYING, (event, active) => {
+    if (event.sender !== contents || typeof active !== "boolean") return;
+    setPlaying(active);
+  });
+  contents?.on?.("render-process-gone", () => setPlaying(false));
+  contents?.on?.("did-start-navigation", ({ isSameDocument, isMainFrame }) => {
+    if (isMainFrame && !isSameDocument) setPlaying(false);
+  });
+
   ipcMain.handle(CHANNELS.GET_DEFAULT_TAB, () =>
     store.get("defaultTab", "download"),
   );

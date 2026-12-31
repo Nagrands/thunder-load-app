@@ -303,6 +303,21 @@ describe("settingsModal mobile sections navigation", () => {
     },
   );
 
+  test("Escape belongs to the expanded preview above settings", () => {
+    jest.isolateModules(() => {
+      const mod = require("../settingsModal.js");
+      mod.initSettingsModal();
+      mod.openSettings();
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<div id="preview-live-player" class="is-open"></div>',
+      );
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+      expect(mod.isSettingsOpen()).toBe(true);
+      mod.closeSettings();
+    });
+  });
+
   test("Escape closes settings through the modal lifecycle", () => {
     jest.isolateModules(() => {
       const mod = require("../settingsModal.js");

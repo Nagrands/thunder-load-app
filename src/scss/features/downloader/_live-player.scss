@@ -409,3 +409,92 @@
     }
   }
 }
+
+// Keep the overlay in the shared tab layer, with only the picture interactive.
+#preview-live-player.is-mini {
+  pointer-events: none;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: hidden;
+  animation: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  &[data-corner^="top"] {
+    align-items: flex-start;
+  }
+  &[data-corner$="left"] {
+    justify-content: flex-start;
+  }
+
+  .preview-live-player-modal__dialog {
+    pointer-events: auto;
+    -webkit-app-region: no-drag;
+    margin: 16px;
+    width: min(320px, 100vw - 32px, (100vh - 32px) * 16 / 9);
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    border-radius: 14px;
+    box-shadow:
+      0 8px 32px #0005,
+      0 0 0 1px #ffffff30;
+    &:not(:hover):not(:has(:focus-visible)) {
+      .live-header,
+      .live-controls {
+        opacity: 0;
+        pointer-events: none;
+        button {
+          pointer-events: none;
+        }
+      }
+    }
+  }
+  #preview-live-video {
+    cursor: grab;
+    touch-action: none;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  .live-heading,
+  #preview-live-back,
+  #preview-live-forward,
+  #preview-live-quality,
+  #preview-live-speed,
+  #preview-live-fullscreen,
+  #preview-live-volume,
+  #preview-live-choose {
+    display: none;
+  }
+  .live-header {
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 8px 8px 18px;
+    align-items: center;
+  }
+  #preview-live-restore {
+    background: #080b1399;
+    &:hover {
+      background: #ffffff38;
+    }
+  }
+  .live-time {
+    order: 0;
+    width: auto;
+    margin: 0 4px 0 auto;
+    font-size: 12px;
+  }
+  .live-controls {
+    padding: 0 12px 6px;
+    background: linear-gradient(#0007, #000e);
+  }
+  .live-row {
+    gap: 4px;
+  }
+  .live-error:not([hidden]) {
+    top: 50%;
+    div {
+      margin-top: 4px;
+    }
+  }
+}

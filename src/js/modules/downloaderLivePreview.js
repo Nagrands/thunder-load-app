@@ -1,3 +1,4 @@
+import { bindMiniDrag } from "./livePreviewMini.js";
 import { bindLiveFocus } from "./livePreviewFocus.js";
 import {
   initialStream,
@@ -162,8 +163,22 @@ function handleFocusTrap(event) {
   }
 }
 
+function isMini() {
+  return panelEl?.classList.contains("is-mini");
+}
+
+function setMini(mini) {
+  panelEl.classList.toggle("is-mini", mini);
+  panelEl.setAttribute("aria-modal", String(!mini));
+  dialogEl.dispatchEvent(new Event("live-mode-change"));
+  document.getElementById("preview-live-restore").hidden = !mini;
+  document.getElementById("preview-live-mini").hidden = mini;
+  syncBodyScrollLock();
+  if (!mini) focusDialog();
+}
+
 function syncBodyScrollLock() {
-  if (panelEl?.classList.contains("is-open")) {
+  if (!isMini() && panelEl?.classList.contains("is-open")) {
     acquireBodyScrollLock(DOWNLOADER_LIVE_PREVIEW_SCROLL_LOCK_OWNER);
     return;
   }
@@ -185,8 +200,9 @@ function restoreFocus() {
 
 function hideDownloaderLivePreview(options = {}) {
   syncRefs();
+  if (options.preserveMini && (isMini() || !session)) return;
   panelEl?.classList.add("hidden");
-  panelEl?.classList.remove("is-open");
+  panelEl?.classList.remove("is-open", "is-mini");
   panelEl?.setAttribute("aria-hidden", "true");
   syncBodyScrollLock();
   currentPageUrl = "";
@@ -208,7 +224,9 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
     return false;
   }
 
-  if (!panelEl.classList.contains("is-open")) {
+  if (options.mini) {
+    lastFocusedElement = null;
+  } else if (!panelEl.classList.contains("is-open") || isMini()) {
     lastFocusedElement =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -223,6 +241,7 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
   }
   syncPlayerMeta(preview, options);
   const signal = session.signal;
+  bindMiniDrag(panelEl, dialogEl, signal);
   const active = initialStream(preview);
   sourceEl.src = active.src;
   if (active.mime) sourceEl.type = active.mime;
@@ -232,14 +251,7 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
   }
   videoEl.load();
 
-  let requestedPlay = true;
-  const manualAction = bindLiveFocus(
-    () => playback,
-    signal,
-    (playing) => {
-      requestedPlay = playing;
-    },
-  );
+  const manualAction = bindLiveFocus(() => playback, signal);
   const quality = bindQuality({
     dialog: dialogEl,
     preview,
@@ -250,10 +262,11 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
     replace(pair, stream) {
       // Read state at handoff rather than when the user selected a quality.
       const clock = playback.clock;
-      const resume = requestedPlay && !clock.ended;
+      const resume = !playback.paused && !clock.ended;
       const state = {
         resumeTime: clock.currentTime,
         resumeRate: clock.playbackRate,
+        muted: clock.muted,
       };
       tracks.abort();
       clearTracks(videoEl, audioEl);
@@ -267,7 +280,6 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
       videoEl.replaceWith(pair.video);
       audioEl.replaceWith(pair.audio);
       syncRefs();
-      requestedPlay = resume;
       attach(stream, state);
       if (resume) void playback.play();
     },
@@ -275,24 +287,14 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
 
   function attach(stream, state) {
     tracks = new AbortController();
-    const scope = { signal: tracks.signal };
     playback = createLivePlayback(
       videoEl,
       stream.audioSrc ? audioEl : null,
       state,
       tracks.signal,
+      () => void quality.recover(),
     );
-    bindLiveControls(dialogEl, videoEl, playback, tracks.signal, () => {
-      requestedPlay = playback.clock.paused;
-      manualAction();
-    });
-    function fail() {
-      playback.pause();
-      void quality.recover();
-    }
-    videoEl.addEventListener("error", fail, scope);
-    sourceEl.addEventListener("error", fail, scope);
-    if (stream.audioSrc) audioEl.addEventListener("error", fail, scope);
+    bindLiveControls(dialogEl, videoEl, playback, tracks.signal, manualAction);
   }
   attach(active, options);
   const started = playback.play();
@@ -300,9 +302,8 @@ async function openDownloaderLivePreview(preview = null, options = {}) {
   panelEl.classList.remove("hidden");
   panelEl.classList.add("is-open");
   panelEl.setAttribute("aria-hidden", "false");
-  syncBodyScrollLock();
+  setMini(!!options.mini);
   emitState(true);
-  focusDialog();
 
   await started;
   return true;
@@ -335,6 +336,7 @@ function refreshStream(signal, clock) {
 
 function handleEscapeClose(event) {
   if (!panelEl?.isConnected || !panelEl.classList.contains("is-open")) return;
+  if (isMini()) return;
   if (event.key === "Tab") {
     handleFocusTrap(event);
     return;
@@ -351,7 +353,7 @@ function handleEscapeClose(event) {
 
 function handleOverlayPointerDown(event) {
   if (!panelEl?.isConnected || !panelEl.classList.contains("is-open")) return;
-  if (event.target !== panelEl) return;
+  if (isMini() || event.target !== panelEl) return;
   hideDownloaderLivePreview({ restoreFocus: true });
 }
 
@@ -359,6 +361,30 @@ function initDownloaderLivePreview() {
   syncRefs();
   if (!panelEl || !videoEl || hasInitialized) return;
   hasInitialized = true;
+
+  document
+    .getElementById("preview-live-mini")
+    .addEventListener("click", async () => {
+      const current = session;
+      if (document.fullscreenElement === dialogEl) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          return;
+        }
+      }
+      if (!current || current !== session) return;
+      setMini(true);
+      restoreFocus();
+    });
+  document
+    .getElementById("preview-live-restore")
+    .addEventListener("click", () => {
+      if (!isMini()) return;
+      if (!dialogEl.contains(document.activeElement))
+        lastFocusedElement = document.activeElement;
+      setMini(false);
+    });
 
   closeButtonEl?.addEventListener("click", () => {
     hideDownloaderLivePreview({ restoreFocus: true });

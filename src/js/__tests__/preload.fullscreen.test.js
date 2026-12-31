@@ -23,6 +23,15 @@ describe("preload fullscreen API", () => {
     require("../preload");
   });
 
+  test("sends the preview playback state on the dedicated channel", () => {
+    const api = mockExposeInMainWorld.mock.calls[0][1];
+    api.setLivePreviewPlaying(true);
+    expect(require("electron").ipcRenderer.send).toHaveBeenCalledWith(
+      "window:live-preview-playing",
+      true,
+    );
+  });
+
   test("exposes whitelisted fullscreen invokes", async () => {
     const api = mockExposeInMainWorld.mock.calls[0][1];
 

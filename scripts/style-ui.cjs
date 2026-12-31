@@ -455,6 +455,11 @@ async function checkVideoContrast(mode) {
   )
     throw new Error("Missing profile focus indicator");
   if (video.currentTime <= start) throw new Error("Background video stalled");
+  // Hidden Electron windows may start the theme transition on a late frame.
+  // Measure the final colors even when the canvas is busy decoding video.
+  for (const animation of get("#downloader-view").getAnimations({ subtree: true })) {
+    if (animation instanceof CSSTransition) animation.finish();
+  }
   // Test solid extremes directly under each surface, even without the video tint.
   for (const frame of ["black", "white"]) {
     for (const selector of [
@@ -490,6 +495,99 @@ async function checkVideoContrast(mode) {
   }
   if (card.scrollWidth > card.clientWidth + 1)
     throw new Error("Preview overflow");
+}
+
+async function checkMiniPlayer(web) {
+  // A local canvas provides continuous video without a service or network.
+  await web.executeJavaScript(`(async () => {
+    const api = await import("./js/modules/downloaderLivePreview.js");
+    api.initDownloaderLivePreview();
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 360;
+    const video = document.querySelector("#preview-live-video");
+    video.srcObject = canvas.captureStream(24);
+    const paint = () => {
+      if (!video.srcObject) return;
+      canvas.getContext("2d").fillRect(0,0,640,360);
+      requestAnimationFrame(paint);
+    };
+    paint();
+    const input = document.querySelector("#url");
+    input.focus();
+    await api.openDownloaderLivePreview({src:"about:blank"}, {mini:true, muted:true});
+    if (video.paused || !video.muted || document.activeElement !== input)
+      throw new Error("Mini-player should play muted without taking focus");
+  })()`);
+  const box = () =>
+    web.executeJavaScript(
+      `document.querySelector(".preview-live-player-modal__dialog").getBoundingClientRect().toJSON()`,
+    );
+  const mouse = (type, x, y, buttons) =>
+    web.debugger.sendCommand("Input.dispatchMouseEvent", {
+      type,
+      x,
+      y,
+      buttons,
+      button: "left",
+      clickCount: 1,
+    });
+  const wait = () => new Promise((resolve) => setTimeout(resolve, 320));
+  await wait();
+  for (const [x, y] of [
+    [176, 106],
+    [1004, 106],
+    [176, 694],
+    [1004, 694],
+  ]) {
+    const start = await box();
+    await mouse("mouseMoved", start.x + 160, start.y + 90, 0);
+    await mouse("mousePressed", start.x + 160, start.y + 90, 1);
+    await mouse("mouseMoved", x, y, 1);
+    await mouse("mouseReleased", x, y, 0);
+    await wait();
+    const end = await box();
+    assert(
+      Math.abs(end.x + 160 - x) < 2 && Math.abs(end.y + 90 - y) < 2,
+      "Mini-player corner: " + JSON.stringify(end),
+    );
+    await web.executeJavaScript(`(() => {
+      const get = id=> document.getElementById("preview-live-"+id);
+      if (get("video").paused || !get("restore").offsetWidth || get("quality").offsetWidth ||
+          getComputedStyle(document.querySelector(".live-controls")).opacity !== "1")
+        throw new Error("Dragging interrupted playback or hid mini controls");
+    })()`);
+  }
+  await web.executeJavaScript(`(() => {
+    const settings = document.querySelector("#settings-modal");
+    settings.style.display = "flex";
+    settings.classList.add("is-visible");
+    document.querySelector("#downloader-view").style.display = "none";
+    document.querySelector("#tools-view-wrapper").style.display = "";
+  })()`);
+  await mouse("mouseMoved", 400, 300, 0);
+  await wait();
+  await web.executeJavaScript(`(() => {
+    const get = id=>document.getElementById("preview-live-"+id);
+    if (getComputedStyle(document.querySelector(".live-controls")).opacity !== "0")
+      throw new Error("Mini controls did not fade out");
+    const settings = document.querySelector("#settings-modal");
+    if (document.elementFromPoint(1004,694) !== get("video"))
+      throw new Error("Mini-player hidden behind settings");
+    get("restore").click();
+    if (document.elementFromPoint(590,400) !== get("video"))
+      throw new Error("Expanded player hidden behind settings");
+    settings.style.display = "none";
+    settings.classList.remove("is-visible");
+    document.querySelector("#downloader-view").style.display = "";
+    document.querySelector("#tools-view-wrapper").style.display = "none";
+    get("mini").click();
+    if (get("video").paused || !get("player").classList.contains("is-mini"))
+      throw new Error("Mini-player round trip reset video");
+    get("close").click();
+    get("video").srcObject.getTracks().forEach(track=>track.stop());
+    get("video").srcObject=null;
+  })()`);
 }
 
 async function run() {
@@ -531,6 +629,8 @@ async function run() {
     if (menu.matches(":popover-open")) throw new Error("Disabled download menu opened");
   })()`);
 
+  win.setContentSize(1180, 800);
+  await checkMiniPlayer(web);
   let checked = 0;
   const failures = [];
   for (const [width, height] of [

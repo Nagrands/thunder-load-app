@@ -97,8 +97,7 @@ export const coreTranslations = {
     "input.url.preview.duration": "Длительность: {duration}",
     "input.url.preview.openLiveTitle":
       "Открыть встроенный preview-плеер со звуком",
-    "input.url.preview.closeLiveTitle":
-      "Закрыть встроенный preview-плеер со звуком",
+    "input.url.preview.closeLiveTitle": "Закрыть превью",
     "input.url.preview.audioUnavailable":
       "Не удалось найти видеопоток со звуком для этого ролика.",
     "input.url.preview.liveTitle": "Live preview",
@@ -121,6 +120,11 @@ export const coreTranslations = {
     "input.url.preview.choose": "Выбрать качество",
     "input.url.preview.unchanged": "Не удалось сменить качество",
     "input.url.preview.speed": "Скорость воспроизведения",
+    "settings.downloader.liveAutoplay.title": "Автозапуск мини-плеера",
+    "settings.downloader.liveAutoplay.hint":
+      "Запускать превью без звука при вставке одной ссылки на видео YouTube.",
+    "input.url.preview.restore": "Развернуть превью",
+    "input.url.preview.mini": "Свернуть в мини-плеер",
     "input.url.preview.fullscreen": "Полный экран",
     "input.paste": "Вставить из буфера",
     "input.clear": "Очистить",
@@ -326,8 +330,7 @@ export const coreTranslations = {
     "input.url.preview.duration": "Duration: {duration}",
     "input.url.preview.openLiveTitle":
       "Open the embedded live preview player with sound",
-    "input.url.preview.closeLiveTitle":
-      "Close the embedded live preview player with sound",
+    "input.url.preview.closeLiveTitle": "Close preview",
     "input.url.preview.audioUnavailable":
       "Could not find a video stream with audio for this video.",
     "input.url.preview.liveTitle": "Live preview",
@@ -351,6 +354,11 @@ export const coreTranslations = {
     "input.url.preview.choose": "Choose quality",
     "input.url.preview.unchanged": "Could not change quality",
     "input.url.preview.speed": "Playback speed",
+    "settings.downloader.liveAutoplay.title": "Mini-player autoplay",
+    "settings.downloader.liveAutoplay.hint":
+      "Play a muted preview when you paste a single YouTube video link.",
+    "input.url.preview.restore": "Expand preview",
+    "input.url.preview.mini": "Minimize to mini-player",
     "input.url.preview.fullscreen": "Full screen",
     "input.paste": "Paste from clipboard",
     "input.clear": "Clear",

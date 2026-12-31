@@ -39,6 +39,9 @@ describe("uiSettingsIpcHandlers", () => {
       close: jest.fn(),
       webContents: {
         send: jest.fn(),
+        isDestroyed: () => false,
+        setBackgroundThrottling: jest.fn(),
+        on: jest.fn(),
       },
     };
     const store = {
@@ -91,6 +94,26 @@ describe("uiSettingsIpcHandlers", () => {
 
     expect(mainWindow.minimize).toHaveBeenCalledTimes(1);
     expect(mainWindow.close).toHaveBeenCalledTimes(1);
+  });
+
+  test("only the main window can keep preview playback active in the background", () => {
+    const { CHANNELS, mainWindow } = register();
+    const sender = mainWindow.webContents;
+    const update = listeners[CHANNELS.LIVE_PREVIEW_PLAYING];
+    update({ sender: {} }, true);
+    update({ sender }, "true");
+    expect(sender.setBackgroundThrottling).not.toHaveBeenCalled();
+    update({ sender }, true);
+    update({ sender }, true);
+    update({ sender }, false);
+    update({ sender }, true);
+    sender.on.mock.calls.find(([name]) => name === "render-process-gone")[1]();
+    expect(sender.setBackgroundThrottling.mock.calls).toEqual([
+      [false],
+      [true],
+      [false],
+      [true],
+    ]);
   });
 
   test("reads and writes default tab", () => {

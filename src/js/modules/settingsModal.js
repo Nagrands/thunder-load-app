@@ -259,7 +259,8 @@ export function openSettings() {
   trapHandler = (event) => {
     if (
       settingsModal.querySelector(".is-recording") ||
-      isDownloadQualityModalOpen()
+      isDownloadQualityModalOpen() ||
+      document.querySelector("#preview-live-player.is-open:not(.is-mini)")
     )
       return;
     if (
@@ -298,7 +299,10 @@ export function openSettings() {
       return;
     }
     if (event.key !== "Tab") return;
-    const nodes = getTabbables(settingsModal);
+    const nodes = [
+      ...getTabbables(settingsModal),
+      ...getTabbables(document.querySelector("#preview-live-player.is-mini")),
+    ];
     if (!nodes.length) return;
     const first = nodes[0];
     const last = nodes[nodes.length - 1];

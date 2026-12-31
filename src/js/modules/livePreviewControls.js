@@ -27,12 +27,13 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
   let dragging = false;
   let keyboard = false;
 
+  const mini = () => dialog.parentElement.classList.contains("is-mini");
   function reveal() {
     clearTimeout(hideTimer);
     dialog.classList.remove("is-idle");
-    if (clock.paused || overPanel || dragging || keyboard) return;
+    if (mini() || player.paused || overPanel || dragging || keyboard) return;
     hideTimer = setTimeout(() => {
-      if (clock.paused) return;
+      if (mini() || player.paused) return;
       if (dialog.contains(document.activeElement))
         dialog.focus({ preventScroll: true });
       dialog.classList.add("is-idle");
@@ -94,14 +95,14 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
     renderTime();
   }
   function renderPlay() {
-    toggle.querySelector("i").className = clock.paused
+    toggle.querySelector("i").className = player.paused
       ? "fa-solid fa-play"
       : "fa-solid fa-pause";
     reveal();
   }
   function togglePlay() {
     manualAction();
-    if (clock.paused) {
+    if (player.paused) {
       if (clock.ended) player.seek(0);
       player.play();
     } else {
@@ -118,12 +119,21 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
     reveal();
   }
   async function toggleFullscreen() {
+    if (mini()) {
+      control("restore").click();
+      return;
+    }
+    clearTimeout(clickTimer);
+    document.dispatchEvent(new Event("live-fullscreen-transition"));
     try {
       if (document.fullscreenElement === dialog)
         await document.exitFullscreen();
       else await dialog.requestFullscreen();
     } catch {
-      if (!signal.aborted) renderFullscreen();
+      if (!signal.aborted) {
+        renderFullscreen();
+        document.dispatchEvent(new Event("live-fullscreen-transition"));
+      }
     }
   }
 
@@ -161,9 +171,10 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
   });
   on(fullscreen, "click", toggleFullscreen);
   on(document, "fullscreenchange", renderFullscreen);
+  on(clock, "live-intent-change", renderPlay);
   on(clock, "play", renderPlay);
   on(clock, "pause", () => {
-    if (clock.paused) flash("pause");
+    if (player.paused) flash("pause");
     renderPlay();
   });
   for (const name of [
@@ -174,9 +185,12 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
   ])
     on(clock, name, renderTime);
 
+  on(video, "mousedown", (event) => {
+    if (event.detail === 2) clearTimeout(clickTimer);
+  });
   on(video, "click", (event) => {
     clearTimeout(clickTimer);
-    if (event.detail < 2) clickTimer = setTimeout(togglePlay, 300);
+    if (event.detail < 2) clickTimer = setTimeout(togglePlay, 500);
   });
   on(video, "dblclick", () => {
     clearTimeout(clickTimer);
@@ -206,8 +220,14 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
     });
   }
   on(dialog, "pointermove", reveal);
+  on(dialog, "live-mode-change", reveal);
   on(dialog, "click", (event) => {
-    if (event.detail && event.target.closest("button") && !signal.aborted)
+    if (
+      !mini() &&
+      event.detail &&
+      event.target.closest("button") &&
+      !signal.aborted
+    )
       dialog.focus({ preventScroll: true });
   });
   on(dialog, "pointerdown", (event) => {
@@ -226,6 +246,7 @@ export function bindLiveControls(dialog, video, player, signal, manualAction) {
     document,
     "keydown",
     (event) => {
+      if (mini() && !dialog.contains(event.target)) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const key = event.key;
       if (key === "Tab") {
