@@ -22822,7 +22822,7 @@ video {
 .downloader-background-preview .downloader-background-preview__video {
   object-fit: cover;
   object-position: center;
-  filter: saturate(1.02) contrast(1.04) brightness(0.92) blur(0.35px);
+  filter: saturate(1.02) contrast(1.04) blur(0.35px);
   transform: scale(1.015);
   opacity: 0;
   transition: opacity 240ms ease, transform 320ms ease;
@@ -22837,11 +22837,11 @@ video {
   transform: scale(1.015);
 }
 .downloader-background-preview .downloader-background-preview__video.is-visible {
-  opacity: 0.84;
+  opacity: 0.78;
   transform: scale(1.015);
 }
 .downloader-background-preview .downloader-background-preview__overlay {
-  background: radial-gradient(58% 42% at 50% 0%, rgba(var(--color-accent-rgb), 0.12), transparent 74%), linear-gradient(180deg, rgba(4, 8, 18, 0.22) 0%, rgba(6, 10, 18, 0.54) 48%, rgba(6, 10, 18, 0.76) 100%);
+  background: radial-gradient(58% 42% at 50% 0%, rgba(var(--color-accent-rgb), 0.12), transparent 74%), linear-gradient(180deg, rgb(from var(--hero-bg) r g b/32%) 0%, rgb(from var(--hero-bg) r g b/54%) 48%, rgb(from var(--hero-bg) r g b/72%) 100%);
   backdrop-filter: blur(10px);
 }
 
@@ -31190,6 +31190,69 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   box-shadow: none;
   max-width: 780px;
 }
+#downloader-view .downloader-background-preview.is-active + .downloader-center {
+  --video-glass: rgb(from var(--color-bg-secondary) r g b / 88%);
+  --video-edge: rgb(from var(--color-text-main) r g b / 14%);
+  --video-focus: color-mix(
+    in srgb,
+    var(--color-accent) 60%,
+    var(--color-text-main)
+  );
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]),
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit :is(summary, #open-last-video, .download-destination) {
+  background: var(--video-glass);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 18px rgba(8, 9, 25, 0.0784313725);
+  border-color: var(--video-edge);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]) {
+  box-shadow: inset 0 0 0 1px var(--video-edge), 0 4px 18px rgba(8, 9, 25, 0.0784313725);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden])::before {
+  display: none;
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]) .preview-close,
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]) .preview-save {
+  color: var(--color-text-main);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]) .preview-action-button {
+  cursor: pointer;
+  color: var(--video-focus);
+  background: rgba(var(--color-accent-rgb), 0.09);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font: 550 14px system-ui;
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center #preview-card:not([hidden]) :is(.preview-action-button,
+.preview-save,
+.preview-close,
+#pulse-format):hover {
+  background: rgba(var(--color-accent-rgb), 0.18);
+  color: var(--color-text-main);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit :is(summary, #open-last-video, .download-destination):is(:hover,
+:focus-within) {
+  background: color-mix(in srgb, var(--pill) 8%, var(--video-glass));
+  border-color: var(--pill);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit :is(summary, #open-last-video, .download-destination) svg,
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit summary strong {
+  color: color-mix(in srgb, var(--pill) 50%, var(--color-text-main));
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit #download-destination-path {
+  color: var(--color-text-main);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center :is(#preview-card, .preview-submit) :focus-visible {
+  outline: 2px solid var(--video-focus);
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center .preview-submit :focus-visible {
+  outline-offset: -4px;
+}
+#downloader-view .downloader-background-preview.is-active + .downloader-center .downloads-toolbar {
+  background: var(--video-glass);
+}
 #downloader-view .is-reviewing-batch .batch-review-panel {
   order: 2;
 }
@@ -31302,7 +31365,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   min-width: 0;
 }
 #downloader-view #queue-summary.has-errors {
-  color: #ffb277;
+  color: var(--color-toast-warning);
 }
 #downloader-view #pulse-progress:not([hidden]) {
   display: flex;

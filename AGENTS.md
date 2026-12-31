@@ -42,3 +42,7 @@ Check the following before finishing. Update affected files in the same change. 
 From the repository root, rebuild changed sources with `pnpm run templates:build` for `templates/`, `pnpm run css:build` for `src/scss/` and `pnpm run whats-new:build` for release notes. Edit sources directly. Add regression tests for changed logic. Run `pnpm run check`. For renderer style changes also run `pnpm run test:ui` on a desktop.
 
 For site changes run `pnpm test`, `pnpm run build` and then `pnpm run test:links` inside `website/`. Check both languages. Report skipped checks and platform limitations. See [development workflow](docs/WORKFLOW.en.md).
+
+## Commit titles
+
+After making changes, always end your final reply with one suggested commit title for the current changes. Put the title on its own line in the project's `type(scope): description` format. Omit the commit body and Git command. Only create a commit when the user explicitly asks you to.

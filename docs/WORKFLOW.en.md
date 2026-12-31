@@ -13,6 +13,8 @@ Use Node.js and the pnpm version in package.json. Run `pnpm install` from the re
 3. **Check.** Add tests for changed logic. Run the checks below. Review the diff, permissions and IPC boundaries. Try the main user flow with the keyboard and in both languages.
 4. **Share.** Update affected documents in the same change using the [checklist](../AGENTS.md#documentation-is-part-of-every-change). Include results and unverified cases in the PR. Use focused commits with a title like `docs(site): explain queue recovery`.
 
+After making changes, an assistant ends its reply with a [suggested commit title](../AGENTS.md#commit-titles) and creates a commit only on explicit request.
+
 ## Build and verify
 
 | Changed area | From the repository root |

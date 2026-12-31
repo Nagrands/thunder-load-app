@@ -340,20 +340,27 @@ async function checkLightContrast() {
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  window.checkTextContrast = (selector, pseudo = null) => {
+  window.checkTextContrast = (
+    selector,
+    pseudo = null,
+    frame,
+    minimum = 4.5,
+    property = "color",
+  ) => {
     const element = get(selector);
     const layers = [];
     for (let node = element; node; node = node.parentElement) {
+      if (frame && node.id === "downloader-view") break;
       layers.unshift(getComputedStyle(node).backgroundColor);
     }
-    let bg = paint("white");
+    let bg = paint(frame ?? "white");
     for (const layer of layers) bg = paint(layer);
     const style = getComputedStyle(element, pseudo);
     ctx.globalAlpha = Number(style.opacity);
-    const fg = paint(style.color);
+    const fg = paint(style[property]);
     ctx.globalAlpha = 1;
     const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-    if (ratio < 4.5) throw new Error(selector + " contrast " + ratio);
+    if (ratio < minimum) throw new Error(selector + " contrast " + ratio);
   };
   for (const accent of ["blue", "pink", "amber", "teal", "purple"]) {
     document.documentElement.dataset.accent = accent;
@@ -376,6 +383,113 @@ async function checkLightContrast() {
       window.checkTextContrast(selector);
     }
   }
+}
+
+async function checkVideoContrast(mode) {
+  const get = (selector) => document.querySelector(selector);
+  document.documentElement.dataset.mode = mode;
+  get("#pulse-queue").setAttribute("aria-expanded", "false");
+  get("#download-queue-info").classList.add("hidden");
+  get("#queue-summary").classList.add("has-errors");
+  get("#queue-summary").textContent = "39 · Ожидают 31 · ⚠ 8";
+  const layer = get("#downloader-background-preview");
+  const card = get("#preview-card");
+  get("#url").value = "https://youtu.be/example?list=demo";
+  const { setDownloadActionsEnabled } =
+    await import("./js/modules/downloadActionState.js");
+  setDownloadActionsEnabled(true);
+  for (const selector of [
+    ".input-container",
+    ".url-input-wrapper",
+    "#downloader-view",
+  ])
+    get(selector).classList.add("has-preview");
+  get("#preview-open-live").classList.remove("hidden");
+  const video = layer.querySelector("video");
+  if (!video.srcObject) {
+    // Animate an offline test pattern through the actual background video layer.
+    const canvas = document.createElement("canvas");
+    canvas.width = 480;
+    canvas.height = 270;
+    const ctx = canvas.getContext("2d");
+    const draw = (time) => {
+      const x = Math.sin(time / 500) * 160;
+      const gradient = ctx.createLinearGradient(x, 0, x + 480, 270);
+      gradient.addColorStop(0, "white");
+      gradient.addColorStop(0.35, "#4e94b4");
+      gradient.addColorStop(0.6, "#100d29");
+      gradient.addColorStop(0.8, "#d94c58");
+      gradient.addColorStop(1, "black");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 480, 270);
+      if (video.srcObject) requestAnimationFrame(draw);
+    };
+    video.srcObject = canvas.captureStream(24);
+    video.classList.add("is-visible");
+    draw(0);
+    get("#preview-thumb").src = canvas.toDataURL();
+    get("#preview-thumb").hidden = false;
+    await video.play();
+  }
+  const start = video.currentTime;
+  card.hidden = false;
+  card.classList.add("visible");
+  get("#preview-title").textContent = "Thunder — Synthwave / Industrial Mix";
+  get("#preview-source").classList.remove("hidden");
+  get("#preview-source").textContent = "YouTube · Music";
+  get("#downloader-output-summary").textContent = "1080p · MP4 · H.264 + AAC";
+  get("#downloader-quality-status").textContent =
+    "2160p недоступно. Выбрано 1080p.";
+  get("#preview-actions").innerHTML =
+    '<button class="preview-action-button">Открыть плейлист</button>';
+  get(".preview-save").classList.remove("hidden");
+  get("#downloader-profile-name").textContent = "MP4 · 2160p";
+  get("#open-last-video").disabled = false;
+  get("#download-destination-path").textContent = "Music";
+  layer.classList.add("is-active");
+  get(".preview-submit summary").focus({ focusVisible: true });
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  if (
+    !get(".preview-submit summary").matches(":focus-visible") ||
+    getComputedStyle(get(".preview-submit summary")).outlineStyle === "none"
+  )
+    throw new Error("Missing profile focus indicator");
+  if (video.currentTime <= start) throw new Error("Background video stalled");
+  // Test solid extremes directly under each surface, even without the video tint.
+  for (const frame of ["black", "white"]) {
+    for (const selector of [
+      "#preview-title",
+      "#preview-source",
+      "#downloader-output-summary",
+      "#downloader-quality-status",
+      ".preview-action-button",
+      "#pulse-format",
+      "#downloader-profile-name",
+      "#open-last-video",
+      "#download-destination-path",
+      "#queue-summary",
+    ]) {
+      window.checkTextContrast(selector, null, frame);
+    }
+    for (const selector of [
+      ".preview-close",
+      ".preview-save",
+      ".preview-submit summary svg",
+      "#open-last-video svg",
+      "#select-folder svg",
+    ]) {
+      window.checkTextContrast(selector, null, frame, 3);
+    }
+    window.checkTextContrast(
+      ".preview-submit summary",
+      null,
+      frame,
+      3,
+      "outlineColor",
+    );
+  }
+  if (card.scrollWidth > card.clientWidth + 1)
+    throw new Error("Preview overflow");
 }
 
 async function run() {
@@ -485,6 +599,35 @@ async function run() {
   );
   await new Promise((resolve) => setTimeout(resolve, 350));
   await capture("formats");
+  await web.executeJavaScript(`(${measure})("light","queue")`);
+  for (const width of [1180, 720]) {
+    win.setContentSize(width, 800);
+    for (const mode of ["dark", "light"]) {
+      await web.executeJavaScript(`(${checkVideoContrast})("${mode}")`);
+      const point = await web.executeJavaScript(`(() => {
+        const {x, y, width, height} = document.querySelector(".preview-close").getBoundingClientRect();
+        return {x: x + width / 2, y: y + height / 2};
+      })()`);
+      await web.debugger.sendCommand("Input.dispatchMouseEvent", {
+        type: "mouseMoved",
+        ...point,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await web.executeJavaScript(`for (const frame of ["black", "white"])
+        window.checkTextContrast(".preview-close:hover", null, frame, 3);`);
+      await capture(`video-${width}-${mode}`);
+    }
+  }
+  await web.executeJavaScript(`(() => {
+    const layer = document.querySelector("#downloader-background-preview");
+    const video = layer.querySelector("video");
+    video.srcObject.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    layer.classList.remove("is-active");
+    if (getComputedStyle(document.querySelector("#preview-card")).backdropFilter !== "none")
+      throw new Error("Preview glass still active without video");
+  })()`);
+  win.setContentSize(1180, 800);
   await web.executeJavaScript(`(${measure})("light","hash")`);
   await web.executeJavaScript(`document.querySelector("#hash-algorithm-toggle").scrollIntoView({block:"center", behavior:"instant"});
     document.querySelector("#hash-algorithm-toggle").click();`);

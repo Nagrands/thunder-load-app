@@ -481,6 +481,80 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     box-shadow: none;
     max-width: 780px;
   }
+  // Keep the frame visible between controls. Set alpha explicitly since
+  // several theme surfaces are already translucent.
+  .downloader-background-preview.is-active + .downloader-center {
+    --video-glass: rgb(from var(--color-bg-secondary) r g b / 88%);
+    --video-edge: rgb(from var(--color-text-main) r g b / 14%);
+    --video-focus: color-mix(
+      in srgb,
+      var(--color-accent) 60%,
+      var(--color-text-main)
+    );
+
+    #preview-card:not([hidden]),
+    .preview-submit :is(summary, #open-last-video, .download-destination) {
+      background: var(--video-glass);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 4px 18px #08091914;
+      border-color: var(--video-edge);
+    }
+    #preview-card:not([hidden]) {
+      box-shadow:
+        inset 0 0 0 1px var(--video-edge),
+        0 4px 18px #08091914;
+      &::before {
+        display: none;
+      }
+      .preview-close,
+      .preview-save {
+        color: var(--color-text-main);
+      }
+      .preview-action-button {
+        cursor: pointer;
+        color: var(--video-focus);
+        background: rgba(var(--color-accent-rgb), 0.09);
+        border: 0;
+        border-radius: var(--radius-sm);
+        padding: 6px 10px;
+        font: 550 14px system-ui;
+      }
+      :is(
+        .preview-action-button,
+        .preview-save,
+        .preview-close,
+        #pulse-format
+      ):hover {
+        background: rgba(var(--color-accent-rgb), 0.18);
+        color: var(--color-text-main);
+      }
+    }
+    .preview-submit {
+      :is(summary, #open-last-video, .download-destination):is(
+        :hover,
+        :focus-within
+      ) {
+        background: color-mix(in srgb, var(--pill) 8%, var(--video-glass));
+        border-color: var(--pill);
+      }
+      :is(summary, #open-last-video, .download-destination) svg,
+      summary strong {
+        color: color-mix(in srgb, var(--pill) 50%, var(--color-text-main));
+      }
+      #download-destination-path {
+        color: var(--color-text-main);
+      }
+    }
+    :is(#preview-card, .preview-submit) :focus-visible {
+      outline: 2px solid var(--video-focus);
+    }
+    .preview-submit :focus-visible {
+      outline-offset: -4px;
+    }
+    .downloads-toolbar {
+      background: var(--video-glass);
+    }
+  }
   .is-reviewing-batch {
     .batch-review-panel {
       order: 2;
@@ -596,7 +670,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     min-width: 0;
   }
   #queue-summary.has-errors {
-    color: #ffb277;
+    color: var(--color-toast-warning);
   }
   #pulse-progress:not([hidden]) {
     display: flex;

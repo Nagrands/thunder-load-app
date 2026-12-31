@@ -48,7 +48,7 @@
   .downloader-background-preview__video {
     object-fit: cover;
     object-position: center;
-    filter: saturate(1.02) contrast(1.04) brightness(0.92) blur(0.35px);
+    filter: saturate(1.02) contrast(1.04) blur(0.35px);
     transform: scale(1.015);
     opacity: 0;
     transition:
@@ -67,7 +67,7 @@
     }
 
     &.is-visible {
-      opacity: 0.84;
+      opacity: 0.78;
       transform: scale(1.015);
     }
   }
@@ -81,9 +81,9 @@
       ),
       linear-gradient(
         180deg,
-        rgba(4, 8, 18, 0.22) 0%,
-        rgba(6, 10, 18, 0.54) 48%,
-        rgba(6, 10, 18, 0.76) 100%
+        rgb(from var(--hero-bg) r g b / 32%) 0%,
+        rgb(from var(--hero-bg) r g b / 54%) 48%,
+        rgb(from var(--hero-bg) r g b / 72%) 100%
       );
     backdrop-filter: blur(10px);
   }

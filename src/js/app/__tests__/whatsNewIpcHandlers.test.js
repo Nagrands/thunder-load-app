@@ -71,7 +71,7 @@ describe("whatsNewIpcHandlers", () => {
     fs.writeFileSync(path.join(folder, "demo.webm"), "fixture");
     fs.writeFileSync(
       path.join(appPath, "whats-new.en.md"),
-      "<!-- version: 1.6.0 -->\n## Queue\nDemo\n![Queue](assets/whats-new/1.6.0/demo.webm)\n## Other improvements\n- Fix",
+      "<!-- version: 1.6.0 -->\n## Queue\nDemo\n![Queue](assets/whats-new/1.6.0/demo.webm)\n## Other changes\n- Fix",
     );
     const result = await handlers[CHANNELS.GET_WHATS_NEW](null, "en");
     expect(result.cards[0].media).toMatchObject({ video: true, alt: "Queue" });

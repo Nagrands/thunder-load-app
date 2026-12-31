@@ -15,7 +15,7 @@ test("only explicitly marked English videos are excluded from shared card checks
     media: { video: true, src: "file:///settings-en.webm" },
   };
   const shared = { ...demo, body: "Shared video." };
-  const summary = { summary: true, body: "Other improvements" };
+  const summary = { summary: true, body: "Other changes" };
   assert.deepEqual(
     sharedCardShape([shared, demo, summary], "en"),
     sharedCardShape([shared, summary], "ru"),
@@ -60,7 +60,7 @@ test("local release media stays out of GitHub notes and unsafe paths fail", (t) 
         dir +
         "/" +
         name +
-        ")\n## Other improvements\n- Fix",
+        ")\n## Other changes\n- Fix",
       "1.2.3",
       root,
       strict,

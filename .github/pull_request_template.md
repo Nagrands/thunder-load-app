@@ -1,5 +1,7 @@
 ## Summary
 
+<!-- Assistants should suggest a commit title in the final chat reply and commit only on explicit request. -->
+
 What changed and why.
 
 ## D.O.C.S. Checklist

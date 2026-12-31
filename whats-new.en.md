@@ -6,6 +6,8 @@
 
 Select a permanent profile and download in one click. If the resolution is unavailable, the card will show a replacement.
 
+The preview card and controls below the link are easier to read over moving video in both themes. Queue warnings also have stronger contrast.
+
 ![Selecting a 720p profile and starting the download](assets/whats-new/1.8.3/downloader.webm)
 
 ## Multiple links
