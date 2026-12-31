@@ -1,6 +1,26 @@
-.context-menu {
-  position: fixed;
+.context-menu,
+.queue-action-menu[hidden] {
   display: none;
+}
+.queue-action-menu:not([hidden]) {
+  display: block;
+}
+.queue-action-menu button.is-danger {
+  margin-top: 9px;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -5px 4px auto;
+    height: 1px;
+    background: var(--color-border);
+  }
+}
+.context-menu,
+.queue-action-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
   z-index: 1200;
   width: min(268px, calc(100vw - 20px));
   max-height: calc(100vh - 20px);
@@ -16,7 +36,8 @@
   li:has(> button[hidden]) {
     display: none !important;
   }
-  &__header {
+  .context-menu__header,
+  .action-menu__header {
     padding: 7px 10px 10px;
     font: 550 12px/1.35 system-ui;
     overflow: hidden;
@@ -36,7 +57,8 @@
     background: var(--color-border);
     margin: 4px;
   }
-  &__item {
+  .context-menu__item,
+  > button {
     width: 100%;
     display: flex;
     align-items: center;
@@ -53,19 +75,23 @@
     &:focus-visible {
       background: rgba(var(--color-accent-rgb), 0.16);
     }
-    &--danger {
+    &.context-menu__item--danger,
+    &.is-danger {
       color: #ff95a4;
       html[data-mode="light"] & {
         color: #b73549;
       }
     }
   }
-  .cm-icon {
+  .cm-icon,
+  > button > :is(i, svg) {
+    height: 15px;
     width: 18px;
     text-align: center;
     flex: none;
   }
-  .cm-description {
+  .cm-description,
+  .action-menu__description {
     position: absolute;
     width: 1px;
     height: 1px;

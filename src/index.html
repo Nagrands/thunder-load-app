@@ -288,8 +288,18 @@
       <details class="profile-editor">
         <summary><i data-lucide="play"></i> <strong id="downloader-profile-name"></strong> <i data-lucide="chevron-down"></i></summary>
         <div class="profile-editor__fields">
-          <label class="downloader-profile"><span data-i18n="quality.profile.default">Профиль</span><select id="downloader-profile"></select></label>
-          <label class="downloader-profile"><span data-i18n="quality.quick.subtitles">Субтитры</span><select id="downloader-profile-subtitles"></select></label>
+          <select hidden id="downloader-profile"></select>
+          <select hidden id="downloader-profile-subtitles"></select>
+          <fieldset class="profile-options">
+            <legend data-i18n="quality.quick.video">Видео</legend>
+            <div data-profile-group="video"></div>
+            <h4 data-i18n="quality.quick.audio">Аудио</h4>
+            <div data-profile-group="audio"></div>
+          </fieldset>
+          <fieldset class="profile-languages">
+            <legend data-i18n="quality.quick.subtitles">Субтитры</legend>
+            <div data-profile-group="subtitles"></div>
+          </fieldset>
         </div>
       </details>
           <div class="download-destination" data-ui="download-destination" role="button" tabindex="0" aria-label="Открыть папку с видео" data-i18n-aria="actions.openFolder" title="Открыть папку с видео" data-i18n-title="actions.videoFolder">

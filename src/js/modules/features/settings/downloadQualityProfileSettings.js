@@ -37,6 +37,45 @@ export function initDownloadQualityProfileSettings() {
   );
   const name = document.getElementById("downloader-profile-name");
 
+  const choices = [];
+  function addChoices(select, groupFor) {
+    if (!select) return;
+    const groups = new Set();
+    for (const option of select.options) {
+      const group = document.querySelector(
+        '[data-profile-group="' + groupFor(option.value) + '"]',
+      );
+      if (!group) continue;
+      if (!groups.has(group)) {
+        groups.add(group);
+        group.replaceChildren();
+      }
+      const label = document.createElement("label");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = select.id + "-choice";
+      radio.value = option.value;
+      const title = document.createElement("span");
+      if (group.dataset.profileGroup === "subtitles" && option.value) {
+        title.textContent = option.value.toUpperCase();
+      } else {
+        title.textContent = option.textContent;
+        if (option.dataset.i18n) title.dataset.i18n = option.dataset.i18n;
+      }
+      radio.addEventListener(
+        "change",
+        () => {
+          select.value = radio.value;
+          select.dispatchEvent(new Event("change"));
+        },
+        { signal },
+      );
+      choices.push({ radio, select });
+      label.append(radio, title);
+      group.append(label);
+    }
+  }
+
   function refresh() {
     const current = readQualityProfile();
     profiles.forEach((select) => {
@@ -45,6 +84,8 @@ export function initDownloadQualityProfileSettings() {
     subtitles.forEach((select) => {
       select.value = readProfileSubtitle();
     });
+    for (const { radio, select } of choices)
+      radio.checked = radio.value === select.value;
     if (name) {
       const option = profiles[0]?.selectedOptions[0];
       name.textContent = option?.textContent || current;
@@ -90,6 +131,13 @@ export function initDownloadQualityProfileSettings() {
       { signal },
     );
   });
+  addChoices(document.getElementById("downloader-profile"), (value) =>
+    ["audio", "mp3"].includes(value) ? "audio" : "video",
+  );
+  addChoices(
+    document.getElementById("downloader-profile-subtitles"),
+    () => "subtitles",
+  );
   refresh();
   window.addEventListener(PROFILE_CHANGE, refresh, { signal });
   onOpenSettings("download-quality-profile", refresh);

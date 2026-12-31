@@ -11,7 +11,7 @@ describe("persistent download profiles", () => {
   beforeEach(() => {
     localStorage.clear();
     document.body.innerHTML =
-      '<select id="downloader-profile"></select><select id="downloader-profile-subtitles"></select><strong id="downloader-profile-name"></strong>';
+      '<select id="downloader-profile"></select><select id="downloader-profile-subtitles"></select><div data-profile-group="video"></div><div data-profile-group="audio"></div><div data-profile-group="subtitles"></div><strong id="downloader-profile-name"></strong>';
     window.electron = {
       on: jest.fn(),
       invoke: jest.fn().mockResolvedValue(null),
@@ -19,6 +19,19 @@ describe("persistent download profiles", () => {
     runtime = initDownloadQualityProfileSettings();
   });
   afterEach(() => runtime.destroy());
+  it("keeps quality and subtitle choices in sync across changes", () => {
+    const choices = document.querySelectorAll("[data-profile-group] input");
+    expect(choices).toHaveLength(10);
+    choices[2].click();
+    choices[8].click();
+    expect(readQualityProfile()).toBe("1440p");
+    expect(readProfileSubtitle()).toBe("ru");
+    expect(choices[2].checked).toBe(true);
+    expect(choices[8].checked).toBe(true);
+    choices[6].click();
+    expect(readQualityProfile()).toBe("mp3");
+    expect(choices[2].checked).toBe(false);
+  });
   it.each(["remember", "invalid", ""])("migrates %s to 1080p", (value) => {
     localStorage.setItem("downloadQualityProfile", value);
     localStorage.setItem("downloadLastQuality", "MP3");

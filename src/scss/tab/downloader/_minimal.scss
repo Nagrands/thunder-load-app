@@ -122,7 +122,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     user-select: none;
     visibility: hidden;
     opacity: 0;
-    transition: opacity 180ms ease, visibility 0s 180ms;
+    transition:
+      opacity 180ms ease,
+      visibility 0s 180ms;
 
     span {
       @media (forced-colors: none) {
@@ -369,7 +371,10 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       min-height: 44px;
       font: 550 16px system-ui;
       cursor: pointer;
-      transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
+      transition:
+        background-color 160ms,
+        border-color 160ms,
+        box-shadow 160ms;
       svg {
         color: var(--pill);
         flex-shrink: 0;
@@ -760,12 +765,89 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 
 // 600ms per letter plus six 100ms offsets, then eight seconds at rest.
 @keyframes thunder-wave {
-  0%, 6.522%, 100% {
+  0%,
+  6.522%,
+  100% {
     translate: 0 0;
     text-shadow: none;
   }
   3.261% {
     translate: 0 -4px;
     text-shadow: 0 0 14px color-mix(in srgb, var(--bolt-mid) 55%, transparent);
+  }
+}
+
+#downloader-view .profile-editor .profile-editor__fields {
+  box-sizing: border-box;
+  width: min(268px, calc(100vw - 16px));
+  margin-block: 6px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--color-text-main);
+  fieldset {
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  legend,
+  h4 {
+    float: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 9px;
+    margin: 0;
+    font: 600 12px/1.35 system-ui;
+    color: var(--color-quality);
+  }
+  h4,
+  .profile-languages {
+    border-top: 1px solid var(--color-border);
+  }
+  label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 13px/1.35 system-ui;
+    padding: 7px 9px;
+    min-height: 33px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    cursor: pointer;
+    &:hover {
+      background: rgba(var(--color-accent-rgb), 0.1);
+    }
+    &:has(:checked) {
+      background: rgba(var(--color-accent-rgb), 0.17);
+      font-weight: 650;
+    }
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-accent);
+    }
+  }
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .profile-options label:has(:checked)::after {
+    content: "✓";
+    margin-left: auto;
+    color: var(--color-accent);
+  }
+  .profile-languages div {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: rgba(var(--color-accent-rgb), 0.06);
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .profile-languages label {
+    justify-content: center;
   }
 }

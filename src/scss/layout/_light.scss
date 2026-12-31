@@ -528,33 +528,7 @@ html:root[data-mode="light"] {
       --bk-panel-shadow: var(--light-shadow);
     }
   }
-  .queue-action-menu {
-    --queue-menu-muted: var(--color-quality);
-    --queue-menu-border: var(--color-border);
-    background: white;
-    box-shadow: var(--light-floating);
-    .action-menu__header::after,
-    .action-menu__description {
-      color: var(--color-quality);
-    }
-    button {
-      color: var(--color-text-main);
-      > :is(i, svg) {
-        color: var(--color-accent);
-      }
-      &:is(:hover, :focus-visible):not(:disabled) {
-        background: var(--color-hover);
-        color: var(--color-highlight);
-        .action-menu__description {
-          color: var(--color-quality);
-        }
-      }
-      &.is-danger,
-      &.is-danger > :is(i, svg) {
-        color: var(--light-danger);
-      }
-    }
-  }
+
   .modal-footer {
     .confirm-button {
       background: var(--color-accent);

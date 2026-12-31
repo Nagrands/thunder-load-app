@@ -135,15 +135,32 @@ export default function renderDownloader(wrapper) {
     }
     const profile = glass.querySelector(".profile-editor");
     if (profile) {
-      profile.addEventListener("toggle", () => {
-        if (!profile.open) return;
+      const position = () => {
         const fields = profile.querySelector(".profile-editor__fields");
         const bounds = profile.getBoundingClientRect();
-        profile.classList.toggle(
-          "above",
-          bounds.bottom + fields.offsetHeight + 10 > window.innerHeight &&
-            bounds.top > fields.offsetHeight,
-        );
+        const below = window.innerHeight - bounds.bottom;
+        const above = fields.scrollHeight + 16 > below && bounds.top > below;
+        profile.classList.toggle("above", above);
+        fields.style.maxHeight =
+          Math.max(0, (above ? bounds.top : below) - 16) + "px";
+        fields.style.translate = "0";
+        const rect = fields.getBoundingClientRect();
+        fields.style.translate =
+          Math.max(
+            8 - rect.left,
+            Math.min(0, window.innerWidth - rect.right - 8),
+          ) + "px";
+      };
+      const outside = (event) => {
+        if (!profile.contains(event.target)) profile.open = false;
+      };
+      profile.addEventListener("toggle", () => {
+        document.removeEventListener("pointerdown", outside, true);
+        window.removeEventListener("resize", position);
+        if (!profile.open) return;
+        position();
+        document.addEventListener("pointerdown", outside, true);
+        window.addEventListener("resize", position);
       });
       glass.querySelector("#url")?.addEventListener("input", () => {
         profile.open = false;
@@ -157,9 +174,6 @@ export default function renderDownloader(wrapper) {
       profile.addEventListener("focusout", (event) => {
         if (event.relatedTarget && !profile.contains(event.relatedTarget))
           profile.open = false;
-      });
-      glass.addEventListener("pointerdown", (event) => {
-        if (!profile.contains(event.target)) profile.open = false;
       });
     }
     if (downloadsToolbar) glass.append(downloadsToolbar);
