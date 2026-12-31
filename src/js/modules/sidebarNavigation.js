@@ -52,6 +52,36 @@ function bindDom() {
   );
 }
 
+function createRecentThumbnail(entry) {
+  const thumb = document.createElement("span");
+  thumb.className = "app-sidebar-history__thumb";
+  thumb.setAttribute("aria-hidden", "true");
+  const showIcon = () => {
+    const format = entry.quality || entry.resolution || entry.format || "";
+    const icon = document.createElement("i");
+    const kind =
+      entry.downloadKind === "subtitle" || /^subtitle\s*:/i.test(format)
+        ? "closed-captioning"
+        : /audio/i.test(format) ||
+            /\.(mp3|m4a|flac|wav|opus|ogg)$/i.test(entry.fileName)
+          ? "music"
+          : "film";
+    icon.className = `fa-solid fa-${kind}`;
+    thumb.replaceChildren(icon);
+  };
+  if (entry.thumbnail) {
+    const image = document.createElement("img");
+    image.alt = "";
+    image.loading = "lazy";
+    image.addEventListener("error", showIcon, { once: true });
+    image.src = entry.thumbnail;
+    thumb.append(image);
+  } else {
+    showIcon();
+  }
+  return thumb;
+}
+
 function renderRecentHistory() {
   if (!dom.historySection || !dom.historyList) return;
   let displayLimit = 3;
@@ -110,9 +140,6 @@ function renderRecentHistory() {
         }),
       );
     });
-    const indicator = document.createElement("span");
-    indicator.className = `app-sidebar-history__status is-${status}`;
-    indicator.setAttribute("aria-hidden", "true");
     const content = document.createElement("span");
     content.className = "app-sidebar-history__content";
     const title = document.createElement("span");
@@ -142,7 +169,7 @@ function renderRecentHistory() {
     if (date) time.dateTime = date.toISOString();
     meta.append(statusText, time);
     content.append(title, meta);
-    item.append(indicator, content);
+    item.append(createRecentThumbnail(entry), content);
     listItem.appendChild(item);
     dom.historyList.appendChild(listItem);
   });

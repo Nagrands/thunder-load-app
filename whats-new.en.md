@@ -28,6 +28,8 @@ First launch, confirmation, and quality selection dialogs now share the look of 
 
 Live Preview and the image viewer in History now give videos and photos more room.
 
+Text and hints have higher contrast across all light themes. Open **Recent history** and select a thumbnail card to jump to its entry. A file type icon appears when the thumbnail is unavailable.
+
 ## Other improvements
 
 - When tools are missing, the Download dependencies button appears on the Downloads tab. Click it to start installation. The button disappears once installation succeeds.

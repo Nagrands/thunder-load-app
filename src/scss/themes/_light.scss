@@ -43,7 +43,7 @@ html:root[data-mode="light"] {
   --color-bg-log: #f0f1f7;
   --color-text-main: #242333;
   --color-highlight: #191828;
-  --color-quality: #59596e;
+  --color-quality: #48495e;
   --color-border: #dbdce7;
   --color-hover: rgba(var(--color-accent-rgb), 0.075);
   --light-selected: rgba(var(--color-accent-rgb), 0.12);
@@ -53,7 +53,7 @@ html:root[data-mode="light"] {
   --light-danger: #b3263c;
   --light-success: #08724d;
   --light-warning: #894606;
-  --color-disabled: #737387;
+  --color-disabled: #606075;
   --color-icon-links: var(--color-accent);
   --color-url-link: var(--color-accent);
   --color-url-text: var(--color-text-main);
@@ -535,5 +535,190 @@ html:root[data-mode="light"] {
   }
   .batch-review-chip--issues {
     color: var(--light-warning);
+  }
+
+  // Keep captions over media light. Only the surrounding controls use ink colors.
+  --light-ink: color-mix(in srgb, var(--color-accent) 72%, #17152a);
+
+  #download-quality-modal {
+    .quality-modal-header h3,
+    .quality-info h4,
+    .quality-option-desc,
+    .quality-loading-main,
+    .quality-empty,
+    #download-quality-selection-title,
+    #download-quality-cancel,
+    .quality-split-secondary {
+      color: var(--color-text-main);
+    }
+
+    .quality-modal-subtitle,
+    .quality-info p,
+    .quality-loading,
+    .quality-loading-detail,
+    .quality-empty-help,
+    .quality-option-meta,
+    .quality-option-toggle,
+    .quality-option-metrics .metric,
+    .quality-hint,
+    .hotkey-chip,
+    .hotkey-chip kbd,
+    #download-quality-selection-meta,
+    #download-quality-selection-output {
+      color: var(--color-quality);
+      opacity: 1;
+    }
+
+    .quality-option,
+    .quality-selection-summary,
+    .quality-tab,
+    .quality-best-current-btn,
+    .quality-split-secondary,
+    .hotkey-chip kbd {
+      color: var(--color-text-main);
+      background: white;
+      border-color: var(--color-border);
+    }
+
+    .quality-option-title,
+    .quality-tab-count,
+    .quality-selection-label,
+    .quality-info .btn-link:hover,
+    .quality-option-tags .tag {
+      color: var(--light-ink);
+    }
+
+    .quality-option-tags .tag-top {
+      color: #774000;
+      background: #fff3d4;
+    }
+
+    .quality-option-tags .tag-accent {
+      background: var(--color-hover);
+      border-color: rgba(var(--color-accent-rgb), 0.32);
+    }
+
+    .quality-option:hover,
+    .quality-tab:hover,
+    .quality-best-current-btn:hover,
+    .quality-split-secondary:hover,
+    #download-quality-cancel:hover {
+      background: var(--color-hover);
+      border-color: var(--color-accent);
+    }
+
+    .quality-option.active,
+    .quality-tab.active {
+      background: var(--light-selected);
+      border-color: var(--color-accent);
+      color: var(--light-ink);
+    }
+
+    .quality-modal-footer {
+      background: var(--color-bg-main);
+      border-color: var(--color-border);
+    }
+
+    .quality-error {
+      color: var(--light-danger);
+    }
+
+    #download-quality-primary,
+    .quality-retry-btn {
+      background: var(--color-accent);
+      color: white;
+      strong,
+      span,
+      i {
+        color: inherit;
+      }
+      &:enabled:hover {
+        background: var(--light-ink);
+      }
+    }
+
+    :focus-visible {
+      outline-color: var(--color-accent);
+    }
+  }
+
+  #hash-drop-target,
+  .bk-modal .bk-form-grid .bk-preview-card strong,
+  .bk-row .back-path,
+  .bk-row .bk-row-actions button,
+  .bk-modal .input-container button:is(:hover, :focus-visible, :active) {
+    color: var(--light-ink);
+    opacity: 1;
+  }
+  .bk-modal .bk-form-grid .bk-preview-card,
+  .bk-manage-modal .delete-list {
+    background: var(--color-bg-main);
+    border-color: var(--color-border);
+    box-shadow: var(--light-shadow);
+  }
+  .bk-chip.is-fresh {
+    color: var(--light-success);
+  }
+  .bk-chip.is-recent {
+    color: var(--light-warning);
+  }
+  .bk-chip.is-stale,
+  .bk-chip.is-none,
+  .bk-modal .wg-field :is(.field-hint, .hint) {
+    color: var(--color-quality);
+    opacity: 1;
+  }
+  .bk-modal .wg-field .field-error {
+    color: var(--light-danger);
+  }
+  .bk-modal .bk-form-grid .wg-field {
+    .text-sm {
+      color: var(--light-ink);
+    }
+    .input-container {
+      background: white;
+      border-color: var(--light-edge);
+      &:focus-within {
+        border-color: var(--color-accent);
+      }
+      .input::placeholder {
+        color: var(--color-quality);
+        opacity: 1;
+      }
+    }
+  }
+
+  .file-filter-popup {
+    background: white;
+    border-color: var(--color-border);
+    box-shadow: var(--light-floating);
+    color: var(--color-text-main);
+  }
+  .file-filter-popup .btn-secondary {
+    background: var(--color-bg-main);
+  }
+  .file-filter-popup .btn-primary {
+    background: var(--color-accent);
+  }
+  .file-filter-popup legend {
+    color: var(--light-ink);
+    opacity: 1;
+  }
+  .bk-modal .btn.btn-secondary,
+  .file-filter-popup .btn-secondary,
+  .file-filter-popup label span {
+    color: var(--color-text-main);
+  }
+  #bk-save:disabled,
+  #download-quality-modal #download-quality-primary:disabled,
+  .small-button:disabled,
+  .large-button:disabled {
+    background: var(--button-disabled-bg);
+    color: var(--color-quality);
+    opacity: 1;
+  }
+  #tools-launcher .tools-launcher-button__arrow,
+  #tools-launcher .tools-launcher-button.is-unavailable :is(span, i) {
+    color: var(--color-quality);
   }
 }

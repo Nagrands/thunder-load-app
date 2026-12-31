@@ -12219,8 +12219,8 @@ body.low-effects {
   height: 20px;
   place-items: center;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(229, 239, 255, 0.86);
+  background: rgba(var(--color-accent-rgb), 0.12);
+  color: var(--color-text-main);
   padding: 0 6px;
   font-size: 10px;
   letter-spacing: 0;
@@ -12229,37 +12229,38 @@ body.low-effects {
 .app-sidebar-history__list {
   display: grid;
   min-height: 0;
-  gap: 3px;
+  gap: 6px;
   overflow-y: auto;
   scrollbar-width: thin;
 }
 
-.app-sidebar-history__item {
+#app-sidebar-history .app-sidebar-history__item {
+  align-items: center;
   display: flex;
   width: 100%;
   min-width: 0;
   gap: 9px;
   padding: var(--space-2);
-  border: 1px solid transparent;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.018);
+  background: var(--color-bg-main);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
-.app-sidebar-history__item:hover {
-  border-color: rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.045);
+#app-sidebar-history .app-sidebar-history__item:hover {
+  border-color: rgba(var(--color-accent-rgb), 0.4);
+  background: rgba(var(--color-accent-rgb), 0.08);
 }
-.app-sidebar-history__item.is-current {
+#app-sidebar-history .app-sidebar-history__item.is-current {
   border-color: rgba(var(--color-accent-rgb), 0.48);
   background: rgba(var(--color-accent-rgb), 0.12);
 }
-.app-sidebar-history__item:focus-visible {
+#app-sidebar-history .app-sidebar-history__item:focus-visible {
   outline: 2px solid rgba(var(--color-accent-rgb), 0.72);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .history-row--sidebar-target {
@@ -12268,27 +12269,24 @@ body.low-effects {
   box-shadow: 0 0 0 3px rgba(var(--color-accent-rgb), 0.13);
 }
 
-.app-sidebar-history__status {
-  flex: 0 0 auto;
-  width: 7px;
-  height: 7px;
-  margin-top: 5px;
-  border-radius: 50%;
+.app-sidebar-history__thumb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 82px;
+  height: 50px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  color: var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.1);
 }
-.app-sidebar-history__status.is-completed {
-  background: #3ddc97;
-  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.1);
-}
-.app-sidebar-history__status.is-failed {
-  background: #ff737c;
-  box-shadow: 0 0 0 3px rgba(255, 115, 124, 0.1);
-}
-.app-sidebar-history__status.is-missing {
-  background: #f3bb56;
-  box-shadow: 0 0 0 3px rgba(243, 187, 86, 0.1);
+.app-sidebar-history__thumb img {
+  width: 100%;
+  height: 50px;
+  object-fit: cover;
 }
 
 .app-sidebar-history__content {
+  flex: 1;
   display: grid;
   min-width: 0;
   gap: var(--space-1);
@@ -12297,8 +12295,8 @@ body.low-effects {
 .app-sidebar-history__title {
   display: -webkit-box;
   overflow: hidden;
-  color: rgba(232, 241, 252, 0.92);
-  font-size: 12px;
+  color: var(--color-text-main);
+  font-size: 13px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
@@ -12309,8 +12307,9 @@ body.low-effects {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  color: rgba(166, 184, 207, 0.68);
-  font-size: 9px;
+  flex-wrap: wrap;
+  color: var(--thunder-muted);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -12320,13 +12319,13 @@ body.low-effects {
   white-space: nowrap;
 }
 .app-sidebar-history__status-label.is-completed {
-  color: #72d6a7;
+  color: var(--light-success, #72d6a7);
 }
 .app-sidebar-history__status-label.is-failed {
-  color: #ff9298;
+  color: var(--light-danger, #ff9298);
 }
 .app-sidebar-history__status-label.is-missing {
-  color: #f2c66f;
+  color: var(--light-warning, #f2c66f);
 }
 
 .app-sidebar-history__time {
@@ -12450,9 +12449,25 @@ body.is-mac .top-bar {
 .pulse-bar #app-sidebar-history {
   inset: 68px 3% auto auto;
   margin: 0;
-  width: 315px;
+  width: min(374px, 94vw);
   max-height: 70vh;
-  overflow: auto;
+  overflow: hidden;
+}
+.pulse-bar #app-sidebar-history:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+.pulse-bar #app-sidebar-history #recent-all {
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+  text-align: center;
+  color: var(--light-ink, var(--color-text-main));
+  background: rgba(var(--color-accent-rgb), 0.08);
+}
+.pulse-bar #app-sidebar-history #recent-all:hover {
+  background: rgba(var(--color-accent-rgb), 0.16);
+}
+.pulse-bar #app-sidebar-history {
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -31885,7 +31900,7 @@ html:root[data-mode=light] {
   --color-bg-log: #f0f1f7;
   --color-text-main: #242333;
   --color-highlight: #191828;
-  --color-quality: #59596e;
+  --color-quality: #48495e;
   --color-border: #dbdce7;
   --color-hover: rgba(var(--color-accent-rgb), 0.075);
   --light-selected: rgba(var(--color-accent-rgb), 0.12);
@@ -31895,7 +31910,7 @@ html:root[data-mode=light] {
   --light-danger: #b3263c;
   --light-success: #08724d;
   --light-warning: #894606;
-  --color-disabled: #737387;
+  --color-disabled: #606075;
   --color-icon-links: var(--color-accent);
   --color-url-link: var(--color-accent);
   --color-url-text: var(--color-text-main);
@@ -32376,6 +32391,177 @@ html:root[data-mode=light] .history-preview-overlay {
 }
 html:root[data-mode=light] .batch-review-chip--issues {
   color: var(--light-warning);
+}
+html:root[data-mode=light] {
+  --light-ink: color-mix(in srgb, var(--color-accent) 72%, #17152a);
+}
+html:root[data-mode=light] #download-quality-modal .quality-modal-header h3,
+html:root[data-mode=light] #download-quality-modal .quality-info h4,
+html:root[data-mode=light] #download-quality-modal .quality-option-desc,
+html:root[data-mode=light] #download-quality-modal .quality-loading-main,
+html:root[data-mode=light] #download-quality-modal .quality-empty,
+html:root[data-mode=light] #download-quality-modal #download-quality-selection-title,
+html:root[data-mode=light] #download-quality-modal #download-quality-cancel,
+html:root[data-mode=light] #download-quality-modal .quality-split-secondary {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #download-quality-modal .quality-modal-subtitle,
+html:root[data-mode=light] #download-quality-modal .quality-info p,
+html:root[data-mode=light] #download-quality-modal .quality-loading,
+html:root[data-mode=light] #download-quality-modal .quality-loading-detail,
+html:root[data-mode=light] #download-quality-modal .quality-empty-help,
+html:root[data-mode=light] #download-quality-modal .quality-option-meta,
+html:root[data-mode=light] #download-quality-modal .quality-option-toggle,
+html:root[data-mode=light] #download-quality-modal .quality-option-metrics .metric,
+html:root[data-mode=light] #download-quality-modal .quality-hint,
+html:root[data-mode=light] #download-quality-modal .hotkey-chip,
+html:root[data-mode=light] #download-quality-modal .hotkey-chip kbd,
+html:root[data-mode=light] #download-quality-modal #download-quality-selection-meta,
+html:root[data-mode=light] #download-quality-modal #download-quality-selection-output {
+  color: var(--color-quality);
+  opacity: 1;
+}
+html:root[data-mode=light] #download-quality-modal .quality-option,
+html:root[data-mode=light] #download-quality-modal .quality-selection-summary,
+html:root[data-mode=light] #download-quality-modal .quality-tab,
+html:root[data-mode=light] #download-quality-modal .quality-best-current-btn,
+html:root[data-mode=light] #download-quality-modal .quality-split-secondary,
+html:root[data-mode=light] #download-quality-modal .hotkey-chip kbd {
+  color: var(--color-text-main);
+  background: white;
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #download-quality-modal .quality-option-title,
+html:root[data-mode=light] #download-quality-modal .quality-tab-count,
+html:root[data-mode=light] #download-quality-modal .quality-selection-label,
+html:root[data-mode=light] #download-quality-modal .quality-info .btn-link:hover,
+html:root[data-mode=light] #download-quality-modal .quality-option-tags .tag {
+  color: var(--light-ink);
+}
+html:root[data-mode=light] #download-quality-modal .quality-option-tags .tag-top {
+  color: #774000;
+  background: #fff3d4;
+}
+html:root[data-mode=light] #download-quality-modal .quality-option-tags .tag-accent {
+  background: var(--color-hover);
+  border-color: rgba(var(--color-accent-rgb), 0.32);
+}
+html:root[data-mode=light] #download-quality-modal .quality-option:hover,
+html:root[data-mode=light] #download-quality-modal .quality-tab:hover,
+html:root[data-mode=light] #download-quality-modal .quality-best-current-btn:hover,
+html:root[data-mode=light] #download-quality-modal .quality-split-secondary:hover,
+html:root[data-mode=light] #download-quality-modal #download-quality-cancel:hover {
+  background: var(--color-hover);
+  border-color: var(--color-accent);
+}
+html:root[data-mode=light] #download-quality-modal .quality-option.active,
+html:root[data-mode=light] #download-quality-modal .quality-tab.active {
+  background: var(--light-selected);
+  border-color: var(--color-accent);
+  color: var(--light-ink);
+}
+html:root[data-mode=light] #download-quality-modal .quality-modal-footer {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+}
+html:root[data-mode=light] #download-quality-modal .quality-error {
+  color: var(--light-danger);
+}
+html:root[data-mode=light] #download-quality-modal #download-quality-primary,
+html:root[data-mode=light] #download-quality-modal .quality-retry-btn {
+  background: var(--color-accent);
+  color: white;
+}
+html:root[data-mode=light] #download-quality-modal #download-quality-primary strong,
+html:root[data-mode=light] #download-quality-modal #download-quality-primary span,
+html:root[data-mode=light] #download-quality-modal #download-quality-primary i,
+html:root[data-mode=light] #download-quality-modal .quality-retry-btn strong,
+html:root[data-mode=light] #download-quality-modal .quality-retry-btn span,
+html:root[data-mode=light] #download-quality-modal .quality-retry-btn i {
+  color: inherit;
+}
+html:root[data-mode=light] #download-quality-modal #download-quality-primary:enabled:hover,
+html:root[data-mode=light] #download-quality-modal .quality-retry-btn:enabled:hover {
+  background: var(--light-ink);
+}
+html:root[data-mode=light] #download-quality-modal :focus-visible {
+  outline-color: var(--color-accent);
+}
+html:root[data-mode=light] #hash-drop-target,
+html:root[data-mode=light] .bk-modal .bk-form-grid .bk-preview-card strong,
+html:root[data-mode=light] .bk-row .back-path,
+html:root[data-mode=light] .bk-row .bk-row-actions button,
+html:root[data-mode=light] .bk-modal .input-container button:is(:hover, :focus-visible, :active) {
+  color: var(--light-ink);
+  opacity: 1;
+}
+html:root[data-mode=light] .bk-modal .bk-form-grid .bk-preview-card,
+html:root[data-mode=light] .bk-manage-modal .delete-list {
+  background: var(--color-bg-main);
+  border-color: var(--color-border);
+  box-shadow: var(--light-shadow);
+}
+html:root[data-mode=light] .bk-chip.is-fresh {
+  color: var(--light-success);
+}
+html:root[data-mode=light] .bk-chip.is-recent {
+  color: var(--light-warning);
+}
+html:root[data-mode=light] .bk-chip.is-stale,
+html:root[data-mode=light] .bk-chip.is-none,
+html:root[data-mode=light] .bk-modal .wg-field :is(.field-hint, .hint) {
+  color: var(--color-quality);
+  opacity: 1;
+}
+html:root[data-mode=light] .bk-modal .wg-field .field-error {
+  color: var(--light-danger);
+}
+html:root[data-mode=light] .bk-modal .bk-form-grid .wg-field .text-sm {
+  color: var(--light-ink);
+}
+html:root[data-mode=light] .bk-modal .bk-form-grid .wg-field .input-container {
+  background: white;
+  border-color: var(--light-edge);
+}
+html:root[data-mode=light] .bk-modal .bk-form-grid .wg-field .input-container:focus-within {
+  border-color: var(--color-accent);
+}
+html:root[data-mode=light] .bk-modal .bk-form-grid .wg-field .input-container .input::placeholder {
+  color: var(--color-quality);
+  opacity: 1;
+}
+html:root[data-mode=light] .file-filter-popup {
+  background: white;
+  border-color: var(--color-border);
+  box-shadow: var(--light-floating);
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .file-filter-popup .btn-secondary {
+  background: var(--color-bg-main);
+}
+html:root[data-mode=light] .file-filter-popup .btn-primary {
+  background: var(--color-accent);
+}
+html:root[data-mode=light] .file-filter-popup legend {
+  color: var(--light-ink);
+  opacity: 1;
+}
+html:root[data-mode=light] .bk-modal .btn.btn-secondary,
+html:root[data-mode=light] .file-filter-popup .btn-secondary,
+html:root[data-mode=light] .file-filter-popup label span {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] #bk-save:disabled,
+html:root[data-mode=light] #download-quality-modal #download-quality-primary:disabled,
+html:root[data-mode=light] .small-button:disabled,
+html:root[data-mode=light] .large-button:disabled {
+  background: var(--button-disabled-bg);
+  color: var(--color-quality);
+  opacity: 1;
+}
+html:root[data-mode=light] #tools-launcher .tools-launcher-button__arrow,
+html:root[data-mode=light] #tools-launcher .tools-launcher-button.is-unavailable :is(span, i) {
+  color: var(--color-quality);
 }
 
 body :is(#settings-modal .settings-modal-content,

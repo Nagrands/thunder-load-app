@@ -63,6 +63,7 @@ async function mount() {
   }
   window.electron = {
     invoke: async (channel) => {
+      if (channel === "get-version") return "test";
       if (channel === "backup:getPrograms")
         return { success: true, programs: [] };
       if (channel === "backup:getLastTimes") return { success: true, map: {} };
@@ -251,6 +252,99 @@ function verify(label, boxes, [width, height]) {
   }
 }
 
+async function checkLightContrast() {
+  const get = (selector) => document.querySelector(selector);
+  const { setHistoryData } = await import("./js/modules/state.js");
+  const { initSidebarNavigation } =
+    await import("./js/modules/sidebarNavigation.js");
+  localStorage.setItem("appSidebarHistoryCount", "6");
+  setHistoryData(
+    Array.from({ length: 6 }, (_, index) => ({
+      id: String(index),
+      fileName: "Thunder — длинное название видеозаписи ".repeat(2),
+      timestamp: new Date().toISOString(),
+      isMissing: index === 1,
+      status: index === 2 ? "failed" : "completed",
+      thumbnail: index === 0 ? "../assets/img/thumbnail-unavailable.png" : "",
+    })),
+  );
+  initSidebarNavigation();
+  get("#app-sidebar-history-count").textContent = "6";
+  get("#app-sidebar-history").showPopover();
+  get("#download-quality-loading").classList.add("hidden");
+  get("#download-quality-options").innerHTML = ["active", ""]
+    .map(
+      (state, index) =>
+        `<div class="quality-option ${state}"><div class="quality-option-content">
+      <div class="quality-option-head"><span class="quality-option-title">${index ? "1280x720" : "1920x1080"}</span></div>
+      <div class="quality-option-desc">Видео + лучший доступный звук</div>
+      <div class="quality-option-meta">MP4 · 102 MB</div></div></div>`,
+    )
+    .join("");
+  get("#download-quality-primary").disabled = false;
+  get("#download-quality-name").textContent = "Thunder demo";
+  get("#download-quality-uploader").textContent = "Thunder";
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  const recent = get("#app-sidebar-history");
+  if (
+    recent.querySelectorAll("button.app-sidebar-history__item").length !== 6 ||
+    recent.scrollWidth > recent.clientWidth ||
+    recent.scrollHeight > recent.clientHeight ||
+    !recent.querySelector("img").naturalWidth
+  )
+    throw new Error("Recent history layout");
+  // Chromium returns color-mix() in color(srgb ...) syntax. Composite the
+  // computed layers on a canvas to account for that syntax and alpha values.
+  const ctx = document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true });
+  const paint = (color) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (v) => {
+      v /= 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  window.checkTextContrast = (selector, pseudo = null) => {
+    const element = get(selector);
+    const layers = [];
+    for (let node = element; node; node = node.parentElement) {
+      layers.unshift(getComputedStyle(node).backgroundColor);
+    }
+    let bg = paint("white");
+    for (const layer of layers) bg = paint(layer);
+    const style = getComputedStyle(element, pseudo);
+    ctx.globalAlpha = Number(style.opacity);
+    const fg = paint(style.color);
+    ctx.globalAlpha = 1;
+    const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    if (ratio < 4.5) throw new Error(selector + " contrast " + ratio);
+  };
+  for (const accent of ["blue", "pink", "amber", "teal", "purple"]) {
+    document.documentElement.dataset.accent = accent;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    for (const selector of [
+      ".quality-modal-header h3",
+      ".quality-option-meta",
+      ".quality-option-desc",
+      ".quality-option-title",
+      "#download-quality-name",
+      ".quality-hint",
+      ".app-sidebar-history__title",
+      ".app-sidebar-history__time",
+      ".app-sidebar-history__status-label.is-completed",
+      ".app-sidebar-history__status-label.is-missing",
+      ".app-sidebar-history__status-label.is-failed",
+      "#download-quality-primary",
+      "#recent-all",
+    ]) {
+      window.checkTextContrast(selector);
+    }
+  }
+}
+
 async function run() {
   const win = new BrowserWindow({
     show: false,
@@ -323,6 +417,35 @@ async function run() {
         checked++;
       }
   }
+  win.setContentSize(1180, 800);
+  const capture = async (label) => {
+    if (process.env.STYLE_SHOTS)
+      fs.writeFileSync(
+        path.join(process.env.STYLE_SHOTS, label + ".png"),
+        (await web.capturePage()).toPNG(),
+      );
+  };
+  await web.executeJavaScript(`(${measure})("light","quality")`);
+  await web.executeJavaScript(`(${checkLightContrast})()`);
+  await capture("recent");
+  await web.executeJavaScript('document.documentElement.dataset.mode = "dark"');
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  await capture("recent-dark");
+  await web.executeJavaScript(
+    'document.querySelector("#app-sidebar-history").hidePopover()',
+  );
+  await web.executeJavaScript(
+    'document.documentElement.dataset.mode = "light"',
+  );
+  await new Promise((resolve) => setTimeout(resolve, 350));
+  await capture("formats");
+  await web.executeJavaScript(`(${measure})("light","backup")`);
+  await web.executeJavaScript('document.querySelector("#bk-add").click()');
+  await new Promise((resolve) => setTimeout(resolve, 450));
+  await capture("profile");
+  await web.executeJavaScript(`window.checkTextContrast("#f-src", "::placeholder");
+    window.checkTextContrast(".bk-modal .btn-secondary");
+    window.checkTextContrast("#bk-save");`);
   if (failures.length) throw new Error(failures.join("\n"));
   console.log(checked, "Electron layout checks passed");
   win.destroy();

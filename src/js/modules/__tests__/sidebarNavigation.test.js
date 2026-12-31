@@ -95,7 +95,7 @@ describe("sidebarNavigation", () => {
     ).not.toBeNull();
   });
 
-  test("renders recent history with status and time, without preview images", async () => {
+  test("renders recent history with thumbnails, status and fallback icons", async () => {
     getHistoryDataMock.mockReturnValue([
       {
         fileName: "A long documentary title.mp4",
@@ -103,7 +103,7 @@ describe("sidebarNavigation", () => {
         status: "completed",
       },
       {
-        fileName: "Failed file.mp4",
+        fileName: "Failed file.mp3",
         timestamp: "2026-11-16T09:30:00.000Z",
         status: "failed",
         error: true,
@@ -117,7 +117,12 @@ describe("sidebarNavigation", () => {
     expect(list.textContent).toContain("A long documentary title.mp4");
     expect(list.textContent).toContain("Completed");
     expect(list.textContent).toContain("Failed");
-    expect(list.textContent).not.toContain("data:image/png");
+    expect(list.querySelector(".fa-film")).not.toBeNull();
+    const image = list.querySelector("img");
+    expect(image.getAttribute("src")).toBe("data:image/png;base64,preview");
+    image.dispatchEvent(new Event("error"));
+    expect(list.querySelector(".fa-music")).not.toBeNull();
+    expect(list.querySelector("img")).toBeNull();
     expect(
       document.getElementById("app-sidebar-history-count").textContent,
     ).toBe("15");
