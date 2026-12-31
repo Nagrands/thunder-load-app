@@ -1,11 +1,9 @@
-// src/scss/base/_visibility.scss
-
 :root {
   --font-size: 16px; // по умолчанию
 }
 
 body {
-  transition: opacity 0.3s ease;
+  transition: opacity var(--motion-slow) ease;
 }
 
 body.ready {

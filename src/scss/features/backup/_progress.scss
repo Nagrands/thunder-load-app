@@ -1,0 +1,262 @@
+// ---------------------------------------------------------------------------
+// Progress Indicator
+// ---------------------------------------------------------------------------
+.bk-progress-container {
+  margin: 1rem 0 0.5rem;
+  padding: 0 0.5rem;
+  display: none;
+
+  &.active {
+    display: block;
+    animation: progressSlideIn 0.4s ease-out;
+  }
+}
+
+.bk-progress {
+  position: relative;
+  height: 28px;
+  background: rgba(30, 35, 45, 0.8);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(120, 180, 255, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  backdrop-filter: none;
+
+  &::before {
+    content: none;
+  }
+}
+
+.bk-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent) 0%, #6ecaff 100%);
+  border-radius: var(--radius-md);
+  position: relative;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &::after {
+    content: none;
+  }
+}
+
+.bk-progress-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  z-index: 2;
+}
+
+.bk-progress-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.5px;
+
+  &.primary {
+    font-size: 0.9rem;
+  }
+
+  &.percentage {
+    background: linear-gradient(180deg, #fff, #e0f7ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+  }
+}
+
+.bk-progress-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.9);
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    i {
+      font-size: 0.7rem;
+      opacity: 0.8;
+    }
+  }
+}
+
+// Новые анимации для прогресс-бара
+@keyframes progressSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Адаптивность для мобильных устройств
+@media (max-width: 640px) {
+  .bk-progress-container {
+    margin: 0.75rem 0 0.5rem;
+    padding: 0 0.25rem;
+  }
+
+  .bk-progress {
+    height: 24px;
+  }
+
+  .bk-progress-content {
+    padding: 0 var(--space-3);
+  }
+
+  .bk-progress-text {
+    font-size: 0.8rem;
+
+    &.primary {
+      font-size: 0.85rem;
+    }
+  }
+
+  .bk-progress-stats {
+    gap: var(--space-2);
+    font-size: 0.75rem;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Utility Classes
+// ---------------------------------------------------------------------------
+.bk-badge {
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+
+  &.is-success {
+    background: rgba(80, 200, 120, 0.2);
+    color: #6effa0;
+  }
+
+  &.is-error {
+    background: rgba(255, 90, 90, 0.15);
+    color: #ff8a8a;
+  }
+}
+
+.wg-alert {
+  &.is-error {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 107, 107, 0.1),
+      rgba(255, 107, 107, 0.05)
+    );
+    border: 1px solid rgba(255, 107, 107, 0.3);
+
+    .wg-alert-icon {
+      color: #ff6b6b;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Animations
+// ---------------------------------------------------------------------------
+@keyframes bk-scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes dnd-glow {
+  from {
+    box-shadow:
+      0 0 0 2.5px rgba(60, 200, 120, 0.38),
+      0 0 12px 2px rgba(60, 200, 120, 0.18);
+  }
+
+  to {
+    box-shadow:
+      0 0 0 4.5px rgba(60, 200, 120, 0.56),
+      0 0 22px 6px rgba(60, 200, 120, 0.38);
+  }
+}
+
+@keyframes btn-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes slide-in-from-top {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes modalPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(80, 255, 180, 0.27);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(80, 255, 180, 0.13);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(80, 255, 180, 0);
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+
+  18% {
+    transform: translateX(-8px);
+  }
+
+  36% {
+    transform: translateX(7px);
+  }
+
+  54% {
+    transform: translateX(-6px);
+  }
+
+  72% {
+    transform: translateX(5px);
+  }
+
+  90% {
+    transform: translateX(-3px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}

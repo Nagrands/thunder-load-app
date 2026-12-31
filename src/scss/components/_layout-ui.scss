@@ -1,8 +1,8 @@
-// src/scss/components/_layout-ui.scss
 @use "../abstracts/mixins";
 
 // Основной контейнер приложения с учетом высоты top-bar
-#main-view {
+#main-view,
+#app-preloader {
   --topbar-safe-space: max(72px, var(--topbar-current-height, 96px));
   --sidebar-safe-space: calc(var(--app-sidebar-compact-height, 74px) + 28px);
   padding-top: var(--topbar-safe-space); // Высота top-bar + запас
@@ -25,17 +25,6 @@
   }
 }
 
-#app-preloader {
-  --topbar-safe-space: max(72px, var(--topbar-current-height, 96px));
-  --sidebar-safe-space: calc(var(--app-sidebar-compact-height, 74px) + 28px);
-  padding-top: var(--topbar-safe-space);
-  padding-bottom: var(--sidebar-safe-space);
-  min-height: calc(
-    100vh - var(--topbar-safe-space) - var(--sidebar-safe-space)
-  );
-  box-sizing: border-box;
-}
-
 // Модальные окна - должны быть поверх top-bar
 #settings-modal,
 #whats-new-modal,
@@ -55,8 +44,8 @@
   background-color: var(--color-bg-main);
   color: var(--color-text-main);
   transition:
-    background-color var(--transition-duration),
-    color var(--transition-duration);
+    background-color var(--motion-normal),
+    color var(--motion-normal);
 }
 
 .container {
@@ -76,10 +65,10 @@
 
   @include mixins.fade-in(0.5s);
   transition:
-    background-color var(--transition-duration),
-    color var(--transition-duration),
-    border-color var(--transition-duration),
-    box-shadow var(--transition-duration);
+    background-color var(--motion-normal),
+    color var(--motion-normal),
+    border-color var(--motion-normal),
+    box-shadow var(--motion-normal);
 }
 
 .main-view-scroll-sentinel {

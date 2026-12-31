@@ -1,0 +1,36 @@
+.window-controls {
+  display: flex;
+  gap: 2px;
+
+  button {
+    background: transparent;
+    border: none;
+    color: var(--color-highlight);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    transition: background var(--motion-slow);
+
+    &:hover {
+      background: var(--color-hover);
+    }
+
+    i {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .btn-close {
+    color: var(--color-accent);
+
+    &:hover {
+      background: #b52b3a;
+      color: var(--color-text-main);
+    }
+  }
+}

@@ -1,37 +1,70 @@
-// src\scss\styles.scss
-
 @use "vendor/fontawesome";
 
-// Абстрактные модули
-@use "abstracts/variables";
-@use "abstracts/mixins";
+// Theme variables and shared scales
+@use "themes/palettes";
+@use "abstracts/tokens";
 @use "abstracts/animations";
 
-// Базовые стили
+// Base styles
 @use "base/reset";
 @use "base/visibility";
 @use "base/typography";
 @use "base/base";
 
 // Layout
-@use "layout/header";
 @use "layout/sidebar";
 
-// Компоненты (агрегатор)
-@use "components/index";
+// Utilities and base UI
+@use "components/utilities";
+@use "components/layout-ui";
 
-// Вкладки
-@use "tab/downloader";
-@use "tab/tools";
-@use "tab/backup";
+// Navigation and shell
+@use "components/topbar";
 
-// Платформенные стили
+// Forms and inputs
+@use "features/downloader/url";
+@use "features/downloader/preview";
+@use "features/downloader/live-player";
+@use "features/downloader/url-layout";
+
+// Buttons and interactive components
+@use "components/buttons";
+@use "components/spinner";
+@use "components/progress";
+@use "components/ui-states";
+@use "layout/window-controls";
+@use "features/history";
+
+// Overlays and menus
+@use "components/context-menu";
+@use "components/windows-tray-menu";
+@use "components/modals";
+@use "components/toasts";
+@use "components/update-flyover";
+@use "components/tooltips";
+
+// Tabs and settings
+@use "components/tabs";
+@use "features/settings";
+
+// Misc pages
+@use "components/preloader";
+@use "components/whatsnew";
+@use "components/media";
+
+// Feature entry points
+@use "features/downloader";
+@use "features/tools";
+@use "features/backup";
+
+// Platform overrides
 @use "platform/macos";
 
 // Cross-surface adaptive overrides must load after feature styles.
 @use "responsive/adaptive";
+@use "themes/dark";
 @use "layout/workspace";
-@use "tab/downloader/minimal";
-@use "tab/downloader/options";
-@use "layout/light";
+@use "features/downloader/minimal";
+@use "features/downloader/options";
+@use "themes/light";
 @use "components/dialogs";

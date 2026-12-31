@@ -19,7 +19,8 @@
 | --- | --- |
 | Шаблоны Nunjucks | `pnpm run templates:build` обновляет HTML, включая `src/index.html`. Во время работы используйте `pnpm run templates:watch`. |
 | Стили SCSS | `pnpm run css:build` или `pnpm run css:watch` |
-| Приложение | `pnpm run check` запускает линтер и Jest. Для поиска ошибок по отдельности выполните `pnpm run lint` и `pnpm test`. |
+| Приложение | `pnpm run check` запускает ESLint, `pnpm run lint:scss` и Jest. |
+| Интерфейс | На компьютере с графической сессией запустите `pnpm run test:ui`. Команда собирает шаблоны и CSS и проверяет вёрстку в отдельном профиле Electron. См. [руководство по SCSS](STYLES.ru.md). |
 | Сайт | В папке `website/` выполните `pnpm test`, `pnpm run build`, затем `pnpm run test:links`. |
 
 Системные функции проверяйте в собранном приложении на целевой ОС. Для меню в области уведомлений Windows проверьте обе темы, масштаб, расположение панели задач, несколько мониторов, управление с клавиатуры, закрытие при потере фокуса и по Escape, а также запасное системное меню.

@@ -1,0 +1,8 @@
+html[data-theme="dark"]:not([data-mode="light"]) {
+  --color-bg-main: #0d1019;
+  --color-bg-secondary: #151a27;
+  --sidebar-background: #1b1925;
+  --color-border: #2e3548;
+  --color-accent: #ac9cff;
+  --color-accent-rgb: 172, 156, 255;
+}

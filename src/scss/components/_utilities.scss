@@ -1,22 +1,16 @@
-// src/scss/components/_utilities.scss
-
-.fade-in {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: fadeIn 0.2s forwards;
-}
-
-.fade-out {
-  animation: fadeOut 0.2s forwards;
-}
-
-.button-container,
 .filter-clear-container {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  margin: var(--spacing-small) 0;
+  margin: var(--space-2) 0;
+}
+
+.divider,
+hr {
+  border: 0;
+  background-color: rgba(78, 93, 148, 0.23);
+  margin: 3px 0;
 }
 
 /* Global helpers */
@@ -26,4 +20,20 @@
 
 :focus-visible {
   outline: none;
+}
+
+// Keep accessible names in the tree even when a component styles its labels.
+.sr-only,
+.settings-shortcuts .visually-hidden,
+.tools-sr-only,
+.settings-search__label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }

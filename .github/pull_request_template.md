@@ -23,7 +23,7 @@ What changed and why.
 - [ ] `pnpm run whats-new:build` (when changing the version, release notes or media)
 - [ ] `pnpm run whats-new:build --next-patch` for upcoming patch notes or `pnpm run whats-new:build --current` for the current release
 - [ ] `pnpm run templates:build` (if `templates/*.njk` changed)
-- [ ] `pnpm run css:build` (if `src/scss/*.scss` changed)
+- [ ] `pnpm run test:ui` (rebuilds templates and CSS for renderer style changes)
 - [ ] Manual sanity check completed for key user flow
 - [ ] IPC registry/handler/preload/API checked together (if IPC changed)
 - [ ] Packaged target-OS smoke completed (if associations/system integration changed)

@@ -1,28 +1,26 @@
 @use "../abstracts/mixins";
 
-:root {
-  --btn-hover-duration: 0.2s;
-  --btn-ripple-duration: 0.45s;
-  --btn-focus-shadow: rgba(var(--thunder-electric-rgb), 0.35);
-  --glass-blur: 0px;
-  --glass-shadow: var(--thunder-shadow);
+/* ========== Базовые стили кнопок ========== */
+// Shared disabled treatment for controls without a feature-specific state.
+:where(.settings-action-group, .tools-shell, .backup-view, .queue-actions) button:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
 }
 
-/* ========== Базовые стили кнопок ========== */
 %btn {
-  @include mixins.button-base(46px);
+  @include mixins.button-base(var(--button-regular));
   background: none;
   padding: 0.65em 1.15em;
   transition:
-    background-color var(--btn-hover-duration) ease,
-    border-color var(--btn-hover-duration) ease,
-    color var(--btn-hover-duration) ease,
-    box-shadow var(--btn-hover-duration) ease,
-    transform var(--btn-hover-duration) ease;
+    background-color var(--motion-normal) ease,
+    border-color var(--motion-normal) ease,
+    color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease,
+    transform var(--motion-normal) ease;
 
   color: var(--color-highlight);
   border: 1px solid var(--thunder-border);
-  border-radius: var(--thunder-radius-md);
+  border-radius: var(--radius-md);
 
   &::before,
   &::after {
@@ -52,17 +50,17 @@
     outline: none;
     box-shadow:
       var(--thunder-focus-ring),
-      var(--glass-shadow),
+      var(--thunder-shadow),
       inset 0 1px 0 rgba(255, 255, 255, 0.15);
   }
 
   &:disabled,
   &[aria-disabled="true"] {
-    opacity: 0.6;
+    opacity: var(--control-disabled-opacity);
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);
     color: var(--button-disabled) !important;
-    cursor: not-allowed !important;
+    cursor: not-allowed;
     animation: none !important;
     box-shadow: none !important;
     transform: none !important;
@@ -85,11 +83,11 @@
 .large-button {
   background: var(--thunder-control-bg);
   color: var(--color-highlight);
-  border-radius: var(--thunder-radius-md);
+  border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   line-height: 1;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -97,17 +95,19 @@
 
 .btn-sm,
 .small-button {
-  min-height: 32px;
+  height: auto;
+  min-height: var(--button-compact);
   padding: 0.4rem 1rem;
   font-size: 1rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
 }
 
 .btn-lg,
 .large-button {
-  min-height: 48px;
+  height: auto;
+  min-height: var(--button-large);
   padding: 0.7rem 1.4rem;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -192,7 +192,7 @@
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .button {
-    transition: opacity 0.3s ease !important;
+    transition: opacity var(--motion-slow) ease !important;
 
     &::before,
     &::after {
@@ -205,7 +205,7 @@
     animation: none !important;
   }
 
-  .button--download-button {
+  %download-button {
     animation: none !important;
 
     &::after {
@@ -213,7 +213,7 @@
     }
   }
 
-  .button--download-button,
+  %download-button,
   #open-last-video {
     transform: none !important;
 
@@ -225,10 +225,8 @@
 }
 
 /* ========== Модификаторы кнопок ========== */
-.button--download-button {
+%download-button {
   @extend %btn;
-  position: relative;
-  overflow: hidden;
 
   &:not(:disabled):hover {
     transform: translateY(-1px);
@@ -254,7 +252,7 @@
   }
 
   i {
-    margin-right: var(--spacing-small);
+    margin-right: var(--space-2);
     position: relative;
     z-index: 1;
   }
@@ -272,7 +270,7 @@
   }
 }
 
-.button--cancel {
+%cancel-button {
   @extend %btn;
   overflow: visible;
   background: linear-gradient(
@@ -300,7 +298,7 @@
     right: -6px;
     min-width: 16px;
     height: 16px;
-    padding: 0 4px;
+    padding: 0 var(--space-1);
     border-radius: 999px;
     font-size: 10px;
     line-height: 16px;
@@ -324,7 +322,7 @@
   display: grid;
   grid-template-columns: auto 6fr auto auto;
   align-items: center;
-  gap: var(--spacing-small);
+  gap: var(--space-2);
 
   border-radius: 20px;
   margin: 12px 0 18px;
@@ -336,23 +334,17 @@
 
   @media (max-width: 600px) {
     grid-template-columns: repeat(2, 1fr);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 }
 
 /* Привязка модификаторов к конкретным кнопкам */
-.btn--download {
-  @extend .button--download-button;
-}
-.btn--cancel {
-  @extend .button--cancel;
-}
 
 #download-button {
-  @extend .button--download-button;
+  @extend %download-button;
   justify-self: stretch;
   width: 100%;
 }
 #download-cancel {
-  @extend .button--cancel;
+  @extend %cancel-button;
 }

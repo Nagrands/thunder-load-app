@@ -24,6 +24,10 @@ Paths below are relative to `src/js/`. The main process owns files, system integ
 
 Keep `renderer.js` focused on startup. For IPC, review `ipc/channels.js`, the handler under `app/`, `preload.js` and the renderer call together. Keep the sandbox, context isolation and explicit allowlists. Avoid remote runtime scripts. Preserve existing profile paths, including the legacy name `Thunder Load`.
 
+## Styles
+
+Start at `src/scss/styles.scss`. Use `abstracts/_tokens.scss` for shared dimensions and motion, `themes/` for palettes, `components/` for reusable controls and `features/` for screen-specific rules. Check dynamic classes in the renderer before removing a selector. See [SCSS guide](docs/STYLES.ru.md).
+
 ## Documentation is part of every change
 
 Check the following before finishing. Update affected files in the same change. In the PR, list what changed or explain why the current text still applies.
@@ -35,6 +39,6 @@ Check the following before finishing. Update affected files in the same change. 
 
 ## Verify
 
-From the repository root, rebuild changed sources with `pnpm run templates:build` for `templates/`, `pnpm run css:build` for `src/scss/` and `pnpm run whats-new:build` for release notes. Edit sources directly. Add regression tests for changed logic. Run `pnpm run check`.
+From the repository root, rebuild changed sources with `pnpm run templates:build` for `templates/`, `pnpm run css:build` for `src/scss/` and `pnpm run whats-new:build` for release notes. Edit sources directly. Add regression tests for changed logic. Run `pnpm run check`. For renderer style changes also run `pnpm run test:ui` on a desktop.
 
 For site changes run `pnpm test`, `pnpm run build` and then `pnpm run test:links` inside `website/`. Check both languages. Report skipped checks and platform limitations. See [development workflow](docs/WORKFLOW.en.md).

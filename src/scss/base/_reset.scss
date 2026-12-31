@@ -1,5 +1,3 @@
-// src/scss/base/_reset.scss
-
 /* Правила box-sizing */
 *,
 *::before,
@@ -9,6 +7,7 @@
 
 /* Удаление стандартных отступов и заполнений */
 body,
+header,
 h1,
 h2,
 h3,
@@ -68,16 +67,6 @@ fieldset {
 table {
   border-collapse: collapse;
   border-spacing: 0;
-}
-
-/* Наследование шрифтов для кнопок и полей ввода */
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
 }
 
 /* Удаление стандартных стилей blockquote и q */

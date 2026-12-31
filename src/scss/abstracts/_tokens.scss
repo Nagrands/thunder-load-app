@@ -1,0 +1,90 @@
+// Shared scales. Keep geometry independent of the selected palette.
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --button-compact: 32px;
+  --button-regular: 38px;
+  --button-large: 44px;
+  --field-compact: 36px;
+  --field-regular: 42px;
+  --field-large: 48px;
+  --row-compact: 36px;
+  --row-regular: 48px;
+  --card-padding: var(--space-4);
+  --card-radius: var(--radius-lg);
+  --control-hover: rgba(var(--color-accent-rgb), 0.1);
+  --control-disabled-opacity: 0.55;
+
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-slow: 300ms;
+  --motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --thunder-surface: rgba(13, 17, 28, 0.82);
+  --thunder-surface-strong: rgba(7, 12, 22, 0.92);
+  --thunder-surface-soft: rgba(255, 255, 255, 0.045);
+  --thunder-border: rgba(133, 201, 255, 0.18);
+  --thunder-border-strong: rgba(22, 216, 255, 0.38);
+  --thunder-electric: #16d8ff;
+  --thunder-electric-rgb: 22, 216, 255;
+  --thunder-blue: #2d9cff;
+  --thunder-blue-rgb: 45, 156, 255;
+  --thunder-spark: #ff8a00;
+  --thunder-spark-rgb: 255, 138, 0;
+  --thunder-bolt: #f8fbff;
+  --thunder-muted: #cfe1fa;
+  --font-brand: "Orbitron", "Inter", "Segoe UI", sans-serif;
+  --thunder-focus-ring: 0 0 0 3px rgba(var(--thunder-electric-rgb), 0.24);
+  --thunder-glow: 0 0 28px rgba(var(--thunder-electric-rgb), 0.22);
+  --thunder-shadow: 0 18px 44px rgba(1, 5, 14, 0.44);
+  --thunder-panel-bg:
+    linear-gradient(
+      145deg,
+      rgba(var(--thunder-electric-rgb), 0.1),
+      rgba(255, 255, 255, 0.026) 38%,
+      rgba(var(--thunder-spark-rgb), 0.035) 100%
+    ),
+    var(--thunder-surface);
+  --thunder-control-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.074),
+    rgba(255, 255, 255, 0.026)
+  );
+  --thunder-control-hover: linear-gradient(
+    180deg,
+    rgba(var(--thunder-electric-rgb), 0.16),
+    rgba(255, 255, 255, 0.038)
+  );
+  --toast-width: 360px;
+  --toast-padding-y: 10px;
+  --toast-padding-x: var(--space-3);
+  --toast-gap: 10px;
+  --toast-icon-size: 24px;
+  --toast-close-size: 28px;
+  --toast-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+  --toast-border: rgba(255, 255, 255, 0.1);
+  --toast-surface: color-mix(
+    in srgb,
+    var(--color-toast-bg) 88%,
+    var(--color-bg-secondary)
+  );
+  --app-bg-base-wash: var(--app-bg-gradient);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-normal: 0.01ms;
+    --motion-slow: 0.01ms;
+  }
+}

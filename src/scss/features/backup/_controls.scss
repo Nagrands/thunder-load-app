@@ -1,0 +1,65 @@
+@mixin backup-button-base($radius: 8px) {
+  border: none;
+  border-radius: $radius;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    transition: all var(--motion-slow) ease;
+    transform: translate(-50%, -50%);
+  }
+
+  &:hover {
+    &::before {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+  }
+
+  &.is-loading {
+    pointer-events: none;
+    opacity: 0.7;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1.1em;
+      height: 1.1em;
+      border: 2.5px solid #fff;
+      border-radius: 50%;
+      border-top-color: var(--color-accent);
+      animation: btn-spin 0.7s linear infinite;
+      z-index: 2;
+      background: none;
+      pointer-events: none;
+    }
+  }
+}
+
+@mixin backup-icon-button($size: 26px) {
+  height: $size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}

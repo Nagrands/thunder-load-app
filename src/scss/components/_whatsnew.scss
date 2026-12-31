@@ -39,7 +39,7 @@ dialog.whats-modal {
     min-height: 0;
   }
   .whats-slide {
-    padding: 4px;
+    padding: var(--space-1);
     h2 {
       color: inherit;
       font-size: clamp(22px, 3vw, 30px);
@@ -83,8 +83,8 @@ dialog.whats-modal {
     }
     li {
       display: flex;
-      gap: 12px;
-      padding: 12px 0;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
       border-top: 1px solid var(--color-border);
     }
     li::before {
@@ -96,7 +96,7 @@ dialog.whats-modal {
     position: relative;
     margin: 0 auto 22px;
     background: var(--color-bg-main);
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     img,
     video {
@@ -152,7 +152,7 @@ dialog.whats-modal {
       content: "";
       width: 7px;
       height: 7px;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: currentColor;
       opacity: 0.22;
     }

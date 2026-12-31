@@ -42,7 +42,7 @@ dialog.upd-flyover,
     font-size: 15px;
     font-weight: 600;
     min-height: 44px;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     padding: 10px 18px;
   }
   button:hover:not(:disabled) {
@@ -70,7 +70,7 @@ dialog.upd-flyover {
     width: 68px;
     height: 68px;
     font: 500 36px system-ui;
-    border-radius: 22px;
+    border-radius: var(--radius-xl);
     color: var(--color-accent);
     background: rgba(var(--color-accent-rgb), 0.14);
   }
@@ -102,9 +102,9 @@ dialog.upd-flyover {
   .upd-secondary,
   .btn-ghost {
     margin: 10px auto 0;
-    padding: 8px 14px;
+    padding: var(--space-2) 14px;
     font-size: 14px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
   progress {
     width: 100%;
@@ -116,12 +116,12 @@ dialog.upd-flyover {
   .upd-pulse {
     background: rgba(var(--color-accent-rgb), 0.16);
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
   progress::-webkit-progress-value,
   .upd-pulse::after {
     background: var(--color-accent);
-    border-radius: 10px;
+    border-radius: var(--radius-md);
   }
   .upd-pulse {
     margin-top: 22px;
@@ -145,7 +145,7 @@ dialog.upd-flyover {
   cursor: pointer;
   -webkit-app-region: no-drag;
   border: 1px solid rgba(var(--color-accent-rgb), 0.28);
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: rgba(var(--color-accent-rgb), 0.12);
   color: var(--color-text-main);
   font: 600 12px system-ui;

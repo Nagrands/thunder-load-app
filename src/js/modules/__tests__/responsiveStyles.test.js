@@ -16,7 +16,7 @@ describe("application responsive contract", () => {
     "utf8",
   );
   const toolsStyles = fs.readFileSync(
-    path.join(root, "src/scss/tab/_tools.scss"),
+    path.join(root, "src/scss/features/tools/_shell.scss"),
     "utf8",
   );
   const topBarTemplate = fs.readFileSync(
@@ -36,7 +36,7 @@ describe("application responsive contract", () => {
     "utf8",
   );
   const history = fs.readFileSync(
-    path.join(root, "src/scss/components/_history.scss"),
+    path.join(root, "src/scss/features/_history.scss"),
     "utf8",
   );
   const historyTemplate = fs.readFileSync(
@@ -109,9 +109,8 @@ describe("application responsive contract", () => {
 
   test("keeps the History bulk toolbar compact and icon-only", () => {
     expect(history).toContain(".history-bulk-bar {");
-    // expect(history).toContain("padding: 5px 6px");
-    expect(history).toContain("width: 30px");
-    expect(history).toContain("height: 30px");
+    expect(history).toContain("width: var(--button-compact)");
+    expect(history).toContain("height: var(--button-compact)");
     expect(history).toContain("flex-wrap: nowrap");
     expect(history).toContain(".history-bulk-icon-button {");
     expect(history).toContain(".history-bulk-action__label {");

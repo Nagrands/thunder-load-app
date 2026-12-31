@@ -1,12 +1,3 @@
-html[data-theme="dark"]:not([data-mode="light"]) {
-  --color-bg-main: #0d1019;
-  --color-bg-secondary: #151a27;
-  --sidebar-background: #1b1925;
-  --color-border: #2e3548;
-  --color-accent: #ac9cff;
-  --color-accent-rgb: 172, 156, 255;
-}
-
 .downloader-view {
   .url-input-wrapper--downloader {
     background: none;
@@ -35,7 +26,7 @@ html[data-theme="dark"]:not([data-mode="light"]) {
   background: var(--color-bg-secondary);
   color: var(--color-text-main);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: none;
 }
 .link-actions {
@@ -45,11 +36,11 @@ html[data-theme="dark"]:not([data-mode="light"]) {
     place-items: center;
     width: 46px;
     margin: 0;
-    border-radius: 11px;
+    border-radius: var(--radius-md);
     box-shadow: none;
     transition:
-      background-color 150ms ease,
-      color 150ms ease;
+      background-color var(--motion-fast) ease,
+      color var(--motion-fast) ease;
     height: 46px;
     padding: 0;
     background: none;
@@ -64,14 +55,14 @@ html[data-theme="dark"]:not([data-mode="light"]) {
     }
   }
   button:disabled {
-    opacity: 0.55;
+    opacity: var(--control-disabled-opacity);
   }
 }
 .preview-submit #download-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: auto;
   min-width: 0;
   min-height: 48px;
@@ -80,9 +71,9 @@ html[data-theme="dark"]:not([data-mode="light"]) {
   background: var(--pulse-gradient) !important;
   color: #0d1019 !important;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: none;
-  transition: filter 150ms ease;
+  transition: filter var(--motion-fast) ease;
   &:enabled:hover {
     filter: brightness(1.08);
     transform: none;
@@ -92,7 +83,7 @@ html[data-theme="dark"]:not([data-mode="light"]) {
 .mode-options,
 .accent-options {
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 10px 0;
 }
 .mode-options button {
@@ -122,7 +113,7 @@ html[data-theme="dark"]:not([data-mode="light"]) {
     content: "";
     display: block;
     height: 56px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     margin-bottom: 8px;
     background:
       linear-gradient(var(--color-accent), var(--color-accent)) 65% 70% / 46%
@@ -150,12 +141,28 @@ html[data-theme="dark"]:not([data-mode="light"]) {
   box-shadow: none;
 }
 #tools-launcher .tools-launcher-button {
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 20px;
+  text-align: left;
+  background: var(--color-bg-secondary);
+  min-height: 145px;
+  .tools-launcher-button__icon {
+    background: rgba(var(--color-accent-rgb), 0.13);
+    border-radius: var(--radius-md);
+  }
+  .tools-launcher-button__icon i {
+    color: var(--color-accent);
+  }
+  .tools-launcher-button__title {
+    font: 640 16px/1.3 system-ui;
+  }
+  .tools-launcher-button__desc {
+    font: 400 13px/1.45 system-ui;
+  }
 }
 :is([data-appearance], #tools-launcher) button {
   &:disabled {
-    opacity: 0.55;
+    opacity: var(--control-disabled-opacity);
   }
   &:enabled:hover {
     border-color: var(--color-accent);
@@ -238,10 +245,34 @@ body #main-view {
     font-weight: 450;
   }
   .link-row .url-input-main {
-    min-height: 48px;
-    border-radius: 12px;
+    min-height: var(--field-large);
+    border-radius: var(--radius-md);
   }
   .downloads-toolbar {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    #open-history {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-width: fit-content;
+      width: auto;
+      padding: 6px var(--space-3);
+      min-height: 36px;
+      border-radius: var(--radius-md);
+    }
+    #open-history[aria-pressed="true"] {
+      background: rgba(var(--color-accent-rgb), 0.16);
+    }
+    #open-history .downloads-toolbar__label {
+      display: inline;
+    }
+    &:not(:has(button:not(:disabled))) {
+      display: none;
+    }
+
     display: flex;
     justify-content: flex-end;
     width: 100%;
@@ -251,16 +282,16 @@ body #main-view {
   .downloads-toolbar__actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
   }
   #pulse-format,
   #pulse-queue,
   #pulse-close {
     color: var(--color-text-main);
     font: 550 14px system-ui;
-    padding: 8px 12px;
+    padding: var(--space-2) var(--space-3);
     min-height: 36px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     border: none;
     background: rgba(var(--color-accent-rgb), 0.13);
     cursor: pointer;
@@ -272,9 +303,9 @@ body #main-view {
     min-height: 0;
     align-items: center;
     padding: 14px;
-    gap: 12px;
+    gap: var(--space-3);
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background: var(--color-bg-secondary);
     margin: 0;
     width: 100%;
@@ -350,7 +381,7 @@ body #main-view {
       .downloader-quality-field {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
+        gap: var(--space-1);
         padding: 0;
         background: none;
         border: 0;
@@ -397,15 +428,15 @@ body #main-view {
       min-width: 0;
       width: 100%;
       margin: 0;
-      padding: 16px;
+      padding: var(--space-4);
       border: 1px solid var(--color-border);
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       background: var(--color-bg-secondary);
       box-shadow: none;
     }
   }
   .pulse-deck > #download-queue-info {
-    gap: 4px;
+    gap: var(--space-1);
     grid-template-columns: minmax(0, 1fr);
     .queue-list,
     .queue-items,
@@ -421,13 +452,13 @@ body #main-view {
       display: none;
     }
     @media (min-width: 1000px) {
-      padding: 8px 12px;
+      padding: var(--space-2) var(--space-3);
     }
     #queue-batches:empty {
       display: none;
     }
     .queue-sections {
-      gap: 8px;
+      gap: var(--space-2);
     }
     .queue-section {
       gap: 3px;
@@ -435,11 +466,11 @@ body #main-view {
     .queue-section__header {
       justify-content: flex-start;
       gap: 6px;
-      padding: 3px 4px;
+      padding: 3px var(--space-1);
       span {
         min-width: 0;
         padding: 1px 6px;
-        border-radius: 6px;
+        border-radius: var(--radius-xs);
         background: rgba(var(--color-accent-rgb), 0.12);
         color: var(--color-accent);
         font-size: 12px;
@@ -490,7 +521,7 @@ body #main-view {
     border-bottom: 1px solid var(--color-border);
     border-radius: 0;
     background: transparent;
-    padding: 6px 4px;
+    padding: 6px var(--space-1);
     box-shadow: none;
     &:last-child:not(.queue-card--active) {
       border-bottom: 0;
@@ -517,7 +548,7 @@ body #main-view {
           transparent
         );
       }
-      padding: 10px 12px;
+      padding: 10px var(--space-3);
       border-radius: 15px;
       border: 1px solid rgba(var(--color-accent-rgb), 0.3);
       background:
@@ -548,7 +579,7 @@ body #main-view {
       display: none;
     }
     .queue-header {
-      gap: 4px;
+      gap: var(--space-1);
     }
     #download-queue-info:has(.queue-empty):not(:has(.queue-list.hidden))
       .queue-header {
@@ -559,18 +590,7 @@ body #main-view {
 #tools-launcher .tools-launcher-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-#tools-launcher .tools-launcher-button {
-  text-align: left;
-  background: var(--color-bg-secondary);
-  .tools-launcher-button__icon {
-    background: rgba(var(--color-accent-rgb), 0.13);
-    border-radius: 12px;
-  }
-  .tools-launcher-button__icon i {
-    color: var(--color-accent);
-  }
+  gap: var(--space-4);
 }
 @media (max-width: 999px) {
   #tools-launcher .tools-launcher-grid {
@@ -580,33 +600,8 @@ body #main-view {
 @media (prefers-reduced-motion: no-preference) {
   body:not(.low-effects) :is(.menu-progress, [data-queue-progress-bar]) {
     transition:
-      width 0.2s linear,
-      transform 0.2s linear;
-  }
-}
-#downloader-view .downloads-toolbar {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  #open-history {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    min-width: fit-content;
-    width: auto;
-    padding: 6px 12px;
-    min-height: 36px;
-    border-radius: 10px;
-  }
-  #open-history[aria-pressed="true"] {
-    background: rgba(var(--color-accent-rgb), 0.16);
-  }
-  #open-history .downloads-toolbar__label {
-    display: inline;
-  }
-  &:not(:has(button:not(:disabled))) {
-    display: none;
+      width var(--motion-normal) linear,
+      transform var(--motion-normal) linear;
   }
 }
 #tools-launcher-header h1 {
@@ -617,13 +612,4 @@ body #main-view {
 }
 #tools-launcher-section-header {
   display: none;
-}
-#tools-launcher .tools-launcher-button {
-  min-height: 145px;
-  .tools-launcher-button__title {
-    font: 640 16px/1.3 system-ui;
-  }
-  .tools-launcher-button__desc {
-    font: 400 13px/1.45 system-ui;
-  }
 }

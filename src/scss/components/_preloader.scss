@@ -1,7 +1,5 @@
 @use "../abstracts/mixins";
 
-// src\scss\components\_preloader.scss
-
 #app-preloader {
   @include mixins.center-absolute;
   background: var(--color-bg-main);

@@ -2,14 +2,14 @@
   --ui-state-tone: var(--color-accent);
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
   align-items: start;
-  padding: 16px;
+  padding: var(--space-4);
   color: var(--color-text-main);
   background: color-mix(in srgb, var(--ui-state-tone) 6%, transparent);
   border: 1px solid
     color-mix(in srgb, var(--ui-state-tone) 24%, var(--color-border));
-  border-radius: var(--thunder-radius-md);
+  border-radius: var(--radius-md);
   animation: ui-state-enter var(--motion-normal, 180ms)
     var(--motion-easing, ease-out);
 
@@ -41,7 +41,7 @@
   height: 32px;
   color: var(--ui-state-tone);
   background: color-mix(in srgb, var(--ui-state-tone) 12%, transparent);
-  border-radius: var(--thunder-radius-sm);
+  border-radius: var(--radius-sm);
 }
 
 .ui-state__body {
@@ -88,7 +88,7 @@
     content: "";
     background: var(--ui-state-tone);
     border-radius: inherit;
-    transition: width var(--motion-normal, 180ms) ease;
+    transition: width var(--motion-normal, var(--motion-normal)) ease;
   }
 }
 
@@ -121,7 +121,7 @@
 .ui-state__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: 5px;
 }
 
@@ -131,11 +131,11 @@
   color: var(--color-text-main);
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: var(--thunder-radius-sm);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
-    background var(--motion-fast, 120ms) ease,
-    border-color var(--motion-fast, 120ms) ease;
+    background var(--motion-fast, var(--motion-fast)) ease,
+    border-color var(--motion-fast, var(--motion-fast)) ease;
 
   &:hover:not(:disabled),
   &:focus-visible:not(:disabled) {

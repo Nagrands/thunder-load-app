@@ -1,0 +1,539 @@
+@use "sass:color";
+// The same values drive the swatches and the active foreground.
+$accents: (
+  "purple": #7054d9,
+  "blue": #2563d9,
+  "teal": #08786d,
+  "amber": #a85709,
+  "pink": #be416f,
+);
+
+html:root[data-mode="light"] {
+  color-scheme: light;
+  --color-accent-rgb: 112, 84, 217;
+  @each $key, $color in $accents {
+    &[data-accent="#{$key}"] {
+      --color-accent-rgb:
+        #{color.channel($color, "red")}, #{color.channel($color, "green")},
+        #{color.channel($color, "blue")};
+    }
+    .accent-options button[value="#{$key}"] {
+      background: $color !important;
+    }
+  }
+  --color-accent: rgb(var(--color-accent-rgb));
+  --thunder-electric: var(--color-accent);
+  --thunder-electric-rgb: var(--color-accent-rgb);
+  --thunder-blue: var(--color-accent);
+  --thunder-blue-rgb: var(--color-accent-rgb);
+  --thunder-bolt: var(--color-text-main);
+  --thunder-muted: var(--color-quality);
+  --thunder-surface: white;
+  --thunder-surface-strong: white;
+  --thunder-surface-soft: var(--color-bg-main);
+  --thunder-panel-bg: white;
+  --thunder-control-hover: var(--color-hover);
+  --thunder-control-bg: var(--color-bg-main);
+  --thunder-border: var(--color-border);
+  --thunder-border-strong: var(--light-edge);
+  --thunder-shadow: var(--light-shadow);
+  --thunder-glow: none;
+  --color-bg-main: #f5f5fa;
+  --color-bg-secondary: #fff;
+  --color-bg-log: #f0f1f7;
+  --color-text-main: #242333;
+  --color-highlight: #191828;
+  --color-quality: #59596e;
+  --color-border: #dbdce7;
+  --color-hover: rgba(var(--color-accent-rgb), 0.075);
+  --light-selected: rgba(var(--color-accent-rgb), 0.12);
+  --light-shadow: 0 2px 6px #29204406, 0 8px 26px #29204405;
+  --light-floating: 0 12px 38px #211b4121, 0 2px 6px #211b410c;
+  --light-edge: #868598;
+  --light-danger: #b3263c;
+  --light-success: #08724d;
+  --light-warning: #894606;
+  --color-disabled: #737387;
+  --color-icon-links: var(--color-accent);
+  --color-url-link: var(--color-accent);
+  --color-url-text: var(--color-text-main);
+  --color-url-bg: white;
+  --color-url-border: var(--light-edge);
+  --color-progress-bar: var(--color-accent);
+  --color-progress-bg: #e5e5ee;
+  --color-toast-bg: white;
+  --color-toast-text: var(--color-text-main);
+  --color-toast-success: var(--light-success);
+  --color-toast-error: var(--light-danger);
+  --color-toast-warning: var(--light-warning);
+  --sidebar-background: #eeeef6;
+  --sidebar-color: var(--color-text-main);
+  --sidebar-list-color: var(--color-border);
+  --menu-item-hover: var(--color-hover);
+  --menu-item-active: var(--light-selected);
+  --button-default: white;
+  --button-color: var(--color-text-main);
+  --button-enabled: white;
+  --button-disabled-bg: #e8e8f0;
+  --button-disabled: #656578;
+  --button-download: var(--color-accent);
+  --pulse-gradient: var(--color-accent);
+  --app-bg-gradient: none;
+  --app-bg-pattern: none;
+  --app-bg-vignette: none;
+
+  body,
+  #main-view {
+    background: var(--color-bg-main);
+    color: var(--color-text-main);
+  }
+  :is(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-quality);
+    opacity: 1;
+  }
+  input {
+    accent-color: var(--color-accent);
+  }
+  #settings-modal {
+    --settings-surface: var(--color-bg-main);
+    --settings-surface-raised: #f6f6fb;
+    --settings-surface-hover: var(--color-hover);
+    --settings-border: var(--color-border);
+    --settings-border-strong: #babacd;
+    --settings-copy: var(--color-text-main);
+    --settings-muted: var(--color-quality);
+    --settings-shadow: 0 24px 80px #20193f38;
+    background: rgba(31, 29, 53, 0.36);
+    .settings-search__field,
+    .dropdown-toggle,
+    .dropdown-reset,
+    .settings-cookies-select__trigger,
+    .settings-shortcuts__search input,
+    .mode-options button,
+    .settings-parallel-segment {
+      background: white;
+      color: var(--settings-copy);
+      border: 1px solid var(--settings-border-strong);
+      &:hover,
+      &:focus-within {
+        border-color: var(--color-accent);
+      }
+    }
+    .settings-search__input {
+      background: transparent;
+      color: var(--settings-copy);
+      border: 0;
+      box-shadow: none;
+    }
+    .settings-search__input::placeholder {
+      color: var(--settings-muted);
+    }
+    .settings-search-results,
+    .dropdown-menu,
+    .settings-cookies-select__menu {
+      background: white;
+      color: var(--settings-copy);
+      box-shadow: var(--light-floating);
+    }
+    .mode-options button[aria-pressed="true"] {
+      background: var(--color-hover);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    [data-appearance] button:focus-visible {
+      outline: 3px double var(--color-highlight);
+      outline-offset: 4px;
+    }
+    .settings-control > input[type="checkbox"]:not(:checked) + label::after,
+    input:not(:checked) + label .settings-switch {
+      background: var(--light-edge);
+      border-color: var(--light-edge);
+    }
+    .settings-control > input[type="checkbox"] + label::before,
+    .settings-switch::after {
+      background: white;
+    }
+    input:focus-visible + label .settings-switch {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+    .settings-search__field {
+      border-radius: var(--radius-md);
+    }
+    .settings-tabs {
+      background: transparent;
+    }
+    .settings-card__title,
+    strong {
+      color: var(--settings-copy);
+    }
+    .settings-card__icon,
+    .settings-pane-header__section-icon,
+    .settings-sidebar-header__icon {
+      color: var(--color-accent);
+    }
+    .settings-web-control-panel__row input,
+    .settings-cookies-file-label {
+      background: white;
+      border-color: var(--light-edge);
+    }
+    .settings-shortcuts__global-switch {
+      background: var(--light-edge);
+    }
+    input:checked + label .settings-shortcuts__global-switch {
+      background: var(--light-danger);
+    }
+    .settings-shortcuts__global-switch::after {
+      background: white;
+    }
+    .settings-control > input[type="radio"]:not(:checked) + label::after {
+      background: white;
+      border-color: var(--light-edge);
+    }
+    .shortcut-editor__row {
+      background: var(--color-bg-main);
+      border-color: var(--color-border);
+    }
+    .shortcut-editor__conflict {
+      color: var(--light-warning);
+    }
+  }
+
+  .btn-secondary {
+    background: var(--color-bg-main);
+    border-color: var(--light-edge);
+    color: var(--color-text-main);
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
+      background: var(--color-hover);
+      border-color: var(--color-accent);
+      color: var(--color-highlight);
+    }
+  }
+  .btn-primary,
+  #first-run-primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: white;
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
+      background: color-mix(in srgb, var(--color-accent) 90%, black);
+      border-color: var(--color-accent);
+      color: white;
+    }
+  }
+  #first-run-step-counter {
+    color: var(--color-quality);
+  }
+
+  #downloader-view {
+    #downloader-advanced-formats {
+      color: var(--color-accent);
+      &:hover {
+        color: var(--color-highlight);
+        background: var(--color-hover);
+      }
+    }
+    #pulse-options .settings-cookies-select__trigger i {
+      color: var(--color-quality);
+    }
+    #pulse-options .settings-cookies-select__trigger:disabled {
+      color: var(--color-disabled);
+    }
+    .link-row {
+      background: white;
+      border-color: var(--light-edge);
+      box-shadow: var(--light-shadow);
+      &:focus-within {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px var(--light-selected);
+      }
+      #url {
+        color: var(--color-text-main);
+        -webkit-text-fill-color: currentColor;
+        &::placeholder {
+          color: var(--color-quality);
+          opacity: 1;
+          -webkit-text-fill-color: currentColor;
+        }
+      }
+    }
+    .split-download:has(#download-button:enabled) {
+      :focus-visible {
+        outline-color: white;
+        outline-offset: -4px;
+      }
+      background: var(--color-accent);
+      :is(#download-button, #download-more) {
+        color: white !important;
+        border-color: #ffffff60;
+        &:hover {
+          background: #0002 !important;
+        }
+      }
+    }
+    .download-destination,
+    #download-destination-path,
+    #select-folder,
+    .downloads-toolbar__count,
+    #history-volume {
+      color: var(--color-quality);
+    }
+    .download-destination:hover #download-destination-path {
+      color: var(--color-accent);
+    }
+    .downloads-toolbar,
+    .profile-editor__fields {
+      background: white;
+      border-color: var(--color-border);
+    }
+    .profile-editor__fields {
+      box-shadow: var(--light-floating);
+    }
+    .downloader-quality-field,
+    .settings-cookies-select__trigger,
+    .batch-review-item,
+    .batch-review-item__editor,
+    .batch-review-panel :is(input, textarea, select) {
+      background: var(--color-bg-main);
+      border-color: var(--color-border);
+      color: var(--color-text-main);
+    }
+    .settings-cookies-select__menu,
+    .batch-review-panel {
+      background: white;
+      box-shadow: var(--light-floating);
+      color: var(--color-text-main);
+    }
+    .settings-cookies-select__option,
+    .settings-cookies-select__trigger > span,
+    .batch-review-item__copy strong {
+      color: var(--color-text-main);
+    }
+    .settings-cookies-select__option:is(:hover, [aria-selected="true"]) {
+      background: var(--light-selected);
+    }
+    .downloader-quality-field__label,
+    .downloader-quality-status,
+    .batch-review-item__meta {
+      color: var(--color-quality);
+    }
+    .batch-review-item__warning {
+      color: var(--light-warning);
+    }
+    #download-queue-info {
+      .queue-action-group--secondary {
+        background: var(--color-bg-main);
+        border-color: var(--color-border);
+      }
+      background: white;
+      border-color: var(--color-border);
+      box-shadow: var(--light-shadow);
+      .queue-card,
+      .queue-header,
+      .queue-section__header {
+        background: white;
+        border-color: var(--color-border);
+      }
+      .queue-title,
+      .queue-card__title,
+      .queue-section__header h4,
+      .queue-toggle-button,
+      .queue-action-button,
+      .queue-card__action {
+        color: var(--color-text-main);
+      }
+      .queue-card__meta,
+      .queue-card__metrics,
+      .queue-title-count,
+      .queue-empty-hint,
+      .queue-section__header span {
+        color: var(--color-quality);
+      }
+      .queue-card__progress {
+        background: var(--color-progress-bg);
+      }
+      .queue-card__progress span {
+        background: var(--color-accent);
+      }
+      .queue-card__percent,
+      .queue-card__text-action {
+        color: var(--color-accent);
+      }
+      .queue-action-button--pause.is-active {
+        color: var(--light-warning);
+      }
+      .queue-card--error {
+        border-color: var(--light-danger);
+      }
+      .queue-card__error-detail,
+      .queue-card__error-icon,
+      .queue-card__action.is-danger,
+      .queue-action-button--danger {
+        color: var(--light-danger);
+      }
+    }
+  }
+
+  :is(
+    .modal-content,
+    .whats-modal-content,
+    .first-run-modal-content,
+    .bk-modal,
+    .bk-select-menu,
+    .tools-sidebar,
+    .tools-launcher-button,
+    .bk-row
+  ) {
+    background: white;
+    color: var(--color-text-main);
+    border-color: var(--color-border);
+    box-shadow: var(--light-shadow);
+  }
+  .tools-sidebar__item,
+  .tools-sidebar__brand strong,
+  .tools-launcher-section-title,
+  .tools-launcher-tools-count,
+  .tools-launcher-button strong {
+    color: var(--color-text-main);
+  }
+  .tools-sidebar__item:is(.is-active, [aria-current="page"]),
+  .tools-launcher-button:hover {
+    background: var(--light-selected);
+    color: var(--color-highlight);
+    border-color: var(--color-accent);
+  }
+  #tools-launcher .tools-launcher-button i,
+  .tools-sidebar__item.is-active i {
+    color: var(--color-accent);
+  }
+  .bk-select-trigger,
+  .wg-field :is(input, select, textarea),
+  .wg-log-block {
+    background: var(--color-bg-main);
+    color: var(--color-text-main);
+    border-color: var(--light-edge);
+  }
+  .toast-close {
+    color: var(--color-quality);
+  }
+  .first-run-modal {
+    .first-run-modal-content {
+      background: white;
+    }
+    .first-run-step,
+    .first-run-option,
+    .first-run-summary-card {
+      background: var(--color-bg-main);
+      border-color: var(--color-border);
+      color: var(--color-text-main);
+      &:is(.is-active, .is-selected, [aria-pressed="true"], :hover) {
+        background: var(--light-selected);
+        border-color: var(--color-accent);
+      }
+    }
+    .first-run-title-block p,
+    .first-run-progress__meta,
+    .first-run-option__content small,
+    .first-run-summary-card__label,
+    .first-run-section__header p {
+      color: var(--color-quality);
+    }
+  }
+  #tools-launcher .tools-launcher-button__desc {
+    color: var(--color-quality);
+  }
+  #tools-view-wrapper {
+    .tools-card,
+    .hash-file-card,
+    .hash-result-panel,
+    .hash-history-panel,
+    .hash-compare-panel,
+    .converter-panel,
+    .media-inspector-state__surface,
+    .media-inspector-stream-card {
+      --inspector-line: var(--color-border);
+      --inspector-surface: var(--color-bg-main);
+      background: white;
+      color: var(--color-text-main);
+      border-color: var(--color-border);
+      box-shadow: var(--light-shadow);
+    }
+    .hash-drop-zone,
+    .converter-drop-zone,
+    .media-inspector-path-panel,
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea {
+      background: var(--color-bg-main);
+      border-color: var(--light-edge);
+      color: var(--color-text-main);
+    }
+    .hash-algorithm-trigger,
+    .hash-algorithm-menu,
+    .converter-file-flow__step,
+    .converter-output-pill,
+    .backup-view .wg-glass {
+      background: white;
+      border-color: var(--color-border);
+      color: var(--color-text-main);
+      box-shadow: var(--light-shadow);
+    }
+    .converter-header__icon,
+    .converter-drop-zone > i,
+    .media-inspector-header__icon,
+    .media-inspector-path-panel__icon,
+    .converter-header__engine,
+    .media-inspector-header__engine {
+      color: var(--color-accent);
+    }
+    .converter-drop-zone .muted,
+    .bk-search-container input::placeholder {
+      color: var(--color-quality);
+    }
+    .is-warning {
+      color: var(--light-warning);
+    }
+    .is-error {
+      color: var(--light-danger);
+    }
+    .is-success {
+      color: var(--light-success);
+    }
+    .backup-view {
+      --bk-surface-bg: white;
+      --bk-surface-bg-hover: var(--color-bg-main);
+      --bk-surface-bg-selected: var(--light-selected);
+      --bk-surface-border: var(--color-border);
+      --bk-control-bg: var(--color-bg-main);
+      --bk-control-bg-hover: var(--color-hover);
+      --bk-control-border: var(--color-border);
+      --bk-control-border-hover: var(--color-accent);
+      --bk-panel-shadow: var(--light-shadow);
+    }
+  }
+
+  .modal-footer {
+    .confirm-button {
+      background: var(--color-accent);
+      color: white;
+    }
+    .cancel-button {
+      background: var(--color-bg-main);
+      color: var(--color-text-main);
+    }
+    :is(.confirm-button, .cancel-button):hover {
+      filter: brightness(0.94);
+    }
+  }
+  // These controls sit on dark overlays above media in both modes.
+  .history-preview-overlay {
+    --color-highlight: white;
+  }
+  .batch-review-chip--issues {
+    color: var(--light-warning);
+  }
+}

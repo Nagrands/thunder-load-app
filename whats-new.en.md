@@ -22,6 +22,8 @@ Related settings are grouped into cards. In Downloader, the web control card sta
 
 ## Updated dialogs
 
+Start and pause buttons in the queue have larger click targets. Tools and Settings cards share the same spacing and rounded corners. You can still choose Compact or Comfort in history.
+
 First launch, confirmation, and quality selection dialogs now share the look of What’s New. When choosing a quality, you can scroll through the list while the action buttons stay in view.
 
 Live Preview and the image viewer in History now give videos and photos more room.

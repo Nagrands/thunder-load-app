@@ -1,8 +1,5 @@
 @use "../abstracts/variables";
 
-// src\scss\base\_base.scss
-
-.close-btn,
 .close,
 .close-settings,
 .close-whats-new,
@@ -37,8 +34,8 @@ a {
   color: var(--color-accent);
   text-decoration: none;
   transition:
-    color 0.3s ease,
-    text-decoration 0.3s ease;
+    color var(--motion-slow) ease,
+    text-decoration var(--motion-slow) ease;
 
   &:hover,
   &:focus {
@@ -92,12 +89,12 @@ strong {
 
 ::-webkit-scrollbar-track {
   background: transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 ::-webkit-scrollbar-thumb {
   background-color: transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
@@ -123,7 +120,7 @@ strong {
 /* **** Адаптивность для header **** */
 @media (max-width: variables.$breakpoint-mobile) {
   header {
-    grid-gap: var(--spacing-small);
+    grid-gap: var(--space-2);
   }
 }
 

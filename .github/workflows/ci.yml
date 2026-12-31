@@ -25,6 +25,8 @@ jobs:
       - name: Install dependencies
         run: pnpm ci
 
+      - run: pnpm run lint:scss
+
       - name: Run tests
         run: pnpm test
 
@@ -44,6 +46,7 @@ jobs:
           cache: pnpm
       - run: pnpm ci
       - run: pnpm lint
+      - run: pnpm run test:ui
       - run: pnpm test mainQueue downloadRuntime queueController batchReviewController
       - shell: bash
         run: |

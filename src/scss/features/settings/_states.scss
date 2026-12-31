@@ -1,0 +1,156 @@
+@keyframes settings-pane-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes settings-details-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes settings-search-target {
+  0%,
+  100% {
+    border-color: var(--settings-border);
+    box-shadow: 0 14px 34px rgba(0, 4, 13, 0.16);
+  }
+  28%,
+  72% {
+    border-color: rgba(var(--color-accent-rgb), 0.78);
+    box-shadow:
+      0 0 0 4px rgba(var(--color-accent-rgb), 0.14),
+      0 18px 42px rgba(var(--color-accent-rgb), 0.12);
+  }
+}
+
+@keyframes settings-dropdown-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-modal,
+  .settings-modal-content,
+  .settings-modal *,
+  .settings-modal *::before,
+  .settings-modal *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+body.low-effects .settings-modal,
+body.low-effects .settings-modal-content,
+body.low-effects .settings-modal *,
+body.low-effects .settings-modal *::before,
+body.low-effects .settings-modal *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+  backdrop-filter: none !important;
+}
+
+.scheduler-limits {
+  display: grid;
+  gap: 6px;
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: 13px;
+  }
+}
+
+#appearance-settings .settings-card__intro,
+.settings-control-list--startup .settings-control__meta small,
+.settings-control-list--appearance .settings-control__copy small,
+.settings-card__subsection-heading p {
+  display: none;
+}
+.settings-control > .settings-cookies-label {
+  padding-right: 0;
+}
+.settings-control-list--appearance .settings-control {
+  min-height: 55px;
+}
+.settings-diagnostics__actions.settings-action-group {
+  display: flex;
+}
+
+#settings-modal :is(.settings-cookies-select__menu, .dropdown-menu) {
+  max-height: min(230px, var(--menu-space, 32vh));
+  box-sizing: border-box;
+  &.opens-upward {
+    bottom: calc(100% + 5px);
+    top: auto;
+  }
+}
+
+.settings-pane-header__copy p,
+.settings-pane-header__eyebrow,
+.settings-card:not(.settings-card--diagnostics) .settings-card__desc,
+.settings-advanced__icon,
+.settings-advanced__copy small,
+.settings-control > label > :is(i, svg),
+.settings-control__copy label > :is(i, svg),
+.settings-control--sidebar-history > i,
+.settings-parallel-item > i,
+.settings-control-group--section:not(details) .settings-control__meta small {
+  display: none;
+}
+
+.settings-control__meta strong,
+.settings-advanced__copy strong,
+.settings-control label strong {
+  font-size: inherit;
+  font-weight: 400;
+}
+.settings-control-group__title,
+.settings-card__title {
+  color: var(--settings-muted);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#window-settings {
+  .settings-advanced:last-child,
+  .settings-advanced__content .settings-control:last-child {
+    border-bottom: 0;
+  }
+}
+
+.settings-parallel-item:has(.scheduler-limits) {
+  display: grid;
+  gap: 6px;
+}
+.settings-shell-main :is(summary, .settings-control, label, button, select) {
+  scroll-margin-top: 85px;
+}
+.settings-modal [hidden] {
+  display: none !important;
+}
+body.low-effects .settings-shell-sidebar {
+  background: var(--color-bg-secondary);
+}

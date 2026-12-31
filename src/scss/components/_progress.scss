@@ -1,5 +1,3 @@
-// src/scss/components/_progress.scss
-
 #progress-bar-container {
   --progress-inset-inline: 10px;
   --progress-offset-bottom: 4px;
@@ -8,7 +6,7 @@
   position: absolute;
   inset: 0;
   background-color: transparent;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.25s ease;
@@ -48,8 +46,8 @@
   transform: scaleX(var(--progress-ratio));
   transition:
     transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.2s ease,
-    box-shadow 0.2s ease;
+    opacity var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease;
   z-index: 2;
 
   // Gentle sheen, no animated stripes.

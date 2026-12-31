@@ -35,7 +35,7 @@ body {
 @media (max-width: variables.$breakpoint-app-narrow) {
   .top-bar {
     grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 8px;
+    column-gap: var(--space-2);
   }
 
   body:not(.is-mac) .window-controls button {
@@ -84,7 +84,7 @@ body {
 
   .url-input-wrapper--downloader .url-drop-zone {
     min-height: 112px;
-    padding: 16px;
+    padding: var(--space-4);
   }
 
   .url-input-wrapper--downloader .url-drop-zone__icon {
@@ -93,7 +93,7 @@ body {
   }
 
   .tools-shell {
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .tools-sidebar {
@@ -107,7 +107,7 @@ body {
   }
 
   .top-bar__right {
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .url-input-main {
@@ -153,8 +153,8 @@ body {
   }
 
   .downloader-view .url-input-wrapper--downloader {
-    gap: 8px;
-    border-radius: 16px;
+    gap: var(--space-2);
+    border-radius: var(--radius-lg);
   }
 
   .downloader-view .url-input-main {
@@ -179,7 +179,7 @@ body {
   .downloader-view .url-input-field {
     min-width: 0;
     min-height: 38px;
-    padding: 0 4px;
+    padding: 0 var(--space-1);
   }
 
   .downloader-view .url-input-field input {
@@ -195,13 +195,13 @@ body {
   }
 
   .downloader-view .url-input-secondary {
-    gap: 4px 10px;
+    gap: var(--space-1) 10px;
     padding: 2px 2px 0;
   }
 
   .downloader-view .download-destination {
     gap: 6px;
-    padding: 4px 6px;
+    padding: var(--space-1) 6px;
   }
 
   .downloader-view .download-destination__path {

@@ -1,10 +1,8 @@
-// src/scss/components/_spinner.scss
-
 .spinner-message {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--space-3);
 
   position: fixed;
   top: 60px;
@@ -12,8 +10,8 @@
   transform: translateX(-50%);
   z-index: 9999;
 
-  padding: 12px 24px;
-  border-radius: var(--thunder-radius-md);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
   font-size: 15px;
   font-weight: 500;
 
@@ -23,8 +21,8 @@
   box-shadow: var(--thunder-shadow);
 
   transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
+    opacity var(--motion-slow) ease,
+    transform var(--motion-slow) ease;
 }
 
 .spinner-message .spinner {

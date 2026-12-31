@@ -1,5 +1,3 @@
-// src/scss/components/_toasts.scss
-
 .toast-container {
   position: fixed;
   top: 76px;
@@ -7,7 +5,7 @@
   z-index: 1055;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   width: min(var(--toast-width), calc(100vw - 28px));
   pointer-events: none;
 }
@@ -33,15 +31,15 @@
   );
   border: 1px solid
     color-mix(in srgb, var(--toast-border) 72%, var(--thunder-border));
-  border-radius: var(--thunder-radius-md);
+  border-radius: var(--radius-md);
   box-shadow: var(--toast-shadow);
   opacity: 0;
   transform: translateX(18px);
   transition:
-    opacity 0.18s ease,
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    background 0.18s ease;
+    opacity var(--motion-normal) ease,
+    transform var(--motion-normal) ease,
+    border-color var(--motion-normal) ease,
+    background var(--motion-normal) ease;
 
   &.show {
     opacity: 1;
@@ -74,7 +72,7 @@
   justify-content: center;
   width: var(--toast-icon-size);
   height: var(--toast-icon-size);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   color: var(--toast-tone, var(--color-accent));
 
   font-size: 0.92rem;
@@ -126,7 +124,7 @@
   line-height: 1;
   background: transparent;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition:
     color 0.16s ease,
@@ -163,14 +161,14 @@
 .toast-undo {
   align-self: flex-start;
   margin-top: 4px;
-  padding: 3px 8px;
+  padding: 3px var(--space-2);
   color: var(--color-highlight);
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1.2;
   background: rgba(var(--thunder-electric-rgb), 0.12);
   border: 1px solid rgba(var(--thunder-electric-rgb), 0.24);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 
   &:hover {
@@ -191,14 +189,14 @@
 }
 
 .toast-action {
-  padding: 3px 8px;
+  padding: 3px var(--space-2);
   color: var(--color-highlight);
   font-size: 0.76rem;
   font-weight: 700;
   background: transparent;
   border: 1px solid
     color-mix(in srgb, var(--toast-tone) 32%, var(--toast-border));
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 
   &:hover:not(:disabled),
@@ -259,18 +257,6 @@
   }
 }
 
-.toast-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.toast-compact {
-  min-height: 42px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
 .toast-autoshutdown {
   .toast-message {
     display: block;
@@ -282,7 +268,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2);
     width: 100%;
   }
 
@@ -291,13 +277,13 @@
     align-items: center;
     justify-content: center;
     min-width: 70px;
-    padding: 3px 8px;
+    padding: 3px var(--space-2);
     color: var(--color-toast-text);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
   }
 
   .toast-action-btn {
@@ -309,7 +295,7 @@
     font-weight: 700;
     background: rgba(var(--color-accent-rgb), 0.16);
     border: 1px solid rgba(var(--color-accent-rgb), 0.28);
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
 
     &:hover {
@@ -339,7 +325,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .toast {
-    transition: opacity 0.12s ease;
+    transition: opacity var(--motion-fast) ease;
     transform: none;
 
     &.show,

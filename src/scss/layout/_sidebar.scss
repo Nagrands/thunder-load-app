@@ -3,8 +3,8 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 8px 8px;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
   color: var(--thunder-muted);
   font-size: 10px;
   font-weight: 550;
@@ -43,9 +43,9 @@
   width: 100%;
   min-width: 0;
   gap: 9px;
-  padding: 8px;
+  padding: var(--space-2);
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.018);
   color: inherit;
   font: inherit;
@@ -101,7 +101,7 @@
 .app-sidebar-history__content {
   display: grid;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .app-sidebar-history__title {
@@ -169,7 +169,7 @@ body.is-mac .top-bar {
   .menu-main {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
   }
   .pulse-brand {
     // font: 740 19px/1 system-ui;
@@ -190,7 +190,7 @@ body.is-mac .top-bar {
     background: transparent;
     color: inherit;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     min-width: 36px;
     min-height: 36px;
     cursor: pointer;
@@ -219,14 +219,14 @@ body.is-mac .top-bar {
   }
   .group-menu {
     padding: 3px;
-    gap: 4px;
+    gap: var(--space-1);
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     background: var(--color-bg-main);
   }
   .menu-item {
     position: relative;
-    padding: 0 16px;
+    padding: 0 var(--space-4);
     &.active {
       background: rgba(var(--color-accent-rgb), 0.15);
     }
@@ -239,7 +239,7 @@ body.is-mac .top-bar {
       background: var(--pulse-gradient);
       transform: scaleX(var(--download-tab-progress, 0));
       transform-origin: left;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
     }
     &.indeterminate .menu-progress {
       transform: none;
@@ -251,7 +251,7 @@ body.is-mac .top-bar {
     }
     .menu-badge.is-visible {
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: var(--radius-xs);
       background: rgba(var(--color-accent-rgb), 0.2);
     }
     &:not(.is-busy),
@@ -268,9 +268,9 @@ body.is-mac .top-bar {
     width: 315px;
     max-height: 70vh;
     overflow: auto;
-    padding: 16px;
+    padding: var(--space-4);
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background: var(--color-bg-secondary);
     color: var(--color-text-main);
     box-shadow: 0 12px 30px #0003;
@@ -285,7 +285,7 @@ body.is-mac .top-bar {
   }
   .pulse-bar .pulse-brand {
     font-size: 16px;
-    gap: 4px;
+    gap: var(--space-1);
   }
   body .top-bar {
     padding-right: 12px;

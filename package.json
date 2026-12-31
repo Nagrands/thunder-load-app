@@ -34,7 +34,9 @@
     "test-check:summary": "node scripts/update-test-check-summary.mjs",
     "format": "prettier --write .",
     "lint": "eslint . --ext .js,.cjs,.mjs --max-warnings 0",
-    "check": "pnpm run lint && pnpm test",
+    "lint:scss": "stylelint \"src/scss/**/*.scss\" && node scripts/check-styles.mjs",
+    "test:ui": "pnpm run templates:build && pnpm run css:build && node scripts/run-style-ui.cjs",
+    "check": "pnpm run lint && pnpm run lint:scss && pnpm test",
     "dist": "electron-builder --publish always",
     "predist": "pnpm run whats-new:build --current && pnpm run css:build",
     "release:patch": "pnpm run whats-new:build --next-patch && pnpm version patch -m \"chore(release): %s\" && git push && git push --tags",
@@ -72,8 +74,11 @@
     "jest-environment-jsdom": "^30.2.0",
     "nodemon": "^3.1.11",
     "nunjucks": "^3.2.4",
+    "postcss": "^8.5.35",
+    "postcss-scss": "^4.0.9",
     "prettier": "^3.3.3",
     "sass": "^1.32.8",
+    "stylelint": "^18.3.0",
     "typescript": "^5.9.3"
   },
   "build": {

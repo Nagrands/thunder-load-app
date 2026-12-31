@@ -1,0 +1,93 @@
+@media (max-width: 860px) {
+  .settings-layout {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+  .settings-shell-sidebar {
+    padding-inline: 10px;
+  }
+  .settings-sidebar-header {
+    padding: 0;
+    justify-content: center;
+  }
+  .settings-tabs .tab-link {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0;
+  }
+  .settings-tabs .tab-link span,
+  .settings-sidebar-header__copy {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .settings-search:not([hidden]) {
+    position: absolute;
+    top: 10px;
+    left: 60px;
+    width: min(320px, calc(100vw - 160px));
+  }
+  .settings-search-results {
+    width: min(370px, calc(100vw - 112px));
+  }
+  .settings-runtime-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .settings-modal {
+    padding: 6px;
+  }
+  .settings-modal-content {
+    width: calc(100vw - 12px);
+    height: calc(100dvh - 12px);
+  }
+  .settings-modal .tab-pane {
+    padding: 0 14px 18px;
+  }
+  .settings-pane-header {
+    margin-inline: -14px;
+    padding: 10px 52px 10px 14px;
+  }
+  .settings-pane-header__logo {
+    display: none;
+  }
+  .settings-pane-header--brand {
+    flex-wrap: wrap;
+  }
+  .settings-control-list--startup-choice,
+  .settings-control-list--closing,
+  .settings-cookies-row,
+  .settings-control--sidebar-history,
+  .settings-action-group,
+  .settings-shortcuts__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-control-list--closing .submenu {
+    grid-column: auto;
+  }
+  .settings-control--split {
+    flex-wrap: wrap;
+  }
+  .settings-control__actions,
+  .settings-control__actions .dropdown {
+    width: 100%;
+  }
+  .settings-runtime-card__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .settings-runtime-metric {
+    padding: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-advanced::details-content {
+    transition: none;
+  }
+}
+body.low-effects .settings-advanced::details-content {
+  transition: none;
+}

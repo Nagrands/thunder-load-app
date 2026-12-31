@@ -23,8 +23,8 @@ body
   ) {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: var(--button-compact);
+    height: var(--button-compact);
     flex: none;
     padding: 0;
     border: 0;
@@ -50,7 +50,7 @@ body
     position: relative;
     justify-content: center;
     border: 0;
-    padding: 26px 48px 8px;
+    padding: 26px 48px var(--space-2);
   }
   .close-modal {
     position: absolute;
@@ -62,10 +62,10 @@ body
     flex-direction: column;
     text-align: center;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .confirmation-body {
-    padding: 12px 24px 24px;
+    padding: var(--space-3) var(--space-6) var(--space-6);
     overflow-wrap: anywhere;
   }
   .confirmation-footer {
@@ -76,7 +76,7 @@ body
     border: 0;
   }
   .confirmation-footer button {
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     min-height: 44px;
     width: 100%;
     white-space: normal;
@@ -94,13 +94,13 @@ body
   }
   .settings-search__field {
     border: 1px solid var(--color-border);
-    border-radius: 11px;
+    border-radius: var(--radius-md);
   }
   .settings-card {
     border: 1px solid var(--color-border);
-    border-radius: 16px;
+    border-radius: var(--card-radius);
     background: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent);
-    padding: 14px 16px;
+    padding: var(--card-padding);
     min-width: 0;
   }
   .settings-card--danger {
@@ -145,7 +145,7 @@ body
     border: 0;
     text-align: center;
     padding: 6px;
-    gap: 12px;
+    gap: var(--space-3);
   }
   .first-run-title-block {
     margin-inline: auto;
@@ -181,9 +181,9 @@ body .download-quality-modal .download-quality-content {
     overscroll-behavior: contain;
   }
   .quality-preview {
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     background: rgba(var(--color-accent-rgb), 0.055);
-    padding: 12px;
+    padding: var(--space-3);
   }
   @media (max-width: 680px) {
     --dialog-inset: 14px;

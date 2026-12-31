@@ -1,0 +1,46 @@
+@container downloader-preview (max-width: 820px) {
+  .downloader-selection-card__footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) 10px;
+  }
+
+  .downloader-selection-card__download {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  .downloader-advanced-formats {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+  }
+}
+
+@container downloader-preview (max-width: 520px) {
+  .downloader-view .url-input-wrapper--downloader .downloads-toolbar__actions {
+    justify-content: flex-start;
+  }
+
+  .downloader-view .url-input-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .downloader-view .url-input-leading {
+    display: none;
+  }
+
+  .downloader-selection-card__download {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloader-view .url-input-wrapper--downloader,
+  .downloader-view .url-drop-zone,
+  .downloader-view .url-input-main,
+  .downloader-view .url-input-secondary {
+    transition: none;
+  }
+}

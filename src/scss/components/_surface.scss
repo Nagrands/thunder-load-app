@@ -9,7 +9,7 @@
     ),
     var(--color-bg-secondary);
   border: 1px solid var(--color-border);
-  border-radius: 26px;
+  border-radius: var(--radius-xl);
   box-shadow:
     0 24px 80px #06081855,
     inset 0 1px #ffffff12;

@@ -19,7 +19,8 @@ Use Node.js and the pnpm version in package.json. Run `pnpm install` from the re
 | --- | --- |
 | Nunjucks templates | `pnpm run templates:build` regenerates HTML including `src/index.html`. Use `pnpm run templates:watch` while editing. |
 | SCSS | `pnpm run css:build` or `pnpm run css:watch` |
-| Application | `pnpm run check` runs lint and Jest. Run `pnpm run lint` and `pnpm test` individually to isolate failures. |
+| Application | `pnpm run check` runs ESLint, `pnpm run lint:scss` and Jest. |
+| Renderer styles | Run `pnpm run test:ui` on a desktop to rebuild templates and CSS and check layouts in an isolated Electron profile. See the [SCSS guide](STYLES.ru.md). |
 | Site | In `website/`, run `pnpm test`, `pnpm run build`, then `pnpm run test:links`. |
 
 For system integration, test the packaged app on the target OS. For the Windows tray, check both themes, scaling, taskbar position, multiple monitors, keyboard navigation, dismissal on blur or Escape and native fallback.
