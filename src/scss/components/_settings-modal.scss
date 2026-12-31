@@ -136,31 +136,6 @@
   font-weight: 600;
 }
 
-.settings-search-toggle {
-  order: 1;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--settings-muted);
-  cursor: pointer;
-  transition: background var(--settings-duration) ease;
-
-  svg {
-    width: 17px;
-    height: 17px;
-  }
-  &:hover,
-  &[aria-expanded="true"] {
-    color: var(--color-accent);
-    background: var(--settings-surface-hover);
-  }
-}
-
 .settings-search:not([hidden]) {
   position: relative;
   z-index: 15;

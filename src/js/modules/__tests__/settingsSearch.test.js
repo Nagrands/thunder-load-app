@@ -16,8 +16,7 @@ import {
 function buildDom() {
   document.body.innerHTML = `
     <div id="settings-modal">
-      <button id="settings-search-toggle"></button>
-      <div id="settings-search" class="settings-search" hidden>
+      <div id="settings-search" class="settings-search">
         <input
           id="settings-search-input"
           role="combobox"
@@ -91,6 +90,18 @@ describe("settingsSearch", () => {
     controller?.dispose();
   });
 
+  test("keeps sidebar search visible when dismissing a query", () => {
+    const panel = document.querySelector("#settings-search");
+    const input = panel.querySelector("input");
+    input.value = "FFmpeg";
+    input.dispatchEvent(new Event("input"));
+    expect(controller.isOpen()).toBe(true);
+    controller.collapse({ restore: true });
+    expect(panel.hidden).toBe(false);
+    expect(document.activeElement).toBe(input);
+    expect(controller.isOpen()).toBe(false);
+  });
+
   test("searches localized titles and descriptions across categories", () => {
     const input = document.getElementById("settings-search-input");
     input.value = "воспроизведение";
@@ -149,11 +160,9 @@ describe("settingsSearch", () => {
     );
   });
 
-  test("expands the search field and restores focus without keeping stale results", () => {
-    const button = document.querySelector("#settings-search-toggle");
-    button.click();
+  test("focuses search and clears stale results", () => {
+    controller.open();
     const input = document.querySelector("#settings-search-input");
-    expect(controller.isOpen()).toBe(true);
     expect(document.activeElement).toBe(input);
     input.value = "missing";
     input.dispatchEvent(new Event("input"));
@@ -161,9 +170,9 @@ describe("settingsSearch", () => {
       document.querySelector(".settings-search-results__empty"),
     ).not.toBeNull();
     controller.collapse({ restore: true });
-    expect(document.activeElement).toBe(button);
+    expect(document.activeElement).toBe(input);
     expect(input.value).toBe("");
-    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(controller.isOpen()).toBe(false);
   });
 
   test("finds the precise dynamic scheduler field inside a closed group", () => {

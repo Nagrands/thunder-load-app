@@ -778,6 +778,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 }
 
 #downloader-view .profile-editor .profile-editor__fields {
+  background: rgb(from var(--color-bg-secondary) r g b / 1);
   box-sizing: border-box;
   width: min(268px, calc(100vw - 16px));
   margin-block: 6px;

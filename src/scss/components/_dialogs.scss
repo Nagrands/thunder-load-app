@@ -42,6 +42,9 @@ body
 }
 #confirmation-modal .modal-content {
   width: min(440px, 94vw);
+  margin: auto;
+  padding: 0;
+  height: fit-content;
   overflow: auto;
   .confirmation-header {
     position: relative;
@@ -77,5 +80,173 @@ body
     min-height: 44px;
     width: 100%;
     white-space: normal;
+  }
+}
+
+#settings-modal {
+  .settings-shell-sidebar {
+    background: linear-gradient(
+      165deg,
+      rgba(var(--color-accent-rgb), 0.08),
+      transparent
+    );
+    backdrop-filter: none;
+  }
+  .settings-search__field {
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+  }
+  .settings-card {
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent);
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .settings-card--danger {
+    border-color: color-mix(in srgb, #db556a 35%, transparent);
+  }
+  .settings-card__title {
+    color: var(--color-text-main);
+    font-weight: 650;
+  }
+  .settings-card--danger .settings-card__title {
+    color: var(--color-danger, #c54451);
+  }
+  @media (max-width: 860px) {
+    .settings-layout {
+      padding-top: 58px;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .settings-shell-sidebar {
+      position: static;
+    }
+    .settings-sidebar-header {
+      display: none;
+    }
+    .settings-search:not([hidden]) {
+      top: 11px;
+      left: 16px;
+      width: min(360px, calc(100% - 86px));
+    }
+    .settings-search-results {
+      width: 100%;
+    }
+    .settings-card {
+      padding: 10px;
+    }
+  }
+}
+.first-run-modal .first-run-modal-content {
+  margin: auto;
+  .first-run-header {
+    background: none;
+    border: 0;
+    text-align: center;
+    padding: 6px;
+    gap: 12px;
+  }
+  .first-run-title-block {
+    margin-inline: auto;
+  }
+  .first-run-body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .first-run-footer {
+    flex: none;
+    border-top: 1px solid var(--color-border);
+  }
+}
+body .download-quality-modal .download-quality-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  --dialog-inset: 24px;
+  padding: var(--dialog-inset) var(--dialog-inset) 0;
+  .quality-modal-footer {
+    margin-inline: calc(-1 * var(--dialog-inset));
+    background: rgba(var(--color-accent-rgb), 0.06);
+    border-color: var(--color-border);
+  }
+  .quality-modal-header,
+  .quality-modal-footer {
+    flex: none;
+  }
+  .quality-modal-body {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .quality-preview {
+    border-radius: 16px;
+    background: rgba(var(--color-accent-rgb), 0.055);
+    padding: 12px;
+  }
+  @media (max-width: 680px) {
+    --dialog-inset: 14px;
+    gap: 10px;
+  }
+}
+#downloader-view .batch-review-panel__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+}
+#preview-live-player .preview-live-player-modal__dialog {
+  width: min(96vw, 1440px, max(340px, 90vh * var(--live-ratio)));
+  --live-accent: var(--color-accent);
+}
+body #preview-live-player .preview-live-player-modal__dialog,
+body .history-preview-dialog {
+  color: white;
+  background: #080b13;
+  :is(.preview-live-player-modal__close, .history-preview-close) {
+    background: #080b1399;
+    color: white;
+  }
+}
+body .history-preview-dialog {
+  width: min(96vw, 1440px);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+body .modal-content.bk-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  .modal-body {
+    min-height: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  .modal-header,
+  .modal-footer {
+    flex: none;
+  }
+  .bk-manage-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-bg-secondary);
+    padding-block: 10px;
+  }
+}
+body #hash-howto-dialog {
+  overflow: auto;
+  .hash-howto-header {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .hash-howto-step {
+    text-align: center;
+    margin: 10px auto;
+  }
+  .hash-howto-slide {
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 }

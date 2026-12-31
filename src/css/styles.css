@@ -15552,7 +15552,7 @@ html[data-mode=light] #history-container {
   padding: 6px;
   box-sizing: border-box;
   overflow: auto;
-  background: var(--color-bg-secondary);
+  background: rgb(from var(--color-bg-secondary) r g b/1);
   color: var(--color-text-main);
   border: 1px solid var(--color-border);
   border-radius: 13px;
@@ -18685,29 +18685,6 @@ dialog.upd-flyover .upd-pulse::after {
   font: inherit;
   font-size: 1.12em;
   font-weight: 600;
-}
-
-.settings-search-toggle {
-  order: 1;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--settings-muted);
-  cursor: pointer;
-  transition: background var(--settings-duration) ease;
-}
-.settings-search-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-.settings-search-toggle:hover, .settings-search-toggle[aria-expanded=true] {
-  color: var(--color-accent);
-  background: var(--settings-surface-hover);
 }
 
 .settings-search:not([hidden]) {
@@ -32450,6 +32427,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   }
 }
 #downloader-view .profile-editor .profile-editor__fields {
+  background: rgb(from var(--color-bg-secondary) r g b/1);
   box-sizing: border-box;
   width: min(268px, 100vw - 16px);
   margin-block: 6px;
@@ -33452,6 +33430,9 @@ body :is(#settings-modal .settings-modal-content,
 
 #confirmation-modal .modal-content {
   width: min(440px, 94vw);
+  margin: auto;
+  padding: 0;
+  height: fit-content;
   overflow: auto;
 }
 #confirmation-modal .modal-content .confirmation-header {
@@ -33488,6 +33469,179 @@ body :is(#settings-modal .settings-modal-content,
   min-height: 44px;
   width: 100%;
   white-space: normal;
+}
+
+#settings-modal .settings-shell-sidebar {
+  background: linear-gradient(165deg, rgba(var(--color-accent-rgb), 0.08), transparent);
+  backdrop-filter: none;
+}
+#settings-modal .settings-search__field {
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+}
+#settings-modal .settings-card {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent);
+  padding: 14px 16px;
+  min-width: 0;
+}
+#settings-modal .settings-card--danger {
+  border-color: color-mix(in srgb, #db556a 35%, transparent);
+}
+#settings-modal .settings-card__title {
+  color: var(--color-text-main);
+  font-weight: 650;
+}
+#settings-modal .settings-card--danger .settings-card__title {
+  color: var(--color-danger, #c54451);
+}
+@media (max-width: 860px) {
+  #settings-modal .settings-layout {
+    padding-top: 58px;
+    box-sizing: border-box;
+    position: relative;
+  }
+  #settings-modal .settings-shell-sidebar {
+    position: static;
+  }
+  #settings-modal .settings-sidebar-header {
+    display: none;
+  }
+  #settings-modal .settings-search:not([hidden]) {
+    top: 11px;
+    left: 16px;
+    width: min(360px, 100% - 86px);
+  }
+  #settings-modal .settings-search-results {
+    width: 100%;
+  }
+  #settings-modal .settings-card {
+    padding: 10px;
+  }
+}
+
+.first-run-modal .first-run-modal-content {
+  margin: auto;
+}
+.first-run-modal .first-run-modal-content .first-run-header {
+  background: none;
+  border: 0;
+  text-align: center;
+  padding: 6px;
+  gap: 12px;
+}
+.first-run-modal .first-run-modal-content .first-run-title-block {
+  margin-inline: auto;
+}
+.first-run-modal .first-run-modal-content .first-run-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.first-run-modal .first-run-modal-content .first-run-footer {
+  flex: none;
+  border-top: 1px solid var(--color-border);
+}
+
+body .download-quality-modal .download-quality-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  --dialog-inset: 24px;
+  padding: var(--dialog-inset) var(--dialog-inset) 0;
+}
+body .download-quality-modal .download-quality-content .quality-modal-footer {
+  margin-inline: calc(-1 * var(--dialog-inset));
+  background: rgba(var(--color-accent-rgb), 0.06);
+  border-color: var(--color-border);
+}
+body .download-quality-modal .download-quality-content .quality-modal-header,
+body .download-quality-modal .download-quality-content .quality-modal-footer {
+  flex: none;
+}
+body .download-quality-modal .download-quality-content .quality-modal-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body .download-quality-modal .download-quality-content .quality-preview {
+  border-radius: 16px;
+  background: rgba(var(--color-accent-rgb), 0.055);
+  padding: 12px;
+}
+@media (max-width: 680px) {
+  body .download-quality-modal .download-quality-content {
+    --dialog-inset: 14px;
+    gap: 10px;
+  }
+}
+
+#downloader-view .batch-review-panel__footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--color-bg-secondary);
+  border-top: 1px solid var(--color-border);
+}
+
+#preview-live-player .preview-live-player-modal__dialog {
+  width: min(96vw, 1440px, max(340px, 90vh * var(--live-ratio)));
+  --live-accent: var(--color-accent);
+}
+
+body #preview-live-player .preview-live-player-modal__dialog,
+body .history-preview-dialog {
+  color: white;
+  background: #080b13;
+}
+body #preview-live-player .preview-live-player-modal__dialog :is(.preview-live-player-modal__close, .history-preview-close),
+body .history-preview-dialog :is(.preview-live-player-modal__close, .history-preview-close) {
+  background: rgba(8, 11, 19, 0.6);
+  color: white;
+}
+
+body .history-preview-dialog {
+  width: min(96vw, 1440px);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+body .modal-content.bk-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+body .modal-content.bk-modal .modal-body {
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+body .modal-content.bk-modal .modal-header,
+body .modal-content.bk-modal .modal-footer {
+  flex: none;
+}
+body .modal-content.bk-modal .bk-manage-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-bg-secondary);
+  padding-block: 10px;
+}
+
+body #hash-howto-dialog {
+  overflow: auto;
+}
+body #hash-howto-dialog .hash-howto-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+body #hash-howto-dialog .hash-howto-step {
+  text-align: center;
+  margin: 10px auto;
+}
+body #hash-howto-dialog .hash-howto-slide {
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /*# sourceMappingURL=styles.css.map */

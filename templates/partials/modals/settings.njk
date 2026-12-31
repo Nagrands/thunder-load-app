@@ -21,18 +21,12 @@
           <div class="settings-layout">
             <aside class="settings-shell-sidebar">
               <header class="settings-sidebar-header">
-                <button id="settings-search-toggle" class="settings-search-toggle"
-                  type="button" aria-expanded="false" aria-controls="settings-search"
-                  aria-label="Поиск по настройкам" data-i18n-aria="settings.search.label"
-                  aria-keyshortcuts="Control+f Meta+f">
-                  <i data-lucide="search" aria-hidden="true"></i>
-                </button>
                 <span class="settings-sidebar-header__copy">
                   <h1 id="settings-title" data-i18n="modal.settings">Настройки</h1>
                 </span>
               </header>
 
-              <div id="settings-search" class="settings-search" role="search" hidden>
+              <div id="settings-search" class="settings-search" role="search">
                 <label class="settings-search__label" for="settings-search-input" data-i18n="settings.search.label">
                   Поиск по настройкам
                 </label>
@@ -41,7 +35,7 @@
                     <i data-lucide="search"></i>
                   </span>
                   <input
-                    id="settings-search-input"
+                    id="settings-search-input" aria-keyshortcuts="Control+f Meta+f"
                     class="settings-search__input"
                     type="search"
                     autocomplete="off"

@@ -279,7 +279,7 @@ describe("settingsModal mobile sections navigation", () => {
       const modal = document.getElementById("settings-modal");
       modal.insertAdjacentHTML(
         "afterbegin",
-        '<button id="settings-search-toggle"></button><div id="settings-search" hidden><input id="settings-search-input"><button id="settings-search-clear"></button><div id="settings-search-results" hidden></div><div id="settings-search-live"></div></div>',
+        '<div id="settings-search"><input id="settings-search-input"><button id="settings-search-clear"></button><div id="settings-search-results" hidden></div><div id="settings-search-live"></div></div>',
       );
       jest.isolateModules(() => {
         const mod = require("../settingsModal.js");
@@ -293,8 +293,10 @@ describe("settingsModal mobile sections navigation", () => {
           }),
         );
         expect(document.activeElement.id).toBe("settings-search-input");
+        document.activeElement.value = "FFmpeg";
         window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-        expect(document.activeElement.id).toBe("settings-search-toggle");
+        expect(document.activeElement.value).toBe("");
+        expect(document.activeElement.id).toBe("settings-search-input");
         expect(mod.isSettingsOpen()).toBe(true);
         mod.closeSettings();
       });

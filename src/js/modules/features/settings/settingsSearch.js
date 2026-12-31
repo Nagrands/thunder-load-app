@@ -143,25 +143,13 @@ export function initSettingsSearch({
   const live = root?.querySelector("#settings-search-live");
   if (!input || !clearButton || !results || !live) return null;
 
-  const toggle = root.querySelector("#settings-search-toggle");
-  const panel = root.querySelector("#settings-search");
-  const isOpen = () => !!panel && !panel.hidden;
-  const collapse = ({ restore = false } = {}) => {
-    closeResults();
-    if (!panel) return;
-    panel.hidden = true;
-    toggle?.setAttribute("aria-expanded", "false");
-    clear();
-    if (restore) toggle?.focus();
-  };
+  const isOpen = () => !!input.value || !results.hidden;
+  const collapse = ({ restore = false } = {}) => clear({ focus: restore });
   const open = () => {
-    if (panel) panel.hidden = false;
-    toggle?.setAttribute("aria-expanded", "true");
-    rebuild();
+    if (document.activeElement === input) rebuild();
     input.focus();
     input.select();
   };
-  const toggleSearch = () => (isOpen() ? collapse({ restore: true }) : open());
 
   let entries = [];
   let matches = [];
@@ -344,8 +332,7 @@ export function initSettingsSearch({
   };
 
   const handleDocumentPointer = (event) => {
-    if (event.target.closest(".settings-search, #settings-search-toggle"))
-      return;
+    if (event.target.closest(".settings-search")) return;
     if (isOpen()) collapse();
     else closeResults();
   };
@@ -358,7 +345,7 @@ export function initSettingsSearch({
     if (input.value.trim()) render();
   };
 
-  toggle?.addEventListener("click", toggleSearch);
+  input.addEventListener("focus", rebuild);
   input.addEventListener("input", render);
   input.addEventListener("keydown", handleKeydown);
   clearButton.addEventListener("click", () => clear({ focus: true }));
@@ -379,7 +366,7 @@ export function initSettingsSearch({
     closeResults,
     isResultsOpen: () => !results.hidden,
     dispose() {
-      toggle?.removeEventListener("click", toggleSearch);
+      input.removeEventListener("focus", rebuild);
       input.removeEventListener("input", render);
       input.removeEventListener("keydown", handleKeydown);
       document.removeEventListener("pointerdown", handleDocumentPointer);
