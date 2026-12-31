@@ -18,17 +18,16 @@ describe("whats-new version", () => {
     },
   );
 
-  test("matches package.json", () => {
-    const root = path.resolve(__dirname, "../../../..");
-    const pkg = JSON.parse(
-      fs.readFileSync(path.join(root, "package.json"), "utf-8"),
+  test("validates current or upcoming notes with the build rules", async () => {
+    const { validateVersions } =
+      await import("../../../../scripts/build-whats-new.mjs");
+    const { version } = require("../../../../package.json");
+    const [ru, en] = ["whats-new.md", "whats-new.en.md"].map((file) =>
+      readVersionFromMarkdown(
+        fs.readFileSync(path.resolve(__dirname, "../../../..", file), "utf8"),
+      ),
     );
-
-    const mdRootPath = path.join(root, "whats-new.md");
-    const mdRoot = fs.readFileSync(mdRootPath, "utf-8");
-    const versionRoot = readVersionFromMarkdown(mdRoot);
-
-    expect(versionRoot).toBe(pkg.version);
+    expect(() => validateVersions(version, ru, en)).not.toThrow();
   });
 
   test("english whatsNew stays in sync when present", () => {

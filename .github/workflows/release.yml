@@ -37,7 +37,7 @@ jobs:
         run: pnpm ci
 
       - name: Validate release notes and media before publishing
-        run: pnpm run whats-new:build
+        run: pnpm run whats-new:build --current
 
       - name: Build & Publish (macOS)
         if: runner.os == 'macOS'
@@ -79,6 +79,9 @@ jobs:
       - name: Install deps
         run: pnpm ci
 
+      - name: Validate release notes and media before publishing
+        run: pnpm run whats-new:build --current
+
       - name: Build & Publish (Windows)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -113,7 +116,7 @@ jobs:
         run: pnpm ci
 
       - name: Generate release notes
-        run: node scripts/build-whats-new.mjs
+        run: node scripts/build-whats-new.mjs --current
 
       - name: Resolve and verify release tag
         id: release

@@ -71,79 +71,54 @@ export function buildGitHubReleaseNotes(ruNotes, enNotes) {
   ].join("\n");
 }
 
-function writeFileAtomic(filePath, content) {
-  fs.writeFileSync(filePath, content, "utf-8");
+export function validateVersions(current, ru, en, mode = "") {
+  const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(current);
+  const next = match && `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+  if (!["", "--current", "--next-patch"].includes(mode))
+    throw new Error("Unknown version mode: " + mode);
+  if (ru !== en)
+    throw new Error(
+      `Version mismatch: whats-new.md=${ru}, whats-new.en.md=${en}`,
+    );
+  const allowed =
+    mode === "--current"
+      ? [current]
+      : mode === "--next-patch"
+        ? [next]
+        : [current, next];
+  if (!ru || !allowed.includes(ru))
+    throw new Error(
+      `Notes version ${ru}, expected ${allowed.filter(Boolean).join(" or ")} (package.json=${current})`,
+    );
 }
 
-function syncWhatsNew({ sourcePath, releaseNotesTarget }) {
+function readNotes(sourcePath) {
   const markdown = readFileSafe(sourcePath);
-  if (!markdown) {
-    return false;
-  }
-
+  if (!markdown) fail(`Missing or empty file: ${sourcePath}`);
   const version = readVersionFromMarkdown(markdown);
-  if (!version) {
-    fail(`Unable to find version in ${sourcePath}`);
-  }
-
+  if (!version) fail(`Unable to find version in ${sourcePath}`);
   const releaseNotes = stripVersionHtmlComment(markdown);
-  writeFileAtomic(releaseNotesTarget, releaseNotes);
-
+  const heading = releaseNotes.match(/^# (.+)$/m)?.[1];
+  if (heading?.trim().split(/\s+/).pop() !== version)
+    fail(`Expected title ending in ${version} in ${sourcePath}`);
   return { releaseNotes, version };
 }
 
 function main() {
-  const rootMarkdown = readFileSafe(rootWhatsNewPath);
-  if (!rootMarkdown) {
-    fail(`Missing file: ${rootWhatsNewPath}`);
-  }
-
   const pkg = JSON.parse(readFileSafe(pkgPath) || "{}");
-  if (!pkg.version) {
-    fail(`Unable to read version from ${pkgPath}`);
-  }
-
-  const rootVersion = readVersionFromMarkdown(rootMarkdown);
-  if (!rootVersion) {
-    fail(`Unable to find version in ${rootWhatsNewPath}`);
-  }
-
-  if (rootVersion !== pkg.version) {
-    fail(
-      `Version mismatch. whats-new.md=${rootVersion} package.json=${pkg.version}`,
+  if (!pkg.version) fail(`Unable to read version from ${pkgPath}`);
+  const ruResult = readNotes(rootWhatsNewPath);
+  const enResult = readNotes(rootWhatsNewEnPath);
+  const rootVersion = ruResult.version;
+  try {
+    validateVersions(
+      pkg.version,
+      rootVersion,
+      enResult.version,
+      process.argv.slice(2).join(" "),
     );
-  }
-
-  if (!fs.existsSync(buildDir)) {
-    fs.mkdirSync(buildDir, { recursive: true });
-  }
-
-  const ruResult = syncWhatsNew({
-    sourcePath: rootWhatsNewPath,
-    releaseNotesTarget: releaseNotesPath,
-  });
-
-  if (!ruResult) {
-    fail(`Failed to sync ${rootWhatsNewPath}`);
-  }
-
-  if (!fs.existsSync(rootWhatsNewEnPath)) {
-    fail(`Missing file: ${rootWhatsNewEnPath}`);
-  }
-
-  const enResult = syncWhatsNew({
-    sourcePath: rootWhatsNewEnPath,
-    releaseNotesTarget: releaseNotesEnPath,
-  });
-
-  if (!enResult) {
-    fail(`Failed to sync ${rootWhatsNewEnPath}`);
-  }
-
-  if (enResult.version !== pkg.version) {
-    fail(
-      `Version mismatch. whats-new.en.md=${enResult.version} package.json=${pkg.version}`,
-    );
+  } catch (error) {
+    fail(error.message);
   }
 
   const shape = ({ releaseNotes, version }, language) =>
@@ -156,7 +131,10 @@ function main() {
     JSON.stringify(shape(enResult, "en"))
   )
     fail("Release cards differ between RU and EN");
-  writeFileAtomic(
+  fs.mkdirSync(buildDir, { recursive: true });
+  fs.writeFileSync(releaseNotesPath, ruResult.releaseNotes);
+  fs.writeFileSync(releaseNotesEnPath, enResult.releaseNotes);
+  fs.writeFileSync(
     githubReleaseNotesPath,
     buildGitHubReleaseNotes(ruResult.releaseNotes, enResult.releaseNotes),
   );

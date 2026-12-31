@@ -26,6 +26,8 @@ For system integration, test the packaged app on the target OS. For the Windows 
 
 ## Release
 
-Update both root release notes for changes users will see. Match the version marker and heading to package.json. Run `pnpm run whats-new:build` and inspect `build/github-release-notes.md`. Open the version in Thunder and check both languages. The app reads the Markdown files directly. See the [media guide](WHATS_NEW.ru.md) for attachment rules.
+Update `whats-new.md` and `whats-new.en.md`. Use the same version in both markers and headings. With 1.8.2 in `package.json`, you can write notes for 1.8.2 or the next patch, 1.8.3. Run `pnpm run whats-new:build` and inspect `build/github-release-notes.md`. Thunder displays notes only when their version matches the app. See the [media guide](WHATS_NEW.ru.md).
+
+Before a patch release, run `pnpm run whats-new:build --next-patch`. After committing the changes, run `pnpm run release:patch` from a clean branch with an upstream. It repeats the check, bumps the patch version once and pushes changes and tags. Skip the manual version bump. To verify an exact match before publishing, run `pnpm run whats-new:build --current` and click the version in Thunder to check both languages.
 
 Use `pnpm run build` for the current platform, `pnpm run build-mac` for DMG or `pnpm run build-linux` for AppImage. The [release workflow](../.github/workflows/release.yml) checks both release notes and their media before packaging macOS and Windows. Keep media in `assets/whats-new/<version>/` and update both Markdown files when bumping the version.

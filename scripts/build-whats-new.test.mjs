@@ -4,6 +4,7 @@ import {
   buildGitHubReleaseNotes,
   readVersionFromMarkdown,
   sharedCardShape,
+  validateVersions,
   stripVersionHtmlComment,
 } from "./build-whats-new.mjs";
 
@@ -79,4 +80,30 @@ test("local release media stays out of GitHub notes and unsafe paths fail", (t) 
     buildGitHubReleaseNotes("## A\n![Example](" + dir + "/a.webm)", "## B"),
     /assets/,
   );
+});
+
+test("drafts accept only the current or next patch in both languages", () => {
+  const check = (v, en = v) => validateVersions("1.8.9", v, en);
+  check("1.8.9");
+  check("1.8.10");
+  assert.throws(() => check("1.8.9", "1.8.10"), /mismatch/);
+  for (const version of [
+    "1.8.8",
+    "1.8.11",
+    "1.9.0",
+    "1.8.10-beta",
+    "1.8.010",
+  ]) {
+    assert.throws(() => check(version), /expected/);
+  }
+});
+
+test("patch preflight and publishing require opposite sides of the bump", () => {
+  const check = (version, mode) =>
+    validateVersions(version, "1.8.3", "1.8.3", mode);
+  check("1.8.2", "--next-patch");
+  assert.throws(() => check("1.8.2", "--current"), /expected 1.8.2/);
+  check("1.8.3", "--current");
+  assert.throws(() => check("1.8.3", "--next-patch"), /expected 1.8.4/);
+  assert.throws(() => check("1.8.3", "--typo"), /Unknown/);
 });

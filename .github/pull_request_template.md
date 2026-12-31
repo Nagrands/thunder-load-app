@@ -21,6 +21,7 @@ What changed and why.
 - [ ] `pnpm test`
 - [ ] `pnpm run check`
 - [ ] `pnpm run whats-new:build` (when changing the version, release notes or media)
+- [ ] `pnpm run whats-new:build --next-patch` for upcoming patch notes or `pnpm run whats-new:build --current` for the current release
 - [ ] `pnpm run templates:build` (if `templates/*.njk` changed)
 - [ ] `pnpm run css:build` (if `src/scss/*.scss` changed)
 - [ ] Manual sanity check completed for key user flow

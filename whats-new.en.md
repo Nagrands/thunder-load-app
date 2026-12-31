@@ -1,50 +1,33 @@
-<!-- version: 1.8.2 -->
+<!-- version: 1.8.3 -->
 
-# What’s new in version 1.8.2
+# What’s new in version 1.8.3
 
-## Downloader
+## Profiles and subtitles
 
-Select a permanent profile and download in one click. If the resolution is unavailable, the card will show a replacement.
+Click the profile below the URL field. All seven options are grouped under Video and Audio. A check mark shows your current selection.
 
-![Selecting a 720p profile and starting the download](assets/whats-new/1.8.2/downloader.webm)
+The menu stays open so you can choose subtitles too. Both choices are saved in Settings. Press Esc or click outside the menu to close it.
 
-## Multiple links
+## Queue menu
 
-Select files under the input field. The general profile saves the parameters you changed manually.
+Right-click a waiting download to choose Download next, move it to the bottom of the queue, or remove it.
 
-![Inserting three links and adding two selected files to the queue](assets/whats-new/1.8.2/multiple-links.webm)
+The compact menu matches History. A divider and a different color set Remove apart from the commands that change the download order.
 
-## Queue
+## Search in Settings
 
-The finished file can be opened from the card within 10 seconds, then from the history. Errors remain until repeated or deleted.
+The search field is always visible. Try typing FFmpeg and select a result to jump to that setting.
 
-![Starting the queue and moving to the next file](assets/whats-new/1.8.2/queue.webm)
+Related settings are grouped into cards. In Downloader, the web control card stays separate from the card above it even when you expand the options.
 
-## Live Preview player
+## Updated dialogs
 
-Watch before downloading. Use the player buttons or the ← and → keys to skip 10 seconds. The controls fade away when you stop moving the pointer.
+First launch, confirmation, and quality selection dialogs now share the look of What’s New. When choosing a quality, you can scroll through the list while the action buttons stay in view.
 
-![Pausing, skipping forward 10 seconds and resuming playback in Live Preview](assets/whats-new/1.8.2/player-en.webm)
-
-## Video quality
-
-In Live Preview, click Auto next to the playback speed to choose a resolution and frame rate. Thunder remembers your choice for future videos.
-
-![Switching from Auto to 720p30 and then to 1080p60 while the video keeps playing](assets/whats-new/1.8.2/quality-en.webm)
-
-## Find a setting
-
-<!-- en-only -->
-
-Type FFmpeg in the Settings search field. Select the result to open Parallel tasks and jump straight to the FFmpeg limit.
-
-![Searching for FFmpeg in Settings and opening its limit under Parallel tasks](assets/whats-new/1.8.2/settings-en.webm)
+Live Preview and the image viewer in History now give videos and photos more room.
 
 ## Other improvements
 
-- A new icon for macOS, Windows, and Linux — a glass lightning bolt in the shape of a download arrow.
-
-- Choose video or audio and a subtitle language in the profile menu. Changes are saved immediately. Press Esc or click outside to close it.
-- Right-click a queue item to see commands in the same compact layout as History.
-- Search stays visible above the Settings sections. We redesigned confirmations, first launch, quality selection, previews and tool dialogs.
-- The Downloads tab now offers installation whenever tools are missing. We removed the status switch from the app and web control and added space above the web control section in Downloader settings.
+- When tools are missing, the Download dependencies button appears on the Downloads tab. Click it to start installation. The button disappears once installation succeeds.
+- We removed the Show tools status switch from the app and web control. Even if you previously hid the status, the install button now appears when needed.
+- When selecting multiple files, you can still reach the action buttons as you scroll. We also updated the backup dialogs and the guide to checking file hashes.
