@@ -1,0 +1,16 @@
+@mixin panel {
+  box-sizing: border-box;
+  color: var(--color-text-main);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(var(--color-accent-rgb), 0.12),
+      transparent 58%
+    ),
+    var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 26px;
+  box-shadow:
+    0 24px 80px #06081855,
+    inset 0 1px #ffffff12;
+}
