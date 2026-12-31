@@ -22,8 +22,8 @@ dialog.upd-flyover,
     top: 16px;
     z-index: 1;
     border-radius: 50%;
-    width: 32px;
-    height: 32px;
+    width: var(--button-compact);
+    height: var(--button-compact);
     display: grid;
     place-items: center;
     padding: 0;

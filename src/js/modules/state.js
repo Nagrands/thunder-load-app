@@ -1,8 +1,8 @@
 // src/js/modules/state.js
 
+import { setDownloadActionsEnabled } from "./downloadActionState.js";
 import {
   downloadButton,
-  enqueueButton,
   downloadCancelButton,
   urlInput,
 } from "./domElements.js";
@@ -122,13 +122,7 @@ const updateButtonState = () => {
   const isAvailable = isDownloaderAvailable();
   const isValid = isAvailable && isValidUrl(url) && isSupportedUrl(url);
 
-  // Кнопка "Скачать" активна, если URL валидный
-  downloadButton.disabled = !isValid;
-  downloadButton.setAttribute("aria-disabled", !isValid);
-  if (enqueueButton) {
-    enqueueButton.disabled = !isValid;
-    enqueueButton.setAttribute("aria-disabled", !isValid);
-  }
+  setDownloadActionsEnabled(isValid);
 
   const isBusy = getActiveDownloadJobs(state).length > 0 || state.isDownloading;
   state.isDownloading = isBusy;

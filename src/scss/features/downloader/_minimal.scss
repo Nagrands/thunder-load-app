@@ -114,8 +114,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     bottom: calc(100% + clamp(20px, 4vh, 40px));
     display: flex;
     justify-content: center;
-    font: 900 clamp(32px, min(10cqi, 8vh), 76px) / 1.15 var(--font-brand);
-    letter-spacing: 0.08em;
+    font: 300 clamp(32px, min(10cqi, 8vh), 56px) / 1.15 var(--font-brand);
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--bolt-mid);
     pointer-events: none;
@@ -258,7 +258,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     :focus-visible {
       outline-offset: -3px;
     }
-    #download-button:disabled {
+    #download-button:disabled,
+    #download-more:disabled {
       opacity: 1 !important;
       filter: none;
       color: color-mix(
@@ -369,7 +370,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
       width: auto;
       flex: none;
       min-height: 44px;
-      font: 550 16px system-ui;
+      font: 500 16px system-ui;
       cursor: pointer;
       transition:
         background-color 160ms,
@@ -542,9 +543,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     gap: var(--space-3);
     color: var(--color-text-main);
     width: 100%;
-    font: 600 18px system-ui;
+    font: 500 18px system-ui;
     font-family: var(--font-brand);
-    letter-spacing: 0.07em;
+    letter-spacing: 0.05em;
     padding: 0 var(--space-3);
     height: 50px;
     border: none;
@@ -683,7 +684,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
     .preview-submit {
       margin-top: 12px;
     }
-    .pulse-deck {
+    .pulse-deck:not(:has(> #history-container)),
+    .pulse-deck > #history-container {
       max-height: calc(100dvh - 320px);
       overflow: auto;
     }

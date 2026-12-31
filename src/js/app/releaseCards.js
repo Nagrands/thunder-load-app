@@ -11,7 +11,7 @@ function parseCards(markdown, version, root, strict = false) {
   return sections.map((section, index) => {
     const [heading, ...lines] = section.split(/\r?\n/);
     const title = heading.trim();
-    const summary = /^(Другие улучшения|Other improvements)$/i.test(title);
+    const summary = /^(Другие изменения|Other changes)$/i.test(title);
     const body = lines.join("\n");
     let media = null;
     const invalid = (reason) => {

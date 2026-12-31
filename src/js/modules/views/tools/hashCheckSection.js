@@ -1,3 +1,4 @@
+import { closeIcon } from "../../closeIcon.js";
 import { t } from "../../i18n.js";
 import { applyUiState } from "../../uiStateController.js";
 import {
@@ -378,7 +379,7 @@ export const renderHashCheckSection = () => `
           <div class="hash-howto-header">
             <h3 id="hash-howto-title" data-i18n="hashCheck.howto.title">${t("hashCheck.howto.title")}</h3>
             <button id="hash-howto-close" type="button" class="small-button hash-icon-button" data-i18n-aria="hashCheck.howto.close" aria-label="${t("hashCheck.howto.close")}">
-              <i class="fa-solid fa-xmark"></i>
+              ${closeIcon}
             </button>
           </div>
           <div id="hash-howto-step" class="hash-howto-step muted"></div>

@@ -1,3 +1,4 @@
+import { closeIcon } from "../../closeIcon.js";
 // src/js/modules/history.js
 
 import {
@@ -837,7 +838,7 @@ function ensureHistoryCardPreviewOverlay() {
         aria-label="${t("history.preview.close")}"
         data-i18n-aria="history.preview.close"
       >
-        <i data-lucide="x"></i>
+        ${closeIcon}
       </button>
       <button
         type="button"

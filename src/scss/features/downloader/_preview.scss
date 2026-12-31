@@ -217,10 +217,10 @@
 
   .preview-close {
     position: static;
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    min-height: 30px;
+    width: var(--button-compact);
+    height: var(--button-compact);
+    min-width: var(--button-compact);
+    min-height: var(--button-compact);
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -25,6 +25,14 @@ body
     place-items: center;
     width: var(--button-compact);
     height: var(--button-compact);
+    min-width: var(--button-compact);
+    min-height: var(--button-compact);
+    box-sizing: border-box;
+    svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
     flex: none;
     padding: 0;
     border: 0;

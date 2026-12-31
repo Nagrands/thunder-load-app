@@ -1,3 +1,4 @@
+import { closeIcon } from "./closeIcon.js";
 import { applyI18n, t } from "./i18n.js";
 import { registerDismissibleOverlay } from "./overlayManager.js";
 
@@ -103,7 +104,7 @@ function createUpdateFlyoverView({
     element.dataset.ui = "update-flyover";
     element.style.display = "none";
     element.innerHTML = `
-      <button id="upd-close" class="upd-close" data-ui="update-close" aria-label="${t("modal.close")}" data-i18n-aria="modal.close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg></button>
+      <button id="upd-close" class="upd-close" data-ui="update-close" aria-label="${t("modal.close")}" data-i18n-aria="modal.close">${closeIcon}</button>
       <div class="state state-checking" data-ui="update-state-checking" role="status" aria-live="polite" style="display:none">
         <h3 class="hdr" data-i18n="update.flyover.checking.title">${t("update.flyover.checking.title")}</h3>
         <div class="muted" data-i18n="update.flyover.checking.body">${t("update.flyover.checking.body")}</div>

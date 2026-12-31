@@ -225,7 +225,7 @@
           <i class="fa-solid fa-download" aria-hidden="true"></i>
         </button>
         <button type="button" id="pulse-format" aria-expanded="false" aria-controls="pulse-options"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span data-i18n="pulse.format">Изменить</span></button>
-        <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <button class="preview-close" type="button" aria-label="Закрыть предпросмотр" data-i18n-aria="input.url.preview.close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg></button>
       </div>
     </section>
 
@@ -263,7 +263,7 @@
           <button id="download-button" data-bs-toggle="tooltip" data-bs-placement="top" data-tooltip-disabled data-i18n-title="actions.download" title="Скачать" type="button" class="large-button btn btn-lg btn-primary downloader-selection-card__download" data-shortcut-action="downloads.start" disabled aria-disabled="true">
             <i class="fas fa-download" aria-hidden="true"></i><span class="button-text" data-i18n="actions.download">Скачать</span>
           </button>
-          <button type="button" id="download-more" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="hero.downloadMenu" title="Варианты скачивания" popovertarget="download-menu" aria-label="Варианты скачивания" data-i18n-aria="hero.downloadMenu"><i data-lucide="chevron-down"></i></button>
+          <button type="button" id="download-more" disabled aria-disabled="true" data-bs-toggle="tooltip" data-bs-placement="top" data-i18n-title="hero.downloadMenu" title="Варианты скачивания" popovertarget="download-menu" aria-label="Варианты скачивания" data-i18n-aria="hero.downloadMenu"><i data-lucide="chevron-down"></i></button>
           <div popover id="download-menu" role="group" data-i18n-aria="input.url.actions">
             <button id="enqueue-button" type="button" disabled aria-disabled="true" title="Добавить в очередь" aria-label="Добавить в очередь" data-i18n-title="quality.split.action.enqueue" data-i18n-aria="quality.split.action.enqueue"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span data-i18n="quality.split.action.enqueue">Добавить в очередь</span></button>
           </div>
@@ -357,7 +357,7 @@
       <span data-ui="batch-review-eyebrow" hidden></span>
       <button type="button" data-action="toggle-search" aria-expanded="false" aria-controls="batch-search-tools" data-i18n-aria="batchReview.search"><i data-lucide="search"></i></button>
       <button type="button" class="batch-review-panel__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg>
       </button>
     </div>
 
@@ -463,7 +463,7 @@
         <div id="preview-live-meta" class="hidden"><span id="preview-live-source"></span><span id="preview-live-duration"></span></div>
         <strong id="preview-live-title" data-i18n="input.url.preview.liveTitle">Live preview</strong>
       </div>
-      <button id="preview-live-close" type="button" class="preview-live-player-modal__close" aria-label="Закрыть live preview" data-i18n-aria="input.url.preview.liveClose" title="Закрыть live preview" data-i18n-title="input.url.preview.liveClose"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button id="preview-live-close" type="button" class="preview-live-player-modal__close" aria-label="Закрыть live preview" data-i18n-aria="input.url.preview.liveClose" title="Закрыть live preview" data-i18n-title="input.url.preview.liveClose"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg></button>
     </div>
     <div class="live-feedback" hidden aria-hidden="true"><i></i><span></span></div>
     <div class="live-status" role="status" hidden></div>
@@ -523,7 +523,7 @@
         data-i18n-aria="quality.close"
         data-quality-close
       >
-        &times;
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg>
       </button>
     </div>
 
@@ -1656,7 +1656,7 @@
               aria-label="Закрыть"
               data-i18n-aria="modal.close"
             >
-              &times;
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg>
             </button>
           </div>
           <div class="modal-body confirmation-body">
@@ -1712,7 +1712,7 @@
             aria-label="Закрыть настройки"
             data-i18n-aria="modal.close"
           >
-            &times;
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L13 13M13 3L3 13"/></svg>
           </button>
 
           <div class="settings-layout">
@@ -1741,7 +1741,7 @@
                     aria-autocomplete="list"
                     aria-expanded="false"
                     aria-controls="settings-search-results"
-                    placeholder="Найти настройку…"
+                    placeholder="Найти…"
                     data-i18n-placeholder="settings.search.placeholder"
                   />
                   <button

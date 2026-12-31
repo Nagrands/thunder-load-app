@@ -9,7 +9,7 @@ export const settingsTranslations = {
     "settings.sections.menu": "Разделы",
     "settings.sections.toggle": "Показать разделы настроек",
     "settings.search.label": "Поиск по настройкам",
-    "settings.search.placeholder": "Найти настройку…",
+    "settings.search.placeholder": "Найти…",
     "settings.search.clear": "Очистить поиск",
     "settings.search.results": "Результаты поиска по настройкам",
     "settings.search.empty": "Ничего не найдено",

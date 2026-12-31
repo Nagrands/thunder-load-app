@@ -198,6 +198,7 @@ describe("downloaderSelectionCard", () => {
         <span id="downloader-quality-status"></span>
         <button id="downloader-advanced-formats"></button>
         <button id="download-button"></button>
+        <button id="download-more"></button>
         <button id="enqueue-button"></button>
       </section>`;
     jest.doMock("../i18n.js", () => ({ t: translate }));
@@ -286,6 +287,7 @@ describe("downloaderSelectionCard", () => {
       true,
     );
     expect(document.getElementById("download-button").disabled).toBe(true);
+    expect(document.getElementById("download-more").disabled).toBe(true);
   });
 
   test("keeps media with companion subtitles and allows explicit subtitles only", async () => {

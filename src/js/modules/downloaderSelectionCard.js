@@ -1,3 +1,4 @@
+import { setDownloadActionsEnabled } from "./downloadActionState.js";
 import { openDownloadQualityModal } from "./downloadQualityModal.js";
 import {
   qualityCaption,
@@ -41,8 +42,6 @@ const elements = {
   summary: document.getElementById("downloader-output-summary"),
   status: document.getElementById("downloader-quality-status"),
   advanced: document.getElementById("downloader-advanced-formats"),
-  download: document.getElementById("download-button"),
-  enqueue: document.getElementById("enqueue-button"),
 };
 const qualitySelects = [];
 
@@ -74,14 +73,6 @@ function renderOptions(select, options, selectedId = "") {
   }
   select.disabled = options.length === 0;
   syncQualitySelects();
-}
-
-function setActionAvailability(enabled) {
-  [elements.download, elements.enqueue].forEach((button) => {
-    if (!button) return;
-    button.disabled = !enabled;
-    button.setAttribute("aria-disabled", enabled ? "false" : "true");
-  });
 }
 
 function getCurrentSelection() {
@@ -187,7 +178,7 @@ function syncSelectionUi() {
         ? t("quality.quick.subtitleSingleOnly")
         : profileNotice();
   }
-  setActionAvailability(Boolean(selection));
+  setDownloadActionsEnabled(Boolean(selection));
 }
 
 function profileNotice() {
@@ -288,7 +279,7 @@ function renderQualityControls(info, url = "") {
     }
     if (elements.status) elements.status.textContent = "";
     if (elements.advanced) elements.advanced.disabled = true;
-    setActionAvailability(false);
+    setDownloadActionsEnabled(false);
     return;
   }
   state.info = info;

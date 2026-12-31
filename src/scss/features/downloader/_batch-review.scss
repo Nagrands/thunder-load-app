@@ -128,8 +128,8 @@
 
 .batch-review-panel__close {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: var(--button-compact);
+  height: var(--button-compact);
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-sm);

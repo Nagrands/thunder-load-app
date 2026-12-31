@@ -12922,11 +12922,9 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
   border-color: transparent;
   box-shadow: none;
   min-width: 0;
-  padding-left: 5px;
-  padding-right: 5px;
   font-size: clamp(0.92rem, 1.25vw, 1rem);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
 }
 #url:focus {
   color: var(--color-accent);
@@ -13259,10 +13257,10 @@ body:not(.is-mac) .top-bar.is-scrolled .window-controls .btn-close:hover {
 #preview-card.preview-card .preview-close,
 .preview-card.preview-card .preview-close {
   position: static;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
+  width: var(--button-compact);
+  height: var(--button-compact);
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -16647,8 +16645,8 @@ dialog.upd-flyover :is(.upd-close, .close-whats-new),
   top: 16px;
   z-index: 1;
   border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  width: var(--button-compact);
+  height: var(--button-compact);
   display: grid;
   place-items: center;
   padding: 0;
@@ -20419,9 +20417,7 @@ video {
   white-space: nowrap;
   max-width: 100%;
   color: rgba(225, 236, 252, 0.82);
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.2;
+  font: 550 16px system-ui;
   transition: color var(--motion-fast) ease;
 }
 .downloader-view .download-destination:hover .download-destination__path {
@@ -21119,8 +21115,8 @@ video {
 
 .batch-review-panel__close {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: var(--button-compact);
+  height: var(--button-compact);
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-sm);
@@ -30818,8 +30814,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   bottom: calc(100% + clamp(20px, 4vh, 40px));
   display: flex;
   justify-content: center;
-  font: 900 clamp(32px, min(10cqi, 8vh), 76px)/1.15 var(--font-brand);
-  letter-spacing: 0.08em;
+  font: 300 clamp(32px, min(10cqi, 8vh), 56px)/1.15 var(--font-brand);
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--bolt-mid);
   pointer-events: none;
@@ -30975,7 +30971,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .split-download :focus-visible {
   outline-offset: -3px;
 }
-#downloader-view .split-download #download-button:disabled {
+#downloader-view .split-download #download-button:disabled,
+#downloader-view .split-download #download-more:disabled {
   opacity: 1 !important;
   filter: none;
   color: color-mix(in srgb, var(--color-text-main) 58%, transparent) !important;
@@ -31082,7 +31079,7 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   width: auto;
   flex: none;
   min-height: 44px;
-  font: 550 16px system-ui;
+  font: 500 16px system-ui;
   cursor: pointer;
   transition: background-color 160ms, border-color 160ms, box-shadow 160ms;
 }
@@ -31253,9 +31250,9 @@ body #main-view:has(#downloader-view:not(.hidden)) {
   gap: var(--space-3);
   color: var(--color-text-main);
   width: 100%;
-  font: 600 18px system-ui;
+  font: 500 18px system-ui;
   font-family: var(--font-brand);
-  letter-spacing: 0.07em;
+  letter-spacing: 0.05em;
   padding: 0 var(--space-3);
   height: 50px;
   border: none;
@@ -31391,7 +31388,8 @@ body #main-view:has(#downloader-view:not(.hidden)) {
 #downloader-view .wg-glass:has(:is(#pulse-queue, #open-history)[aria-expanded=true]) .preview-submit {
   margin-top: 12px;
 }
-#downloader-view .wg-glass:has(:is(#pulse-queue, #open-history)[aria-expanded=true]) .pulse-deck {
+#downloader-view .wg-glass:has(:is(#pulse-queue, #open-history)[aria-expanded=true]) .pulse-deck:not(:has(> #history-container)),
+#downloader-view .wg-glass:has(:is(#pulse-queue, #open-history)[aria-expanded=true]) .pulse-deck > #history-container {
   max-height: calc(100dvh - 320px);
   overflow: auto;
 }
@@ -32487,6 +32485,25 @@ html:root[data-mode=light] #download-quality-modal .quality-retry-btn:enabled:ho
 html:root[data-mode=light] #download-quality-modal :focus-visible {
   outline-color: var(--color-accent);
 }
+html:root[data-mode=light] #history-container {
+  scrollbar-color: color-mix(in srgb, var(--color-quality) 45%, transparent) transparent;
+}
+html:root[data-mode=light] .hash-algorithm-option,
+html:root[data-mode=light] .bk-select-option {
+  color: var(--color-text-main);
+}
+html:root[data-mode=light] .hash-algorithm-option:hover:not(:disabled), html:root[data-mode=light] .hash-algorithm-option:focus-visible,
+html:root[data-mode=light] .bk-select-option:hover:not(:disabled),
+html:root[data-mode=light] .bk-select-option:focus-visible {
+  color: var(--light-ink);
+  background: var(--color-hover);
+}
+html:root[data-mode=light] .hash-algorithm-option:is([aria-selected=true], .active, .is-active),
+html:root[data-mode=light] .bk-select-option:is([aria-selected=true], .active, .is-active) {
+  color: var(--light-ink);
+  background: var(--light-selected);
+  font-weight: 600;
+}
 html:root[data-mode=light] #hash-drop-target,
 html:root[data-mode=light] .bk-modal .bk-form-grid .bk-preview-card strong,
 html:root[data-mode=light] .bk-row .back-path,
@@ -32597,6 +32614,40 @@ body :is(#settings-modal .settings-modal-content,
   place-items: center;
   width: var(--button-compact);
   height: var(--button-compact);
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  box-sizing: border-box;
+}
+body :is(#settings-modal .settings-modal-content,
+#confirmation-modal .modal-content,
+.first-run-modal .first-run-modal-content,
+#preview-live-player .preview-live-player-modal__dialog,
+.download-quality-modal .download-quality-content,
+.history-preview-dialog,
+.modal-content.bk-modal,
+#hash-howto-dialog) :is(.close-modal,
+.close-settings,
+.quality-modal-close,
+.preview-live-player-modal__close,
+.history-preview-close,
+#hash-howto-close) svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+body :is(#settings-modal .settings-modal-content,
+#confirmation-modal .modal-content,
+.first-run-modal .first-run-modal-content,
+#preview-live-player .preview-live-player-modal__dialog,
+.download-quality-modal .download-quality-content,
+.history-preview-dialog,
+.modal-content.bk-modal,
+#hash-howto-dialog) :is(.close-modal,
+.close-settings,
+.quality-modal-close,
+.preview-live-player-modal__close,
+.history-preview-close,
+#hash-howto-close) {
   flex: none;
   padding: 0;
   border: 0;

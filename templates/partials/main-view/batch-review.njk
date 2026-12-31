@@ -17,7 +17,7 @@
       <span data-ui="batch-review-eyebrow" hidden></span>
       <button type="button" data-action="toggle-search" aria-expanded="false" aria-controls="batch-search-tools" data-i18n-aria="batchReview.search"><i data-lucide="search"></i></button>
       <button type="button" class="batch-review-panel__close" data-action="batch-review-cancel" data-i18n-aria="modal.close" aria-label="Закрыть">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        {{ closeIcon | safe }}
       </button>
     </div>
 

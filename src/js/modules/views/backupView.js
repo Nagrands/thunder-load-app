@@ -1,3 +1,4 @@
+import { closeIcon } from "../closeIcon.js";
 // src/js/modules/views/backupView.js
 
 import { showToast } from "../toast.js";
@@ -229,7 +230,7 @@ export default function renderBackup() {
           <h2><i class="fa-solid fa-list-check"></i> <span data-i18n="backup.manage.title">${tb("manage.title")}</span></h2>
           <p class="modal-subtitle" data-i18n="backup.manage.subtitle">${tb("manage.subtitle")}</p>
         </div>
-        <button class="close-modal bk-close" aria-label="${tb("common.close")}" data-i18n-aria="backup.common.close">&times;</button>
+        <button class="close-modal bk-close" aria-label="${tb("common.close")}" data-i18n-aria="backup.common.close">${closeIcon}</button>
       </div>
       <div class="modal-body">
         <div class="bk-manage-toolbar">
@@ -1545,7 +1546,7 @@ export default function renderBackup() {
       <div class="modal-content bk-modal">
         <div class="modal-header">
           <h2><i class="fa-solid fa-box-archive"></i> ${isNew ? tb("modal.create.title") : `${tb("modal.edit.titlePrefix")} ${init.name}`}</h2>
-          <button class="close-modal bk-close" aria-label="${tb("common.close")}" title="${tb("common.close")}">&times;</button>
+          <button class="close-modal bk-close" aria-label="${tb("common.close")}" title="${tb("common.close")}">${closeIcon}</button>
         </div>
         <div class="modal-body bk-form-grid bk-form-split" data-preview-visible="true">
           <div class="bk-form-main">

@@ -1,5 +1,6 @@
 // src/js/modules/downloaderAvailability.js
 
+import { setDownloadActionsEnabled } from "./downloadActionState.js";
 import { t } from "./i18n.js";
 import { isValidUrl, isSupportedUrl } from "./validation.js";
 
@@ -18,8 +19,6 @@ const getElements = () => ({
   sourceLinkButton: document.getElementById("url-source-link"),
   pasteButton: document.getElementById("paste-url"),
   clearButton: document.getElementById("clear-url"),
-  downloadButton: document.getElementById("download-button"),
-  enqueueButton: document.getElementById("enqueue-button"),
 });
 
 const setDisabled = (element, disabled) => {
@@ -53,8 +52,6 @@ function applyDownloaderAvailability() {
     sourceLinkButton,
     pasteButton,
     clearButton,
-    downloadButton,
-    enqueueButton,
   } = getElements();
 
   shell?.classList.toggle("is-downloader-unavailable", disabled);
@@ -68,8 +65,7 @@ function applyDownloaderAvailability() {
 
   if (disabled) {
     setDisabled(sourceLinkButton, true);
-    setDisabled(downloadButton, true);
-    setDisabled(enqueueButton, true);
+    setDownloadActionsEnabled(false);
   } else {
     const url = String(urlInput?.value || "").trim();
     setDisabled(

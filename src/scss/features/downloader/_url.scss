@@ -336,8 +336,8 @@
   border-color: transparent;
   box-shadow: none;
   min-width: 0;
-  padding-left: 5px;
-  padding-right: 5px;
+ // padding-left: 5px;
+ // padding-right: 5px;
   font-size: clamp(0.92rem, 1.25vw, 1rem);
   font-family:
     system-ui,
@@ -351,7 +351,7 @@
     "Open Sans",
     "Helvetica Neue",
     sans-serif;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
 
   &:focus {
     color: var(--color-accent);

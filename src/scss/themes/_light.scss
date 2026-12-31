@@ -642,6 +642,26 @@ html:root[data-mode="light"] {
     }
   }
 
+  #history-container {
+    scrollbar-color: color-mix(in srgb, var(--color-quality) 45%, transparent)
+      transparent;
+  }
+
+  .hash-algorithm-option,
+  .bk-select-option {
+    color: var(--color-text-main);
+    &:hover:not(:disabled),
+    &:focus-visible {
+      color: var(--light-ink);
+      background: var(--color-hover);
+    }
+    &:is([aria-selected="true"], .active, .is-active) {
+      color: var(--light-ink);
+      background: var(--light-selected);
+      font-weight: 600;
+    }
+  }
+
   #hash-drop-target,
   .bk-modal .bk-form-grid .bk-preview-card strong,
   .bk-row .back-path,

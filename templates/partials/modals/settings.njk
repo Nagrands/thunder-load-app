@@ -15,7 +15,7 @@
             aria-label="Закрыть настройки"
             data-i18n-aria="modal.close"
           >
-            &times;
+            {{ closeIcon | safe }}
           </button>
 
           <div class="settings-layout">
@@ -44,7 +44,7 @@
                     aria-autocomplete="list"
                     aria-expanded="false"
                     aria-controls="settings-search-results"
-                    placeholder="Найти настройку…"
+                    placeholder="Найти…"
                     data-i18n-placeholder="settings.search.placeholder"
                   />
                   <button

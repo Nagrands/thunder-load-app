@@ -189,6 +189,39 @@ async function measure(mode, screen) {
       );
     target.blur();
   }
+  if (history) {
+    const panel = get("#history-container");
+    const toolbar = get(".downloads-toolbar");
+    const row = get(".history-row");
+    const oldHeight = row.parentElement.style.minHeight;
+    row.parentElement.style.minHeight = "1500px";
+    if (
+      panel.scrollHeight <= panel.clientHeight ||
+      Math.abs(
+        panel.getBoundingClientRect().right -
+          toolbar.getBoundingClientRect().right,
+      ) > 1
+    )
+      throw new Error("History scrollbar shifts the panel edge");
+    row.parentElement.style.minHeight = oldHeight;
+  }
+  for (const selector of [
+    ".quality-modal-close",
+    ".close-settings",
+    "#preview-live-close",
+    ".batch-review-panel__close",
+  ]) {
+    const button = get(selector);
+    if (!button.offsetWidth) continue;
+    const icon = button.querySelector("svg");
+    if (
+      button.offsetWidth !== 32 ||
+      button.offsetHeight !== 32 ||
+      getComputedStyle(icon).width !== "16px" ||
+      getComputedStyle(icon).height !== "16px"
+    )
+      throw new Error("Inconsistent close button: " + selector);
+  }
   const boxes = [];
   for (const selector of controls) {
     const el = get(selector);
@@ -371,6 +404,19 @@ async function run() {
   });
   await web.executeJavaScript(`(${mount})()`);
 
+  await web.executeJavaScript(`(async () => {
+    const { setDownloadActionsEnabled } = await import("./js/modules/downloadActionState.js");
+    const more = document.getElementById("download-more");
+    const menu = document.getElementById("download-menu");
+    if (!more.disabled) throw new Error("Download menu enabled before validation");
+    setDownloadActionsEnabled(true);
+    more.click();
+    if (!menu.matches(":popover-open")) throw new Error("Download menu did not open");
+    setDownloadActionsEnabled(false);
+    more.click();
+    if (menu.matches(":popover-open")) throw new Error("Disabled download menu opened");
+  })()`);
+
   let checked = 0;
   const failures = [];
   for (const [width, height] of [
@@ -439,6 +485,13 @@ async function run() {
   );
   await new Promise((resolve) => setTimeout(resolve, 350));
   await capture("formats");
+  await web.executeJavaScript(`(${measure})("light","hash")`);
+  await web.executeJavaScript(`document.querySelector("#hash-algorithm-toggle").scrollIntoView({block:"center", behavior:"instant"});
+    document.querySelector("#hash-algorithm-toggle").click();`);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  await web.executeJavaScript(`window.checkTextContrast('.hash-algorithm-option[aria-selected="true"]');
+    window.checkTextContrast('.hash-algorithm-option[aria-selected="false"]');`);
+  await capture("hash-options");
   await web.executeJavaScript(`(${measure})("light","backup")`);
   await web.executeJavaScript('document.querySelector("#bk-add").click()');
   await new Promise((resolve) => setTimeout(resolve, 450));

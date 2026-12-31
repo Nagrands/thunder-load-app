@@ -273,9 +273,7 @@
     white-space: nowrap;
     max-width: 100%;
     color: rgba(225, 236, 252, 0.82);
-    font-size: 0.76rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font: 550 16px system-ui;
     transition: color var(--motion-fast) ease;
   }
 

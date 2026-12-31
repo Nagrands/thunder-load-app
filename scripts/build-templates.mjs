@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { closeIcon } from "../src/js/modules/closeIcon.js";
 import nunjucks from "nunjucks";
 
 const ROOT = process.cwd();
@@ -17,7 +18,7 @@ async function renderPage(fileName) {
   const outputName = fileName.replace(/\.njk$/, ".html");
   const outputPath = path.join(OUTPUT_DIR, outputName);
 
-  const html = nunjucks.render(templatePath, {});
+  const html = nunjucks.render(templatePath, { closeIcon });
   await fs.writeFile(
     outputPath,
     "<!-- generated via Nunjucks -->\n" + html,
