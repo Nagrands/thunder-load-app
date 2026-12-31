@@ -67,7 +67,6 @@ const el = {
     openOnCopyUrl: document.getElementById("setting-open-copy"),
     openOnDownloadComplete: document.getElementById("setting-open-complete"),
     disableCompleteModal: document.getElementById("setting-disable-complete"),
-    showToolsStatus: document.getElementById("setting-tools-status"),
     sidebarHistoryCount: document.getElementById(
       "setting-sidebar-history-count",
     ),

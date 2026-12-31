@@ -187,23 +187,13 @@ describe("sidebarNavigation", () => {
     expect(document.getElementById("footer-status-meta")).toBeNull();
   });
 
-  test("honors the tools visibility preference event", async () => {
+  test("ignores the retired preference on the downloads tab", async () => {
+    localStorage.setItem("downloaderToolsStatusHidden", "1");
     const { initSidebarNavigation } = await loadModule();
     initSidebarNavigation();
-    window.dispatchEvent(
-      new CustomEvent("tools:visibility", { detail: { hidden: true } }),
-    );
     expect(
       document
-        .getElementById("sidebar-tools-status")
-        .classList.contains("is-context-hidden"),
-    ).toBe(true);
-    window.dispatchEvent(
-      new CustomEvent("tools:visibility", { detail: { hidden: false } }),
-    );
-    expect(
-      document
-        .getElementById("sidebar-tools-status")
+        .getElementById("dl-tools-action")
         .classList.contains("is-context-hidden"),
     ).toBe(false);
   });

@@ -279,7 +279,7 @@ describe("settings template structure", () => {
     expect(html).not.toContain('id="settings-section-tab-player"');
     expect(downloaderPaneHtml).not.toContain('id="tools-info"');
     expect(downloaderPaneHtml).not.toContain("settings-card--tools-compact");
-    expect(downloaderPaneHtml).toContain('id="settings-show-tools-status"');
+    expect(downloaderPaneHtml).not.toContain('id="settings-show-tools-status"');
     expect(downloaderPaneHtml).toContain('id="settings-ytdlp-cookies-mode"');
     expect(downloaderPaneHtml).toContain('id="quality-profile-select"');
     const template = document.createElement("template");

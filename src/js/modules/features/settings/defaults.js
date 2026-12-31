@@ -17,7 +17,6 @@ export const DEFAULT_CONFIG = {
     disableCompleteModal: true,
     downloadQualityProfile: QUALITY_PROFILE_DEFAULT,
     downloadProfileSubtitle: "",
-    showToolsStatus: true,
   },
   appearance: {
     theme: "system",

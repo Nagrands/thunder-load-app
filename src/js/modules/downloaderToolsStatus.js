@@ -202,29 +202,8 @@ function bindDom() {
   )
     return false;
 
-  // На случай старого состояния скрытия (display: none)
-  el.container.classList.remove("hidden");
-
-  const HIDDEN_KEY = "downloaderToolsStatusHidden";
-  try {
-    if (localStorage.getItem(HIDDEN_KEY) === "1") {
-      el.container.classList.add("hidden");
-      el.container.setAttribute("aria-hidden", "true");
-    }
-  } catch {}
-
   el.action.addEventListener("click", () => {
     runAction();
-  });
-  window.addEventListener("tools:visibility", (ev) => {
-    const hidden = ev?.detail?.hidden === true;
-    el.container.classList.toggle("hidden", hidden);
-    el.container.setAttribute("aria-hidden", hidden ? "true" : "false");
-    try {
-      if (hidden) localStorage.setItem(HIDDEN_KEY, "1");
-      else localStorage.removeItem(HIDDEN_KEY);
-    } catch {}
-    if (!hidden) fetchStatus();
   });
   window.addEventListener("tools:status", (ev) => {
     const summary = ev.detail?.summary;

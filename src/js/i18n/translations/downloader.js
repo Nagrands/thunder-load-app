@@ -252,8 +252,6 @@ export const downloaderTranslations = {
     "downloader.jobSummary.idleMeta":
       "Очередь появится здесь, когда начнётся загрузка.",
     "downloader.tools.checking": "Проверяем инструменты…",
-    "downloader.tools.hideTitle": "Скрыть статус",
-    "downloader.tools.hideAria": "Скрыть статус инструментов",
     "downloader.tools.installTitle": "Установить недостающие компоненты",
     "downloader.tools.updateTitle": "Обновить инструменты (yt-dlp, ffmpeg)",
     "queue.label": "В очереди:",
@@ -735,8 +733,6 @@ export const downloaderTranslations = {
     "downloader.jobSummary.idleMeta":
       "The current job appears here once a download starts.",
     "downloader.tools.checking": "Checking tools…",
-    "downloader.tools.hideTitle": "Hide status",
-    "downloader.tools.hideAria": "Hide tools status",
     "downloader.tools.installTitle": "Install missing components",
     "downloader.tools.updateTitle": "Update tools (yt-dlp, ffmpeg)",
     "queue.label": "In queue:",

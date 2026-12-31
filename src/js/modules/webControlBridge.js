@@ -26,7 +26,6 @@ const BOOLEAN_SETTINGS = new Set([
   "openOnCopyUrl",
   "openOnDownloadComplete",
   "disableCompleteModal",
-  "showToolsStatus",
 ]);
 const THEME_SETTINGS = new Set([
   "dark",
@@ -121,8 +120,6 @@ async function getWebControlSettings() {
     openOnCopyUrl: Boolean(openOnCopyUrl),
     openOnDownloadComplete: Boolean(openOnDownloadComplete),
     disableCompleteModal: Boolean(disableCompleteModal),
-    showToolsStatus:
-      localStorage.getItem("downloaderToolsStatusHidden") !== "1",
     sidebarHistoryCount: SIDEBAR_HISTORY_COUNTS.has(
       localStorage.getItem(SIDEBAR_HISTORY_KEY),
     )
@@ -145,15 +142,6 @@ async function setBooleanSetting(key, value) {
     );
   } else if (key === "disableCompleteModal") {
     await window.electron.invoke("set-disable-complete-modal-status", enabled);
-  } else if (key === "showToolsStatus") {
-    if (enabled) {
-      localStorage.removeItem("downloaderToolsStatusHidden");
-    } else {
-      localStorage.setItem("downloaderToolsStatusHidden", "1");
-    }
-    window.dispatchEvent(
-      new CustomEvent("tools:visibility", { detail: { hidden: !enabled } }),
-    );
   }
 }
 

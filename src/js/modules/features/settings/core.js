@@ -654,35 +654,6 @@ async function initSettings() {
       }
     });
 
-  // Переключатель отображения статуса инструментов в шапке Загрузчика
-  (function initToolsStatusVisibilityToggle() {
-    const checkbox = document.getElementById("settings-show-tools-status");
-    if (!checkbox) return;
-    const KEY = "downloaderToolsStatusHidden";
-    const syncFromStore = () => {
-      try {
-        checkbox.checked = localStorage.getItem(KEY) !== "1";
-      } catch {
-        checkbox.checked = true;
-      }
-    };
-    syncFromStore();
-    checkbox.addEventListener("change", () => {
-      const hidden = !checkbox.checked;
-      try {
-        if (hidden) localStorage.setItem(KEY, "1");
-        else localStorage.removeItem(KEY);
-      } catch {}
-      window.dispatchEvent(
-        new CustomEvent("tools:visibility", { detail: { hidden } }),
-      );
-    });
-    window.addEventListener("tools:visibility", (ev) => {
-      const hidden = ev?.detail?.hidden === true;
-      checkbox.checked = !hidden;
-    });
-  })();
-
   (function initSidebarHistoryCountSetting() {
     const select = document.getElementById("settings-sidebar-history-count");
     if (!select) return;
@@ -769,13 +740,6 @@ async function collectCurrentConfig() {
     window.electron.invoke("shortcuts:get").catch(() => null),
   ]);
 
-  const showToolsStatus = (() => {
-    try {
-      return localStorage.getItem("downloaderToolsStatusHidden") !== "1";
-    } catch {
-      return true;
-    }
-  })();
   const firstRunCompleted = (() => {
     try {
       return localStorage.getItem("firstRunCompleted") === "1";
@@ -800,7 +764,6 @@ async function collectCurrentConfig() {
       disableCompleteModal,
       downloadQualityProfile: readQualityProfile(),
       downloadProfileSubtitle: readProfileSubtitle(),
-      showToolsStatus,
     },
     appearance: {
       theme,
@@ -849,14 +812,6 @@ async function applyConfig(config, options = {}) {
       cfg.window.downloadQualityProfile,
       cfg.window.downloadProfileSubtitle || "",
     );
-  } catch {}
-
-  try {
-    if (cfg.window.showToolsStatus) {
-      localStorage.removeItem("downloaderToolsStatusHidden");
-    } else {
-      localStorage.setItem("downloaderToolsStatusHidden", "1");
-    }
   } catch {}
 
   try {

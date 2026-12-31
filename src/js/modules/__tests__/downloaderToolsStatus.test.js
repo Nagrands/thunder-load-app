@@ -247,6 +247,27 @@ describe("downloaderToolsStatus", () => {
     ).toBe(true);
   });
 
+  test("allows retry after cancelling installation of missing tools", async () => {
+    window.electron.tools.getVersions.mockResolvedValue({
+      ytDlp: { ok: false },
+      ffmpeg: { ok: false },
+      deno: { ok: false },
+    });
+    window.electron.tools.runDependencyAction.mockResolvedValue({
+      cancelled: true,
+    });
+    const { initDownloaderToolsStatus } =
+      await import("../downloaderToolsStatus.js");
+    initDownloaderToolsStatus();
+    await tick();
+    const action = document.getElementById("dl-tools-action");
+    action.click();
+    await tick();
+    expect(window.electron.tools.runDependencyAction).toHaveBeenCalledTimes(1);
+    expect(action.disabled).toBe(false);
+    expect(action.classList.contains("hidden")).toBe(false);
+  });
+
   test("never reports success for a failed install", async () => {
     window.electron.tools.getVersions.mockResolvedValue({
       ytDlp: { ok: true, path: "/yt" },
@@ -362,36 +383,30 @@ describe("downloaderToolsStatus", () => {
     );
   });
 
-  test("settings visibility event hides container until re-enabled", async () => {
+  test("offers installation despite a previously hidden status and hides it on recovery", async () => {
+    localStorage.setItem("downloaderToolsStatusHidden", "1");
     window.electron.tools.getVersions.mockResolvedValue({
-      ytDlp: { ok: true, path: "/tmp/yt-dlp", version: "2024.01.01" },
-      ffmpeg: {
-        ok: true,
-        path: "/tmp/ffmpeg",
-        version: "ffmpeg version 7.1",
-      },
-      deno: { ok: true, path: "/tmp/deno", version: "deno 2.0.0" },
+      ytDlp: { ok: false },
+      ffmpeg: { ok: false },
+      deno: { ok: false },
     });
     const { initDownloaderToolsStatus } =
       await import("../downloaderToolsStatus.js");
     initDownloaderToolsStatus();
     await tick();
-
-    const container = document.getElementById("sidebar-tools-status");
-    expect(container.classList.contains("hidden")).toBe(false);
-
+    const action = document.getElementById("dl-tools-action");
+    expect(
+      document
+        .getElementById("sidebar-tools-status")
+        .classList.contains("hidden"),
+    ).toBe(false);
+    expect(action.classList.contains("hidden")).toBe(false);
+    expect(window.electron.tools.runDependencyAction).not.toHaveBeenCalled();
     window.dispatchEvent(
-      new CustomEvent("tools:visibility", { detail: { hidden: true } }),
+      new CustomEvent("tools:status", {
+        detail: { summary: { state: "ok", details: [] } },
+      }),
     );
-    expect(container.classList.contains("hidden")).toBe(true);
-    expect(container.getAttribute("aria-hidden")).toBe("true");
-    expect(localStorage.getItem("downloaderToolsStatusHidden")).toBe("1");
-
-    window.dispatchEvent(
-      new CustomEvent("tools:visibility", { detail: { hidden: false } }),
-    );
-    expect(container.classList.contains("hidden")).toBe(false);
-    expect(container.getAttribute("aria-hidden")).toBe("false");
-    expect(localStorage.getItem("downloaderToolsStatusHidden")).toBeNull();
+    expect(action.classList.contains("hidden")).toBe(true);
   });
 });

@@ -20178,8 +20178,9 @@ body.low-effects .settings-modal *::after {
   letter-spacing: normal;
 }
 
-#window-settings .settings-grid {
-  gap: 0;
+#window-settings .settings-advanced:last-child,
+#window-settings .settings-advanced__content .settings-control:last-child {
+  border-bottom: 0;
 }
 
 .settings-parallel-item:has(.scheduler-limits) {

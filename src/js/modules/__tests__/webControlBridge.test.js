@@ -220,6 +220,7 @@ describe("webControlBridge", () => {
   });
 
   it.each([
+    [{ showToolsStatus: true }, "Unknown setting: showToolsStatus"],
     [{ openOnCopyUrl: "true" }, "Invalid boolean setting"],
     [{ downloadPath: "  " }, "Invalid download path"],
     [{ parallelLimit: 7 }, "Invalid parallel limit"],

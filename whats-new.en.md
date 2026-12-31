@@ -47,3 +47,4 @@ Type FFmpeg in the Settings search field. Select the result to open Parallel tas
 - Choose video or audio and a subtitle language in the profile menu. Changes are saved immediately. Press Esc or click outside to close it.
 - Right-click a queue item to see commands in the same compact layout as History.
 - Search stays visible above the Settings sections. We redesigned confirmations, first launch, quality selection, previews and tool dialogs.
+- The Downloads tab now offers installation whenever tools are missing. We removed the status switch from the app and web control and added space above the web control section in Downloader settings.

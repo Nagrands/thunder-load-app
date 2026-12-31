@@ -89,7 +89,6 @@ export const settingsTranslations = {
       "Разворачивать окно <strong>при копировании URL</strong>",
     "settings.downloader.disableComplete":
       "Отключить <strong>окно открытия файла</strong> после завершения загрузки",
-    "settings.downloader.toolsStatus": "Показывать статус инструментов",
     "settings.web.title": "Веб-интерфейс",
     "settings.web.hint":
       "Управление загрузчиком из браузера на этом компьютере.",
@@ -390,7 +389,6 @@ export const settingsTranslations = {
       "Expand the window <strong>on URL copy</strong>",
     "settings.downloader.disableComplete":
       "Disable <strong>file open dialog</strong> after download",
-    "settings.downloader.toolsStatus": "Show tools status",
     "settings.web.title": "Web interface",
     "settings.web.hint":
       "Control the downloader from a browser on this computer.",

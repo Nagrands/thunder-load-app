@@ -18,7 +18,6 @@ const dom = {
 const state = {
   isInitialized: false,
   activeTabId: "download",
-  toolsHiddenByPreference: false,
   focusedHistoryId: "",
 };
 
@@ -42,13 +41,6 @@ function bindDom() {
   dom.downloadsHistoryCount = document.getElementById(
     "downloads-history-count",
   );
-
-  try {
-    state.toolsHiddenByPreference =
-      localStorage.getItem("downloaderToolsStatusHidden") === "1";
-  } catch {
-    state.toolsHiddenByPreference = false;
-  }
 
   return !!(
     dom.root &&
@@ -173,10 +165,7 @@ function getHistoryDate(entry = {}) {
 
 function syncToolsVisibility() {
   if (!dom.toolsStatus || !dom.toolsAction) return;
-  const locallyHidden =
-    state.toolsHiddenByPreference ||
-    dom.toolsStatus.classList.contains("hidden");
-  const shouldShow = state.activeTabId === "download" && !locallyHidden;
+  const shouldShow = state.activeTabId === "download";
   dom.toolsStatus.classList.toggle("is-context-hidden", !shouldShow);
   dom.toolsStatus.setAttribute("aria-hidden", shouldShow ? "false" : "true");
   dom.toolsAction.classList.toggle("is-context-hidden", !shouldShow);
@@ -223,10 +212,6 @@ function initSidebarNavigation() {
       "app-sidebar:history-count-changed",
       renderRecentHistory,
     );
-    window.addEventListener("tools:visibility", (event) => {
-      state.toolsHiddenByPreference = event?.detail?.hidden === true;
-      syncToolsVisibility();
-    });
     state.isInitialized = true;
   }
 
