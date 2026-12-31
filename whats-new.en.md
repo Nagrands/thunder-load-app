@@ -36,10 +36,14 @@ In Live Preview, click Auto next to the playback speed to choose a resolution an
 
 <!-- en-only -->
 
-Click the magnifying glass in Settings and type FFmpeg. Select the result to open Parallel tasks and jump straight to the FFmpeg limit.
+Type FFmpeg in the Settings search field. Select the result to open Parallel tasks and jump straight to the FFmpeg limit.
 
 ![Searching for FFmpeg in Settings and opening its limit under Parallel tasks](assets/whats-new/1.8.2/settings-en.webm)
 
 ## Other improvements
 
 - A new icon for macOS, Windows, and Linux — a glass lightning bolt in the shape of a download arrow.
+
+- Choose video or audio and a subtitle language in the profile menu. Changes are saved immediately. Press Esc or click outside to close it.
+- Right-click a queue item to see commands in the same compact layout as History.
+- Search stays visible above the Settings sections. We redesigned confirmations, first launch, quality selection, previews and tool dialogs.
